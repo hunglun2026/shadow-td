@@ -1,12 +1,12 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
-import { CFG } from '../core/config.js';
-import { step } from '../core/game.js';
-import { EL_COLOR } from '../data/spells.js';
-import { buildTextures } from './textures.js';
-import { Fx } from './fx.js';
-import { HandUI } from './hand-ui.js';
-import { QuizUI } from './quiz-ui.js';
-import { Hud } from './hud.js';
+import { CFG } from '../core/config.js?v=a4cc6e91';
+import { step } from '../core/game.js?v=a4cc6e91';
+import { EL_COLOR } from '../data/spells.js?v=a4cc6e91';
+import { buildTextures } from './textures.js?v=a4cc6e91';
+import { Fx } from './fx.js?v=a4cc6e91';
+import { HandUI } from './hand-ui.js?v=a4cc6e91';
+import { QuizUI } from './quiz-ui.js?v=a4cc6e91';
+import { Hud } from './hud.js?v=a4cc6e91';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 

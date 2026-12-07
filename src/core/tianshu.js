@@ -1,5 +1,5 @@
 // 天書技能：符能夠了按一下啟動，之後自動循環施放（原版：「天書激活後會自動循環釋放」）
-import { dealDamage, gainEnergy, atkOf } from './damage.js';
+import { dealDamage, gainEnergy, atkOf } from './damage.js?v=a4cc6e91';
 
 export const TIANSHU = [
   {

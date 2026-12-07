@@ -1,8 +1,8 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js';
-import { DROP } from '../data/progression.js';
-import { gainEnergy } from './damage.js';
-import { upgradeCard } from './hand.js';
+import { ELEMENTS } from '../data/spells.js?v=a4cc6e91';
+import { DROP } from '../data/progression.js?v=a4cc6e91';
+import { gainEnergy } from './damage.js?v=a4cc6e91';
+import { upgradeCard } from './hand.js?v=a4cc6e91';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {

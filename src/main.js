@@ -1,12 +1,12 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js';
-import { BattleScene } from './render/scene.js';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js';
-import { renderHome } from './ui/home.js';
-import { renderUpgrade } from './ui/upgrade.js';
-import { renderBackup } from './ui/backup.js';
-import { renderOver } from './ui/over.js';
-import { showPick } from './ui/pick.js';
+import { newGame, runResult } from './core/game.js?v=a4cc6e91';
+import { BattleScene } from './render/scene.js?v=a4cc6e91';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=a4cc6e91';
+import { renderHome } from './ui/home.js?v=a4cc6e91';
+import { renderUpgrade } from './ui/upgrade.js?v=a4cc6e91';
+import { renderBackup } from './ui/backup.js?v=a4cc6e91';
+import { renderOver } from './ui/over.js?v=a4cc6e91';
+import { showPick } from './ui/pick.js?v=a4cc6e91';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -72,7 +72,8 @@ function startRun() {
 }
 
 async function boot() {
-  try { await document.fonts.load('900 24px "Noto Sans TC"', '火水土風'); } catch (e) { /* 字型載不到就用系統字 */ }
+  const wait = new Promise((r) => setTimeout(r, 2500));
+  try { await Promise.race([document.fonts.load('900 24px "Noto Sans TC"', '火水土風'), wait]); } catch (e) { /* 字型載不到就用系統字 */ }
   showHome();
 }
 

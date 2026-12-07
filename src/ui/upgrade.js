@@ -1,8 +1,8 @@
 // 修煉頁：主角三項、12 張符咒各自 Lv1~Lv10。花靈玉與元素符片，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js';
-import { HERO_UP, SPELL_UP } from '../data/progression.js';
-import { ELEMENTS, EL_NAME, RARITY_NAME, SPELLS } from '../data/spells.js';
-import { power, heroCost, upgradeHero, spellCost, canSpell, upgradeSpell } from '../meta/profile.js';
+import { h, mount } from './dom.js?v=a4cc6e91';
+import { HERO_UP, SPELL_UP } from '../data/progression.js?v=a4cc6e91';
+import { ELEMENTS, EL_NAME, RARITY_NAME, SPELLS } from '../data/spells.js?v=a4cc6e91';
+import { power, heroCost, upgradeHero, spellCost, canSpell, upgradeSpell } from '../meta/profile.js?v=a4cc6e91';
 
 const SPELL_NOTE = (lv) => {
   const notes = [];

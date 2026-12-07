@@ -1,6 +1,6 @@
 // 手牌：抽牌、三張相同自動合成。牌長這樣：{ id, el, r }（元素、稀有度 0 白 1 藍 2 紫）
-import { ELEMENTS, MAX_RARITY } from '../data/spells.js';
-import { gainEnergy } from './damage.js';
+import { ELEMENTS, MAX_RARITY } from '../data/spells.js?v=a4cc6e91';
+import { gainEnergy } from './damage.js?v=a4cc6e91';
 
 function pickRarity(g) {
   if (g.mods.blueChance && g.rng.chance(g.mods.blueChance)) return 1;

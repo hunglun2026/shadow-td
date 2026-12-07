@@ -1,8 +1,8 @@
 // 施放符咒：瞬間範圍、持續區域、召喚。每個效果都只做一件事，資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf } from '../data/spells.js';
-import { SPELL_UP } from '../data/progression.js';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js';
+import { spellOf } from '../data/spells.js?v=a4cc6e91';
+import { SPELL_UP } from '../data/progression.js?v=a4cc6e91';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=a4cc6e91';
 
 // 這張牌現在的實際強度
 function powerOf(g, el, r, spell) {

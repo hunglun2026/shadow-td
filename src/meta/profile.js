@@ -1,6 +1,6 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
-import { HERO_UP, SPELL_UP, REWARD } from '../data/progression.js';
-import { ELEMENTS } from '../data/spells.js';
+import { HERO_UP, SPELL_UP, REWARD } from '../data/progression.js?v=a4cc6e91';
+import { ELEMENTS } from '../data/spells.js?v=a4cc6e91';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';
 
