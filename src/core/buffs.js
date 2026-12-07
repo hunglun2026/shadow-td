@@ -1,8 +1,8 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=a9c5460d';
-import { XP_NEED } from '../data/progression.js?v=a9c5460d';
-import { drawCard } from './hand.js?v=a9c5460d';
-import { dealDamage, atkOf } from './damage.js?v=a9c5460d';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=1c162ba0';
+import { XP_NEED } from '../data/progression.js?v=1c162ba0';
+import { drawCard } from './hand.js?v=1c162ba0';
+import { dealDamage, atkOf } from './damage.js?v=1c162ba0';
 
 export function newMods(cfg) {
   return {
@@ -36,6 +36,15 @@ const EFFECT = {
   haste: (g) => { g.mods.haste += 0.4; },
   shield_correct: (g) => { g.mods.shieldPerCorrect += 5; },
   pierce: (g) => { g.mods.pierce += 1; },
+  t_wide: (g) => { g.opts.t_wide = 1; },
+  t_long: (g) => { g.opts.t_long = 1; },
+  t_stun: (g) => { g.opts.t_stun = 1; },
+  b_more: (g) => { g.opts.b_more = 1; },
+  b_para: (g) => { g.opts.b_para = 1; },
+  b_chain: (g) => { g.opts.b_chain = 1; },
+  i_wide: (g) => { g.opts.i_wide = 1; },
+  i_long: (g) => { g.opts.i_long = 1; },
+  i_shatter: (g) => { g.opts.i_shatter = 1; },
   tornado_skill: (g) => { g.skills.tornado += 1; },
   bolt_skill: (g) => { g.skills.bolt += 1; },
   ice_skill: (g) => { g.skills.ice += 1; },
@@ -54,7 +63,9 @@ export function addXp(g, n = 1) {
 }
 
 function rollChoices(g) {
-  const pool = BUFFS.filter((b) => (g.buffs[b.id] || 0) < b.max);
+  // 分支要先學會該技能、且技能書等級夠才出現；已學會的技能不再出現「學習」，只會出現升級用的同名選項
+  const pool = BUFFS.filter((b) => (g.buffs[b.id] || 0) < b.max
+    && (!b.skill || b.book === 0 || (g.skills[b.skill] > 0 && (g.meta.book[b.skill] || 0) >= b.book)));
   const out = [];
   while (out.length < 3 && pool.length) {
     let total = pool.reduce((a, b) => a + RARITY_WEIGHT[b.rarity], 0);

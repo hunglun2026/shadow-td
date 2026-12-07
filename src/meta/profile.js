@@ -1,16 +1,16 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
-import { HERO_UP, HERO_KEYS, SPELL_UP, REWARD } from '../data/progression.js?v=a9c5460d';
-import { ELEMENTS } from '../data/spells.js?v=a9c5460d';
+import { HERO_UP, HERO_KEYS, SPELL_UP, REWARD, BOOK } from '../data/progression.js?v=1c162ba0';
+import { ELEMENTS } from '../data/spells.js?v=1c162ba0';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
-export const VERSION = 2;
+export const VERSION = 3;
 
 export function newProfile() {
   const spell = {}, shards = {};
   for (const el of ELEMENTS) { spell[el] = [1, 1, 1]; shards[el] = 0; }
   const hero = {};
   for (const k of HERO_KEYS) hero[k] = 0;
-  return { v: VERSION, name: '', ling: 0, shards, hero, spell, runs: 0, best: 0, correct: 0 };
+  return { v: VERSION, name: '', ling: 0, shards, hero, spell, book: { tornado: 0, bolt: 0, ice: 0 }, runs: 0, best: 0, correct: 0 };
 }
 
 // 從存檔算出實際用的數值
@@ -21,7 +21,7 @@ export function derive(p) {
   return {
     atk: val('atk') + spellAtk, hp: val('hp'), shield: val('shield'),
     spd: val('spd'), crit: Math.min(1, val('crit')), cdmg: val('cdmg'), def: Math.min(0.6, val('def')), regen: val('regen'),
-    spellLv: p.spell,
+    spellLv: p.spell, book: p.book,
   };
 }
 
@@ -63,6 +63,22 @@ export function upgradeSpell(p, el, r) {
   return true;
 }
 
+// ---- 技能書 ----
+export function bookCost(p, id) {
+  const lv = p.book[id];
+  return lv >= BOOK.max ? null : { ling: BOOK.ling(lv), shards: BOOK.shards(lv), el: BOOK.skills[id] };
+}
+export function canBook(p, id) {
+  const c = bookCost(p, id);
+  return !!c && p.ling >= c.ling && p.shards[c.el] >= c.shards;
+}
+export function upgradeBook(p, id) {
+  if (!canBook(p, id)) return false;
+  const c = bookCost(p, id);
+  p.ling -= c.ling; p.shards[c.el] -= c.shards; p.book[id] += 1;
+  return true;
+}
+
 // ---- 結算：一局結束把獎勵寫進存檔 ----
 export function settleRun(p, run) {
   const cleared = Math.max(0, run.wave - 1);
@@ -97,6 +113,7 @@ export function saveProfile(storage, p) {
 // 舊存檔（v1：4 元素、3 項屬性）升級成新格式，進度不丟
 function migrate(p) {
   if (!p || typeof p !== 'object') return null;
+  if (p.v === 2) { p.v = VERSION; p.book = { tornado: 0, bolt: 0, ice: 0 }; return p; }
   if (p.v === 1) {
     const n = newProfile();
     n.name = p.name || ''; n.ling = p.ling; n.runs = p.runs; n.best = p.best; n.correct = p.correct;
@@ -110,6 +127,7 @@ function migrate(p) {
 function validate(p) {
   if (!p || p.v !== VERSION || typeof p.ling !== 'number' || p.ling < 0) return false;
   for (const k of HERO_KEYS) if (!(p.hero[k] >= 0 && p.hero[k] <= HERO_UP[k].max)) return false;
+  if (!p.book || Object.keys(BOOK.skills).some((k) => !(p.book[k] >= 0 && p.book[k] <= BOOK.max))) return false;
   for (const el of ELEMENTS) {
     if (!(p.shards[el] >= 0) || !Array.isArray(p.spell[el]) || p.spell[el].length !== 3) return false;
     if (p.spell[el].some((lv) => !(lv >= 1 && lv <= SPELL_UP.max))) return false;
@@ -120,7 +138,7 @@ function validate(p) {
 // ---- 備份咒語：把存檔壓成短碼（含檢查碼），換電腦或被清掉時貼回來還原 ----
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
-const BODY = 1 + HERO_KEYS.length + (ELEMENTS.length * 3) / 2 + 4 + ELEMENTS.length * 2 + 2 + 1 + 2;   // 39 個位元組
+const BODY = 1 + HERO_KEYS.length + (ELEMENTS.length * 3) / 2 + 4 + ELEMENTS.length * 2 + 2 + 1 + 2 + 3;   // 42 個位元組
 
 function crc16(bytes) {
   let c = 0xffff;
@@ -139,6 +157,7 @@ export function exportCode(p) {
   b.push((p.ling >>> 24) & 255, (p.ling >>> 16) & 255, (p.ling >>> 8) & 255, p.ling & 255);
   for (const el of ELEMENTS) b.push((p.shards[el] >> 8) & 255, p.shards[el] & 255);
   b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255);
+  b.push(p.book.tornado, p.book.bolt, p.book.ice);
   const c = crc16(b);
   b.push(c >> 8, c & 255);
   let bits = '';
@@ -169,6 +188,7 @@ export function importCode(text) {
   for (const el of ELEMENTS) { p.shards[el] = (body[i] << 8) | body[i + 1]; i += 2; }
   p.runs = (body[i] << 8) | body[i + 1]; i += 2;
   p.best = body[i++];
-  p.correct = (body[i] << 8) | body[i + 1];
+  p.correct = (body[i] << 8) | body[i + 1]; i += 2;
+  p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] };
   return validate(p) ? p : null;
 }

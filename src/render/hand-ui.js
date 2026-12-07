@@ -1,8 +1,8 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。按住牌往上拖，準星在手指上方 90px，放開就施放。
-import { CFG } from '../core/config.js?v=a9c5460d';
-import { castFromHand } from '../core/game.js?v=a9c5460d';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=a9c5460d';
-import { W, CAST_LINE, AIM_OFFSET, PX_PER, distY, yDist } from './layout.js?v=a9c5460d';
+import { CFG } from '../core/config.js?v=1c162ba0';
+import { castFromHand } from '../core/game.js?v=1c162ba0';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=1c162ba0';
+import { W, CAST_LINE, AIM_OFFSET, PX_PER, distY, yDist } from './layout.js?v=1c162ba0';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];

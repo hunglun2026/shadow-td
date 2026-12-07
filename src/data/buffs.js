@@ -11,9 +11,9 @@ export const BUFFS = [
   { id: 'ice_arrow', name: '寒冰箭', short: '箭會弄濕和冰凍', cat: 'water', rarity: 1, max: 1, desc: '箭帶水：弄濕怪（雷會感電），12% 機率凍住 1 秒' },
   { id: 'thunder_arrow', name: '雷電箭', short: '箭會連鎖閃電', cat: 'thunder', rarity: 1, max: 1, desc: '箭帶雷：電到旁邊一隻怪；打到濕的怪會感電' },
   { id: 'poison_arrow', name: '毒藤箭', short: '箭會讓怪中毒', cat: 'wood', rarity: 1, max: 1, desc: '箭帶木：怪中毒，再被火打會毒爆' },
-  { id: 'tornado_skill', name: '龍捲風', short: '自動召喚龍捲風', cat: 'wind', rarity: 1, max: 5, desc: '主角每 7 秒在怪最多的地方召喚龍捲風，吸住怪並持續傷害；再拿一次升一級，冷卻變短' },
-  { id: 'bolt_skill', name: '落雷', short: '自動從天劈雷', cat: 'thunder', rarity: 1, max: 5, desc: '每 5 秒劈下 3 道雷打隨機的怪（濕的怪會感電）；再拿一次多一道雷、傷害更高' },
-  { id: 'ice_skill', name: '冰柱', short: '自動砸下冰柱', cat: 'water', rarity: 1, max: 5, desc: '每 8 秒在怪群上砸冰柱，傷害並凍住範圍內的怪，同時弄濕牠們；再拿一次凍更久' },
+  { id: 'tornado_skill', name: '龍捲風', short: '自動召喚龍捲風', cat: 'wind', rarity: 1, max: 5, skill: 'tornado', book: 0, learn: true, desc: '主角每 7 秒在怪最多的地方召喚龍捲風，吸住怪並持續傷害；再拿一次升一級，冷卻變短' },
+  { id: 'bolt_skill', name: '落雷', short: '自動從天劈雷', cat: 'thunder', rarity: 1, max: 5, skill: 'bolt', book: 0, learn: true, desc: '每 5 秒劈下 3 道雷打隨機的怪（濕的怪會感電）；再拿一次多一道雷、傷害更高' },
+  { id: 'ice_skill', name: '冰柱', short: '自動砸下冰柱', cat: 'water', rarity: 1, max: 5, skill: 'ice', book: 0, learn: true, desc: '每 8 秒在怪群上砸冰柱，傷害並凍住範圍內的怪，同時弄濕牠們；再拿一次凍更久' },
   { id: 'iron_wall', name: '鐵壁', short: '受到的傷害變少', cat: 'def', rarity: 0, max: 3, desc: '受到的傷害 -8%' },
   { id: 'vamp', name: '嗜血', short: '打倒怪會回血', cat: 'def', rarity: 0, max: 3, desc: '每打倒一隻怪回復 2 點血' },
   { id: 'hp_up', name: '強健體魄', short: '血量上限變高', cat: 'def', rarity: 0, max: 3, desc: '最大血量 +20%，並立刻回復那些血' },
@@ -22,5 +22,18 @@ export const BUFFS = [
   { id: 'shield_correct', name: '以智化盾', short: '答對就加護盾', cat: 'quiz', rarity: 0, max: 3, desc: '每答對 1 題，主角護盾 +5（最多 80）' },
   { id: 'pierce', name: '一箭雙鵰', short: '答對射出穿透箭', cat: 'quiz', rarity: 1, max: 2, desc: '答對時射出一支大箭，打最近的 3 隻怪（每層多 3 隻），各 160% 傷害' },
 ];
+// 技能分支：要先學會該技能，且技能書等級達到 book 才會出現在三選一
+const BR = (id, skill, book, cat, name, short, desc) => ({ id, name, short, cat, rarity: book >= 9 ? 2 : book >= 5 ? 1 : 0, max: 1, desc, skill, book });
+BUFFS.push(
+  BR('t_wide', 'tornado', 1, 'wind', '大龍捲', '龍捲風範圍變大', '龍捲風範圍 +40%，吸到更多怪'),
+  BR('t_long', 'tornado', 5, 'wind', '長龍捲', '龍捲風停留更久', '龍捲風多持續 2 秒'),
+  BR('t_stun', 'tornado', 9, 'wind', '暈眩龍捲', '龍捲風會暈眩怪', '被龍捲風吸住的怪每 0.5 秒眩暈一下'),
+  BR('b_more', 'bolt', 1, 'thunder', '雷群', '多劈兩道雷', '落雷多 2 道'),
+  BR('b_para', 'bolt', 5, 'thunder', '麻痺雷', '雷會麻痺怪', '被落雷劈中的怪麻痺 1.5 秒'),
+  BR('b_chain', 'bolt', 9, 'thunder', '連鎖雷', '每道雷會連鎖', '每道落雷再電到附近 2 隻怪'),
+  BR('i_wide', 'ice', 1, 'water', '大冰柱', '冰柱範圍變大', '冰柱範圍 +50%'),
+  BR('i_long', 'ice', 5, 'water', '寒冰', '冰凍時間更久', '冰柱凍結多 1.5 秒'),
+  BR('i_shatter', 'ice', 9, 'water', '碎冰擊', '冰柱打凍住的怪更痛', '冰柱對已被凍住的怪傷害 x2.5'),
+);
 export const BUFF_BY_ID = Object.fromEntries(BUFFS.map((b) => [b.id, b]));
 export const RARITY_WEIGHT = [55, 33, 12];

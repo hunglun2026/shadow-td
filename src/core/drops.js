@@ -1,8 +1,10 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=a9c5460d';
-import { DROP } from '../data/progression.js?v=a9c5460d';
-import { gainEnergy } from './damage.js?v=a9c5460d';
-import { upgradeCard } from './hand.js?v=a9c5460d';
+import { ELEMENTS } from '../data/spells.js?v=1c162ba0';
+import { DROP } from '../data/progression.js?v=1c162ba0';
+import { gainEnergy } from './damage.js?v=1c162ba0';
+import { upgradeCard } from './hand.js?v=1c162ba0';
+import { addXp } from './buffs.js?v=1c162ba0';
+import { XP_KILL } from '../data/progression.js?v=1c162ba0';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -34,13 +36,13 @@ function purpleOrb(g, e) {
 
 export function onKill(g, e) {
   const def = e.def;
+  addXp(g, XP_KILL[e.type] || 1);
   if (g.mods.killHeal) g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.mods.killHeal);   // 嗜血
   if (def.mini || def.boss) {
     const big = !!def.boss;
     shard(g, e, big ? DROP.bigShards : DROP.miniShards);
     for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
     g.run.boss[big ? 'big' : 'mini']++;
-    g.pendingPicks++;                                   // 打倒 Boss 也能三選一
     return;
   }
   g.run.sinceShard++;

@@ -1,6 +1,6 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=a9c5460d';
-import { power } from '../meta/profile.js?v=a9c5460d';
+import { h, mount } from './dom.js?v=1c162ba0';
+import { power } from '../meta/profile.js?v=1c162ba0';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;

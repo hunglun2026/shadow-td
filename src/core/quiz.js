@@ -1,10 +1,11 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=a9c5460d';
-import { drawCard, upgradeCard } from './hand.js?v=a9c5460d';
-import { gainEnergy } from './damage.js?v=a9c5460d';
-import { addXp, onCorrect } from './buffs.js?v=a9c5460d';
-import { addCard } from './hand.js?v=a9c5460d';
+import { ELEMENTS } from '../data/spells.js?v=1c162ba0';
+import { drawCard, upgradeCard } from './hand.js?v=1c162ba0';
+import { gainEnergy } from './damage.js?v=1c162ba0';
+import { addXp, onCorrect } from './buffs.js?v=1c162ba0';
+import { XP_QUIZ } from '../data/progression.js?v=1c162ba0';
+import { addCard } from './hand.js?v=1c162ba0';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
@@ -75,7 +76,7 @@ export function answerQuiz(g, i) {
     if (!q.retry) {                                    // 重考答對只補牌，不加連擊、不加經驗
       q.streak++;
       q.maxStreak = Math.max(q.maxStreak, q.streak);
-      addXp(g, 1);
+      addXp(g, XP_QUIZ);
       onCorrect(g);
       if (q.streak % C.overEvery === 0) overdrive(g);
     }

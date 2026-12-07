@@ -35,4 +35,17 @@ export const DROP = {
   miniShards: 2, bigShards: 3,
 };
 
-export const XP_NEED = (lv) => 12 + 2 * (lv - 1);              // 局內答題經驗：至少答對 12 題才出一次三選一，之後每次多 2 題
+// 局內經驗條（參考《甘道夫醒醒啦》：擊殺怪累積經驗，條滿升級就暫停出三選一）。答題給額外經驗，所以答得多升得快
+export const XP_NEED = (lv) => 8 + 3 * (lv - 1);
+export const XP_QUIZ = 3;
+export const XP_KILL = { beetle: 1, crow: 1, big: 3, cat: 12, general: 30 };
+
+// 技能書（局外）：每個自動技能一本，用靈玉＋該元素符片升級；等級達到門檻才解鎖局內分支選項
+export const BOOK = {
+  max: 10,
+  skills: { tornado: 'wind', bolt: 'thunder', ice: 'water' },       // 技能 → 要用哪種符片
+  ling: (lv) => 100 + 60 * lv,                                      // 目前 lv 升到 lv+1 的靈玉
+  shards: (lv) => 2 + lv,
+  dmgPer: 0.06,                                                     // 每級技能傷害 +6%
+  unlock: [1, 5, 9],                                                // 三個分支的解鎖等級
+};

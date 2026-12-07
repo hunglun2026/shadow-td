@@ -1,9 +1,9 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { CFG } from '../core/config.js?v=a9c5460d';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=a9c5460d';
-import { activateTianshu, canActivate } from '../core/game.js?v=a9c5460d';
-import { xpNeed } from '../core/buffs.js?v=a9c5460d';
-import { isMuted, setMuted, initAudio } from './audio.js?v=a9c5460d';
+import { CFG } from '../core/config.js?v=1c162ba0';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=1c162ba0';
+import { activateTianshu, canActivate } from '../core/game.js?v=1c162ba0';
+import { xpNeed } from '../core/buffs.js?v=1c162ba0';
+import { isMuted, setMuted, initAudio } from './audio.js?v=1c162ba0';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -43,7 +43,7 @@ export class Hud {
     // 局內經驗（答對累積，滿了三選一強化）
     const need = xpNeed(g.lv), xk = Math.min(1, g.xp / need);
     b.fillStyle(0x3a2a52, 0.55).fillRoundedRect(500, 36, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 36, 210 * xk, 12, 6);
-    this.xpTxt.setText(`強化 Lv ${g.lv}　答對 ${g.xp}/${need}`);
+    this.xpTxt.setText(`等級 ${g.lv}　經驗 ${Math.floor(g.xp)}/${need}`);
     this.mute.setText(isMuted() ? '音效：關' : '音效：開');
     // 主角血量與護盾（城牆上）
     const hk = Math.max(0, g.hero.hp / g.hero.max);
