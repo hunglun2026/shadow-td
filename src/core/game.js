@@ -3,27 +3,35 @@ import { CFG } from './config.js';
 import { makeRng } from './rng.js';
 import { ELEMENTS } from '../data/spells.js';
 import { waveSpec, hpMulOf } from '../data/waves.js';
+import { newProfile, derive } from '../meta/profile.js';
 import { drawCard } from './hand.js';
 import { updateZones, updateSummons } from './cast.js';
 import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js';
 import { updateHero } from './hero.js';
 import { newTianshu, updateTianshu } from './tianshu.js';
 import { newQuiz } from './quiz.js';
+import { newMods, openPickIfAny } from './buffs.js';
 
 export { castFromHand } from './cast.js';
 export { activateTianshu, canActivate } from './tianshu.js';
 export { answerQuiz } from './quiz.js';
+export { choosePick, rerollPick } from './buffs.js';
 
-export function newGame(seed = Date.now(), cfgOverride = {}) {
+// profile：玩家存檔（局外成長）。沒給就用全新角色
+export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   const cfg = { ...CFG, ...cfgOverride };
   const rng = makeRng(seed);
+  const meta = derive(profile || newProfile());
   const g = {
-    cfg, rng, seed, t: 0, over: false, kills: 0, nextId: 1, events: [],
+    cfg, rng, seed, meta, t: 0, over: false, kills: 0, nextId: 1, events: [],
     wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
-    hero: { hp: cfg.HERO.hp, max: cfg.HERO.hp, atk: cfg.HERO.atk, cd: 0.5 },
+    hero: { hp: meta.hp, max: meta.hp, atk: meta.atk, shield: 0, cd: 0.5 },
+    atkMul: 1, hasteUntil: 0,
     hand: [], enemies: [], zones: [], summons: [],
     energy: { fire: 0, water: 0, earth: 0, wind: 0 },
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,
+    mods: newMods(cfg), buffs: {}, xp: 0, lv: 1, pendingPicks: 0, pick: null, rerolls: 1,
+    run: { shards: { fire: 0, water: 0, earth: 0, wind: 0 }, boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.quiz = newQuiz(rng);
   // 開局「天官賜福」：隨機給 4 份符能（每份 1 或 2 點）
@@ -32,13 +40,21 @@ export function newGame(seed = Date.now(), cfgOverride = {}) {
   return g;
 }
 
+// 這局結束時要交給結算的數字
+export function runResult(g) {
+  return { wave: g.wave, boss: g.run.boss, correct: g.quiz.correct, shards: g.run.shards };
+}
+
 function startWave(g) {
   g.wave++;
   g.waveT = g.cfg.WAVE_LEN;
   g.waveClock = 0;
   g.spawnI = 0;
-  g.hpMul = hpMulOf(g.wave);
+  g.hpMul = hpMulOf(g.wave, g.cfg.HP_GROW);
   g.spawns = waveSpec(g.wave, g.rng);
+  const h = g.hero;
+  if (g.wave % 3 === 0 && g.meta.shield) h.shield = Math.min(h.max * 0.75, h.shield + g.meta.shield);   // 護心鏡
+  if (g.mods.waveShield) h.shield = Math.min(h.max * 0.75, h.shield + g.mods.waveShield);               // 金鐘護體
   g.events.push({ type: 'wave', n: g.wave });
 }
 
@@ -50,6 +66,8 @@ function spawnDue(g) {
 
 export function step(g, dt) {
   if (g.over) return;
+  openPickIfAny(g);
+  if (g.pick) return;                              // 三選一時整個遊戲暫停
   g.t += dt;
   g.waveT -= dt;
   g.waveClock += dt;
@@ -57,7 +75,7 @@ export function step(g, dt) {
   spawnDue(g);
 
   g.drawT -= dt;                                   // 時間補牌（保底）
-  if (g.drawT <= 0) g.drawT = drawCard(g) ? g.cfg.DRAW_EVERY : 0;
+  if (g.drawT <= 0) g.drawT = drawCard(g) ? g.mods.drawEvery : 0;
 
   for (const e of g.enemies) e.slow = 1;
   updateZones(g, dt);

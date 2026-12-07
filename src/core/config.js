@@ -12,7 +12,8 @@ export const CFG = {
   RARITY_W: [80, 15, 5],// 抽到白、藍、紫的機率（橙色要解鎖，第一版不出）
   HERO: { hp: 120, atk: 100, shotEvery: 0.8, shotPct: 0.5, range: 900 },
   MAX_ATTACKERS: 4,     // 同時最多幾隻怪能打高台（其餘排隊），血量才會慢慢掉而不是瞬間被圍死
-  ENEMY_HP_MUL: 1.2, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕
+  HP_GROW: [1.125, 1.11],              // 每波血量成長倍率（第 15 波前／後）
+  ENEMY_HP_MUL: 3.0, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
   QUIZ: { lock: 1.2, bonusDraw: 2, softCap: 12, mode: 'upgrade' },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法

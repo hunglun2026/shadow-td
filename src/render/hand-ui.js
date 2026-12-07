@@ -11,7 +11,7 @@ export class HandUI {
     this.scene = scene; this.g = game; this.fx = fx;
     this.slots = [];
     this.drag = null;                       // { index, ghost }
-    for (let i = 0; i < CFG.QUIZ.softCap + 1; i++) this.slots.push(this._makeSlot(i));
+    for (let i = 0; i < CFG.QUIZ.softCap + 4; i++) this.slots.push(this._makeSlot(i));
     this.aim = scene.add.image(0, CFG.GROUND_Y, 'ring').setVisible(false).setDepth(18).setAlpha(0.8);
     scene.input.on('pointermove', (p) => this._move(p));
     scene.input.on('pointerup', (p) => this._release(p));
@@ -60,7 +60,7 @@ export class HandUI {
       const s = this.slots[i];
       const c = hand[i];
       if (!c) { s.box.setVisible(false); s.cardId = -1; continue; }
-      const gap = n <= CFG.HAND_MAX ? GAP : Math.min(GAP, 640 / (n - 1));    // 超過 8 張就縮距，牌會疊在一起
+      const gap = n <= this.g.mods.handCap ? GAP : Math.min(GAP, 640 / (n - 1));    // 超過 8 張就縮距，牌會疊在一起
       const x = CFG.W / 2 + (i - (n - 1) / 2) * gap - 40;
       const dragging = this.drag && this.drag.id === c.id;
       s.box.setVisible(true).setDepth(40 + i).setPosition(x, dragging ? CARD_Y + 14 : CARD_Y).setAlpha(dragging ? 0.55 : 1).setScale(dragging ? 1.05 : 1);

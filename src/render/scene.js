@@ -13,7 +13,7 @@ const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat
 export class BattleScene extends Phaser.Scene {
   constructor() { super('battle'); }
 
-  init(data) { this.g = data.game; this.onOver = data.onOver; }
+  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.picking = false; }
 
   create() {
     buildTextures(this);
@@ -35,7 +35,10 @@ export class BattleScene extends Phaser.Scene {
   update(_, deltaMs) {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
     this.acc += dt;
-    while (this.acc >= CFG.STEP && !g.over) { step(g, CFG.STEP); this.acc -= CFG.STEP; }
+    while (this.acc >= CFG.STEP && !g.over && !g.pick) { step(g, CFG.STEP); this.acc -= CFG.STEP; }
+    if (g.pick) this.acc = 0;                                 // 三選一時遊戲暫停，時間不累積
+    else if (!g.over && g.pendingPicks > 0) step(g, 0);       // 有待選的升級：開啟選擇
+    if (g.pick && !this.picking) { this.picking = true; this.onPick(g, () => { this.picking = false; }); }
     this._events();
     this._syncEnemies();
     this._syncZones();
@@ -55,6 +58,12 @@ export class BattleScene extends Phaser.Scene {
       else if (ev.type === 'kill') fx.burst(ev.x, ev.y - 10, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 6);
       else if (ev.type === 'hero_hit') { this.hero.setTint(0xff8a8a); this.time.delayedCall(120, () => this.hero.clearTint()); }
       else if (ev.type === 'merge') fx.text(640, 520, '合成！', '#ffe36b', 30);
+      else if (ev.type === 'drop') {
+        const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'] }[ev.kind];
+        if (T) fx.text(ev.x, ev.y - 70, T[0], T[1], 20);
+      }
+      else if (ev.type === 'levelup') fx.text(640, 150, '強化升級！', '#9be8a0', 34);
+      else if (ev.type === 'pierce') fx.arrow(CFG.HERO_X + 30, CFG.HERO_Y + 6, ev.tx, ev.ty - 10);
       else if (ev.type === 'upgrade') fx.text(640, 500, '手牌升級！', '#ffe36b', 30);
       else if (ev.type === 'wave') this._banner(ev.n);
       else if (ev.type === 'sword') fx.burst(ev.x, ev.y, 0xffe36b, 8);

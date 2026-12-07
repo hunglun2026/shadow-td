@@ -1,6 +1,7 @@
 // 怪的出生、移動、攻擊主角
 import { ENEMIES } from '../data/enemies.js';
 import { isDisabled } from './damage.js';
+import { onKill } from './drops.js';
 
 export function spawnEnemy(g, type, hpMul) {
   const def = ENEMIES[type];
@@ -18,6 +19,13 @@ export function spawnEnemy(g, type, hpMul) {
 }
 
 export function hurtHero(g, dmg) {
+  const h = g.hero;
+  if (h.shield > 0) {                          // 護盾先擋
+    const absorb = Math.min(h.shield, dmg);
+    h.shield -= absorb;
+    dmg -= absorb;
+    if (dmg <= 0) return;
+  }
   g.hero.hp -= dmg;
   g.events.push({ type: 'hero_hit', v: dmg });
   if (g.hero.hp <= 0) {
@@ -47,5 +55,7 @@ export function updateEnemies(g, dt) {
 }
 
 export function sweepDead(g) {
-  if (g.enemies.some((e) => e.dead)) g.enemies = g.enemies.filter((e) => !e.dead);
+  if (!g.enemies.some((e) => e.dead)) return;
+  for (const e of g.enemies) if (e.dead) onKill(g, e);
+  g.enemies = g.enemies.filter((e) => !e.dead);
 }

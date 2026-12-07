@@ -1,0 +1,49 @@
+// 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
+import { ELEMENTS } from '../data/spells.js';
+import { DROP } from '../data/progression.js';
+import { gainEnergy } from './damage.js';
+import { upgradeCard } from './hand.js';
+
+function shard(g, e, n) {
+  for (let i = 0; i < n; i++) {
+    const el = g.rng.pick(ELEMENTS);
+    g.run.shards[el]++;
+    g.events.push({ type: 'drop', kind: 'shard', el, x: e.x, y: e.y });
+  }
+}
+
+function fireOrb(g, e) {
+  if (g.run.fireOrbs >= DROP.fireOrbMax) return;
+  g.run.fireOrbs++;
+  g.atkMul = 1 + DROP.fireOrbAtk * g.run.fireOrbs;
+  g.events.push({ type: 'drop', kind: 'fire', x: e.x, y: e.y });
+}
+
+function woodOrb(g, e) {
+  const h = g.hero;
+  if (h.hp < h.max) h.hp = Math.min(h.max, h.hp + DROP.woodHeal);
+  else h.shield = Math.min(h.max * 0.75, h.shield + DROP.woodHeal);
+  g.events.push({ type: 'drop', kind: 'wood', x: e.x, y: e.y });
+}
+
+function purpleOrb(g, e) {
+  gainEnergy(g, g.rng.pick(ELEMENTS), 1);
+  upgradeCard(g);
+  g.events.push({ type: 'drop', kind: 'purple', x: e.x, y: e.y });
+}
+
+export function onKill(g, e) {
+  const def = e.def;
+  if (def.mini || def.boss) {
+    const big = !!def.boss;
+    shard(g, e, big ? DROP.bigShards : DROP.miniShards);
+    for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
+    g.run.boss[big ? 'big' : 'mini']++;
+    g.pendingPicks++;                                   // 打倒 Boss 也能三選一
+    return;
+  }
+  g.run.sinceShard++;
+  if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard)) { shard(g, e, 1); g.run.sinceShard = 0; }
+  if (g.rng.chance(DROP.fireOrb)) fireOrb(g, e);
+  if (g.rng.chance(DROP.woodOrb)) woodOrb(g, e);
+}

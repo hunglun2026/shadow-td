@@ -1,4 +1,7 @@
 // 傷害與狀態的共用函式（施放、主角射箭、天書、召喚都走這裡）
+// 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
+export const atkOf = (g) => g.hero.atk * g.atkMul;
+
 export const isDisabled = (g, e) => e.stun > g.t || e.freeze > g.t || e.stagger > g.t;
 
 export function dealDamage(g, e, amount) {

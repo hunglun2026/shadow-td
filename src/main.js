@@ -1,17 +1,56 @@
-// 啟動：開始畫面、遊戲結束畫面、建立 Phaser
-import { newGame } from './core/game.js';
+// 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
+import { newGame, runResult } from './core/game.js';
 import { BattleScene } from './render/scene.js';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js';
+import { renderHome } from './ui/home.js';
+import { renderUpgrade } from './ui/upgrade.js';
+import { renderBackup } from './ui/backup.js';
+import { renderOver } from './ui/over.js';
+import { showPick } from './ui/pick.js';
 
 const $ = (id) => document.getElementById(id);
+const ui = $('ui'), pickUi = $('pickui');
 let phaser = null;
 
+// localStorage 在無痕或被擋時會丟錯，退回記憶體（關掉分頁就沒了，但至少不會壞）
+const storage = (() => {
+  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) {
+    const m = {};
+    return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } };
+  }
+})();
+let profile = loadProfile(storage);
+const save = () => saveProfile(storage, profile);
+
+const ctx = () => ({
+  profile,
+  onName: (n) => { profile.name = n; save(); },
+  onStart: startRun,
+  onUpgrade: showUpgrade,
+  onBackup: showBackup,
+  onHome: showHome,
+});
+
+function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); }
+function showUpgrade() {
+  stopGame(); ui.classList.add('show');
+  renderUpgrade(ui, { profile, onBack: showHome, onChange: save });
+}
+function showBackup() {
+  ui.classList.add('show');
+  renderBackup(ui, { profile, onBack: showHome, onRestore: (p) => { profile = p; save(); } });
+}
+
+function stopGame() {
+  if (phaser) { phaser.destroy(true); phaser = null; }
+  pickUi.classList.remove('show');
+}
+
 function startRun() {
-  const seed = (Math.random() * 1e9) | 0;
-  const g = newGame(seed);
-  window.__g = g;                                     // 測試與除錯用
-  $('start').classList.remove('show');
-  $('over').classList.remove('show');
-  if (phaser) phaser.destroy(true);
+  stopGame();
+  ui.classList.remove('show');
+  const g = newGame((Math.random() * 1e9) | 0, {}, profile);
+  window.__g = g;                                        // 測試與除錯用
   phaser = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', width: 1280, height: 720, backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -20,20 +59,21 @@ function startRun() {
     input: { activePointers: 2 },
     scene: [],
   });
-  phaser.scene.add('battle', BattleScene, true, { game: g, onOver: showOver });
-}
-
-function showOver(g) {
-  $('overWave').textContent = String(g.wave);
-  $('overStat').textContent = `答對 ${g.quiz.correct} 題，打倒 ${g.kills} 隻怪`;
-  $('over').classList.add('show');
+  phaser.scene.add('battle', BattleScene, true, {
+    game: g,
+    onPick: (game, done) => showPick(pickUi, game, done),
+    onOver: (game) => {
+      const sum = settleRun(profile, runResult(game));
+      save();
+      ui.classList.add('show');
+      renderOver(ui, { ...ctx(), g: game, sum, onAgain: startRun });
+    },
+  });
 }
 
 async function boot() {
   try { await document.fonts.load('900 24px "Noto Sans TC"', '火水土風'); } catch (e) { /* 字型載不到就用系統字 */ }
-  $('btnStart').addEventListener('pointerdown', startRun);
-  $('btnAgain').addEventListener('pointerdown', startRun);
-  $('start').classList.add('show');
+  showHome();
 }
 
 boot();

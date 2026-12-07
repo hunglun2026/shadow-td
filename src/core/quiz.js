@@ -3,6 +3,7 @@
 import { ELEMENTS } from '../data/spells.js';
 import { drawCard, upgradeCard } from './hand.js';
 import { gainEnergy } from './damage.js';
+import { addXp, onCorrect } from './buffs.js';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
@@ -47,7 +48,7 @@ function nextQuestion(q, rng) {
 // 答題得到的牌可以超出時間補牌的上限（8 張），到軟上限（12 張）為止；再多就改升一張牌一級，升到頂才給符能。
 function rewardCorrect(g) {
   const q = g.cfg.QUIZ;
-  if (g.hand.length < (q.softCap || g.cfg.HAND_MAX)) { drawCard(g, true); return; }
+  if (g.hand.length < g.mods.handCap + (q.softCap - g.cfg.HAND_MAX)) { drawCard(g, true); return; }
   if (q.mode !== 'energy' && upgradeCard(g)) return;
   gainEnergy(g, g.rng.pick(ELEMENTS), 1);
 }
@@ -60,7 +61,10 @@ export function answerQuiz(g, i) {
   if (ok) {
     q.correct++;
     q.streak++;
-    for (let k = 0; k < g.cfg.QUIZ.bonusDraw; k++) rewardCorrect(g);
+    const n = g.cfg.QUIZ.bonusDraw + (g.mods.third && q.correct % 3 === 0 ? 1 : 0);
+    for (let k = 0; k < n; k++) rewardCorrect(g);
+    addXp(g, 1);
+    onCorrect(g);
   } else {
     q.wrong++;
     q.streak = 0;

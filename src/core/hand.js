@@ -3,6 +3,7 @@ import { ELEMENTS, MAX_RARITY } from '../data/spells.js';
 import { gainEnergy } from './damage.js';
 
 function pickRarity(g) {
+  if (g.mods.blueChance && g.rng.chance(g.mods.blueChance)) return 1;
   const w = g.cfg.RARITY_W;
   let x = g.rng.next() * w.reduce((a, b) => a + b, 0);
   for (let r = 0; r < w.length; r++) {
@@ -31,7 +32,7 @@ function addMergeCheck(g) {
         const first = take[0];
         for (let k = take.length - 1; k >= 0; k--) g.hand.splice(take[k], 1);
         g.hand.splice(first, 0, { id: g.nextId++, el: el2, r: r2 + 1 });
-        gainEnergy(g, el2, 1);
+        gainEnergy(g, el2, g.mods.mergeEnergy);
         g.events.push({ type: 'merge', el: el2, r: r2 + 1 });
         merged = true;
       }
@@ -41,7 +42,7 @@ function addMergeCheck(g) {
 
 // 抽一張隨機牌；手牌滿了就不抽，回傳 false
 export function drawCard(g, ignoreCap = false) {
-  if (!ignoreCap && g.hand.length >= g.cfg.HAND_MAX) return false;
+  if (!ignoreCap && g.hand.length >= g.mods.handCap) return false;
   const el = g.rng.pick(ELEMENTS);
   addCard(g, el, pickRarity(g));
   g.events.push({ type: 'draw' });

@@ -1,0 +1,26 @@
+// 三選一 buff：遊戲暫停，大字標題＋顏色，國小學生一眼看得懂；每局有 1 次免費重抽
+import { h, mount } from './dom.js';
+import { BUFF_BY_ID } from '../data/buffs.js';
+import { choosePick, rerollPick } from '../core/game.js';
+
+const CAT_NAME = { fire: '火', water: '水', earth: '土', wind: '風', flow: '補牌', quiz: '答題', hero: '主角' };
+const RARITY_TAG = ['', '稀有', '傳說'];
+
+export function showPick(root, g, onDone) {
+  const draw = () => {
+    const cards = g.pick.choices.map((id, i) => {
+      const b = BUFF_BY_ID[id], have = g.buffs[id] || 0;
+      return h('button', { class: `pickcard cat-${b.cat} rar-${b.rarity}`, onpointerdown: () => { choosePick(g, i); root.classList.remove('show'); onDone(); } },
+        h('div', { class: 'ptag' }, `${CAT_NAME[b.cat]}${RARITY_TAG[b.rarity] ? '　' + RARITY_TAG[b.rarity] : ''}`),
+        h('div', { class: 'pbig' }, b.short),
+        h('div', { class: 'pname' }, b.name, have ? h('small', {}, `　已有 ${have} 層`) : null),
+        h('div', { class: 'pdesc' }, b.desc));
+    });
+    mount(root, h('div', { class: 'card pick' },
+      h('h1', {}, '選一個強化'),
+      h('div', { class: 'picks' }, cards),
+      g.rerolls > 0 ? h('button', { class: 'go alt sm', onpointerdown: () => { rerollPick(g); draw(); } }, `重抽（剩 ${g.rerolls} 次）`) : null));
+  };
+  draw();
+  root.classList.add('show');
+}
