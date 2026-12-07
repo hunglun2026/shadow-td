@@ -6,7 +6,7 @@ export const CFG = {
   SPAWN_X: 1340,        // 怪從畫面右外側出現
   STOP_X: 255,          // 怪走到這裡停下打主角（再依編號錯開）
   HAND_MAX: 8,
-  DRAW_EVERY: 5.0,      // 時間補牌的保底秒數
+  DRAW_EVERY: 7.0,      // 時間補牌的保底秒數
   WAVE_LEN: 22,         // 每波秒數，一波接一波
   SPAWN_SPREAD: 15,     // 一波的怪在前幾秒內陸續出現
   RARITY_W: [55, 30, 15],// 抽到每個元素第 1、2、3 種牌的機率
@@ -16,6 +16,6 @@ export const CFG = {
   ENEMY_HP_MUL: 1.5, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
-  QUIZ: { lock: 1.2, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low' },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
+  QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
   STEP: 1 / 60,
 };

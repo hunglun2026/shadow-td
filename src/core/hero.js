@@ -1,5 +1,5 @@
 // 主角自動射箭：打離高台最近的怪
-import { dealDamage, atkOf } from './damage.js?v=7662d217';
+import { dealDamage, atkOf } from './damage.js?v=07d879a6';
 
 export function updateHero(g, dt) {
   const h = g.hero;

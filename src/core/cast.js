@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=7662d217';
-import { SPELL_UP } from '../data/progression.js?v=7662d217';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=7662d217';
-import { hitWith, mark } from './reactions.js?v=7662d217';
+import { spellOf, LV_MUL } from '../data/spells.js?v=07d879a6';
+import { SPELL_UP } from '../data/progression.js?v=07d879a6';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=07d879a6';
+import { hitWith, mark } from './reactions.js?v=07d879a6';
 
 // 這張牌現在的實際強度
 // sp 是第幾種牌（0~2），stage 是局內階級（1~10，答題與合成讓它變高），lv 是修煉頁的永久等級
@@ -110,7 +110,9 @@ export function castFromHand(g, i, x) {
   const card = g.hand[i];
   if (!card || g.over || g.pick) return false;
   g.hand.splice(i, 1);
-  castSpell(g, card.el, card.sp, x, card.lv);
+  let stage = card.lv;
+  if (g.overFree && g.t < g.overUntil) { stage = Math.min(10, stage + 2); g.overFree = false; g.events.push({ type: 'overcast' }); }
+  castSpell(g, card.el, card.sp, x, stage);
   return true;
 }
 

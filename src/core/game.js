@@ -1,21 +1,21 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=7662d217';
-import { makeRng } from './rng.js?v=7662d217';
-import { ELEMENTS } from '../data/spells.js?v=7662d217';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=7662d217';
-import { newProfile, derive } from '../meta/profile.js?v=7662d217';
-import { drawCard } from './hand.js?v=7662d217';
-import { updateZones, updateSummons } from './cast.js?v=7662d217';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=7662d217';
-import { updateHero } from './hero.js?v=7662d217';
-import { newTianshu, updateTianshu } from './tianshu.js?v=7662d217';
-import { newQuiz } from './quiz.js?v=7662d217';
-import { newMods, openPickIfAny } from './buffs.js?v=7662d217';
+import { CFG } from './config.js?v=07d879a6';
+import { makeRng } from './rng.js?v=07d879a6';
+import { ELEMENTS } from '../data/spells.js?v=07d879a6';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=07d879a6';
+import { newProfile, derive } from '../meta/profile.js?v=07d879a6';
+import { drawCard } from './hand.js?v=07d879a6';
+import { updateZones, updateSummons } from './cast.js?v=07d879a6';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=07d879a6';
+import { updateHero } from './hero.js?v=07d879a6';
+import { newTianshu, updateTianshu } from './tianshu.js?v=07d879a6';
+import { newQuiz } from './quiz.js?v=07d879a6';
+import { newMods, openPickIfAny } from './buffs.js?v=07d879a6';
 
-export { castFromHand } from './cast.js?v=7662d217';
-export { activateTianshu, canActivate } from './tianshu.js?v=7662d217';
-export { answerQuiz } from './quiz.js?v=7662d217';
-export { choosePick, rerollPick } from './buffs.js?v=7662d217';
+export { castFromHand } from './cast.js?v=07d879a6';
+export { activateTianshu, canActivate } from './tianshu.js?v=07d879a6';
+export { answerQuiz } from './quiz.js?v=07d879a6';
+export { choosePick, rerollPick } from './buffs.js?v=07d879a6';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -26,7 +26,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     cfg, rng, seed, meta, t: 0, over: false, kills: 0, nextId: 1, events: [],
     wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
     hero: { hp: meta.hp, max: meta.hp, atk: meta.atk, shield: 0, cd: 0.5 },
-    atkMul: 1, hasteUntil: 0,
+    atkMul: 1, hasteUntil: 0, overUntil: 0, overFree: false,
     hand: [], enemies: [], zones: [], summons: [],
     energy: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), reactions: 0,
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,

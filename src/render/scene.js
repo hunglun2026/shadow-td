@@ -1,14 +1,14 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=7662d217';
-import { step } from '../core/game.js?v=7662d217';
-import { EL_COLOR } from '../data/spells.js?v=7662d217';
-import { buildTextures } from './textures.js?v=7662d217';
-import { Fx } from './fx.js?v=7662d217';
-import { HandUI } from './hand-ui.js?v=7662d217';
-import { QuizUI } from './quiz-ui.js?v=7662d217';
-import { Hud } from './hud.js?v=7662d217';
-import { sfx } from './audio.js?v=7662d217';
+import { CFG } from '../core/config.js?v=07d879a6';
+import { step } from '../core/game.js?v=07d879a6';
+import { EL_COLOR } from '../data/spells.js?v=07d879a6';
+import { buildTextures } from './textures.js?v=07d879a6';
+import { Fx } from './fx.js?v=07d879a6';
+import { HandUI } from './hand-ui.js?v=07d879a6';
+import { QuizUI } from './quiz-ui.js?v=07d879a6';
+import { Hud } from './hud.js?v=07d879a6';
+import { sfx } from './audio.js?v=07d879a6';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -26,6 +26,7 @@ export class BattleScene extends Phaser.Scene {
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
     this.quiz = new QuizUI(this, this.g, this.fx);
+    this.quiz.hand = this.hand;
     this.hud = new Hud(this, this.g);
     this.hpg = this.add.graphics().setDepth(12);          // 怪的血條與狀態點
     this.sprites = new Map();                             // 怪 id -> 圖
@@ -34,14 +35,18 @@ export class BattleScene extends Phaser.Scene {
     this.sumSprites = new Map();
     this.pool = [];
     this.acc = 0;
-    this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
+    this.hitstop = 0; this.slowLeft = 2.5;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
   }
 
   update(_, deltaMs) {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
     if (this.hitstop > 0) this.hitstop -= dt;             // 停頓：規則暫停，畫面與特效照常
-    else this.acc += dt;
+    else {
+      const aiming = !!this.hand.drag && this.slowLeft > 0;
+      if (aiming) this.slowLeft -= dt; else if (!this.hand.drag) this.slowLeft = 2.5;
+      this.acc += dt * (aiming ? 0.35 : 1);            // 拖牌瞄準的子彈時間
+    }
     while (this.acc >= CFG.STEP && !g.over && !g.pick) { step(g, CFG.STEP); this.acc -= CFG.STEP; }
     if (g.pick) this.acc = 0;                             // 三選一時遊戲暫停，時間不累積
     else if (!g.over && g.pendingPicks > 0) step(g, 0);   // 有待選的升級：開啟選擇
@@ -117,6 +122,8 @@ export class BattleScene extends Phaser.Scene {
         case 'sword': fx.burst(ev.x, ev.y, 0xffe36b, 8); break;
         case 'quake': this._shake(180, 0.004); break;
         case 'quiz': ev.ok ? sfx.right() : sfx.wrong(); break;
+        case 'overdrive': fx.text(640, 230, `超載！${ev.lv} 階牌＋免費 +2 階`, '#ffc23a', 36); sfx.level(); break;
+        case 'overcast': fx.text(640, 480, '+2 階施放！', '#ffc23a', 30); break;
         default: break;
       }
     }

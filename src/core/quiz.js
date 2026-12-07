@@ -1,9 +1,10 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=7662d217';
-import { drawCard, upgradeCard } from './hand.js?v=7662d217';
-import { gainEnergy } from './damage.js?v=7662d217';
-import { addXp, onCorrect } from './buffs.js?v=7662d217';
+import { ELEMENTS } from '../data/spells.js?v=07d879a6';
+import { drawCard, upgradeCard } from './hand.js?v=07d879a6';
+import { gainEnergy } from './damage.js?v=07d879a6';
+import { addXp, onCorrect } from './buffs.js?v=07d879a6';
+import { addCard } from './hand.js?v=07d879a6';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
@@ -14,8 +15,8 @@ function build(a, b, rng) {
   const p = a * b;
   const cand = rng.shuffle([(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1), p + a, p - a, p + b, p - b, p + 10, p - 10]
     .filter((v, i, arr) => v > 0 && v !== p && arr.indexOf(v) === i));
-  const wrong = cand.slice(0, 3);
-  while (wrong.length < 3) {
+  const wrong = cand.slice(0, 2);
+  while (wrong.length < 2) {
     const v = p + rng.int(25) - 12;
     if (v > 0 && v !== p && !wrong.includes(v)) wrong.push(v);
   }
@@ -24,7 +25,7 @@ function build(a, b, rng) {
 }
 
 export function newQuiz(rng) {
-  const q = { seqI: 0, recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, cur: null };
+  const q = { seqI: 0, recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, cur: null, retry: false, maxStreak: 0 };
   q.cur = nextQuestion(q, rng);
   return q;
 }
@@ -52,24 +53,44 @@ function rewardCorrect(g) {
   if (!upgradeCard(g)) gainEnergy(g, g.rng.pick(ELEMENTS), 1);       // 全部滿階：改給符能
 }
 
+// 連對超載：每連對 5 題，補一張 3 階牌（連對 10 題以上補 4 階），4 秒內施放的第一張牌免費 +2 階
+function overdrive(g) {
+  const q = g.quiz, C = g.cfg.QUIZ;
+  const lv = q.streak >= 10 ? 4 : 3;
+  addCard(g, g.rng.pick(ELEMENTS), g.rng.int(3), lv);
+  g.overUntil = g.t + C.overSecs;
+  g.overFree = true;
+  g.events.push({ type: 'overdrive', lv });
+}
+
 // 回傳 true 答對、false 答錯、null 還在鎖定中
 export function answerQuiz(g, i) {
-  const q = g.quiz;
+  const q = g.quiz, C = g.cfg.QUIZ;
   if (g.over || g.t < q.lockUntil) return null;
   const ok = i === q.cur.ans;
   if (ok) {
     q.correct++;
-    q.streak++;
-    const n = g.cfg.QUIZ.bonusDraw + (g.mods.third && q.correct % 3 === 0 ? 1 : 0);
+    const n = C.bonusDraw + (g.mods.third && q.correct % 3 === 0 ? 1 : 0);
     for (let k = 0; k < n; k++) rewardCorrect(g);
-    addXp(g, 1);
-    onCorrect(g);
+    if (!q.retry) {                                    // 重考答對只補牌，不加連擊、不加經驗
+      q.streak++;
+      q.maxStreak = Math.max(q.maxStreak, q.streak);
+      addXp(g, 1);
+      onCorrect(g);
+      if (q.streak % C.overEvery === 0) overdrive(g);
+    }
+    q.retry = false;
+    q.cur = nextQuestion(q, g.rng);
   } else {
     q.wrong++;
     q.streak = 0;
-    q.lockUntil = g.t + g.cfg.QUIZ.lock;
+    q.lockUntil = g.t + C.lock;
+    q.retry = true;                                    // 同一題再考一次（選項重新排列），亂猜學不到東西
+    const right = q.cur.options[q.cur.ans];
+    q.cur.options = g.rng.shuffle(q.cur.options.slice());
+    q.cur.ans = q.cur.options.indexOf(right);
+    g.events.push({ type: 'reveal', right });
   }
   g.events.push({ type: 'quiz', ok });
-  q.cur = nextQuestion(q, g.rng);
   return ok;
 }
