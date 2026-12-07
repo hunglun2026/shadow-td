@@ -1,7 +1,7 @@
 // 元素反應：怪身上有狀態（濕、燃燒、中毒、被凍）時，被特定元素打到會觸發額外效果。
 // 設計原則（研究整理）：反應一定要有新機制、效果要可控、不能無限連鎖。
 // 所以每個反應都「消耗」狀態，連鎖的追加傷害不會再觸發反應。
-import { dealDamage, enemiesNear } from './damage.js?v=07d879a6';
+import { dealDamage, enemiesNear } from './damage.js?v=a9c5460d';
 
 const DEFAULT_SECS = { wet: 6, burn: 3, poison: 5 };
 
@@ -11,7 +11,7 @@ export function mark(g, e, kind, secs = DEFAULT_SECS[kind]) {
 const has = (g, e, k) => e.st[k] > g.t;
 
 function say(g, e, name) {
-  g.events.push({ type: 'react', name, x: e.x, y: e.y });
+  g.events.push({ type: 'react', name, x: e.x, id: e.id });
   g.reactions++;
 }
 
@@ -39,7 +39,7 @@ export function hitWith(g, e, el, amount) {
     after = () => {
       for (const o of nearestOthers(g, e, 220, 3)) {
         dealDamage(g, o, amount * 0.8);
-        g.events.push({ type: 'bolt', x1: e.x, y1: e.y, x2: o.x, y2: o.y });
+        g.events.push({ type: 'bolt', x1: e.x, i1: e.id, x2: o.x, i2: o.id });
       }
     };
   } else if (el === 'wind' && (has(g, e, 'burn') || has(g, e, 'poison'))) {

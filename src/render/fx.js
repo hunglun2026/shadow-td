@@ -21,11 +21,12 @@ export class Fx {
     return o;
   }
 
-  ring(x, y, radius, color) {
+  // 橢圓環（直式戰場上，範圍是橫跨三路的一條帶）：rx 橫向半徑、ry 縱向半徑
+  ring(x, y, rx, color, ry = rx) {
     const o = this._take(this.rings);
     if (!o) return;
     o.setPosition(x, y).setTint(color).setAlpha(0.9).setScale(0.2).setDepth(20);
-    this.live.push({ o, g: this.rings, t: 0, dur: 0.38, kind: 'ring', s1: radius / 120 });
+    this.live.push({ o, g: this.rings, t: 0, dur: 0.38, kind: 'ring', s1: rx / 120, s2: ry / 120 });
   }
 
   text(x, y, str, color = '#ffffff', size = 22) {
@@ -85,7 +86,7 @@ export class Fx {
       f.t += dt;
       const k = Math.min(1, f.t / f.dur);
       const o = f.o;
-      if (f.kind === 'ring') { o.setScale(0.2 + (f.s1 - 0.2) * k).setAlpha(0.9 * (1 - k)); }
+      if (f.kind === 'ring') { o.setScale(0.2 + (f.s1 - 0.2) * k, 0.2 + (f.s2 - 0.2) * k).setAlpha(0.9 * (1 - k)); }
       else if (f.kind === 'text') { o.y = f.y0 - 38 * k; o.setAlpha(1 - k * k); }
       else if (f.kind === 'arrow') { o.setPosition(f.x1 + (f.x2 - f.x1) * k, f.y1 + (f.y2 - f.y1) * k); }
       else if (f.kind === 'dot') { o.x += f.vx * dt; o.y += f.vy * dt; f.vy += 300 * dt; o.setAlpha(1 - k); }

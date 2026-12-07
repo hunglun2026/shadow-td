@@ -1,14 +1,14 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=07d879a6';
-import { BattleScene } from './render/scene.js?v=07d879a6';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=07d879a6';
-import { renderHome } from './ui/home.js?v=07d879a6';
-import { renderUpgrade } from './ui/upgrade.js?v=07d879a6';
-import { renderBackup } from './ui/backup.js?v=07d879a6';
-import { renderCodex } from './ui/codex.js?v=07d879a6';
-import { initAudio } from './render/audio.js?v=07d879a6';
-import { renderOver } from './ui/over.js?v=07d879a6';
-import { showPick } from './ui/pick.js?v=07d879a6';
+import { newGame, runResult } from './core/game.js?v=a9c5460d';
+import { BattleScene } from './render/scene.js?v=a9c5460d';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=a9c5460d';
+import { renderHome } from './ui/home.js?v=a9c5460d';
+import { renderUpgrade } from './ui/upgrade.js?v=a9c5460d';
+import { renderBackup } from './ui/backup.js?v=a9c5460d';
+import { renderCodex } from './ui/codex.js?v=a9c5460d';
+import { initAudio } from './render/audio.js?v=a9c5460d';
+import { renderOver } from './ui/over.js?v=a9c5460d';
+import { showPick } from './ui/pick.js?v=a9c5460d';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -59,7 +59,7 @@ function startRun() {
   const g = newGame((Math.random() * 1e9) | 0, {}, profile);
   window.__g = g;                                        // 測試與除錯用
   phaser = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'game', width: 1280, height: 720, backgroundColor: '#8fd8ff',
+    type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, powerPreference: 'high-performance' },
     fps: { target: 60, smoothStep: true },

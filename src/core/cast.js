@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=07d879a6';
-import { SPELL_UP } from '../data/progression.js?v=07d879a6';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=07d879a6';
-import { hitWith, mark } from './reactions.js?v=07d879a6';
+import { spellOf, LV_MUL } from '../data/spells.js?v=a9c5460d';
+import { SPELL_UP } from '../data/progression.js?v=a9c5460d';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=a9c5460d';
+import { hitWith, mark } from './reactions.js?v=a9c5460d';
 
 // 這張牌現在的實際強度
 // sp 是第幾種牌（0~2），stage 是局內階級（1~10，答題與合成讓它變高），lv 是修煉頁的永久等級
@@ -57,7 +57,7 @@ function applyChain(g, spell, el, x, pw) {
     .sort((a, b) => Math.abs(a.x - first.x) - Math.abs(b.x - first.x)).slice(0, c.n);
   for (const o of others) {
     dealDamage(g, o, spell.pct * atk * pw.mul * c.falloff);
-    g.events.push({ type: 'bolt', x1: first.x, y1: first.y, x2: o.x, y2: o.y });
+    g.events.push({ type: 'bolt', x1: first.x, i1: first.id, x2: o.x, i2: o.id });
   }
 }
 
@@ -69,7 +69,7 @@ function applyStrike(g, spell, el, pw) {
     const e = alive.splice(g.rng.int(alive.length), 1)[0];
     hitWith(g, e, el, spell.pct * atk * pw.mul);
     if (!e.dead && spell.strike.stun) e.stun = Math.max(e.stun, g.t + spell.strike.stun + pw.ctrl);
-    g.events.push({ type: 'bolt', x1: e.x, y1: 0, x2: e.x, y2: e.y });
+    g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
   }
 }
 
@@ -154,7 +154,7 @@ export function updateSummons(g, dt) {
     const near = enemiesNear(g, s.x, s.range).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0];
     if (near) {
       hitWith(g, near, s.el, s.pct * s.mul * atkOf(g));
-      g.events.push({ type: 'summon_hit', x: s.x, tx: near.x });
+      g.events.push({ type: 'summon_hit', x: s.x, tx: near.x, tid: near.id });
     }
     s.atkT = s.every;
   }

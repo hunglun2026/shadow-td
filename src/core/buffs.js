@@ -1,8 +1,8 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=07d879a6';
-import { XP_NEED } from '../data/progression.js?v=07d879a6';
-import { drawCard } from './hand.js?v=07d879a6';
-import { dealDamage, atkOf } from './damage.js?v=07d879a6';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=a9c5460d';
+import { XP_NEED } from '../data/progression.js?v=a9c5460d';
+import { drawCard } from './hand.js?v=a9c5460d';
+import { dealDamage, atkOf } from './damage.js?v=a9c5460d';
 
 export function newMods(cfg) {
   return {
@@ -10,29 +10,35 @@ export function newMods(cfg) {
     drawEvery: cfg.DRAW_EVERY, handCap: cfg.HAND_MAX,
     mergeEnergy: 1, blueChance: 0, third: false,
     haste: 0, shieldPerCorrect: 0, arrow: 1, waveShield: 0, pierce: 0,
+    multi: 0, pierceArrow: 0, blast: 0, spd: 0, crit: 0, cdmg: 0, dr: 0, killHeal: 0, ench: [],
   };
 }
 
+// 全部是主角的技能，整局永久疊加（沒有時間限制）
 const EFFECT = {
-  fire_up: (g) => { g.mods.dmg.fire += 0.18; },
-  water_up: (g) => { g.mods.dmg.water += 0.15; },
-  earth_up: (g) => { g.mods.dmg.earth += 0.18; },
-  wind_up: (g) => { g.mods.dmg.wind += 0.15; },
-  thunder_up: (g) => { g.mods.dmg.thunder += 0.15; },
-  wood_up: (g) => { g.mods.dmg.wood += 0.2; },
-  draw_fast: (g) => { g.mods.drawEvery -= 0.5; },
-  cash: (g) => { g.mods.handCap += 1; drawCard(g, true); drawCard(g, true); },
-  merge_energy: (g) => { g.mods.mergeEnergy += 0.25; },
-  blue_chance: (g) => { g.mods.blueChance += 0.18; },
-  third: (g) => { g.mods.third = true; },
-  haste: (g) => { g.mods.haste += 0.4; },
-  shield_correct: (g) => { g.mods.shieldPerCorrect += 5; },
-  pierce: (g) => { g.mods.pierce += 1; },
-  arrow_up: (g) => { g.mods.arrow += 0.25; },
+  multi_shot: (g) => { g.mods.multi += 1; },
+  pierce_arrow: (g) => { g.mods.pierceArrow += 1; },
+  blast_arrow: (g) => { g.mods.blast += 1; },
+  spd_up: (g) => { g.mods.spd += 0.25; },
+  arrow_up: (g) => { g.mods.arrow += 0.3; },
+  crit_up: (g) => { g.mods.crit += 0.08; g.mods.cdmg += 0.2; },
+  fire_arrow: (g) => { g.mods.ench.push('fire'); },
+  ice_arrow: (g) => { g.mods.ench.push('water'); },
+  thunder_arrow: (g) => { g.mods.ench.push('thunder'); },
+  poison_arrow: (g) => { g.mods.ench.push('wood'); },
+  iron_wall: (g) => { g.mods.dr += 0.08; },
+  vamp: (g) => { g.mods.killHeal += 2; },
+  hp_up: (g) => { const add = Math.round(g.hero.max * 0.2); g.hero.max += add; g.hero.hp += add; },
   wave_shield: (g) => {
     g.mods.waveShield += 15;
     g.hero.hp = Math.min(g.hero.max, g.hero.hp + 25);
   },
+  haste: (g) => { g.mods.haste += 0.4; },
+  shield_correct: (g) => { g.mods.shieldPerCorrect += 5; },
+  pierce: (g) => { g.mods.pierce += 1; },
+  tornado_skill: (g) => { g.skills.tornado += 1; },
+  bolt_skill: (g) => { g.skills.bolt += 1; },
+  ice_skill: (g) => { g.skills.ice += 1; },
 };
 
 export function xpNeed(lv) { return XP_NEED(lv); }
@@ -96,6 +102,6 @@ export function onCorrect(g) {
   if (m.pierce) {
     const targets = g.enemies.filter((e) => !e.dead).sort((a, b) => a.x - b.x).slice(0, 3 * m.pierce);
     for (const e of targets) dealDamage(g, e, 1.6 * atkOf(g));
-    if (targets.length) g.events.push({ type: 'pierce', ty: targets[0].y, tx: targets[targets.length - 1].x });
+    if (targets.length) g.events.push({ type: 'pierce', tx: targets[targets.length - 1].x, tid: targets[targets.length - 1].id });
   }
 }

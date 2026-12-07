@@ -1,22 +1,26 @@
-// 局內 buff 池（升級或打倒 Boss 時三選一）。這裡只放說明文字，效果在 core/buffs.js。
-// rarity 0 白（常見）／1 藍／2 紫（稀有）；max 是最多疊幾層；short 是畫面上的 6 字大標題。
+// 局內 buff 池（累積答對 12 題三選一，或打倒 Boss）。全部強化「主角」，整局永久疊加。效果在 core/buffs.js、core/hero.js。
+// rarity 0 常見／1 稀有／2 傳說；max 最多疊幾層；short 是畫面上的大標題。
 export const BUFFS = [
-  { id: 'fire_up', name: '烈焰增幅', short: '火系傷害變高', cat: 'fire', rarity: 0, max: 3, desc: '火系符咒傷害 +18%' },
-  { id: 'water_up', name: '寒霜增幅', short: '水系傷害變高', cat: 'water', rarity: 0, max: 3, desc: '水系符咒傷害 +15%' },
-  { id: 'earth_up', name: '厚土增幅', short: '土系傷害變高', cat: 'earth', rarity: 0, max: 3, desc: '土系符咒傷害 +18%' },
-  { id: 'wind_up', name: '狂風增幅', short: '風系傷害變高', cat: 'wind', rarity: 0, max: 3, desc: '風系符咒傷害 +15%' },
-  { id: 'thunder_up', name: '雷霆增幅', short: '雷系傷害變高', cat: 'thunder', rarity: 0, max: 3, desc: '雷系符咒傷害 +15%' },
-  { id: 'wood_up', name: '森林增幅', short: '木系效果變強', cat: 'wood', rarity: 0, max: 3, desc: '木系符咒傷害與回復 +20%' },
-  { id: 'draw_fast', name: '靈巧雙手', short: '自動補牌變快', cat: 'flow', rarity: 0, max: 2, desc: '自動補牌間隔縮短 0.5 秒' },
-  { id: 'cash', name: '天降橫財', short: '現在多拿兩張牌', cat: 'flow', rarity: 0, max: 2, desc: '立刻獲得 2 張隨機牌，手牌上限 +1' },
-  { id: 'merge_energy', name: '三才合一', short: '合成多送符能', cat: 'flow', rarity: 1, max: 2, desc: '每次三張合成，符能多 +25%' },
-  { id: 'blue_chance', name: '點石成金', short: '新牌更容易是 2 階', cat: 'flow', rarity: 1, max: 2, desc: '補牌時有 18% 機率直接是 2 階牌' },
-  { id: 'third', name: '心算如神', short: '第三題答對多一張', cat: 'quiz', rarity: 2, max: 1, desc: '每答對第 3 題，補的牌多 1 張' },
-  { id: 'haste', name: '文武雙全', short: '答對主角射更快', cat: 'quiz', rarity: 1, max: 2, desc: '答對後 4 秒內，主角射箭速度 +40%' },
+  { id: 'multi_shot', name: '連珠箭', short: '每次多射一支箭', cat: 'arrow', rarity: 1, max: 3, desc: '主角每次射擊多射 1 支箭，優先打不同的怪' },
+  { id: 'pierce_arrow', name: '穿透箭', short: '箭會射穿後面的怪', cat: 'arrow', rarity: 1, max: 3, desc: '每層讓箭多穿透 1 隻怪，傷害 60%' },
+  { id: 'blast_arrow', name: '爆裂箭', short: '箭會爆炸', cat: 'arrow', rarity: 2, max: 2, desc: '每射 5 次（2 層時每 3 次），目標爆炸傷害周圍的怪' },
+  { id: 'spd_up', name: '疾風', short: '射箭變更快', cat: 'arrow', rarity: 0, max: 4, desc: '射箭速度 +25%' },
+  { id: 'arrow_up', name: '強弓硬弩', short: '箭的傷害變高', cat: 'arrow', rarity: 0, max: 4, desc: '箭的傷害 +30%' },
+  { id: 'crit_up', name: '鷹眼', short: '更容易暴擊', cat: 'arrow', rarity: 0, max: 3, desc: '暴擊率 +8%，暴擊傷害 +20%（箭和符咒都有效）' },
+  { id: 'fire_arrow', name: '火焰箭', short: '箭會燃燒', cat: 'fire', rarity: 1, max: 1, desc: '箭帶火：點燃怪，打到凍住的怪會融化' },
+  { id: 'ice_arrow', name: '寒冰箭', short: '箭會弄濕和冰凍', cat: 'water', rarity: 1, max: 1, desc: '箭帶水：弄濕怪（雷會感電），12% 機率凍住 1 秒' },
+  { id: 'thunder_arrow', name: '雷電箭', short: '箭會連鎖閃電', cat: 'thunder', rarity: 1, max: 1, desc: '箭帶雷：電到旁邊一隻怪；打到濕的怪會感電' },
+  { id: 'poison_arrow', name: '毒藤箭', short: '箭會讓怪中毒', cat: 'wood', rarity: 1, max: 1, desc: '箭帶木：怪中毒，再被火打會毒爆' },
+  { id: 'tornado_skill', name: '龍捲風', short: '自動召喚龍捲風', cat: 'wind', rarity: 1, max: 5, desc: '主角每 7 秒在怪最多的地方召喚龍捲風，吸住怪並持續傷害；再拿一次升一級，冷卻變短' },
+  { id: 'bolt_skill', name: '落雷', short: '自動從天劈雷', cat: 'thunder', rarity: 1, max: 5, desc: '每 5 秒劈下 3 道雷打隨機的怪（濕的怪會感電）；再拿一次多一道雷、傷害更高' },
+  { id: 'ice_skill', name: '冰柱', short: '自動砸下冰柱', cat: 'water', rarity: 1, max: 5, desc: '每 8 秒在怪群上砸冰柱，傷害並凍住範圍內的怪，同時弄濕牠們；再拿一次凍更久' },
+  { id: 'iron_wall', name: '鐵壁', short: '受到的傷害變少', cat: 'def', rarity: 0, max: 3, desc: '受到的傷害 -8%' },
+  { id: 'vamp', name: '嗜血', short: '打倒怪會回血', cat: 'def', rarity: 0, max: 3, desc: '每打倒一隻怪回復 2 點血' },
+  { id: 'hp_up', name: '強健體魄', short: '血量上限變高', cat: 'def', rarity: 0, max: 3, desc: '最大血量 +20%，並立刻回復那些血' },
+  { id: 'wave_shield', name: '金鐘護體', short: '每波自動加護盾', cat: 'def', rarity: 0, max: 2, desc: '立刻回血 25，之後每波開始加 15 護盾' },
+  { id: 'haste', name: '文武雙全', short: '答對後射得更快', cat: 'quiz', rarity: 1, max: 2, desc: '答對後 4 秒內，主角射箭速度 +40%' },
   { id: 'shield_correct', name: '以智化盾', short: '答對就加護盾', cat: 'quiz', rarity: 0, max: 3, desc: '每答對 1 題，主角護盾 +5（最多 80）' },
-  { id: 'pierce', name: '一箭雙鵰', short: '答對射出穿透箭', cat: 'quiz', rarity: 1, max: 2, desc: '答對時射出穿透箭，打最近的怪（每層多打 3 隻），各 160% 傷害' },
-  { id: 'arrow_up', name: '強弓硬弩', short: '主角射箭更痛', cat: 'hero', rarity: 0, max: 3, desc: '主角射箭傷害 +25%' },
-  { id: 'wave_shield', name: '金鐘護體', short: '每波自動加護盾', cat: 'hero', rarity: 0, max: 2, desc: '立刻回血 25，之後每波開始加 15 護盾' },
+  { id: 'pierce', name: '一箭雙鵰', short: '答對射出穿透箭', cat: 'quiz', rarity: 1, max: 2, desc: '答對時射出一支大箭，打最近的 3 隻怪（每層多 3 隻），各 160% 傷害' },
 ];
 export const BUFF_BY_ID = Object.fromEntries(BUFFS.map((b) => [b.id, b]));
 export const RARITY_WEIGHT = [55, 33, 12];

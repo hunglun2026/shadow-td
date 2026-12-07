@@ -1,14 +1,15 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=07d879a6';
-import { step } from '../core/game.js?v=07d879a6';
-import { EL_COLOR } from '../data/spells.js?v=07d879a6';
-import { buildTextures } from './textures.js?v=07d879a6';
-import { Fx } from './fx.js?v=07d879a6';
-import { HandUI } from './hand-ui.js?v=07d879a6';
-import { QuizUI } from './quiz-ui.js?v=07d879a6';
-import { Hud } from './hud.js?v=07d879a6';
-import { sfx } from './audio.js?v=07d879a6';
+import { CFG } from '../core/config.js?v=a9c5460d';
+import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=a9c5460d';
+import { step } from '../core/game.js?v=a9c5460d';
+import { EL_COLOR } from '../data/spells.js?v=a9c5460d';
+import { buildTextures } from './textures.js?v=a9c5460d';
+import { Fx } from './fx.js?v=a9c5460d';
+import { HandUI } from './hand-ui.js?v=a9c5460d';
+import { QuizUI } from './quiz-ui.js?v=a9c5460d';
+import { Hud } from './hud.js?v=a9c5460d';
+import { sfx } from './audio.js?v=a9c5460d';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -22,7 +23,7 @@ export class BattleScene extends Phaser.Scene {
   create() {
     buildTextures(this);
     this.add.image(0, 0, 'bg').setOrigin(0).setDepth(0);
-    this.hero = this.add.image(CFG.HERO_X, CFG.HERO_Y, 'hero').setDepth(10);
+    this.hero = this.add.image(HERO_POS.x, HERO_POS.y, 'hero').setDepth(10);
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
     this.quiz = new QuizUI(this, this.g, this.fx);
@@ -37,6 +38,10 @@ export class BattleScene extends Phaser.Scene {
     this.acc = 0;
     this.hitstop = 0; this.slowLeft = 2.5;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
+    this.speed = 1;                                       // 快轉：1 或 2 倍
+    this.speedBtn = this.add.text(700, 112, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 4, backgroundColor: '#8a6bd8', padding: { x: 10, y: 6 } })
+      .setOrigin(1, 0).setDepth(60).setInteractive({ useHandCursor: true });
+    this.speedBtn.on('pointerdown', () => { this.speed = this.speed === 1 ? 2 : 1; this.speedBtn.setText(`快轉 x${this.speed}`); });
   }
 
   update(_, deltaMs) {
@@ -45,7 +50,7 @@ export class BattleScene extends Phaser.Scene {
     else {
       const aiming = !!this.hand.drag && this.slowLeft > 0;
       if (aiming) this.slowLeft -= dt; else if (!this.hand.drag) this.slowLeft = 2.5;
-      this.acc += dt * (aiming ? 0.35 : 1);            // 拖牌瞄準的子彈時間
+      this.acc += dt * (aiming ? 0.35 : this.speed);   // 拖牌瞄準的子彈時間；否則照快轉倍數
     }
     while (this.acc >= CFG.STEP && !g.over && !g.pick) { step(g, CFG.STEP); this.acc -= CFG.STEP; }
     if (g.pick) this.acc = 0;                             // 三選一時遊戲暫停，時間不累積
@@ -69,37 +74,53 @@ export class BattleScene extends Phaser.Scene {
   _events() {
     const g = this.g, fx = this.fx, now = this.time.now;
     const reacts = {};                                    // 同一幀同名的反應合併顯示，不要字疊字
+    const hp = { x: HERO_POS.x, y: HERO_POS.y - 30 };
     for (const ev of g.events) {
       switch (ev.type) {
-        case 'cast':
-          fx.ring(ev.x, CFG.GROUND_Y, ev.radius, EL_COLOR[ev.el]);
-          fx.burst(ev.x, CFG.GROUND_Y - 10, EL_COLOR[ev.el], 10);
-          sfx.cast(ev.el);
+        case 'cast': {                                    // 範圍是橫跨三路的一條帶
+          const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
+          fx.ring(W / 2, y, 340, EL_COLOR[ev.el], ry);
+          fx.burst(W / 2 + (Math.random() - 0.5) * 300, y, EL_COLOR[ev.el], 12);
+          if (!ev.arrowBlast) sfx.cast(ev.el);
           break;
-        case 'dmg':
+        }
+        case 'dmg': {
+          const q = P(ev.x, ev.id);
           this.flash.set(ev.id, now + 70);
           if (ev.crit) {
-            fx.text(ev.x, ev.y - 46, `${ev.v}!`, '#ffd23f', 32);
+            fx.text(q.x, q.y - 70, `${ev.v}!`, '#ffd23f', 32);
             this.hitstop = Math.max(this.hitstop, 0.04);
             sfx.crit();
           } else {
-            fx.text(ev.x, ev.y - 40, String(ev.v), '#ffffff', ev.v >= 300 ? 28 : 20);
+            fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 28 : 20);
             sfx.hit();
           }
           break;
+        }
         case 'react': {
-          const r = reacts[ev.name] || (reacts[ev.name] = { n: 0, x: 0, y: ev.y });
-          r.n++; r.x += ev.x;
-          fx.burst(ev.x, ev.y - 20, 0xffffff, 6);
+          const q = P(ev.x, ev.id);
+          const r = reacts[ev.name] || (reacts[ev.name] = { n: 0, x: 0, y: q.y });
+          r.n++; r.x += q.x;
+          fx.burst(q.x, q.y - 20, 0xffffff, 6);
           break;
         }
-        case 'bolt': fx.bolt(ev.x1, ev.y1, ev.x2, ev.y2); break;
-        case 'arrow': fx.arrow(CFG.HERO_X + 30, CFG.HERO_Y + 6, ev.tx, ev.ty - 10); break;
-        case 'pierce': fx.arrow(CFG.HERO_X + 30, CFG.HERO_Y + 6, ev.tx, ev.ty - 10); break;
-        case 'kill':
-          fx.burst(ev.x, ev.y - 10, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 6);
+        case 'bolt': {
+          const a = ev.sky ? { x: laneX(ev.i1), y: 90 } : P(ev.x1, ev.i1), b = P(ev.x2, ev.i2);
+          fx.bolt(a.x, a.y, b.x, b.y - 20);
+          break;
+        }
+        case 'arrow': {
+          const from = ev.fromId !== undefined ? P(ev.from, ev.fromId) : { x: hp.x, y: hp.y }, b = P(ev.tx, ev.tid);
+          fx.arrow(from.x, from.y, b.x, b.y - 24);
+          break;
+        }
+        case 'pierce': { const b = P(ev.tx, ev.tid); fx.arrow(hp.x, hp.y, b.x, b.y - 24); break; }
+        case 'kill': {
+          const q = P(ev.x, ev.id);
+          fx.burst(q.x, q.y - 20, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 6);
           if (ev.boss) { this.hitstop = Math.max(this.hitstop, 0.12); this._shake(300, 0.008); sfx.boss(); } else sfx.kill();
           break;
+        }
         case 'hero_hit':
           this.hero.setTint(0xff8a8a);
           this.time.delayedCall(120, () => this.hero.clearTint());
@@ -107,28 +128,29 @@ export class BattleScene extends Phaser.Scene {
           sfx.hurt();
           break;
         case 'heal':
-          fx.text(CFG.HERO_X, CFG.HERO_Y - 56, `+${ev.v}`, '#9be8a0', 26);
+          fx.text(HERO_POS.x, HERO_POS.y - 70, `+${ev.v}`, '#9be8a0', 26);
           sfx.heal();
           break;
-        case 'merge': fx.text(640, 520, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
+        case 'merge': fx.text(360, 740, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
         case 'drop': {
           const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'] }[ev.kind];
-          if (T) fx.text(ev.x, ev.y - 70, T[0], T[1], 20);
+          const q = P(ev.x, ev.id);
+          if (T) fx.text(q.x, q.y - 90, T[0], T[1], 20);
           break;
         }
-        case 'levelup': fx.text(640, 150, '強化升級！', '#9be8a0', 34); sfx.level(); break;
-        case 'upgrade': fx.text(640, 500, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
+        case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); break;
+        case 'upgrade': fx.text(360, 700, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
         case 'wave': this._banner(ev.n); sfx.wave(); break;
-        case 'sword': fx.burst(ev.x, ev.y, 0xffe36b, 8); break;
+        case 'sword': { const q = P(ev.x, ev.id); fx.burst(q.x, q.y - 20, 0xffe36b, 8); break; }
         case 'quake': this._shake(180, 0.004); break;
         case 'quiz': ev.ok ? sfx.right() : sfx.wrong(); break;
-        case 'overdrive': fx.text(640, 230, `超載！${ev.lv} 階牌＋免費 +2 階`, '#ffc23a', 36); sfx.level(); break;
-        case 'overcast': fx.text(640, 480, '+2 階施放！', '#ffc23a', 30); break;
+        case 'overdrive': fx.text(360, 360, `超載！${ev.lv} 階牌＋免費 +2 階`, '#ffc23a', 34); sfx.level(); break;
+        case 'overcast': fx.text(360, 660, '+2 階施放！', '#ffc23a', 30); break;
         default: break;
       }
     }
     for (const [name, r] of Object.entries(reacts)) {
-      fx.text(r.x / r.n, r.y - 96, r.n > 1 ? `${name}！ x${r.n}` : `${name}！`, REACT_COLOR[name] || '#ffffff', 34);
+      fx.text(r.x / r.n, r.y - 110, r.n > 1 ? `${name}！ x${r.n}` : `${name}！`, REACT_COLOR[name] || '#ffffff', 34);
       this.hitstop = Math.max(this.hitstop, 0.07);
       this._shake(110, 0.003);
       sfx.react();
@@ -139,7 +161,7 @@ export class BattleScene extends Phaser.Scene {
   _banner(n) {
     const boss = n % 5 === 0 && n >= 10;
     const label = boss ? `第 ${n} 波　大 Boss 出現！` : (n === 7 || n === 13 ? `第 ${n} 波　中型 Boss！` : `第 ${n} 波`);
-    this.fx.text(640, 120, label, boss ? '#ff9a9a' : '#ffffff', 38);
+    this.fx.text(360, 220, label, boss ? '#ff9a9a' : '#ffffff', 38);
   }
 
   _spriteFor(e) {
@@ -158,8 +180,9 @@ export class BattleScene extends Phaser.Scene {
     for (const e of g.enemies) {
       seen.add(e.id);
       const s = this._spriteFor(e);
+      const q = P(e.x, e.id);
       const bob = e.def.flying ? Math.sin(g.t * 9 + e.id) * 5 : Math.abs(Math.sin(g.t * 7 + e.id)) * -4;
-      s.setPosition(e.x, e.y + (e.def.flying ? 18 : 0) + bob);
+      s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(11 + q.y / 1000);
       if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xffffff);            // 被打閃白
       else if (e.freeze > g.t) s.setTint(0x9fd8ff);
       else if (e.stun > g.t) s.setTint(0xffe36b);
@@ -167,11 +190,11 @@ export class BattleScene extends Phaser.Scene {
       const top = s.y - s.displayHeight - 8;
       if (e.hp < e.maxHp) {
         const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;
-        hp.fillStyle(0x3a2a52, 0.7).fillRect(e.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(e.x - w / 2, top, w * k, 6);
+        hp.fillStyle(0x3a2a52, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * k, 6);
       }
       let dx = 0;                                                                   // 元素狀態小圓點：濕、燃燒、中毒
       for (const [k, color] of Object.entries(STATUS_DOT)) {
-        if (e.st[k] > g.t) { hp.fillStyle(color, 1).fillCircle(e.x - 16 + dx, top - 8, 5).lineStyle(2, 0xffffff, 1).strokeCircle(e.x - 16 + dx, top - 8, 5); dx += 13; }
+        if (e.st[k] > g.t) { hp.fillStyle(color, 1).fillCircle(q.x - 16 + dx, top - 8, 5).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - 16 + dx, top - 8, 5); dx += 13; }
       }
     }
     for (const [id, s] of this.sprites) {
@@ -181,9 +204,11 @@ export class BattleScene extends Phaser.Scene {
 
   _syncZones() {
     const g = this.g;
-    this._syncSet(g.zones, this.zoneSprites, (z) => this.add.image(z.x, CFG.GROUND_Y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(z.r / 126),
+    this._syncSet(g.zones, this.zoneSprites,
+      (z) => this.add.image(W / 2, distY(z.x), 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126)),
       (z, s) => s.setAlpha(0.18 + 0.1 * Math.sin(g.t * 6)));
-    this._syncSet(g.summons, this.sumSprites, (u) => this.add.image(u.x, CFG.GROUND_Y, 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]),
+    this._syncSet(g.summons, this.sumSprites,
+      (u) => this.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]),
       () => {});
   }
 

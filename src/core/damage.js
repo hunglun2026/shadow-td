@@ -8,14 +8,15 @@ export function dealDamage(g, e, amount) {
   if (e.dead) return;
   let mul = 1;
   if (e.def.shield) mul = e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
-  const crit = g.meta.crit > 0 && g.rng.next() < g.meta.crit;            // 暴擊：箭與符咒都會
-  const d = amount * mul * (crit ? g.meta.cdmg : 1);
+  const cc = g.meta.crit + g.mods.crit;                                  // 暴擊：箭與符咒都會（局外加鷹眼 buff）
+  const crit = cc > 0 && g.rng.next() < Math.min(1, cc);
+  const d = amount * mul * (crit ? g.meta.cdmg + g.mods.cdmg : 1);
   e.hp -= d;
-  g.events.push({ type: 'dmg', x: e.x, y: e.y, v: Math.round(d), id: e.id, crit });
+  g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit });
   if (e.hp <= 0) {
     e.dead = true;
     g.kills++;
-    g.events.push({ type: 'kill', x: e.x, y: e.y, id: e.id, boss: !!e.def.boss });
+    g.events.push({ type: 'kill', x: e.x, id: e.id, boss: !!e.def.boss });
   }
 }
 

@@ -58,6 +58,8 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 .cat-earth { border-color: #d9a52a; } .cat-earth .ptag { background: #d9a52a; }
 .cat-wind { border-color: #3fb98c; } .cat-wind .ptag { background: #3fb98c; }
 .cat-quiz { border-color: #e0a800; } .cat-quiz .ptag { background: #e0a800; }
+.cat-arrow { border-color: #e05a8a; } .cat-arrow .ptag { background: #e05a8a; }
+.cat-def { border-color: #3fb86a; } .cat-def .ptag { background: #3fb86a; }
 .cat-flow { border-color: #8a6bd8; } .cat-hero { border-color: #e05a8a; } .cat-hero .ptag { background: #e05a8a; }
 .rar-2 { background: #fff4d6; }
 @media (max-width: 760px) { .picks { grid-template-columns: 1fr; } .pickcard { min-height: 0; } .pickcard .pbig { font-size: 24px; } }

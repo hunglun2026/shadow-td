@@ -1,18 +1,49 @@
-// 主角自動射箭：打離高台最近的怪
-import { dealDamage, atkOf } from './damage.js?v=07d879a6';
+// 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=a9c5460d';
+import { hitWith, mark } from './reactions.js?v=a9c5460d';
+
+const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
+
+// 打一支箭到目標；有元素附魔就走元素反應（凍住被火打會融化等）
+function hit(g, t, amount) {
+  const ench = g.mods.ench;
+  if (!ench.length) { dealDamage(g, t, amount); return; }
+  const el = g.rng.pick(ench);
+  if (ENCH_MARK[el]) mark(g, t, ENCH_MARK[el]);
+  if (el === 'water' && g.rng.chance(0.12) && !t.def.boss) t.freeze = Math.max(t.freeze, g.t + 1);   // 寒冰箭偶爾凍住 1 秒
+  hitWith(g, t, el, amount);
+  if (el === 'thunder') {                                                      // 雷電箭：電到旁邊一隻
+    const o = enemiesNear(g, t.x, 220).filter((x) => x !== t).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
+    if (o) { dealDamage(g, o, amount * 0.6); g.events.push({ type: 'bolt', x1: t.x, i1: t.id, x2: o.x, i2: o.id }); }
+  }
+}
+
+function shoot(g, t, alive, base) {
+  g.events.push({ type: 'arrow', tx: t.x, tid: t.id });
+  hit(g, t, base);
+  const m = g.mods;
+  if (m.pierceArrow) {                                                          // 穿透：箭繼續射穿後面的怪
+    for (const o of alive.filter((x) => x.x > t.x).slice(0, m.pierceArrow)) {
+      hit(g, o, base * 0.6);
+      g.events.push({ type: 'arrow', tx: o.x, tid: o.id, from: t.x, fromId: t.id });
+    }
+  }
+}
 
 export function updateHero(g, dt) {
-  const h = g.hero;
+  const h = g.hero, m = g.mods;
   h.cd -= dt;
   if (h.cd > 0) return;
-  let best = null;
-  for (const e of g.enemies) {
-    if (e.dead || e.x - g.cfg.HERO_X > g.cfg.HERO.range) continue;
-    if (!best || e.x < best.x) best = e;
+  const alive = g.enemies.filter((e) => !e.dead && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => a.x - b.x);
+  if (!alive.length) return;
+  const haste = g.t < g.hasteUntil ? 1 + m.haste : 1;
+  h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd) * (1 + m.spd));
+  const base = atkOf(g) * g.cfg.HERO.shotPct * m.arrow;
+  h.volleys++;
+  for (let k = 0; k <= m.multi; k++) shoot(g, alive[k % alive.length], alive, base);   // 連珠：每次多射 N 支，優先打不同的怪
+  if (m.blast && h.volleys % (m.blast >= 2 ? 3 : 5) === 0) {                             // 爆裂：每幾次射擊，目標爆炸
+    const t = alive[0];
+    for (const o of enemiesNear(g, t.x, 110)) dealDamage(g, o, base * 1.2);
+    g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: t.x, radius: 110, kind: 'blast', arrowBlast: true });
   }
-  if (!best) return;
-  const haste = g.t < g.hasteUntil ? 1 + g.mods.haste : 1;
-  h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd));
-  g.events.push({ type: 'arrow', tx: best.x, ty: best.y });
-  dealDamage(g, best, atkOf(g) * g.cfg.HERO.shotPct * g.mods.arrow);
 }
