@@ -1,5 +1,5 @@
 // 答題面板（右下）：答對額外補一張牌
-import { answerQuiz } from '../core/game.js?v=04ce4085';
+import { answerQuiz } from '../core/game.js?v=d242c789';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 968, Y0 = 520;

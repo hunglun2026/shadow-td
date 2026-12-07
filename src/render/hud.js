@@ -1,9 +1,9 @@
 // 畫面上方與底部的資訊：波次、倒數、主角血量、符能、補牌倒數、天書按鈕
-import { CFG } from '../core/config.js?v=04ce4085';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=04ce4085';
-import { activateTianshu, canActivate } from '../core/game.js?v=04ce4085';
-import { xpNeed } from '../core/buffs.js?v=04ce4085';
-import { isMuted, setMuted, initAudio } from './audio.js?v=04ce4085';
+import { CFG } from '../core/config.js?v=d242c789';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=d242c789';
+import { activateTianshu, canActivate } from '../core/game.js?v=d242c789';
+import { xpNeed } from '../core/buffs.js?v=d242c789';
+import { isMuted, setMuted, initAudio } from './audio.js?v=d242c789';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>

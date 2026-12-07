@@ -1,7 +1,7 @@
 // 手牌：抽牌、三張相同自動合成升階。牌長這樣：{ id, el, sp, lv }
 // （元素、第幾種牌 0~2、局內階級 1~10）。答題也會讓牌升階（見 quiz.js）。
-import { ELEMENTS, MAX_LV } from '../data/spells.js?v=04ce4085';
-import { gainEnergy } from './damage.js?v=04ce4085';
+import { ELEMENTS, MAX_LV } from '../data/spells.js?v=d242c789';
+import { gainEnergy } from './damage.js?v=d242c789';
 
 function pickSpell(g) {
   const w = g.cfg.RARITY_W;
@@ -52,12 +52,13 @@ export function drawCard(g, ignoreCap = false) {
   return true;
 }
 
-// 讓一張牌升一階：選階級最高但還沒滿的（集中變強）；同階隨機。全部滿階回傳 false
+// 讓一張牌升一階：預設選階級最低的（平均變強），模式見 config QUIZ.pick。全部滿階回傳 false
 export function upgradeCard(g) {
   const cand = g.hand.filter((c) => c.lv < MAX_LV);
   if (!cand.length) return false;
-  const top = Math.max(...cand.map((c) => c.lv));
-  const card = g.rng.pick(cand.filter((c) => c.lv === top));
+  const mode = g.cfg.QUIZ.pick;                                  // top 集中最高階／low 平均（升最低階）／random 隨機
+  const key = mode === 'low' ? Math.min(...cand.map((c) => c.lv)) : Math.max(...cand.map((c) => c.lv));
+  const card = g.rng.pick(mode === 'random' ? cand : cand.filter((c) => c.lv === key));
   card.lv += 1;
   g.events.push({ type: 'upgrade', el: card.el, lv: card.lv });
   mergeCheck(g);
