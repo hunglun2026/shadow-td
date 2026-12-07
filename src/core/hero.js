@@ -1,0 +1,17 @@
+// 主角自動射箭：打離高台最近的怪
+import { dealDamage } from './damage.js';
+
+export function updateHero(g, dt) {
+  const h = g.hero;
+  h.cd -= dt;
+  if (h.cd > 0) return;
+  let best = null;
+  for (const e of g.enemies) {
+    if (e.dead || e.x - g.cfg.HERO_X > g.cfg.HERO.range) continue;
+    if (!best || e.x < best.x) best = e;
+  }
+  if (!best) return;
+  h.cd = g.cfg.HERO.shotEvery;
+  g.events.push({ type: 'arrow', tx: best.x, ty: best.y });
+  dealDamage(g, best, h.atk * g.cfg.HERO.shotPct);
+}

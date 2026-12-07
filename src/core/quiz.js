@@ -1,0 +1,65 @@
+// 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
+// 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
+import { ELEMENTS } from '../data/spells.js';
+import { drawCard } from './hand.js';
+import { gainEnergy } from './damage.js';
+
+const SEQ = [];
+for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
+
+const key = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
+
+function build(a, b, rng) {
+  const p = a * b;
+  const cand = rng.shuffle([(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1), p + a, p - a, p + b, p - b, p + 10, p - 10]
+    .filter((v, i, arr) => v > 0 && v !== p && arr.indexOf(v) === i));
+  const wrong = cand.slice(0, 3);
+  while (wrong.length < 3) {
+    const v = p + rng.int(25) - 12;
+    if (v > 0 && v !== p && !wrong.includes(v)) wrong.push(v);
+  }
+  const options = rng.shuffle([p, ...wrong]);
+  return { a, b, stem: `${a} × ${b} = ?`, options, ans: options.indexOf(p), key: key(a, b) };
+}
+
+export function newQuiz(rng) {
+  const q = { seqI: 0, recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, cur: null };
+  q.cur = nextQuestion(q, rng);
+  return q;
+}
+
+function nextQuestion(q, rng) {
+  let a, b;
+  if (q.seqI < SEQ.length) {
+    [a, b] = SEQ[q.seqI++];
+  } else {
+    do {
+      a = 2 + rng.int(8);
+      b = 1 + rng.int(9);
+    } while (q.recent.includes(key(a, b)));
+  }
+  q.recent.push(key(a, b));
+  if (q.recent.length > 14) q.recent.shift();
+  return build(a, b, rng);
+}
+
+// 回傳 true 答對、false 答錯、null 還在鎖定中
+export function answerQuiz(g, i) {
+  const q = g.quiz;
+  if (g.over || g.t < q.lockUntil) return null;
+  const ok = i === q.cur.ans;
+  if (ok) {
+    q.correct++;
+    q.streak++;
+    for (let k = 0; k < g.cfg.QUIZ.bonusDraw; k++) {
+      if (!drawCard(g)) gainEnergy(g, g.rng.pick(ELEMENTS), 1);   // 手牌滿了就改給符能
+    }
+  } else {
+    q.wrong++;
+    q.streak = 0;
+    q.lockUntil = g.t + g.cfg.QUIZ.lock;
+  }
+  g.events.push({ type: 'quiz', ok });
+  q.cur = nextQuestion(q, g.rng);
+  return ok;
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8fd8ff">
+<title>符咒守護者</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="game"></div>
+<div class="screen" id="start">
+  <div class="card">
+    <h1>符咒守護者</h1>
+    <p>拖曳符咒到戰場打怪，三張一樣的自動合成<br>答對數學題，多補一張牌</p>
+    <button class="go" id="btnStart">開始遊戲</button>
+  </div>
+</div>
+<div class="screen" id="over">
+  <div class="card">
+    <h1>撐到第 <span id="overWave">0</span> 波</h1>
+    <p id="overStat"></p>
+    <button class="go" id="btnAgain">再玩一次</button>
+  </div>
+</div>
+<script src="lib/phaser.min.js?v=3.90.0"></script>
+<script type="module" src="src/main.js?v=1"></script>
+</body>
+</html>
