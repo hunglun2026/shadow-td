@@ -10,7 +10,7 @@ export const BUFFS = [
   { id: 'draw_fast', name: '靈巧雙手', short: '自動補牌變快', cat: 'flow', rarity: 0, max: 2, desc: '自動補牌間隔縮短 0.5 秒' },
   { id: 'cash', name: '天降橫財', short: '現在多拿兩張牌', cat: 'flow', rarity: 0, max: 2, desc: '立刻獲得 2 張隨機牌，手牌上限 +1' },
   { id: 'merge_energy', name: '三才合一', short: '合成多送符能', cat: 'flow', rarity: 1, max: 2, desc: '每次三張合成，符能多 +25%' },
-  { id: 'blue_chance', name: '點石成金', short: '更容易抽到藍牌', cat: 'flow', rarity: 1, max: 2, desc: '補牌時有 18% 機率直接是藍牌' },
+  { id: 'blue_chance', name: '點石成金', short: '新牌更容易是 2 階', cat: 'flow', rarity: 1, max: 2, desc: '補牌時有 18% 機率直接是 2 階牌' },
   { id: 'third', name: '心算如神', short: '第三題答對多一張', cat: 'quiz', rarity: 2, max: 1, desc: '每答對第 3 題，補的牌多 1 張' },
   { id: 'haste', name: '文武雙全', short: '答對主角射更快', cat: 'quiz', rarity: 1, max: 2, desc: '答對後 4 秒內，主角射箭速度 +40%' },
   { id: 'shield_correct', name: '以智化盾', short: '答對就加護盾', cat: 'quiz', rarity: 0, max: 3, desc: '每答對 1 題，主角護盾 +5（最多 80）' },

@@ -1,5 +1,5 @@
 // 答題面板（右下）：答對額外補一張牌
-import { answerQuiz } from '../core/game.js?v=c0587c82';
+import { answerQuiz } from '../core/game.js?v=04ce4085';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 968, Y0 = 520;
@@ -10,7 +10,7 @@ export class QuizUI {
     this.shownKey = '';
     const panel = scene.add.graphics().setDepth(40);
     panel.fillStyle(0xffffff, 0.92).fillRoundedRect(X0, Y0, 300, 190, 16).lineStyle(4, 0x8a6bd8, 1).strokeRoundedRect(X0, Y0, 300, 190, 16);
-    this.title = scene.add.text(X0 + 150, Y0 + 16, '答對補 2 張牌，不受手牌上限', { fontFamily: FONT, fontSize: '16px', fontStyle: '700', color: '#8a6bd8' }).setOrigin(0.5, 0).setDepth(41);
+    this.title = scene.add.text(X0 + 150, Y0 + 16, '答對：補牌＋最強的牌升一階', { fontFamily: FONT, fontSize: '16px', fontStyle: '700', color: '#8a6bd8' }).setOrigin(0.5, 0).setDepth(41);
     this.stem = scene.add.text(X0 + 150, Y0 + 42, '', { fontFamily: FONT, fontSize: '34px', fontStyle: '900', color: '#3a2a52' }).setOrigin(0.5, 0).setDepth(41);
     this.btns = [];
     for (let i = 0; i < 4; i++) {
@@ -27,7 +27,7 @@ export class QuizUI {
     if (ok === null) return;
     rect.setFillStyle(ok ? 0x9be8a0 : 0xffa0a0);
     this.scene.time.delayedCall(220, () => rect.setFillStyle(0xe9defc));
-    this.fx.text(X0 + 150, Y0 - 10, ok ? '答對！+2 張' : '再想想', ok ? '#9be8a0' : '#ffb0b0', 26);
+    this.fx.text(X0 + 150, Y0 - 10, ok ? '答對！牌升階' : '再想想', ok ? '#9be8a0' : '#ffb0b0', 26);
   }
 
   sync() {

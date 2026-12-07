@@ -1,6 +1,6 @@
 // 卡片圖鑑：元素反應與 18 張牌的說明（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=c0587c82';
-import { ELEMENTS, EL_NAME, EL_CSS, RARITY_NAME, SPELLS, REACTIONS } from '../data/spells.js?v=c0587c82';
+import { h, mount } from './dom.js?v=04ce4085';
+import { ELEMENTS, EL_NAME, EL_CSS, SPELLS, REACTIONS } from '../data/spells.js?v=04ce4085';
 
 export function renderCodex(root, ctx) {
   const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
@@ -8,7 +8,7 @@ export function renderCodex(root, ctx) {
   const groups = ELEMENTS.map((el) => h('div', { class: 'cgroup', style: `border-color:${EL_CSS[el]}` },
     h('div', { class: 'ctitle', style: `background:${EL_CSS[el]}` }, `${EL_NAME[el]}系`),
     SPELLS[el].map((s, r) => h('div', { class: 'cardinfo' },
-      h('div', { class: 'cname' }, s.name, h('small', {}, `　${RARITY_NAME[r]}　${s.role}`)),
+      h('div', { class: 'cname' }, s.name, h('small', {}, `　${['第一種','第二種','第三種'][r]}　${s.role}`)),
       h('div', { class: 'cdesc' }, s.desc),
       h('div', { class: 'chint' }, s.hint)))));
   mount(root, h('div', { class: 'card wide codex' },
@@ -16,7 +16,7 @@ export function renderCodex(root, ctx) {
     h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
     h('div', { class: 'reacts' }, reactions),
     h('p', { class: 'tip' }, '狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。'),
-    h('h2', {}, '六種元素 x 三種稀有度'),
+    h('h2', {}, '六種元素 x 每種 3 張牌'),
     h('div', { class: 'cols6' }, groups),
-    h('p', { class: 'tip' }, '三張一樣的牌會自動合成更高一級的牌。牌的等級（Lv1~Lv10）在「修煉」裡用靈玉升級。')));
+    h('p', { class: 'tip' }, '每張牌有 1~10 階：答對題目，手上最高階的牌就升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。修煉頁的 Lv 是永久加成，兩個會相乘。')));
 }

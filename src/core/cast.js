@@ -1,18 +1,19 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf } from '../data/spells.js?v=c0587c82';
-import { SPELL_UP } from '../data/progression.js?v=c0587c82';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=c0587c82';
-import { hitWith, mark } from './reactions.js?v=c0587c82';
+import { spellOf, LV_MUL } from '../data/spells.js?v=04ce4085';
+import { SPELL_UP } from '../data/progression.js?v=04ce4085';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=04ce4085';
+import { hitWith, mark } from './reactions.js?v=04ce4085';
 
 // 這張牌現在的實際強度
-function powerOf(g, el, r, spell) {
-  const lv = g.meta.spellLv[el][r];
+// sp 是第幾種牌（0~2），stage 是局內階級（1~10，答題與合成讓它變高），lv 是修煉頁的永久等級
+function powerOf(g, el, sp, stage, spell) {
+  const lv = g.meta.spellLv[el][sp];
   return {
-    lv,
-    mul: (1 + SPELL_UP.mulPer * (lv - 1)) * g.mods.dmg[el],
-    ctrl: SPELL_UP.ctrl[lv - 1],
-    radius: (spell.radius || 90) * (lv >= SPELL_UP.radiusAt ? SPELL_UP.radiusMul : 1),
+    lv, stage,
+    mul: (1 + SPELL_UP.mulPer * (lv - 1)) * LV_MUL[stage - 1] * g.mods.dmg[el],
+    ctrl: SPELL_UP.ctrl[lv - 1] + 0.1 * (stage - 1),
+    radius: (spell.radius || 90) * (lv >= SPELL_UP.radiusAt ? SPELL_UP.radiusMul : 1) * (1 + 0.03 * (stage - 1)),
   };
 }
 
@@ -74,16 +75,16 @@ function applyStrike(g, spell, el, pw) {
 
 function applyHeal(g, spell, pw) {
   const h = g.hero, c = spell.heal;
-  const amount = h.max * c.pct * (1 + (pw.lv - 1) * SPELL_UP.mulPer);
+  const amount = h.max * c.pct * (1 + (pw.lv - 1) * SPELL_UP.mulPer) * (1 + 0.15 * (pw.stage - 1));
   h.hp = Math.min(h.max, h.hp + amount);
   h.shield = Math.min(h.max * 0.75, h.shield + c.shield * pw.mul);
   g.events.push({ type: 'heal', v: Math.round(amount) });
 }
 
-export function castSpell(g, el, r, x) {
-  const spell = spellOf(el, r);
-  const pw = powerOf(g, el, r, spell);
-  g.events.push({ type: 'cast', el, r, x, radius: pw.radius, kind: spell.kind });
+export function castSpell(g, el, sp, x, stage = 1) {
+  const spell = spellOf(el, sp);
+  const pw = powerOf(g, el, sp, stage, spell);
+  g.events.push({ type: 'cast', el, sp, stage, x, radius: pw.radius, kind: spell.kind });
   if (spell.kind === 'blast') {
     applyBlast(g, spell, el, x, pw);
   } else if (spell.kind === 'zone') {
@@ -109,7 +110,7 @@ export function castFromHand(g, i, x) {
   const card = g.hand[i];
   if (!card || g.over || g.pick) return false;
   g.hand.splice(i, 1);
-  castSpell(g, card.el, card.r, x);
+  castSpell(g, card.el, card.sp, x, card.lv);
   return true;
 }
 

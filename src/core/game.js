@@ -1,21 +1,21 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=c0587c82';
-import { makeRng } from './rng.js?v=c0587c82';
-import { ELEMENTS } from '../data/spells.js?v=c0587c82';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=c0587c82';
-import { newProfile, derive } from '../meta/profile.js?v=c0587c82';
-import { drawCard } from './hand.js?v=c0587c82';
-import { updateZones, updateSummons } from './cast.js?v=c0587c82';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=c0587c82';
-import { updateHero } from './hero.js?v=c0587c82';
-import { newTianshu, updateTianshu } from './tianshu.js?v=c0587c82';
-import { newQuiz } from './quiz.js?v=c0587c82';
-import { newMods, openPickIfAny } from './buffs.js?v=c0587c82';
+import { CFG } from './config.js?v=04ce4085';
+import { makeRng } from './rng.js?v=04ce4085';
+import { ELEMENTS } from '../data/spells.js?v=04ce4085';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=04ce4085';
+import { newProfile, derive } from '../meta/profile.js?v=04ce4085';
+import { drawCard } from './hand.js?v=04ce4085';
+import { updateZones, updateSummons } from './cast.js?v=04ce4085';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=04ce4085';
+import { updateHero } from './hero.js?v=04ce4085';
+import { newTianshu, updateTianshu } from './tianshu.js?v=04ce4085';
+import { newQuiz } from './quiz.js?v=04ce4085';
+import { newMods, openPickIfAny } from './buffs.js?v=04ce4085';
 
-export { castFromHand } from './cast.js?v=c0587c82';
-export { activateTianshu, canActivate } from './tianshu.js?v=c0587c82';
-export { answerQuiz } from './quiz.js?v=c0587c82';
-export { choosePick, rerollPick } from './buffs.js?v=c0587c82';
+export { castFromHand } from './cast.js?v=04ce4085';
+export { activateTianshu, canActivate } from './tianshu.js?v=04ce4085';
+export { answerQuiz } from './quiz.js?v=04ce4085';
+export { choosePick, rerollPick } from './buffs.js?v=04ce4085';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {

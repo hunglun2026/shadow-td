@@ -6,7 +6,6 @@ export const ELEMENTS = ['fire', 'water', 'earth', 'wind', 'thunder', 'wood'];
 export const EL_NAME = { fire: '火', water: '水', earth: '土', wind: '風', thunder: '雷', wood: '木' };
 export const EL_COLOR = { fire: 0xff7a45, water: 0x4aa8ff, earth: 0xe0b23a, wind: 0x42c8d8, thunder: 0xd16bff, wood: 0x6fcf4a };
 export const EL_CSS = { fire: '#ff7a45', water: '#4aa8ff', earth: '#d9a52a', wind: '#2fb6c8', thunder: '#b24be8', wood: '#4fb534' };
-export const RARITY_COLOR = [0xffffff, 0x5aa9ff, 0xb36bff];
 export const RARITY_NAME = ['白', '藍', '紫'];
 
 export const SPELLS = {
@@ -60,7 +59,13 @@ export const SPELLS = {
   ],
 };
 
-export const MAX_RARITY = 2;
+// 局內牌的階級（1~10）：答題與合成讓同一張牌越變越強。階級只放大效果，牌種（3 種/元素）抽到就固定
+export const MAX_LV = 10;
+export const LV_MUL = [1, 1.4, 1.9, 2.6, 3.5, 4.7, 6.2, 8, 10, 12.5];           // 傷害倍率
+export const lvTier = (lv) => (lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0);   // 外框顏色：白 藍 紫 金
+export const TIER_NAME = ['普通', '稀有', '史詩', '傳說'];
+export const TIER_COLOR = [0xffffff, 0x5aa9ff, 0xb36bff, 0xffc23a];
+export const TIER_CSS = ['#5a4a70', '#1d5fc0', '#6a2fc0', '#c76a14'];
 export const spellOf = (el, r) => SPELLS[el][r];
 
 // 元素反應說明（圖鑑與提示用）

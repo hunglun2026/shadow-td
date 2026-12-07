@@ -1,5 +1,5 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { ELEMENTS, EL_COLOR, RARITY_COLOR, MAX_RARITY } from '../data/spells.js?v=c0587c82';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=04ce4085';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
@@ -93,10 +93,10 @@ export function buildTextures(scene) {
   });
   // ---- 牌：元素底色 + 稀有度外框 ----
   for (const el of ELEMENTS) {
-    for (let r = 0; r <= MAX_RARITY; r++) {
+    for (let r = 0; r < TIER_COLOR.length; r++) {
       bake(scene, `card_${el}_${r}`, 78, 114, (g) => {
         g.fillStyle(0x3a2a52, 0.25).fillRoundedRect(3, 5, 74, 108, 12);
-        g.fillStyle(RARITY_COLOR[r], 1).fillRoundedRect(0, 0, 74, 108, 12);
+        g.fillStyle(TIER_COLOR[r], 1).fillRoundedRect(0, 0, 74, 108, 12);
         g.fillStyle(EL_COLOR[el], 1).fillRoundedRect(5, 5, 64, 98, 9);
         g.fillStyle(0xffffff, 0.35).fillRoundedRect(5, 5, 64, 34, { tl: 9, tr: 9, bl: 0, br: 0 });
       });

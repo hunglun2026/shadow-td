@@ -1,8 +1,8 @@
 // 修煉頁：人物 8 項屬性、18 張符咒各自 Lv1~Lv10。花靈玉與元素符片，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=c0587c82';
-import { HERO_UP, SPELL_UP } from '../data/progression.js?v=c0587c82';
-import { ELEMENTS, EL_NAME, EL_CSS, RARITY_NAME, SPELLS } from '../data/spells.js?v=c0587c82';
-import { power, heroCost, upgradeHero, spellCost, canSpell, upgradeSpell } from '../meta/profile.js?v=c0587c82';
+import { h, mount } from './dom.js?v=04ce4085';
+import { HERO_UP, SPELL_UP } from '../data/progression.js?v=04ce4085';
+import { ELEMENTS, EL_NAME, EL_CSS, SPELLS } from '../data/spells.js?v=04ce4085';
+import { power, heroCost, upgradeHero, spellCost, canSpell, upgradeSpell } from '../meta/profile.js?v=04ce4085';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 
@@ -34,7 +34,7 @@ export function renderUpgrade(root, ctx) {
       [0, 1, 2].map((r) => {
         const lv = p.spell[el][r], c = spellCost(p, el, r), s = SPELLS[el][r];
         return h('div', { class: 'srow' },
-          h('div', { class: 'sname' }, s.name, h('small', {}, `${RARITY_NAME[r]}　${s.role}　Lv ${lv}/${SPELL_UP.max}`)),
+          h('div', { class: 'sname' }, s.name, h('small', {}, `${['第一種','第二種','第三種'][r]}　${s.role}　Lv ${lv}/${SPELL_UP.max}`)),
           h('div', { class: 'sdesc' }, s.desc),
           h('div', { class: 'snote' }, `傷害 +${Math.round(SPELL_UP.mulPer * (lv - 1) * 100)}%`, SPELL_NOTE(lv) ? `　${SPELL_NOTE(lv)}` : ''),
           c === null ? h('span', { class: 'maxed' }, '滿級')
@@ -47,7 +47,7 @@ export function renderUpgrade(root, ctx) {
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${pw}`), flash ? h('span', { class: 'flash' }, flash) : null),
         h('div', { class: 'upstat' }, `靈玉 ${p.ling}`)),
       h('h2', {}, '人物屬性'), h('div', { class: 'rows' }, heroRows),
-      h('h2', {}, '符咒升級（每級傷害 +7%，部分等級有特別效果）'), h('div', { class: 'cols6' }, cols),
+      h('h2', {}, '符咒永久升級（局內另外靠答題升到 10 階）'), h('div', { class: 'cols6' }, cols),
       h('p', { class: 'tip' }, '打怪會掉元素符片，答對題目多拿靈玉。打得越遠，拿到越多。')));
   };
   function buy(fn) {

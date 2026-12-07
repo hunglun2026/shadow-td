@@ -1,6 +1,6 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=c0587c82';
-import { power } from '../meta/profile.js?v=c0587c82';
+import { h, mount } from './dom.js?v=04ce4085';
+import { power } from '../meta/profile.js?v=04ce4085';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -9,7 +9,7 @@ export function renderHome(root, ctx) {
   nameInput.addEventListener('change', () => ctx.onName(nameInput.value.trim()));
   mount(root, h('div', { class: 'card home' },
     h('h1', {}, '符咒守護者'),
-    h('p', {}, '拖曳符咒到戰場打怪，三張一樣的自動合成', h('br'), '答對數學題，多補牌、還能升級變強'),
+    h('p', {}, '拖曳符咒到戰場打怪，三張一樣的合成升階', h('br'), '答對數學題，手上的牌會一路升到 10 階'),
     first ? null : h('div', { class: 'statrow' },
       h('span', {}, `戰力 ${power(p)}`), h('span', {}, `靈玉 ${p.ling}`), h('span', {}, `最高第 ${p.best} 波`)),
     nameInput,

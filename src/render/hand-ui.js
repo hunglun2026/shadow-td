@@ -1,7 +1,7 @@
 // 手牌區：8 個固定的牌位（物件池），拖曳到戰場放開就施放
-import { CFG } from '../core/config.js?v=c0587c82';
-import { castFromHand } from '../core/game.js?v=c0587c82';
-import { EL_NAME, EL_COLOR, EL_CSS, RARITY_NAME, spellOf } from '../data/spells.js?v=c0587c82';
+import { CFG } from '../core/config.js?v=04ce4085';
+import { castFromHand } from '../core/game.js?v=04ce4085';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=04ce4085';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const CARD_Y = 600, GAP = 86, CAST_LINE_Y = 540;
@@ -47,11 +47,11 @@ export class HandUI {
     this.infoG.clear();
     this.infoT.forEach((t) => t.setVisible(!!on));
     if (!on) return;
-    const sp = spellOf(c.el, c.r), lv = this.g.meta.spellLv[c.el][c.r];
+    const sp = spellOf(c.el, c.sp);
     const x0 = 250, y0 = 76, w = 700, hgt = 86;     // 放在天空區，不擋住怪走的路
     this.infoG.fillStyle(0xffffff, 0.96).fillRoundedRect(x0, y0, w, hgt, 14).lineStyle(4, EL_COLOR[c.el], 1).strokeRoundedRect(x0, y0, w, hgt, 14);
-    this.infoT[0].setText(`${EL_NAME[c.el]}系・${sp.name}　${RARITY_NAME[c.r]}牌　Lv${lv}　${sp.role}`).setPosition(x0 + 16, y0 + 8).setColor(EL_CSS[c.el]);
-    this.infoT[1].setText(sp.desc).setPosition(x0 + 16, y0 + 34);
+    this.infoT[0].setText(`${EL_NAME[c.el]}系・${sp.name}　${c.lv} 階（${TIER_NAME[lvTier(c.lv)]}）　威力 x${LV_MUL[c.lv - 1]}　${sp.role}`).setPosition(x0 + 16, y0 + 8).setColor(EL_CSS[c.el]);
+    this.infoT[1].setText(sp.desc + (c.lv < 10 ? '　答對題目、湊三張一樣的，都會讓牌升階。' : '　已經是最高階！')).setPosition(x0 + 16, y0 + 34);
     this.infoT[2].setText('提示：' + sp.hint).setPosition(x0 + 16, y0 + 58).setColor('#8a6bd8');
   }
 
@@ -66,7 +66,7 @@ export class HandUI {
     if (!this.drag) return;
     const card = this.g.hand.find((c) => c.id === this.drag.id);
     if (!card) { this.drag = null; this.aim.setVisible(false); return; }
-    const sp = spellOf(card.el, card.r);
+    const sp = spellOf(card.el, card.sp);
     const x = Phaser.Math.Clamp(p.x, 240, CFG.W - 20);
     this.aim.setPosition(x, CFG.GROUND_Y).setTint(EL_COLOR[card.el])
       .setScale((sp.radius || 90) / 120).setVisible(p.y < CAST_LINE_Y);
@@ -93,13 +93,14 @@ export class HandUI {
       const x = CFG.W / 2 + (i - (n - 1) / 2) * gap - 40;
       const dragging = this.drag && this.drag.id === c.id;
       s.box.setVisible(true).setDepth(40 + i).setPosition(x, dragging ? CARD_Y + 14 : CARD_Y).setAlpha(dragging ? 0.55 : 1).setScale(dragging ? 1.05 : 1);
-      if (s.cardId !== c.id) {
-        s.cardId = c.id;
-        s.bg.setTexture(`card_${c.el}_${c.r}`);
+      if (s.cardId !== c.id || s.lvShown !== c.lv) {
+        s.cardId = c.id; s.lvShown = c.lv;
+        const tier = lvTier(c.lv);
+        s.bg.setTexture(`card_${c.el}_${tier}`);
         s.glyph.setText(EL_NAME[c.el]);
-        s.name.setText(spellOf(c.el, c.r).name);
-        s.lv.setText('Lv' + this.g.meta.spellLv[c.el][c.r]);
-        s.tag.setText(['普通', '稀有', '史詩'][c.r]).setColor(c.r === 0 ? '#5a4a70' : c.r === 1 ? '#1d5fc0' : '#6a2fc0');
+        s.name.setText(spellOf(c.el, c.sp).name);
+        s.lv.setText(c.lv + '階');
+        s.tag.setText(TIER_NAME[tier]).setColor(TIER_CSS[tier]);
       }
     }
   }

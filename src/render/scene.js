@@ -1,14 +1,14 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=c0587c82';
-import { step } from '../core/game.js?v=c0587c82';
-import { EL_COLOR } from '../data/spells.js?v=c0587c82';
-import { buildTextures } from './textures.js?v=c0587c82';
-import { Fx } from './fx.js?v=c0587c82';
-import { HandUI } from './hand-ui.js?v=c0587c82';
-import { QuizUI } from './quiz-ui.js?v=c0587c82';
-import { Hud } from './hud.js?v=c0587c82';
-import { sfx } from './audio.js?v=c0587c82';
+import { CFG } from '../core/config.js?v=04ce4085';
+import { step } from '../core/game.js?v=04ce4085';
+import { EL_COLOR } from '../data/spells.js?v=04ce4085';
+import { buildTextures } from './textures.js?v=04ce4085';
+import { Fx } from './fx.js?v=04ce4085';
+import { HandUI } from './hand-ui.js?v=04ce4085';
+import { QuizUI } from './quiz-ui.js?v=04ce4085';
+import { Hud } from './hud.js?v=04ce4085';
+import { sfx } from './audio.js?v=04ce4085';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -105,14 +105,14 @@ export class BattleScene extends Phaser.Scene {
           fx.text(CFG.HERO_X, CFG.HERO_Y - 56, `+${ev.v}`, '#9be8a0', 26);
           sfx.heal();
           break;
-        case 'merge': fx.text(640, 520, '合成！', '#ffe36b', 30); sfx.merge(); break;
+        case 'merge': fx.text(640, 520, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
         case 'drop': {
           const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'] }[ev.kind];
           if (T) fx.text(ev.x, ev.y - 70, T[0], T[1], 20);
           break;
         }
         case 'levelup': fx.text(640, 150, '強化升級！', '#9be8a0', 34); sfx.level(); break;
-        case 'upgrade': fx.text(640, 500, '手牌升級！', '#ffe36b', 30); break;
+        case 'upgrade': fx.text(640, 500, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
         case 'wave': this._banner(ev.n); sfx.wave(); break;
         case 'sword': fx.burst(ev.x, ev.y, 0xffe36b, 8); break;
         case 'quake': this._shake(180, 0.004); break;

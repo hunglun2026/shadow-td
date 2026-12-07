@@ -1,40 +1,42 @@
-// 手牌：抽牌、三張相同自動合成。牌長這樣：{ id, el, r }（元素、稀有度 0 白 1 藍 2 紫）
-import { ELEMENTS, MAX_RARITY } from '../data/spells.js?v=c0587c82';
-import { gainEnergy } from './damage.js?v=c0587c82';
+// 手牌：抽牌、三張相同自動合成升階。牌長這樣：{ id, el, sp, lv }
+// （元素、第幾種牌 0~2、局內階級 1~10）。答題也會讓牌升階（見 quiz.js）。
+import { ELEMENTS, MAX_LV } from '../data/spells.js?v=04ce4085';
+import { gainEnergy } from './damage.js?v=04ce4085';
 
-function pickRarity(g) {
-  if (g.mods.blueChance && g.rng.chance(g.mods.blueChance)) return 1;
+function pickSpell(g) {
   const w = g.cfg.RARITY_W;
   let x = g.rng.next() * w.reduce((a, b) => a + b, 0);
-  for (let r = 0; r < w.length; r++) {
-    x -= w[r];
-    if (x <= 0) return r;
+  for (let i = 0; i < w.length; i++) {
+    x -= w[i];
+    if (x <= 0) return i;
   }
   return 0;
 }
 
-// 加入一張牌並檢查合成（合成後的牌可能再湊成下一級）
-export function addCard(g, el, r) {
-  g.hand.push({ id: g.nextId++, el, r });
-  addMergeCheck(g);
+// 加入一張牌並檢查合成
+export function addCard(g, el, sp, lv = 1) {
+  g.hand.push({ id: g.nextId++, el, sp, lv });
+  mergeCheck(g);
 }
 
-function addMergeCheck(g) {
+function mergeCheck(g) {
   let merged = true;
   while (merged) {
     merged = false;
-    for (const el2 of ELEMENTS) {
-      for (let r2 = 0; r2 < MAX_RARITY; r2++) {
-        const idx = [];
-        g.hand.forEach((c, i) => { if (c.el === el2 && c.r === r2) idx.push(i); });
-        if (idx.length < g.cfg.MERGE_NEED) continue;
-        const take = idx.slice(0, g.cfg.MERGE_NEED);
-        const first = take[0];
-        for (let k = take.length - 1; k >= 0; k--) g.hand.splice(take[k], 1);
-        g.hand.splice(first, 0, { id: g.nextId++, el: el2, r: r2 + 1 });
-        gainEnergy(g, el2, g.mods.mergeEnergy);
-        g.events.push({ type: 'merge', el: el2, r: r2 + 1 });
-        merged = true;
+    for (const el of ELEMENTS) {
+      for (let sp = 0; sp < 3; sp++) {
+        for (let lv = 1; lv < MAX_LV; lv++) {
+          const idx = [];
+          g.hand.forEach((c, i) => { if (c.el === el && c.sp === sp && c.lv === lv) idx.push(i); });
+          if (idx.length < g.cfg.MERGE_NEED) continue;
+          const take = idx.slice(0, g.cfg.MERGE_NEED);
+          const first = take[0];
+          for (let k = take.length - 1; k >= 0; k--) g.hand.splice(take[k], 1);
+          g.hand.splice(first, 0, { id: g.nextId++, el, sp, lv: lv + 1 });
+          gainEnergy(g, el, g.mods.mergeEnergy);
+          g.events.push({ type: 'merge', el, lv: lv + 1 });
+          merged = true;
+        }
       }
     }
   }
@@ -44,20 +46,20 @@ function addMergeCheck(g) {
 export function drawCard(g, ignoreCap = false) {
   if (!ignoreCap && g.hand.length >= g.mods.handCap) return false;
   const el = g.rng.pick(ELEMENTS);
-  addCard(g, el, pickRarity(g));
+  const lv = g.mods.blueChance && g.rng.chance(g.mods.blueChance) ? 2 : 1;       // 點石成金：直接 2 階
+  addCard(g, el, pickSpell(g), lv);
   g.events.push({ type: 'draw' });
   return true;
 }
 
-// 把一張牌升一級（優先升最低階、同種有重複的，讓它更容易湊成合成）；全是最高階就回傳 false
+// 讓一張牌升一階：選階級最高但還沒滿的（集中變強）；同階隨機。全部滿階回傳 false
 export function upgradeCard(g) {
-  const cand = g.hand.filter((c) => c.r < MAX_RARITY);
+  const cand = g.hand.filter((c) => c.lv < MAX_LV);
   if (!cand.length) return false;
-  const minR = Math.min(...cand.map((c) => c.r));
-  const low = cand.filter((c) => c.r === minR);
-  const card = g.rng.pick(low);
-  card.r += 1;
-  g.events.push({ type: 'upgrade', el: card.el, r: card.r });
-  addMergeCheck(g);
+  const top = Math.max(...cand.map((c) => c.lv));
+  const card = g.rng.pick(cand.filter((c) => c.lv === top));
+  card.lv += 1;
+  g.events.push({ type: 'upgrade', el: card.el, lv: card.lv });
+  mergeCheck(g);
   return true;
 }
