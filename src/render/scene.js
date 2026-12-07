@@ -55,6 +55,7 @@ export class BattleScene extends Phaser.Scene {
       else if (ev.type === 'kill') fx.burst(ev.x, ev.y - 10, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 6);
       else if (ev.type === 'hero_hit') { this.hero.setTint(0xff8a8a); this.time.delayedCall(120, () => this.hero.clearTint()); }
       else if (ev.type === 'merge') fx.text(640, 520, '合成！', '#ffe36b', 30);
+      else if (ev.type === 'upgrade') fx.text(640, 500, '手牌升級！', '#ffe36b', 30);
       else if (ev.type === 'wave') this._banner(ev.n);
       else if (ev.type === 'sword') fx.burst(ev.x, ev.y, 0xffe36b, 8);
       else if (ev.type === 'quake') this.cameras.main.shake(180, 0.004);

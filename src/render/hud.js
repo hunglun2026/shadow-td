@@ -43,7 +43,7 @@ export class Hud {
     // 補牌倒數
     const dk = g.hand.length >= c.HAND_MAX ? 1 : 1 - Math.max(0, g.drawT) / c.DRAW_EVERY;
     b.fillStyle(0x3a2a52, 0.55).fillRoundedRect(1090, 520 - 28, 120, 10, 5).fillStyle(0x9be8ff, 1).fillRoundedRect(1090, 520 - 28, 120 * dk, 10, 5);
-    this.drawTxt.setText(g.hand.length >= c.HAND_MAX ? '手牌已滿' : '下一張').setPosition(1150, 520 - 44);
+    this.drawTxt.setText(g.hand.length >= c.HAND_MAX ? '補牌暫停・答題可超過' : '下一張').setPosition(1150, 520 - 44);
     // 符能
     ELEMENTS.forEach((el, i) => {
       const x = 330 + i * 112;

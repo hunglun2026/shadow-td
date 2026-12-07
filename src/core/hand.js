@@ -15,6 +15,10 @@ function pickRarity(g) {
 // 加入一張牌並檢查合成（合成後的牌可能再湊成下一級）
 export function addCard(g, el, r) {
   g.hand.push({ id: g.nextId++, el, r });
+  addMergeCheck(g);
+}
+
+function addMergeCheck(g) {
   let merged = true;
   while (merged) {
     merged = false;
@@ -36,10 +40,23 @@ export function addCard(g, el, r) {
 }
 
 // 抽一張隨機牌；手牌滿了就不抽，回傳 false
-export function drawCard(g) {
-  if (g.hand.length >= g.cfg.HAND_MAX) return false;
+export function drawCard(g, ignoreCap = false) {
+  if (!ignoreCap && g.hand.length >= g.cfg.HAND_MAX) return false;
   const el = g.rng.pick(ELEMENTS);
   addCard(g, el, pickRarity(g));
   g.events.push({ type: 'draw' });
+  return true;
+}
+
+// 把一張牌升一級（優先升最低階、同種有重複的，讓它更容易湊成合成）；全是最高階就回傳 false
+export function upgradeCard(g) {
+  const cand = g.hand.filter((c) => c.r < MAX_RARITY);
+  if (!cand.length) return false;
+  const minR = Math.min(...cand.map((c) => c.r));
+  const low = cand.filter((c) => c.r === minR);
+  const card = g.rng.pick(low);
+  card.r += 1;
+  g.events.push({ type: 'upgrade', el: card.el, r: card.r });
+  addMergeCheck(g);
   return true;
 }

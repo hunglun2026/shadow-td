@@ -1,7 +1,7 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
 import { ELEMENTS } from '../data/spells.js';
-import { drawCard } from './hand.js';
+import { drawCard, upgradeCard } from './hand.js';
 import { gainEnergy } from './damage.js';
 
 const SEQ = [];
@@ -43,6 +43,15 @@ function nextQuestion(q, rng) {
   return build(a, b, rng);
 }
 
+// 答對的獎勵（Steve 2026-12-07 提議：答題的牌不要有上限，或改成升級）：
+// 答題得到的牌可以超出時間補牌的上限（8 張），到軟上限（12 張）為止；再多就改升一張牌一級，升到頂才給符能。
+function rewardCorrect(g) {
+  const q = g.cfg.QUIZ;
+  if (g.hand.length < (q.softCap || g.cfg.HAND_MAX)) { drawCard(g, true); return; }
+  if (q.mode !== 'energy' && upgradeCard(g)) return;
+  gainEnergy(g, g.rng.pick(ELEMENTS), 1);
+}
+
 // 回傳 true 答對、false 答錯、null 還在鎖定中
 export function answerQuiz(g, i) {
   const q = g.quiz;
@@ -51,9 +60,7 @@ export function answerQuiz(g, i) {
   if (ok) {
     q.correct++;
     q.streak++;
-    for (let k = 0; k < g.cfg.QUIZ.bonusDraw; k++) {
-      if (!drawCard(g)) gainEnergy(g, g.rng.pick(ELEMENTS), 1);   // 手牌滿了就改給符能
-    }
+    for (let k = 0; k < g.cfg.QUIZ.bonusDraw; k++) rewardCorrect(g);
   } else {
     q.wrong++;
     q.streak = 0;
