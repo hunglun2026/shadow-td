@@ -1,6 +1,6 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=a4cc6e91';
-import { power } from '../meta/profile.js?v=a4cc6e91';
+import { h, mount } from './dom.js?v=c0587c82';
+import { power } from '../meta/profile.js?v=c0587c82';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -15,6 +15,7 @@ export function renderHome(root, ctx) {
     nameInput,
     h('button', { class: 'go', onpointerdown: () => { ctx.onName(nameInput.value.trim()); ctx.onStart(); } }, '開始守護'),
     first ? null : h('button', { class: 'go alt', onpointerdown: ctx.onUpgrade }, '修煉變強'),
+    h('button', { class: 'go alt', onpointerdown: ctx.onCodex }, '卡片圖鑑'),
     h('button', { class: 'link', onpointerdown: ctx.onBackup }, '備份或還原進度'),
   ));
 }

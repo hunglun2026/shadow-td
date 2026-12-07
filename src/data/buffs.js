@@ -5,6 +5,8 @@ export const BUFFS = [
   { id: 'water_up', name: '寒霜增幅', short: '水系傷害變高', cat: 'water', rarity: 0, max: 3, desc: '水系符咒傷害 +15%' },
   { id: 'earth_up', name: '厚土增幅', short: '土系傷害變高', cat: 'earth', rarity: 0, max: 3, desc: '土系符咒傷害 +18%' },
   { id: 'wind_up', name: '狂風增幅', short: '風系傷害變高', cat: 'wind', rarity: 0, max: 3, desc: '風系符咒傷害 +15%' },
+  { id: 'thunder_up', name: '雷霆增幅', short: '雷系傷害變高', cat: 'thunder', rarity: 0, max: 3, desc: '雷系符咒傷害 +15%' },
+  { id: 'wood_up', name: '森林增幅', short: '木系效果變強', cat: 'wood', rarity: 0, max: 3, desc: '木系符咒傷害與回復 +20%' },
   { id: 'draw_fast', name: '靈巧雙手', short: '自動補牌變快', cat: 'flow', rarity: 0, max: 2, desc: '自動補牌間隔縮短 0.5 秒' },
   { id: 'cash', name: '天降橫財', short: '現在多拿兩張牌', cat: 'flow', rarity: 0, max: 2, desc: '立刻獲得 2 張隨機牌，手牌上限 +1' },
   { id: 'merge_energy', name: '三才合一', short: '合成多送符能', cat: 'flow', rarity: 1, max: 2, desc: '每次三張合成，符能多 +25%' },

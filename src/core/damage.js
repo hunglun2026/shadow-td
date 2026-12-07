@@ -8,9 +8,10 @@ export function dealDamage(g, e, amount) {
   if (e.dead) return;
   let mul = 1;
   if (e.def.shield) mul = e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
-  const d = amount * mul;
+  const crit = g.meta.crit > 0 && g.rng.next() < g.meta.crit;            // 暴擊：箭與符咒都會
+  const d = amount * mul * (crit ? g.meta.cdmg : 1);
   e.hp -= d;
-  g.events.push({ type: 'dmg', x: e.x, y: e.y, v: Math.round(d), id: e.id });
+  g.events.push({ type: 'dmg', x: e.x, y: e.y, v: Math.round(d), id: e.id, crit });
   if (e.hp <= 0) {
     e.dead = true;
     g.kills++;

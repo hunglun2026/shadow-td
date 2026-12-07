@@ -1,5 +1,5 @@
 // 主角自動射箭：打離高台最近的怪
-import { dealDamage, atkOf } from './damage.js?v=a4cc6e91';
+import { dealDamage, atkOf } from './damage.js?v=c0587c82';
 
 export function updateHero(g, dt) {
   const h = g.hero;
@@ -12,7 +12,7 @@ export function updateHero(g, dt) {
   }
   if (!best) return;
   const haste = g.t < g.hasteUntil ? 1 + g.mods.haste : 1;
-  h.cd = g.cfg.HERO.shotEvery / haste;
+  h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd));
   g.events.push({ type: 'arrow', tx: best.x, ty: best.y });
   dealDamage(g, best, atkOf(g) * g.cfg.HERO.shotPct * g.mods.arrow);
 }

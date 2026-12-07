@@ -1,7 +1,7 @@
 // 手牌區：8 個固定的牌位（物件池），拖曳到戰場放開就施放
-import { CFG } from '../core/config.js?v=a4cc6e91';
-import { castFromHand } from '../core/game.js?v=a4cc6e91';
-import { EL_NAME, EL_COLOR, RARITY_COLOR, spellOf } from '../data/spells.js?v=a4cc6e91';
+import { CFG } from '../core/config.js?v=c0587c82';
+import { castFromHand } from '../core/game.js?v=c0587c82';
+import { EL_NAME, EL_COLOR, EL_CSS, RARITY_NAME, spellOf } from '../data/spells.js?v=c0587c82';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const CARD_Y = 600, GAP = 86, CAST_LINE_Y = 540;
@@ -12,6 +12,9 @@ export class HandUI {
     this.slots = [];
     this.drag = null;                       // { index, ghost }
     for (let i = 0; i < CFG.QUIZ.softCap + 4; i++) this.slots.push(this._makeSlot(i));
+    this.infoId = -1; this.infoUntil = 0;
+    this.infoG = scene.add.graphics().setDepth(70);
+    this.infoT = [0, 1, 2].map((i) => scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: i === 0 ? '19px' : '15px', fontStyle: i === 0 ? '900' : '700', color: '#3a2a52', wordWrap: { width: 660 } }).setDepth(71).setVisible(false));
     this.aim = scene.add.image(0, CFG.GROUND_Y, 'ring').setVisible(false).setDepth(18).setAlpha(0.8);
     scene.input.on('pointermove', (p) => this._move(p));
     scene.input.on('pointerup', (p) => this._release(p));
@@ -23,13 +26,38 @@ export class HandUI {
     const name = s.add.text(0, 14, '', { fontFamily: FONT, fontSize: '19px', fontStyle: '900', color: '#3a2a52' }).setOrigin(0.5);
     const glyph = s.add.text(0, -18, '', { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 5 }).setOrigin(0.5);
     const tag = s.add.text(0, 40, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '700', color: '#3a2a52' }).setOrigin(0.5);
-    const box = s.add.container(0, CARD_Y, [bg, glyph, name, tag]).setDepth(40).setVisible(false);
+    const lv = s.add.text(-31, -50, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 3 }).setOrigin(0, 0.5);
+    const box = s.add.container(0, CARD_Y, [bg, glyph, name, tag, lv]).setDepth(40).setVisible(false);
     bg.on('pointerdown', (p) => this._grab(i, p));
-    return { box, bg, name, glyph, tag, cardId: -1 };
+    bg.on('pointerover', () => this._info(i, 1800));
+    return { box, bg, name, glyph, tag, lv, cardId: -1 };
+  }
+
+  // 顯示第 i 張牌的說明（滑過或點一下；觸控沒有「滑過」，點一下就會顯示）
+  _info(i, ms) {
+    const c = this.g.hand[i];
+    if (!c) return;
+    this.infoId = c.id;
+    this.infoUntil = this.scene.time.now + ms;
+  }
+
+  _drawInfo() {
+    const c = this.g.hand.find((x) => x.id === this.infoId);
+    const on = c && this.scene.time.now < this.infoUntil && !this.g.pick;
+    this.infoG.clear();
+    this.infoT.forEach((t) => t.setVisible(!!on));
+    if (!on) return;
+    const sp = spellOf(c.el, c.r), lv = this.g.meta.spellLv[c.el][c.r];
+    const x0 = 250, y0 = 76, w = 700, hgt = 86;     // 放在天空區，不擋住怪走的路
+    this.infoG.fillStyle(0xffffff, 0.96).fillRoundedRect(x0, y0, w, hgt, 14).lineStyle(4, EL_COLOR[c.el], 1).strokeRoundedRect(x0, y0, w, hgt, 14);
+    this.infoT[0].setText(`${EL_NAME[c.el]}系・${sp.name}　${RARITY_NAME[c.r]}牌　Lv${lv}　${sp.role}`).setPosition(x0 + 16, y0 + 8).setColor(EL_CSS[c.el]);
+    this.infoT[1].setText(sp.desc).setPosition(x0 + 16, y0 + 34);
+    this.infoT[2].setText('提示：' + sp.hint).setPosition(x0 + 16, y0 + 58).setColor('#8a6bd8');
   }
 
   _grab(i, p) {
     if (this.g.over || !this.g.hand[i]) return;
+    this._info(i, 2500);
     this.drag = { index: i, id: this.g.hand[i].id };
     this._move(p);
   }
@@ -56,6 +84,7 @@ export class HandUI {
   sync() {
     const hand = this.g.hand;
     const n = hand.length;
+    this._drawInfo();
     for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i];
       const c = hand[i];
@@ -69,6 +98,7 @@ export class HandUI {
         s.bg.setTexture(`card_${c.el}_${c.r}`);
         s.glyph.setText(EL_NAME[c.el]);
         s.name.setText(spellOf(c.el, c.r).name);
+        s.lv.setText('Lv' + this.g.meta.spellLv[c.el][c.r]);
         s.tag.setText(['普通', '稀有', '史詩'][c.r]).setColor(c.r === 0 ? '#5a4a70' : c.r === 1 ? '#1d5fc0' : '#6a2fc0');
       }
     }

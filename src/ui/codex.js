@@ -1,0 +1,22 @@
+// 卡片圖鑑：元素反應與 18 張牌的說明（首頁可看，遊戲中也不用背）
+import { h, mount } from './dom.js?v=c0587c82';
+import { ELEMENTS, EL_NAME, EL_CSS, RARITY_NAME, SPELLS, REACTIONS } from '../data/spells.js?v=c0587c82';
+
+export function renderCodex(root, ctx) {
+  const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
+    h('b', {}, r.name), h('span', {}, `${r.how} → ${r.effect}`)));
+  const groups = ELEMENTS.map((el) => h('div', { class: 'cgroup', style: `border-color:${EL_CSS[el]}` },
+    h('div', { class: 'ctitle', style: `background:${EL_CSS[el]}` }, `${EL_NAME[el]}系`),
+    SPELLS[el].map((s, r) => h('div', { class: 'cardinfo' },
+      h('div', { class: 'cname' }, s.name, h('small', {}, `　${RARITY_NAME[r]}　${s.role}`)),
+      h('div', { class: 'cdesc' }, s.desc),
+      h('div', { class: 'chint' }, s.hint)))));
+  mount(root, h('div', { class: 'card wide codex' },
+    h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '卡片圖鑑'), h('span', {})),
+    h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
+    h('div', { class: 'reacts' }, reactions),
+    h('p', { class: 'tip' }, '狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。'),
+    h('h2', {}, '六種元素 x 三種稀有度'),
+    h('div', { class: 'cols6' }, groups),
+    h('p', { class: 'tip' }, '三張一樣的牌會自動合成更高一級的牌。牌的等級（Lv1~Lv10）在「修煉」裡用靈玉升級。')));
+}

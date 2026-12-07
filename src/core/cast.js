@@ -1,8 +1,9 @@
-// 施放符咒：瞬間範圍、持續區域、召喚。每個效果都只做一件事，資料在 data/spells.js。
+// 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf } from '../data/spells.js?v=a4cc6e91';
-import { SPELL_UP } from '../data/progression.js?v=a4cc6e91';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=a4cc6e91';
+import { spellOf } from '../data/spells.js?v=c0587c82';
+import { SPELL_UP } from '../data/progression.js?v=c0587c82';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=c0587c82';
+import { hitWith, mark } from './reactions.js?v=c0587c82';
 
 // 這張牌現在的實際強度
 function powerOf(g, el, r, spell) {
@@ -15,7 +16,11 @@ function powerOf(g, el, r, spell) {
   };
 }
 
-function applyBlast(g, spell, x, pw) {
+function applyMarks(g, e, spell) {
+  for (const [k, secs] of Object.entries(spell.mark || {})) mark(g, e, k, secs);
+}
+
+function applyBlast(g, spell, el, x, pw) {
   const atk = atkOf(g);
   let targets = enemiesNear(g, x, pw.radius);
   if (spell.freeze) {                       // 冰錐只凍最近的一隻
@@ -23,8 +28,9 @@ function applyBlast(g, spell, x, pw) {
     targets = targets.slice(0, 1);
   }
   for (const e of targets) {
-    if (spell.pct) dealDamage(g, e, spell.pct * atk * pw.mul);
+    if (spell.pct) hitWith(g, e, el, spell.pct * atk * pw.mul);
     if (e.dead) continue;
+    applyMarks(g, e, spell);
     if (spell.freeze) e.freeze = Math.max(e.freeze, g.t + spell.freeze + pw.ctrl);
     if (spell.stun) e.stun = Math.max(e.stun, g.t + spell.stun + pw.ctrl);
     if (spell.knock && !e.def.noKnock) {
@@ -39,19 +45,61 @@ function applyBlast(g, spell, x, pw) {
   }
 }
 
+// 閃電：劈最近的一隻，電流再跳到附近的怪
+function applyChain(g, spell, el, x, pw) {
+  const atk = atkOf(g);
+  const first = enemiesNear(g, x, pw.radius).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+  if (!first) return;
+  hitWith(g, first, el, spell.pct * atk * pw.mul);
+  const c = spell.chain;
+  const others = enemiesNear(g, first.x, c.range).filter((o) => o !== first)
+    .sort((a, b) => Math.abs(a.x - first.x) - Math.abs(b.x - first.x)).slice(0, c.n);
+  for (const o of others) {
+    dealDamage(g, o, spell.pct * atk * pw.mul * c.falloff);
+    g.events.push({ type: 'bolt', x1: first.x, y1: first.y, x2: o.x, y2: o.y });
+  }
+}
+
+// 雷霆：從天上落下幾道閃電，隨機劈場上的怪
+function applyStrike(g, spell, el, pw) {
+  const atk = atkOf(g);
+  const alive = g.enemies.filter((e) => !e.dead);
+  for (let i = 0; i < spell.strike.n && alive.length; i++) {
+    const e = alive.splice(g.rng.int(alive.length), 1)[0];
+    hitWith(g, e, el, spell.pct * atk * pw.mul);
+    if (!e.dead && spell.strike.stun) e.stun = Math.max(e.stun, g.t + spell.strike.stun + pw.ctrl);
+    g.events.push({ type: 'bolt', x1: e.x, y1: 0, x2: e.x, y2: e.y });
+  }
+}
+
+function applyHeal(g, spell, pw) {
+  const h = g.hero, c = spell.heal;
+  const amount = h.max * c.pct * (1 + (pw.lv - 1) * SPELL_UP.mulPer);
+  h.hp = Math.min(h.max, h.hp + amount);
+  h.shield = Math.min(h.max * 0.75, h.shield + c.shield * pw.mul);
+  g.events.push({ type: 'heal', v: Math.round(amount) });
+}
+
 export function castSpell(g, el, r, x) {
   const spell = spellOf(el, r);
   const pw = powerOf(g, el, r, spell);
   g.events.push({ type: 'cast', el, r, x, radius: pw.radius, kind: spell.kind });
   if (spell.kind === 'blast') {
-    applyBlast(g, spell, x, pw);
+    applyBlast(g, spell, el, x, pw);
   } else if (spell.kind === 'zone') {
-    if (spell.pct) applyBlast(g, spell, x, pw);
+    if (spell.pct) applyBlast(g, spell, el, x, pw);
     const z = spell.zone;
-    g.zones.push({ x, r: pw.radius, until: g.t + z.dur, dps: z.dps || 0, slow: z.slow || 1, pull: z.pull || 0, tick: 0.5, el, dur: z.dur, mul: pw.mul });
+    g.zones.push({ x, r: pw.radius, until: g.t + z.dur, dps: z.dps || 0, slow: z.slow || 1, pull: z.pull || 0, tick: 0.5, el, dur: z.dur, mul: pw.mul, mark: spell.mark || null });
   } else if (spell.kind === 'summon') {
     const s = spell.summon;
-    g.summons.push({ x, until: g.t + s.dur, every: s.every, range: s.range, pct: spell.pct, mul: pw.mul, atkT: 0.3, dur: s.dur });
+    g.summons.push({ x, el, until: g.t + s.dur, every: s.every, range: s.range, pct: spell.pct, mul: pw.mul, atkT: 0.3, dur: s.dur,
+      heal: s.heal || null, healT: s.heal ? s.heal.every : 0 });
+  } else if (spell.kind === 'chain') {
+    applyChain(g, spell, el, x, pw);
+  } else if (spell.kind === 'strike') {
+    applyStrike(g, spell, el, pw);
+  } else if (spell.kind === 'heal') {
+    applyHeal(g, spell, pw);
   }
   gainEnergy(g, el, 1 + (pw.lv >= SPELL_UP.energyAt ? SPELL_UP.energyBonus : 0));
 }
@@ -65,7 +113,7 @@ export function castFromHand(g, i, x) {
   return true;
 }
 
-// 區域持續效果（減速、拉扯、持續傷害）與召喚物攻擊
+// 區域持續效果（減速、拉扯、持續傷害、留下狀態）與召喚物
 export function updateZones(g, dt) {
   for (let i = g.zones.length - 1; i >= 0; i--) {
     const z = g.zones[i];
@@ -79,7 +127,9 @@ export function updateZones(g, dt) {
         const dx = z.x - e.x;
         e.x += Math.sign(dx) * Math.min(z.pull * dt, Math.abs(dx));
       }
-      if (doTick && z.dps) dealDamage(g, e, z.dps * 0.5 * z.mul * atkOf(g));
+      if (!doTick) continue;
+      if (z.mark) for (const [k, secs] of Object.entries(z.mark)) mark(g, e, k, secs);
+      if (z.dps) hitWith(g, e, z.el, z.dps * 0.5 * z.mul * atkOf(g));
     }
   }
 }
@@ -88,11 +138,19 @@ export function updateSummons(g, dt) {
   for (let i = g.summons.length - 1; i >= 0; i--) {
     const s = g.summons[i];
     if (s.until <= g.t) { g.summons.splice(i, 1); continue; }
+    if (s.heal) {
+      s.healT -= dt;
+      if (s.healT <= 0) {
+        s.healT += s.heal.every;
+        g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.hero.max * s.heal.pct);
+        g.events.push({ type: 'heal', v: Math.round(g.hero.max * s.heal.pct) });
+      }
+    }
     s.atkT -= dt;
     if (s.atkT > 0) continue;
     const near = enemiesNear(g, s.x, s.range).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0];
     if (near) {
-      dealDamage(g, near, s.pct * s.mul * atkOf(g));
+      hitWith(g, near, s.el, s.pct * s.mul * atkOf(g));
       g.events.push({ type: 'summon_hit', x: s.x, tx: near.x });
     }
     s.atkT = s.every;

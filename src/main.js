@@ -1,12 +1,14 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=a4cc6e91';
-import { BattleScene } from './render/scene.js?v=a4cc6e91';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=a4cc6e91';
-import { renderHome } from './ui/home.js?v=a4cc6e91';
-import { renderUpgrade } from './ui/upgrade.js?v=a4cc6e91';
-import { renderBackup } from './ui/backup.js?v=a4cc6e91';
-import { renderOver } from './ui/over.js?v=a4cc6e91';
-import { showPick } from './ui/pick.js?v=a4cc6e91';
+import { newGame, runResult } from './core/game.js?v=c0587c82';
+import { BattleScene } from './render/scene.js?v=c0587c82';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=c0587c82';
+import { renderHome } from './ui/home.js?v=c0587c82';
+import { renderUpgrade } from './ui/upgrade.js?v=c0587c82';
+import { renderBackup } from './ui/backup.js?v=c0587c82';
+import { renderCodex } from './ui/codex.js?v=c0587c82';
+import { initAudio } from './render/audio.js?v=c0587c82';
+import { renderOver } from './ui/over.js?v=c0587c82';
+import { showPick } from './ui/pick.js?v=c0587c82';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -28,6 +30,7 @@ const ctx = () => ({
   onStart: startRun,
   onUpgrade: showUpgrade,
   onBackup: showBackup,
+  onCodex: showCodex,
   onHome: showHome,
 });
 
@@ -35,6 +38,10 @@ function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()
 function showUpgrade() {
   stopGame(); ui.classList.add('show');
   renderUpgrade(ui, { profile, onBack: showHome, onChange: save });
+}
+function showCodex() {
+  ui.classList.add('show');
+  renderCodex(ui, { onBack: showHome });
 }
 function showBackup() {
   ui.classList.add('show');
@@ -70,6 +77,8 @@ function startRun() {
     },
   });
 }
+
+document.addEventListener('pointerdown', initAudio);          // 瀏覽器要等第一次點擊才能發聲
 
 async function boot() {
   const wait = new Promise((r) => setTimeout(r, 2500));

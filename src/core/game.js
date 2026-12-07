@@ -1,21 +1,21 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=a4cc6e91';
-import { makeRng } from './rng.js?v=a4cc6e91';
-import { ELEMENTS } from '../data/spells.js?v=a4cc6e91';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=a4cc6e91';
-import { newProfile, derive } from '../meta/profile.js?v=a4cc6e91';
-import { drawCard } from './hand.js?v=a4cc6e91';
-import { updateZones, updateSummons } from './cast.js?v=a4cc6e91';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=a4cc6e91';
-import { updateHero } from './hero.js?v=a4cc6e91';
-import { newTianshu, updateTianshu } from './tianshu.js?v=a4cc6e91';
-import { newQuiz } from './quiz.js?v=a4cc6e91';
-import { newMods, openPickIfAny } from './buffs.js?v=a4cc6e91';
+import { CFG } from './config.js?v=c0587c82';
+import { makeRng } from './rng.js?v=c0587c82';
+import { ELEMENTS } from '../data/spells.js?v=c0587c82';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=c0587c82';
+import { newProfile, derive } from '../meta/profile.js?v=c0587c82';
+import { drawCard } from './hand.js?v=c0587c82';
+import { updateZones, updateSummons } from './cast.js?v=c0587c82';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=c0587c82';
+import { updateHero } from './hero.js?v=c0587c82';
+import { newTianshu, updateTianshu } from './tianshu.js?v=c0587c82';
+import { newQuiz } from './quiz.js?v=c0587c82';
+import { newMods, openPickIfAny } from './buffs.js?v=c0587c82';
 
-export { castFromHand } from './cast.js?v=a4cc6e91';
-export { activateTianshu, canActivate } from './tianshu.js?v=a4cc6e91';
-export { answerQuiz } from './quiz.js?v=a4cc6e91';
-export { choosePick, rerollPick } from './buffs.js?v=a4cc6e91';
+export { castFromHand } from './cast.js?v=c0587c82';
+export { activateTianshu, canActivate } from './tianshu.js?v=c0587c82';
+export { answerQuiz } from './quiz.js?v=c0587c82';
+export { choosePick, rerollPick } from './buffs.js?v=c0587c82';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -28,10 +28,10 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     hero: { hp: meta.hp, max: meta.hp, atk: meta.atk, shield: 0, cd: 0.5 },
     atkMul: 1, hasteUntil: 0,
     hand: [], enemies: [], zones: [], summons: [],
-    energy: { fire: 0, water: 0, earth: 0, wind: 0 },
+    energy: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), reactions: 0,
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,
     mods: newMods(cfg), buffs: {}, xp: 0, lv: 1, pendingPicks: 0, pick: null, rerolls: 1,
-    run: { shards: { fire: 0, water: 0, earth: 0, wind: 0 }, boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
+    run: { shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.quiz = newQuiz(rng);
   // 開局「天官賜福」：隨機給 4 份符能（每份 1 或 2 點）
@@ -53,6 +53,7 @@ function startWave(g) {
   g.hpMul = hpMulOf(g.wave, g.cfg.HP_GROW);
   g.spawns = waveSpec(g.wave, g.rng);
   const h = g.hero;
+  if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復
   if (g.wave % 3 === 0 && g.meta.shield) h.shield = Math.min(h.max * 0.75, h.shield + g.meta.shield);   // 護心鏡
   if (g.mods.waveShield) h.shield = Math.min(h.max * 0.75, h.shield + g.mods.waveShield);               // 金鐘護體
   g.events.push({ type: 'wave', n: g.wave });

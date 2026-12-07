@@ -1,12 +1,12 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=a4cc6e91';
-import { XP_NEED } from '../data/progression.js?v=a4cc6e91';
-import { drawCard } from './hand.js?v=a4cc6e91';
-import { dealDamage, atkOf } from './damage.js?v=a4cc6e91';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=c0587c82';
+import { XP_NEED } from '../data/progression.js?v=c0587c82';
+import { drawCard } from './hand.js?v=c0587c82';
+import { dealDamage, atkOf } from './damage.js?v=c0587c82';
 
 export function newMods(cfg) {
   return {
-    dmg: { fire: 1, water: 1, earth: 1, wind: 1 },     // 各元素符咒傷害倍率
+    dmg: { fire: 1, water: 1, earth: 1, wind: 1, thunder: 1, wood: 1 },     // 各元素符咒傷害倍率
     drawEvery: cfg.DRAW_EVERY, handCap: cfg.HAND_MAX,
     mergeEnergy: 1, blueChance: 0, third: false,
     haste: 0, shieldPerCorrect: 0, arrow: 1, waveShield: 0, pierce: 0,
@@ -18,6 +18,8 @@ const EFFECT = {
   water_up: (g) => { g.mods.dmg.water += 0.15; },
   earth_up: (g) => { g.mods.dmg.earth += 0.18; },
   wind_up: (g) => { g.mods.dmg.wind += 0.15; },
+  thunder_up: (g) => { g.mods.dmg.thunder += 0.15; },
+  wood_up: (g) => { g.mods.dmg.wood += 0.2; },
   draw_fast: (g) => { g.mods.drawEvery -= 0.5; },
   cash: (g) => { g.mods.handCap += 1; drawCard(g, true); drawCard(g, true); },
   merge_energy: (g) => { g.mods.mergeEnergy += 0.25; },

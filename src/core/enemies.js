@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=a4cc6e91';
-import { isDisabled } from './damage.js?v=a4cc6e91';
-import { onKill } from './drops.js?v=a4cc6e91';
+import { ENEMIES } from '../data/enemies.js?v=c0587c82';
+import { isDisabled } from './damage.js?v=c0587c82';
+import { onKill } from './drops.js?v=c0587c82';
 
 export function spawnEnemy(g, type, hpMul) {
   const def = ENEMIES[type];
@@ -15,11 +15,13 @@ export function spawnEnemy(g, type, hpMul) {
     y: def.flying ? g.rng.range(300, 360) : c.GROUND_Y,
     stop: def.flying ? c.HERO_X + 70 : c.STOP_X + (id % 8) * (big ? 22 : 14),
     stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
+    st: { wet: 0, burn: 0, poison: 0 },      // 元素狀態（到期時間），給元素反應用
   });
 }
 
 export function hurtHero(g, dmg) {
   const h = g.hero;
+  dmg *= 1 - g.meta.def;                       // 防禦：百分比減傷
   if (h.shield > 0) {                          // 護盾先擋
     const absorb = Math.min(h.shield, dmg);
     h.shield -= absorb;

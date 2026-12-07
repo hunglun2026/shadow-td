@@ -1,0 +1,54 @@
+// 元素反應：怪身上有狀態（濕、燃燒、中毒、被凍）時，被特定元素打到會觸發額外效果。
+// 設計原則（研究整理）：反應一定要有新機制、效果要可控、不能無限連鎖。
+// 所以每個反應都「消耗」狀態，連鎖的追加傷害不會再觸發反應。
+import { dealDamage, enemiesNear } from './damage.js?v=c0587c82';
+
+const DEFAULT_SECS = { wet: 6, burn: 3, poison: 5 };
+
+export function mark(g, e, kind, secs = DEFAULT_SECS[kind]) {
+  e.st[kind] = Math.max(e.st[kind], g.t + secs);
+}
+const has = (g, e, k) => e.st[k] > g.t;
+
+function say(g, e, name) {
+  g.events.push({ type: 'react', name, x: e.x, y: e.y });
+  g.reactions++;
+}
+
+function nearestOthers(g, e, range, n) {
+  return enemiesNear(g, e.x, range).filter((o) => o !== e && !o.dead)
+    .sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x)).slice(0, n);
+}
+
+// 用元素 el 打怪 e，amount 是原本的傷害；回傳是否有觸發反應
+export function hitWith(g, e, el, amount) {
+  let mul = 1;
+  const frozen = e.freeze > g.t;
+  let after = null;
+  if (el === 'fire') {
+    if (frozen) { mul = 2; e.freeze = 0; say(g, e, '融化'); }
+    else if (has(g, e, 'wet')) { mul = 1.5; e.st.wet = 0; say(g, e, '蒸發'); }
+    else if (has(g, e, 'poison')) {
+      e.st.poison = 0; say(g, e, '毒爆');
+      after = () => { for (const o of nearestOthers(g, e, 130, 6)) dealDamage(g, o, amount * 0.8); };
+    }
+  } else if (el === 'earth' && frozen) {
+    mul = 2.5; e.freeze = 0; say(g, e, '碎冰');
+  } else if (el === 'thunder' && has(g, e, 'wet')) {
+    e.st.wet = 0; say(g, e, '感電');
+    after = () => {
+      for (const o of nearestOthers(g, e, 220, 3)) {
+        dealDamage(g, o, amount * 0.8);
+        g.events.push({ type: 'bolt', x1: e.x, y1: e.y, x2: o.x, y2: o.y });
+      }
+    };
+  } else if (el === 'wind' && (has(g, e, 'burn') || has(g, e, 'poison'))) {
+    say(g, e, '擴散');
+    for (const o of nearestOthers(g, e, 170, 8)) {
+      if (has(g, e, 'burn')) mark(g, o, 'burn', Math.max(1, e.st.burn - g.t));
+      if (has(g, e, 'poison')) mark(g, o, 'poison', Math.max(1, e.st.poison - g.t));
+    }
+  }
+  dealDamage(g, e, amount * mul);
+  if (after) after();
+}

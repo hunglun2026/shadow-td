@@ -9,6 +9,8 @@ export class Fx {
     this.texts = scene.add.group({ classType: Phaser.GameObjects.Text, maxSize: 60 });
     this.arrows = scene.add.group({ defaultKey: 'arrow', maxSize: 20 });
     this.dots = scene.add.group({ defaultKey: 'dot', maxSize: 120 });
+    this.boltG = scene.add.graphics().setDepth(24);
+    this.bolts = [];
   }
 
   _take(group, create) {
@@ -45,6 +47,15 @@ export class Fx {
     this.live.push({ o, g: this.arrows, t: 0, dur: 0.14, kind: 'arrow', x1, y1, x2, y2 });
   }
 
+  // 閃電：從 (x1,y1) 到 (x2,y2) 的鋸齒線，0.18 秒後消失
+  bolt(x1, y1, x2, y2) {
+    if (this.bolts.length > 24) return;
+    const pts = [[x1, y1]];
+    for (let i = 1; i < 5; i++) pts.push([x1 + (x2 - x1) * i / 5 + (Math.random() - 0.5) * 36, y1 + (y2 - y1) * i / 5 + (Math.random() - 0.5) * 36]);
+    pts.push([x2, y2]);
+    this.bolts.push({ pts, t: 0, dur: 0.18 });
+  }
+
   burst(x, y, color, n = 8) {
     for (let i = 0; i < n; i++) {
       const o = this._take(this.dots);
@@ -56,6 +67,19 @@ export class Fx {
   }
 
   update(dt) {
+    this.boltG.clear();
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      const b = this.bolts[i];
+      b.t += dt;
+      if (b.t >= b.dur) { this.bolts.splice(i, 1); continue; }
+      const a = 1 - b.t / b.dur;
+      this.boltG.lineStyle(7, 0xd16bff, 0.5 * a).beginPath().moveTo(b.pts[0][0], b.pts[0][1]);
+      for (const p of b.pts) this.boltG.lineTo(p[0], p[1]);
+      this.boltG.strokePath();
+      this.boltG.lineStyle(3, 0xffffff, a).beginPath().moveTo(b.pts[0][0], b.pts[0][1]);
+      for (const p of b.pts) this.boltG.lineTo(p[0], p[1]);
+      this.boltG.strokePath();
+    }
     for (let i = this.live.length - 1; i >= 0; i--) {
       const f = this.live[i];
       f.t += dt;

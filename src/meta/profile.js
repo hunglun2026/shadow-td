@@ -1,23 +1,26 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
-import { HERO_UP, SPELL_UP, REWARD } from '../data/progression.js?v=a4cc6e91';
-import { ELEMENTS } from '../data/spells.js?v=a4cc6e91';
+import { HERO_UP, HERO_KEYS, SPELL_UP, REWARD } from '../data/progression.js?v=c0587c82';
+import { ELEMENTS } from '../data/spells.js?v=c0587c82';
 
-export const SAVE_KEY = 'shadow-td-profile-v1';
+export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
+export const VERSION = 2;
 
 export function newProfile() {
-  const spell = {};
-  for (const el of ELEMENTS) spell[el] = [1, 1, 1];
-  return { v: 1, name: '', ling: 0, shards: { fire: 0, water: 0, earth: 0, wind: 0 }, hero: { atk: 0, hp: 0, shield: 0 }, spell, runs: 0, best: 0, correct: 0 };
+  const spell = {}, shards = {};
+  for (const el of ELEMENTS) { spell[el] = [1, 1, 1]; shards[el] = 0; }
+  const hero = {};
+  for (const k of HERO_KEYS) hero[k] = 0;
+  return { v: VERSION, name: '', ling: 0, shards, hero, spell, runs: 0, best: 0, correct: 0 };
 }
 
 // 從存檔算出實際用的數值
 export function derive(p) {
   let spellAtk = 0;
   for (const el of ELEMENTS) for (const lv of p.spell[el]) for (const [at, v] of Object.entries(SPELL_UP.atkAt)) if (lv >= +at) spellAtk += v;
+  const val = (k) => HERO_UP[k].base + HERO_UP[k].per * p.hero[k];
   return {
-    atk: HERO_UP.atk.base + HERO_UP.atk.per * p.hero.atk + spellAtk,
-    hp: HERO_UP.hp.base + HERO_UP.hp.per * p.hero.hp,
-    shield: HERO_UP.shield.base + HERO_UP.shield.per * p.hero.shield,
+    atk: val('atk') + spellAtk, hp: val('hp'), shield: val('shield'),
+    spd: val('spd'), crit: Math.min(1, val('crit')), cdmg: val('cdmg'), def: Math.min(0.6, val('def')), regen: val('regen'),
     spellLv: p.spell,
   };
 }
@@ -27,7 +30,7 @@ export function power(p) {
   const d = derive(p);
   let sum = 0;
   for (const el of ELEMENTS) for (const lv of p.spell[el]) sum += (lv - 1) * 8;
-  return Math.round(d.atk + d.hp / 2 + d.shield + sum);
+  return Math.round(d.atk + d.hp / 2 + d.shield + d.spd * 200 + d.crit * 300 + (d.cdmg - 1.5) * 100 + d.def * 300 + d.regen * 5 + sum);
 }
 
 // ---- 升級 ----
@@ -70,7 +73,7 @@ export function settleRun(p, run) {
   };
   const ling = parts.waves + parts.boss + parts.quiz;
   p.ling += ling;
-  for (const el of ELEMENTS) p.shards[el] += run.shards[el];
+  for (const el of ELEMENTS) p.shards[el] += run.shards[el] || 0;
   p.runs += 1;
   p.correct += run.correct;
   const newBest = run.wave > p.best;
@@ -83,16 +86,30 @@ export function loadProfile(storage) {
   try {
     const raw = storage.getItem(SAVE_KEY);
     if (!raw) return newProfile();
-    const p = JSON.parse(raw);
+    const p = migrate(JSON.parse(raw));
     return validate(p) ? p : newProfile();
   } catch (e) { return newProfile(); }
 }
 export function saveProfile(storage, p) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(p)); return true; } catch (e) { return false; }
 }
+
+// 舊存檔（v1：4 元素、3 項屬性）升級成新格式，進度不丟
+function migrate(p) {
+  if (!p || typeof p !== 'object') return null;
+  if (p.v === 1) {
+    const n = newProfile();
+    n.name = p.name || ''; n.ling = p.ling; n.runs = p.runs; n.best = p.best; n.correct = p.correct;
+    for (const k of ['atk', 'hp', 'shield']) n.hero[k] = (p.hero && p.hero[k]) || 0;
+    for (const el of ['fire', 'water', 'earth', 'wind']) { n.spell[el] = p.spell[el]; n.shards[el] = (p.shards && p.shards[el]) || 0; }
+    return n;
+  }
+  return p;
+}
+
 function validate(p) {
-  if (!p || p.v !== 1 || typeof p.ling !== 'number' || p.ling < 0) return false;
-  for (const k of Object.keys(HERO_UP)) if (!(p.hero[k] >= 0 && p.hero[k] <= HERO_UP[k].max)) return false;
+  if (!p || p.v !== VERSION || typeof p.ling !== 'number' || p.ling < 0) return false;
+  for (const k of HERO_KEYS) if (!(p.hero[k] >= 0 && p.hero[k] <= HERO_UP[k].max)) return false;
   for (const el of ELEMENTS) {
     if (!(p.shards[el] >= 0) || !Array.isArray(p.spell[el]) || p.spell[el].length !== 3) return false;
     if (p.spell[el].some((lv) => !(lv >= 1 && lv <= SPELL_UP.max))) return false;
@@ -103,6 +120,7 @@ function validate(p) {
 // ---- 備份咒語：把存檔壓成短碼（含檢查碼），換電腦或被清掉時貼回來還原 ----
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
+const BODY = 1 + HERO_KEYS.length + (ELEMENTS.length * 3) / 2 + 4 + ELEMENTS.length * 2 + 2 + 1 + 2;   // 39 個位元組
 
 function crc16(bytes) {
   let c = 0xffff;
@@ -114,9 +132,10 @@ function crc16(bytes) {
 }
 
 export function exportCode(p) {
-  const b = [p.v, p.hero.atk, p.hero.hp, p.hero.shield];
-  const lvs = ELEMENTS.flatMap((el) => p.spell[el].map((lv) => lv - 1));          // 12 個 0~9
-  for (let i = 0; i < 12; i += 2) b.push((lvs[i] << 4) | lvs[i + 1]);
+  const b = [p.v];
+  for (const k of HERO_KEYS) b.push(p.hero[k]);
+  const lvs = ELEMENTS.flatMap((el) => p.spell[el].map((lv) => lv - 1));          // 18 個 0~9
+  for (let i = 0; i < lvs.length; i += 2) b.push((lvs[i] << 4) | lvs[i + 1]);
   b.push((p.ling >>> 24) & 255, (p.ling >>> 16) & 255, (p.ling >>> 8) & 255, p.ling & 255);
   for (const el of ELEMENTS) b.push((p.shards[el] >> 8) & 255, p.shards[el] & 255);
   b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255);
@@ -137,18 +156,19 @@ export function importCode(text) {
   for (const ch of s) bits += ALPHA.indexOf(ch).toString(2).padStart(5, '0');
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  if (bytes.length < 29) return null;
-  const body = bytes.slice(0, 27), crc = (bytes[27] << 8) | bytes[28];
-  if (crc16(body) !== crc || body[0] !== 1) return null;
+  if (bytes.length !== BODY + 2 || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
+  const body = bytes.slice(0, BODY), crc = (bytes[BODY] << 8) | bytes[BODY + 1];
+  if (crc16(body) !== crc || body[0] !== VERSION) return null;
   const p = newProfile();
-  p.hero = { atk: body[1], hp: body[2], shield: body[3] };
+  let i = 1;
+  for (const k of HERO_KEYS) p.hero[k] = body[i++];
   const lvs = [];
-  for (let i = 0; i < 6; i++) lvs.push((body[4 + i] >> 4) + 1, (body[4 + i] & 15) + 1);
+  for (let n = 0; n < (ELEMENTS.length * 3) / 2; n++, i++) lvs.push((body[i] >> 4) + 1, (body[i] & 15) + 1);
   ELEMENTS.forEach((el, k) => { p.spell[el] = lvs.slice(k * 3, k * 3 + 3); });
-  p.ling = ((body[10] << 24) | (body[11] << 16) | (body[12] << 8) | body[13]) >>> 0;
-  ELEMENTS.forEach((el, k) => { p.shards[el] = (body[14 + k * 2] << 8) | body[15 + k * 2]; });
-  p.runs = (body[22] << 8) | body[23];
-  p.best = body[24];
-  p.correct = (body[25] << 8) | body[26];
+  p.ling = ((body[i] << 24) | (body[i + 1] << 16) | (body[i + 2] << 8) | body[i + 3]) >>> 0; i += 4;
+  for (const el of ELEMENTS) { p.shards[el] = (body[i] << 8) | body[i + 1]; i += 2; }
+  p.runs = (body[i] << 8) | body[i + 1]; i += 2;
+  p.best = body[i++];
+  p.correct = (body[i] << 8) | body[i + 1];
   return validate(p) ? p : null;
 }

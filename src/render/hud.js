@@ -1,8 +1,9 @@
 // 畫面上方與底部的資訊：波次、倒數、主角血量、符能、補牌倒數、天書按鈕
-import { CFG } from '../core/config.js?v=a4cc6e91';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=a4cc6e91';
-import { activateTianshu, canActivate } from '../core/game.js?v=a4cc6e91';
-import { xpNeed } from '../core/buffs.js?v=a4cc6e91';
+import { CFG } from '../core/config.js?v=c0587c82';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=c0587c82';
+import { activateTianshu, canActivate } from '../core/game.js?v=c0587c82';
+import { xpNeed } from '../core/buffs.js?v=c0587c82';
+import { isMuted, setMuted, initAudio } from './audio.js?v=c0587c82';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -14,7 +15,9 @@ export class Hud {
     this.wave = T(scene, 640, 26, 28, '#ffffff');
     this.bars = scene.add.graphics().setDepth(49);
     this.hp = T(scene, 170, 316, 18, '#ffffff');
-    this.energy = ELEMENTS.map((el, i) => T(scene, 330 + i * 112, 702, 18, '#ffffff', 0));
+    this.energy = ELEMENTS.map((el, i) => T(scene, 262 + i * 100, 702, 18, '#ffffff', 0));
+    this.mute = T(scene, 20, 28, 16, '#ffffff', 0).setInteractive({ useHandCursor: true });
+    this.mute.on('pointerdown', () => { setMuted(!isMuted()); initAudio(); });
     this.drawTxt = T(scene, 1150, 505, 15, '#ffffff');
     this.xpTxt = T(scene, 1100, 28, 16, '#ffffff');
     this.tsBtns = game.tianshu.map((s, i) => this._makeTs(i));
@@ -52,9 +55,10 @@ export class Hud {
     const dk = full ? 1 : 1 - Math.max(0, g.drawT) / g.mods.drawEvery;
     b.fillStyle(0x3a2a52, 0.55).fillRoundedRect(1090, 520 - 28, 120, 10, 5).fillStyle(0x9be8ff, 1).fillRoundedRect(1090, 520 - 28, 120 * dk, 10, 5);
     this.drawTxt.setText(full ? '補牌暫停・答題可超過' : '下一張').setPosition(1150, 520 - 44);
+    this.mute.setText(isMuted() ? '音效：關' : '音效：開');
     // 符能
     ELEMENTS.forEach((el, i) => {
-      const x = 330 + i * 112;
+      const x = 250 + i * 100;
       b.fillStyle(EL_COLOR[el], 1).fillCircle(x - 12, 702, 11);
       this.energy[i].setText(`${EL_NAME[el]}${Math.floor(g.energy[el])}`).setPosition(x + 6, 702);
     });
