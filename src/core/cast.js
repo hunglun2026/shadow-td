@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=d242c789';
-import { SPELL_UP } from '../data/progression.js?v=d242c789';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=d242c789';
-import { hitWith, mark } from './reactions.js?v=d242c789';
+import { spellOf, LV_MUL } from '../data/spells.js?v=7662d217';
+import { SPELL_UP } from '../data/progression.js?v=7662d217';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=7662d217';
+import { hitWith, mark } from './reactions.js?v=7662d217';
 
 // 這張牌現在的實際強度
 // sp 是第幾種牌（0~2），stage 是局內階級（1~10，答題與合成讓它變高），lv 是修煉頁的永久等級

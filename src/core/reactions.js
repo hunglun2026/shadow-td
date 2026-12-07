@@ -1,7 +1,7 @@
 // 元素反應：怪身上有狀態（濕、燃燒、中毒、被凍）時，被特定元素打到會觸發額外效果。
 // 設計原則（研究整理）：反應一定要有新機制、效果要可控、不能無限連鎖。
 // 所以每個反應都「消耗」狀態，連鎖的追加傷害不會再觸發反應。
-import { dealDamage, enemiesNear } from './damage.js?v=d242c789';
+import { dealDamage, enemiesNear } from './damage.js?v=7662d217';
 
 const DEFAULT_SECS = { wet: 6, burn: 3, poison: 5 };
 

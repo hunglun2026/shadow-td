@@ -35,4 +35,4 @@ export const DROP = {
   miniShards: 2, bigShards: 3,
 };
 
-export const XP_NEED = (lv) => 2 + lv;                         // 局內答題經驗：升到下一級需要幾題
+export const XP_NEED = (lv) => 12 + 2 * (lv - 1);              // 局內答題經驗：至少答對 12 題才出一次三選一，之後每次多 2 題

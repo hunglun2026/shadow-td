@@ -1,9 +1,9 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=d242c789';
-import { drawCard, upgradeCard } from './hand.js?v=d242c789';
-import { gainEnergy } from './damage.js?v=d242c789';
-import { addXp, onCorrect } from './buffs.js?v=d242c789';
+import { ELEMENTS } from '../data/spells.js?v=7662d217';
+import { drawCard, upgradeCard } from './hand.js?v=7662d217';
+import { gainEnergy } from './damage.js?v=7662d217';
+import { addXp, onCorrect } from './buffs.js?v=7662d217';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
@@ -44,12 +44,12 @@ function nextQuestion(q, rng) {
   return build(a, b, rng);
 }
 
-// 答對的獎勵：補牌（可超出時間補牌的上限到 softCap）＋讓一張牌升一階。
-// Steve 2026-12-08：「一直答題，卡片就會越來越強，從普通一路到最高 10 階」。
+// 答對的獎勵（Steve 2026-12-08）：手牌還沒滿就補牌（可超出時間補牌的 8 張，到 softCap）；
+// 滿了之後答對 = 自動合成升階（讓最低階的牌升一階，三張同階再自動合成）。
 function rewardCorrect(g) {
   const q = g.cfg.QUIZ;
-  if (g.hand.length < g.mods.handCap + (q.softCap - g.cfg.HAND_MAX)) drawCard(g, true);
-  for (let k = 0; k < q.upgrades; k++) if (!upgradeCard(g)) { gainEnergy(g, g.rng.pick(ELEMENTS), 1); break; }
+  if (g.hand.length < g.mods.handCap + (q.softCap - g.cfg.HAND_MAX)) { drawCard(g, true); return; }
+  if (!upgradeCard(g)) gainEnergy(g, g.rng.pick(ELEMENTS), 1);       // 全部滿階：改給符能
 }
 
 // 回傳 true 答對、false 答錯、null 還在鎖定中

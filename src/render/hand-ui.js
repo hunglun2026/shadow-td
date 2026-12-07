@@ -1,7 +1,7 @@
 // 手牌區：8 個固定的牌位（物件池），拖曳到戰場放開就施放
-import { CFG } from '../core/config.js?v=d242c789';
-import { castFromHand } from '../core/game.js?v=d242c789';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=d242c789';
+import { CFG } from '../core/config.js?v=7662d217';
+import { castFromHand } from '../core/game.js?v=7662d217';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=7662d217';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const CARD_Y = 600, GAP = 86, CAST_LINE_Y = 540;

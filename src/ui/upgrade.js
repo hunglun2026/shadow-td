@@ -1,8 +1,8 @@
 // 修煉頁：人物 8 項屬性、18 張符咒各自 Lv1~Lv10。花靈玉與元素符片，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=d242c789';
-import { HERO_UP, SPELL_UP } from '../data/progression.js?v=d242c789';
-import { ELEMENTS, EL_NAME, EL_CSS, SPELLS } from '../data/spells.js?v=d242c789';
-import { power, heroCost, upgradeHero, spellCost, canSpell, upgradeSpell } from '../meta/profile.js?v=d242c789';
+import { h, mount } from './dom.js?v=7662d217';
+import { HERO_UP, SPELL_UP } from '../data/progression.js?v=7662d217';
+import { ELEMENTS, EL_NAME, EL_CSS, SPELLS } from '../data/spells.js?v=7662d217';
+import { power, heroCost, upgradeHero, spellCost, canSpell, upgradeSpell } from '../meta/profile.js?v=7662d217';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 

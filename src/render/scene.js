@@ -1,14 +1,14 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=d242c789';
-import { step } from '../core/game.js?v=d242c789';
-import { EL_COLOR } from '../data/spells.js?v=d242c789';
-import { buildTextures } from './textures.js?v=d242c789';
-import { Fx } from './fx.js?v=d242c789';
-import { HandUI } from './hand-ui.js?v=d242c789';
-import { QuizUI } from './quiz-ui.js?v=d242c789';
-import { Hud } from './hud.js?v=d242c789';
-import { sfx } from './audio.js?v=d242c789';
+import { CFG } from '../core/config.js?v=7662d217';
+import { step } from '../core/game.js?v=7662d217';
+import { EL_COLOR } from '../data/spells.js?v=7662d217';
+import { buildTextures } from './textures.js?v=7662d217';
+import { Fx } from './fx.js?v=7662d217';
+import { HandUI } from './hand-ui.js?v=7662d217';
+import { QuizUI } from './quiz-ui.js?v=7662d217';
+import { Hud } from './hud.js?v=7662d217';
+import { sfx } from './audio.js?v=7662d217';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
