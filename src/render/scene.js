@@ -1,15 +1,15 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=1c162ba0';
-import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=1c162ba0';
-import { step } from '../core/game.js?v=1c162ba0';
-import { EL_COLOR } from '../data/spells.js?v=1c162ba0';
-import { buildTextures } from './textures.js?v=1c162ba0';
-import { Fx } from './fx.js?v=1c162ba0';
-import { HandUI } from './hand-ui.js?v=1c162ba0';
-import { QuizUI } from './quiz-ui.js?v=1c162ba0';
-import { Hud } from './hud.js?v=1c162ba0';
-import { sfx } from './audio.js?v=1c162ba0';
+import { CFG } from '../core/config.js?v=d836f6d1';
+import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=d836f6d1';
+import { step } from '../core/game.js?v=d836f6d1';
+import { EL_COLOR } from '../data/spells.js?v=d836f6d1';
+import { buildTextures } from './textures.js?v=d836f6d1';
+import { Fx } from './fx.js?v=d836f6d1';
+import { HandUI } from './hand-ui.js?v=d836f6d1';
+import { QuizUI } from './quiz-ui.js?v=d836f6d1';
+import { Hud } from './hud.js?v=d836f6d1';
+import { sfx } from './audio.js?v=d836f6d1';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -36,7 +36,7 @@ export class BattleScene extends Phaser.Scene {
     this.sumSprites = new Map();
     this.pool = [];
     this.acc = 0;
-    this.hitstop = 0; this.slowLeft = 2.5;                                     // 剩下幾秒的畫面停頓
+    this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
     this.speed = 1;                                       // 快轉：1 或 2 倍
     this.speedBtn = this.add.text(700, 112, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 4, backgroundColor: '#8a6bd8', padding: { x: 10, y: 6 } })
@@ -47,11 +47,7 @@ export class BattleScene extends Phaser.Scene {
   update(_, deltaMs) {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
     if (this.hitstop > 0) this.hitstop -= dt;             // 停頓：規則暫停，畫面與特效照常
-    else {
-      const aiming = !!this.hand.drag && this.slowLeft > 0;
-      if (aiming) this.slowLeft -= dt; else if (!this.hand.drag) this.slowLeft = 2.5;
-      this.acc += dt * (aiming ? 0.35 : this.speed);   // 拖牌瞄準的子彈時間；否則照快轉倍數
-    }
+    else this.acc += dt * this.speed;
     while (this.acc >= CFG.STEP && !g.over && !g.pick) { step(g, CFG.STEP); this.acc -= CFG.STEP; }
     if (g.pick) this.acc = 0;                             // 三選一時遊戲暫停，時間不累積
     else if (!g.over && g.pendingPicks > 0) step(g, 0);   // 有待選的升級：開啟選擇
@@ -133,7 +129,7 @@ export class BattleScene extends Phaser.Scene {
           break;
         case 'merge': fx.text(360, 740, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
         case 'drop': {
-          const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'] }[ev.kind];
+          const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'] }[ev.kind];
           const q = P(ev.x, ev.id);
           if (T) fx.text(q.x, q.y - 90, T[0], T[1], 20);
           break;

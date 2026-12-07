@@ -1,5 +1,5 @@
-// 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。拖牌時按鈕鎖定，滑過不算作答。
-import { answerQuiz } from '../core/game.js?v=1c162ba0';
+// 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
+import { answerQuiz } from '../core/game.js?v=d836f6d1';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
@@ -25,7 +25,6 @@ export class QuizUI {
   }
 
   _pick(i, rect) {
-    if (this.hand && this.hand.drag) return;
     const ok = answerQuiz(this.g, i);
     if (ok === null) return;
     rect.setFillStyle(ok ? 0x9be8a0 : 0xffa0a0);
@@ -42,9 +41,9 @@ export class QuizUI {
       this.stem.setText(q.cur.stem);
       q.cur.options.forEach((v, i) => this.btns[i].t.setText(String(v)));
     }
-    const locked = g.t < q.lockUntil, dragging = !!(this.hand && this.hand.drag);
+    const locked = g.t < q.lockUntil;
     this.btns.forEach((b, i) => {
-      b.r.setAlpha(locked || dragging ? 0.4 : 1);
+      b.r.setAlpha(locked ? 0.4 : 1);
       const show = locked && q.retry && i === q.cur.ans;                           // 答錯後亮出正解
       b.r.setStrokeStyle(show ? 6 : 3, show ? 0x2e9e57 : 0x8a6bd8);
     });

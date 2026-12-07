@@ -1,10 +1,11 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=1c162ba0';
-import { DROP } from '../data/progression.js?v=1c162ba0';
-import { gainEnergy } from './damage.js?v=1c162ba0';
-import { upgradeCard } from './hand.js?v=1c162ba0';
-import { addXp } from './buffs.js?v=1c162ba0';
-import { XP_KILL } from '../data/progression.js?v=1c162ba0';
+import { ELEMENTS } from '../data/spells.js?v=d836f6d1';
+import { DROP } from '../data/progression.js?v=d836f6d1';
+import { gainEnergy } from './damage.js?v=d836f6d1';
+import { upgradeCard } from './hand.js?v=d836f6d1';
+import { addXp } from './buffs.js?v=d836f6d1';
+import { XP_KILL } from '../data/progression.js?v=d836f6d1';
+import { GEAR } from '../data/gear.js?v=d836f6d1';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -12,6 +13,12 @@ function shard(g, e, n) {
     g.run.shards[el]++;
     g.events.push({ type: 'drop', kind: 'shard', el, x: e.x, id: e.id });
   }
+}
+
+// 掉一件裝備（16 件裡隨機一件；重複會升級，結算時處理）
+function gearDrop(g, e) {
+  g.run.gear.push(g.rng.int(GEAR.length));
+  g.events.push({ type: 'drop', kind: 'gear', x: e.x, id: e.id });
 }
 
 function fireOrb(g, e) {
@@ -41,12 +48,14 @@ export function onKill(g, e) {
   if (def.mini || def.boss) {
     const big = !!def.boss;
     shard(g, e, big ? DROP.bigShards : DROP.miniShards);
+    gearDrop(g, e);                                     // Boss 必掉一件裝備
     for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
     g.run.boss[big ? 'big' : 'mini']++;
     return;
   }
   g.run.sinceShard++;
-  if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard)) { shard(g, e, 1); g.run.sinceShard = 0; }
+  if (g.rng.chance(0.01)) gearDrop(g, e);
+  if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard * (1 + g.meta.shardPct))) { shard(g, e, 1); g.run.sinceShard = 0; }
   if (g.rng.chance(DROP.fireOrb)) fireOrb(g, e);
   if (g.rng.chance(DROP.woodOrb)) woodOrb(g, e);
 }

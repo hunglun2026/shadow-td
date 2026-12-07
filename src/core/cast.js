@@ -1,19 +1,17 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=1c162ba0';
-import { SPELL_UP } from '../data/progression.js?v=1c162ba0';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=1c162ba0';
-import { hitWith, mark } from './reactions.js?v=1c162ba0';
+import { spellOf, LV_MUL } from '../data/spells.js?v=d836f6d1';
+import { aimX } from './aim.js?v=d836f6d1';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=d836f6d1';
+import { hitWith, mark } from './reactions.js?v=d836f6d1';
 
-// 這張牌現在的實際強度
-// sp 是第幾種牌（0~2），stage 是局內階級（1~10，答題與合成讓它變高），lv 是修煉頁的永久等級
-function powerOf(g, el, sp, stage, spell) {
-  const lv = g.meta.spellLv[el][sp];
+// 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
+function powerOf(g, el, stage, spell) {
   return {
-    lv, stage,
-    mul: (1 + SPELL_UP.mulPer * (lv - 1)) * LV_MUL[stage - 1] * g.mods.dmg[el],
-    ctrl: SPELL_UP.ctrl[lv - 1] + 0.1 * (stage - 1),
-    radius: (spell.radius || 90) * (lv >= SPELL_UP.radiusAt ? SPELL_UP.radiusMul : 1) * (1 + 0.03 * (stage - 1)),
+    stage,
+    mul: LV_MUL[stage - 1] * g.mods.dmg[el],
+    ctrl: 0.1 * (stage - 1),
+    radius: (spell.radius || 90) * (1 + 0.03 * (stage - 1)),
   };
 }
 
@@ -75,7 +73,7 @@ function applyStrike(g, spell, el, pw) {
 
 function applyHeal(g, spell, pw) {
   const h = g.hero, c = spell.heal;
-  const amount = h.max * c.pct * (1 + (pw.lv - 1) * SPELL_UP.mulPer) * (1 + 0.15 * (pw.stage - 1));
+  const amount = h.max * c.pct * (1 + 0.15 * (pw.stage - 1));
   h.hp = Math.min(h.max, h.hp + amount);
   h.shield = Math.min(h.max * 0.75, h.shield + c.shield * pw.mul);
   g.events.push({ type: 'heal', v: Math.round(amount) });
@@ -83,7 +81,7 @@ function applyHeal(g, spell, pw) {
 
 export function castSpell(g, el, sp, x, stage = 1) {
   const spell = spellOf(el, sp);
-  const pw = powerOf(g, el, sp, stage, spell);
+  const pw = powerOf(g, el, stage, spell);
   g.events.push({ type: 'cast', el, sp, stage, x, radius: pw.radius, kind: spell.kind });
   if (spell.kind === 'blast') {
     applyBlast(g, spell, el, x, pw);
@@ -102,7 +100,7 @@ export function castSpell(g, el, sp, x, stage = 1) {
   } else if (spell.kind === 'heal') {
     applyHeal(g, spell, pw);
   }
-  gainEnergy(g, el, 1 + (pw.lv >= SPELL_UP.energyAt ? SPELL_UP.energyBonus : 0));
+  gainEnergy(g, el, 1);
 }
 
 // 玩家把第 i 張牌拖到 x 位置放開
@@ -114,6 +112,15 @@ export function castFromHand(g, i, x) {
   if (g.overFree && g.t < g.overUntil) { stage = Math.min(10, stage + 2); g.overFree = false; g.events.push({ type: 'overcast' }); }
   castSpell(g, card.el, card.sp, x, stage);
   return true;
+}
+
+// 點一下就施放：自動瞄準（見 aim.js）。沒有目標就不放，牌留著，回傳 false
+export function castAuto(g, i) {
+  const card = g.hand[i];
+  if (!card || g.over || g.pick) return false;
+  const x = aimX(g, card);
+  if (x === null) return false;
+  return castFromHand(g, i, x);
 }
 
 // 區域持續效果（減速、拉扯、持續傷害、留下狀態）與召喚物

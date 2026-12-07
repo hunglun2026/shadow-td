@@ -1,39 +1,58 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
-import { HERO_UP, HERO_KEYS, SPELL_UP, REWARD, BOOK } from '../data/progression.js?v=1c162ba0';
-import { ELEMENTS } from '../data/spells.js?v=1c162ba0';
+// 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
+import { HERO_UP, HERO_KEYS, REWARD, BOOK } from '../data/progression.js?v=d836f6d1';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_UP_COST, GEAR_DUP_REFUND } from '../data/gear.js?v=d836f6d1';
+import { ELEMENTS } from '../data/spells.js?v=d836f6d1';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
-export const VERSION = 3;
+export const VERSION = 4;
+export const NONE = 255;                            // 該部位沒穿裝備
 
 export function newProfile() {
-  const spell = {}, shards = {};
-  for (const el of ELEMENTS) { spell[el] = [1, 1, 1]; shards[el] = 0; }
+  const shards = {};
+  for (const el of ELEMENTS) shards[el] = 0;
   const hero = {};
   for (const k of HERO_KEYS) hero[k] = 0;
-  return { v: VERSION, name: '', ling: 0, shards, hero, spell, book: { tornado: 0, bolt: 0, ice: 0 }, runs: 0, best: 0, correct: 0 };
+  return {
+    v: VERSION, name: '', ling: 0, shards, hero, book: { tornado: 0, bolt: 0, ice: 0 },
+    gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
+    runs: 0, best: 0, correct: 0,
+  };
 }
 
-// 從存檔算出實際用的數值
+// 穿在身上的裝備加成：{ 欄位: 數值 }
+export function gearStats(p) {
+  const s = {};
+  p.gear.eq.forEach((id) => {
+    if (id === NONE) return;
+    const lv = p.gear.lv[id], it = GEAR[id];
+    if (lv > 0) s[it.stat] = (s[it.stat] || 0) + it.per * lv;
+  });
+  return s;
+}
+
+// 從存檔算出實際用的數值（人物屬性＋裝備）
 export function derive(p) {
-  let spellAtk = 0;
-  for (const el of ELEMENTS) for (const lv of p.spell[el]) for (const [at, v] of Object.entries(SPELL_UP.atkAt)) if (lv >= +at) spellAtk += v;
+  const gs = gearStats(p), x = (k) => gs[k] || 0;
   const val = (k) => HERO_UP[k].base + HERO_UP[k].per * p.hero[k];
   return {
-    atk: val('atk') + spellAtk, hp: val('hp'), shield: val('shield'),
-    spd: val('spd'), crit: Math.min(1, val('crit')), cdmg: val('cdmg'), def: Math.min(0.6, val('def')), regen: val('regen'),
-    spellLv: p.spell, book: p.book,
+    atk: val('atk') * (1 + x('atkPct')), hp: val('hp') * (1 + x('hpPct')), shield: val('shield') + x('shield'),
+    spd: val('spd') + x('spd'), crit: Math.min(1, val('crit') + x('crit')), cdmg: val('cdmg') + x('cdmg'),
+    def: Math.min(0.6, val('def') + x('def')), regen: val('regen') + x('regen'),
+    xpPct: x('xpPct'), quizXp: x('quizXp'), lingPct: x('lingPct'), drawSpd: x('drawSpd'),
+    skillDmg: x('skillDmg'), cdr: Math.min(0.5, x('cdr')), startShield: x('startShield'), shardPct: x('shardPct'),
+    book: p.book,
   };
 }
 
 // 戰力：只是給學生看「變強了多少」的數字
 export function power(p) {
   const d = derive(p);
-  let sum = 0;
-  for (const el of ELEMENTS) for (const lv of p.spell[el]) sum += (lv - 1) * 8;
-  return Math.round(d.atk + d.hp / 2 + d.shield + d.spd * 200 + d.crit * 300 + (d.cdmg - 1.5) * 100 + d.def * 300 + d.regen * 5 + sum);
+  const books = Object.values(p.book).reduce((a, b) => a + b, 0), gears = p.gear.lv.reduce((a, b) => a + b, 0);
+  return Math.round(d.atk + d.hp / 2 + d.shield + d.spd * 200 + d.crit * 300 + (d.cdmg - 1.5) * 100 + d.def * 300 + d.regen * 5 + books * 10 + gears * 8);
 }
 
-// ---- 升級 ----
+// ---- 人物屬性升級 ----
 export function heroCost(p, key) {
   const u = HERO_UP[key];
   return p.hero[key] >= u.max ? null : u.cost;
@@ -45,22 +64,16 @@ export function upgradeHero(p, key) {
   p.hero[key] += 1;
   return true;
 }
-export function spellCost(p, el, r) {
-  const lv = p.spell[el][r];
-  if (lv >= SPELL_UP.max) return null;
-  return { ling: SPELL_UP.ling[lv], shards: SPELL_UP.shards[lv] };       // 升到 lv+1 的費用
-}
-export function canSpell(p, el, r) {
-  const c = spellCost(p, el, r);
-  return !!c && p.ling >= c.ling && p.shards[el] >= c.shards;
-}
-export function upgradeSpell(p, el, r) {
-  if (!canSpell(p, el, r)) return false;
-  const c = spellCost(p, el, r);
-  p.ling -= c.ling;
-  p.shards[el] -= c.shards;
-  p.spell[el][r] += 1;
-  return true;
+
+// ---- 符片：全部元素算在一起用（優先扣該技能對應的元素） ----
+export const totalShards = (p) => ELEMENTS.reduce((a, el) => a + p.shards[el], 0);
+function spendShards(p, n, prefer) {
+  const order = [prefer, ...ELEMENTS.filter((e) => e !== prefer)];
+  for (const el of order) {
+    const take = Math.min(n, p.shards[el]);
+    p.shards[el] -= take;
+    n -= take;
+  }
 }
 
 // ---- 技能書 ----
@@ -70,12 +83,41 @@ export function bookCost(p, id) {
 }
 export function canBook(p, id) {
   const c = bookCost(p, id);
-  return !!c && p.ling >= c.ling && p.shards[c.el] >= c.shards;
+  return !!c && p.ling >= c.ling && totalShards(p) >= c.shards;
 }
 export function upgradeBook(p, id) {
   if (!canBook(p, id)) return false;
   const c = bookCost(p, id);
-  p.ling -= c.ling; p.shards[c.el] -= c.shards; p.book[id] += 1;
+  p.ling -= c.ling;
+  spendShards(p, c.shards, c.el);
+  p.book[id] += 1;
+  return true;
+}
+
+// ---- 裝備 ----
+// 得到一件裝備：沒有就獲得（該部位沒穿就自動穿上），重複就升一級，滿級換成靈玉
+export function addGear(p, id) {
+  const it = GEAR[id];
+  if (p.gear.lv[id] >= GEAR_MAX) { p.ling += GEAR_DUP_REFUND; return { id, lv: GEAR_MAX, refund: GEAR_DUP_REFUND }; }
+  const isNew = p.gear.lv[id] === 0;
+  p.gear.lv[id] += 1;
+  if (p.gear.eq[it.slot] === NONE) p.gear.eq[it.slot] = id;
+  return { id, lv: p.gear.lv[id], isNew };
+}
+export function equipGear(p, id) {
+  if (p.gear.lv[id] <= 0) return false;
+  p.gear.eq[GEAR[id].slot] = id;
+  return true;
+}
+export function gearCost(p, id) {
+  const lv = p.gear.lv[id];
+  return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(lv);
+}
+export function upgradeGear(p, id) {
+  const c = gearCost(p, id);
+  if (c === null || p.ling < c) return false;
+  p.ling -= c;
+  p.gear.lv[id] += 1;
   return true;
 }
 
@@ -87,14 +129,16 @@ export function settleRun(p, run) {
     boss: run.boss.mini * REWARD.mini + run.boss.big * REWARD.big,
     quiz: Math.min(REWARD.correctCap, run.correct * REWARD.perCorrect),
   };
-  const ling = parts.waves + parts.boss + parts.quiz;
+  const base = parts.waves + parts.boss + parts.quiz;
+  const ling = Math.round(base * (1 + derive(p).lingPct));
   p.ling += ling;
   for (const el of ELEMENTS) p.shards[el] += run.shards[el] || 0;
+  const gear = (run.gear || []).map((id) => addGear(p, id));
   p.runs += 1;
   p.correct += run.correct;
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
-  return { ling, parts, shards: { ...run.shards }, cleared, newBest };
+  return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest };
 }
 
 // ---- 存取 ----
@@ -110,35 +154,34 @@ export function saveProfile(storage, p) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(p)); return true; } catch (e) { return false; }
 }
 
-// 舊存檔（v1：4 元素、3 項屬性）升級成新格式，進度不丟
+// 舊存檔升級成新格式，進度不丟（舊的符咒等級已取消，直接丟掉）
 function migrate(p) {
   if (!p || typeof p !== 'object') return null;
-  if (p.v === 2) { p.v = VERSION; p.book = { tornado: 0, bolt: 0, ice: 0 }; return p; }
-  if (p.v === 1) {
-    const n = newProfile();
-    n.name = p.name || ''; n.ling = p.ling; n.runs = p.runs; n.best = p.best; n.correct = p.correct;
-    for (const k of ['atk', 'hp', 'shield']) n.hero[k] = (p.hero && p.hero[k]) || 0;
-    for (const el of ['fire', 'water', 'earth', 'wind']) { n.spell[el] = p.spell[el]; n.shards[el] = (p.shards && p.shards[el]) || 0; }
-    return n;
-  }
-  return p;
+  if (p.v === VERSION) return p;
+  if (p.v < 1 || p.v > 3) return null;
+  const n = newProfile();
+  n.name = p.name || ''; n.ling = p.ling; n.runs = p.runs; n.best = p.best; n.correct = p.correct;
+  for (const k of HERO_KEYS) n.hero[k] = (p.hero && p.hero[k]) || 0;
+  for (const el of ELEMENTS) n.shards[el] = (p.shards && p.shards[el]) || 0;
+  if (p.book) n.book = { tornado: p.book.tornado || 0, bolt: p.book.bolt || 0, ice: p.book.ice || 0 };
+  return n;
 }
 
 function validate(p) {
   if (!p || p.v !== VERSION || typeof p.ling !== 'number' || p.ling < 0) return false;
   for (const k of HERO_KEYS) if (!(p.hero[k] >= 0 && p.hero[k] <= HERO_UP[k].max)) return false;
   if (!p.book || Object.keys(BOOK.skills).some((k) => !(p.book[k] >= 0 && p.book[k] <= BOOK.max))) return false;
-  for (const el of ELEMENTS) {
-    if (!(p.shards[el] >= 0) || !Array.isArray(p.spell[el]) || p.spell[el].length !== 3) return false;
-    if (p.spell[el].some((lv) => !(lv >= 1 && lv <= SPELL_UP.max))) return false;
-  }
-  return true;
+  for (const el of ELEMENTS) if (!(p.shards[el] >= 0)) return false;
+  const g = p.gear;
+  if (!g || g.lv.length !== GEAR.length || g.eq.length !== GEAR_SLOTS.length) return false;
+  if (g.lv.some((lv) => !(lv >= 0 && lv <= GEAR_MAX))) return false;
+  return g.eq.every((id, s) => id === NONE || (GEAR[id] && GEAR[id].slot === s && g.lv[id] > 0));
 }
 
 // ---- 備份咒語：把存檔壓成短碼（含檢查碼），換電腦或被清掉時貼回來還原 ----
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
-const BODY = 1 + HERO_KEYS.length + (ELEMENTS.length * 3) / 2 + 4 + ELEMENTS.length * 2 + 2 + 1 + 2 + 3;   // 42 個位元組
+const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 3 + GEAR.length + GEAR_SLOTS.length;   // 位元組數
 
 function crc16(bytes) {
   let c = 0xffff;
@@ -152,12 +195,11 @@ function crc16(bytes) {
 export function exportCode(p) {
   const b = [p.v];
   for (const k of HERO_KEYS) b.push(p.hero[k]);
-  const lvs = ELEMENTS.flatMap((el) => p.spell[el].map((lv) => lv - 1));          // 18 個 0~9
-  for (let i = 0; i < lvs.length; i += 2) b.push((lvs[i] << 4) | lvs[i + 1]);
   b.push((p.ling >>> 24) & 255, (p.ling >>> 16) & 255, (p.ling >>> 8) & 255, p.ling & 255);
   for (const el of ELEMENTS) b.push((p.shards[el] >> 8) & 255, p.shards[el] & 255);
   b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255);
   b.push(p.book.tornado, p.book.bolt, p.book.ice);
+  b.push(...p.gear.lv, ...p.gear.eq);
   const c = crc16(b);
   b.push(c >> 8, c & 255);
   let bits = '';
@@ -181,14 +223,13 @@ export function importCode(text) {
   const p = newProfile();
   let i = 1;
   for (const k of HERO_KEYS) p.hero[k] = body[i++];
-  const lvs = [];
-  for (let n = 0; n < (ELEMENTS.length * 3) / 2; n++, i++) lvs.push((body[i] >> 4) + 1, (body[i] & 15) + 1);
-  ELEMENTS.forEach((el, k) => { p.spell[el] = lvs.slice(k * 3, k * 3 + 3); });
   p.ling = ((body[i] << 24) | (body[i + 1] << 16) | (body[i + 2] << 8) | body[i + 3]) >>> 0; i += 4;
   for (const el of ELEMENTS) { p.shards[el] = (body[i] << 8) | body[i + 1]; i += 2; }
   p.runs = (body[i] << 8) | body[i + 1]; i += 2;
   p.best = body[i++];
   p.correct = (body[i] << 8) | body[i + 1]; i += 2;
-  p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] };
+  p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] }; i += 3;
+  p.gear.lv = body.slice(i, i + GEAR.length); i += GEAR.length;
+  p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);
   return validate(p) ? p : null;
 }

@@ -1,10 +1,10 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=1c162ba0';
-import { hitWith } from './reactions.js?v=1c162ba0';
-import { BOOK } from '../data/progression.js?v=1c162ba0';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=d836f6d1';
+import { hitWith } from './reactions.js?v=d836f6d1';
+import { BOOK } from '../data/progression.js?v=d836f6d1';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
-const bookMul = (g, id) => 1 + BOOK.dmgPer * (g.meta.book[id] || 0);
+const bookMul = (g, id) => 1 + BOOK.dmgPer * (g.meta.book[id] || 0) + g.meta.skillDmg;
 
 export const SKILLS = {
   tornado: { name: '龍捲風', every: 7, run(g, lv) {          // 在怪最多的地方生出龍捲風，吸住並持續傷害
@@ -62,7 +62,7 @@ export function updateSkills(g, dt) {
     const s = SKILLS[id];
     g.skillT[id] = (g.skillT[id] ?? s.every * 0.4) - dt;
     if (g.skillT[id] > 0) continue;
-    g.skillT[id] = s.every * Math.max(0.55, 1 - 0.08 * (lv - 1));      // 等級越高冷卻越短
+    g.skillT[id] = s.every * Math.max(0.4, 1 - 0.08 * (lv - 1) - g.meta.cdr);      // 等級與疾符讓冷卻變短
     s.run(g, lv);
   }
 }

@@ -1,9 +1,9 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { CFG } from '../core/config.js?v=1c162ba0';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=1c162ba0';
-import { activateTianshu, canActivate } from '../core/game.js?v=1c162ba0';
-import { xpNeed } from '../core/buffs.js?v=1c162ba0';
-import { isMuted, setMuted, initAudio } from './audio.js?v=1c162ba0';
+import { CFG } from '../core/config.js?v=d836f6d1';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=d836f6d1';
+import { activateTianshu, canActivate } from '../core/game.js?v=d836f6d1';
+import { xpNeed } from '../core/buffs.js?v=d836f6d1';
+import { isMuted, setMuted, initAudio } from './audio.js?v=d836f6d1';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
