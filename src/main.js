@@ -1,14 +1,16 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=762af79f';
-import { BattleScene } from './render/scene.js?v=762af79f';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=762af79f';
-import { renderHome } from './ui/home.js?v=762af79f';
-import { renderUpgrade } from './ui/upgrade.js?v=762af79f';
-import { renderBackup } from './ui/backup.js?v=762af79f';
-import { renderCodex } from './ui/codex.js?v=762af79f';
-import { initAudio } from './render/audio.js?v=762af79f';
-import { renderOver } from './ui/over.js?v=762af79f';
-import { showPick } from './ui/pick.js?v=762af79f';
+import { newGame, runResult } from './core/game.js?v=d440627a';
+import { CFG } from './core/config.js?v=d440627a';
+import { BattleScene } from './render/scene.js?v=d440627a';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=d440627a';
+import { renderHome } from './ui/home.js?v=d440627a';
+import { renderUpgrade } from './ui/upgrade.js?v=d440627a';
+import { renderHero } from './ui/hero.js?v=d440627a';
+import { renderBackup } from './ui/backup.js?v=d440627a';
+import { renderCodex } from './ui/codex.js?v=d440627a';
+import { initAudio } from './render/audio.js?v=d440627a';
+import { renderOver } from './ui/over.js?v=d440627a';
+import { showPick } from './ui/pick.js?v=d440627a';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -22,7 +24,7 @@ const storage = (() => {
   }
 })();
 let profile = loadProfile(storage);
-let stage = Math.min(100, profile.cleared + 1);      // 這次要打第幾關（預設是下一個還沒通關的）
+let stage = Math.min(CFG.MAX_STAGE, profile.cleared + 1);      // 這次要打第幾關（預設是下一個還沒通關的）
 const save = () => saveProfile(storage, profile);
 
 const ctx = () => ({
@@ -31,6 +33,7 @@ const ctx = () => ({
   onName: (n) => { profile.name = n; save(); },
   onStart: startRun,
   onUpgrade: showUpgrade,
+  onHero: showHero,
   onBackup: showBackup,
   onCodex: showCodex,
   onHome: showHome,
@@ -39,7 +42,11 @@ const ctx = () => ({
 function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); }
 function showUpgrade() {
   stopGame(); ui.classList.add('show');
-  renderUpgrade(ui, { profile, onBack: showHome, onChange: save });
+  renderUpgrade(ui, { profile, onBack: showHome, onHero: showHero, onChange: save });
+}
+function showHero() {
+  stopGame(); ui.classList.add('show');
+  renderHero(ui, { profile, onBack: showHome, onUpgrade: showUpgrade, onChange: save });
 }
 function showCodex() {
   ui.classList.add('show');
@@ -58,7 +65,7 @@ function stopGame() {
 function startRun() {
   stopGame();
   ui.classList.remove('show');
-  stage = Math.min(stage, profile.cleared + 1, 100);
+  stage = Math.min(stage, profile.cleared + 1, CFG.MAX_STAGE);
   const g = newGame((Math.random() * 1e9) | 0, { stage }, profile);
   window.__g = g;                                        // 測試與除錯用
   phaser = new Phaser.Game({
@@ -76,7 +83,7 @@ function startRun() {
       const sum = settleRun(profile, runResult(game));
       save();
       ui.classList.add('show');
-      renderOver(ui, { ...ctx(), g: game, sum, onAgain: startRun, onNext: () => { stage = Math.min(100, game.stage + 1); startRun(); } });
+      renderOver(ui, { ...ctx(), g: game, sum, onAgain: startRun, onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); } });
     },
   });
 }

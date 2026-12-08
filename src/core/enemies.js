@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=762af79f';
-import { isDisabled } from './damage.js?v=762af79f';
-import { onKill } from './drops.js?v=762af79f';
+import { ENEMIES } from '../data/enemies.js?v=d440627a';
+import { isDisabled } from './damage.js?v=d440627a';
+import { onKill } from './drops.js?v=d440627a';
 
 export function spawnEnemy(g, type, hpMul) {
   const def = ENEMIES[type];
@@ -37,9 +37,17 @@ export function hurtHero(g, dmg) {
   }
 }
 
+// Boss 波拖太久怪會狂暴：超過 ENRAGE_AT 秒後，每 ENRAGE_EVERY 秒傷害多 100%
+export function enrage(g) {
+  const c = g.cfg;
+  if (g.wave < c.STAGE_WAVES || g.waveClock <= c.ENRAGE_AT) return 1;
+  return 1 + (g.waveClock - c.ENRAGE_AT) / c.ENRAGE_EVERY;
+}
+
 export function updateEnemies(g, dt) {
   const c = g.cfg;
   let attacking = 0;
+  const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g);
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (e.x > e.stop) {
@@ -51,7 +59,7 @@ export function updateEnemies(g, dt) {
     e.atkT -= dt;
     if (e.atkT <= 0) {
       e.atkT = e.def.atkEvery;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL);
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul);
     }
   }
 }

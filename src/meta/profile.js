@@ -1,12 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=762af79f';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_UP_COST, GEAR_DUP_REFUND } from '../data/gear.js?v=762af79f';
-import { ELEMENTS } from '../data/spells.js?v=762af79f';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=d440627a';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_UP_COST, GEAR_DUP_REFUND } from '../data/gear.js?v=d440627a';
+import { ELEMENTS } from '../data/spells.js?v=d440627a';
+import { CFG } from '../core/config.js?v=d440627a';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
-export const VERSION = 5;
-export const MAX_STAGE = 100;                       // 要跟 config.js 的 MAX_STAGE 一樣
+export const VERSION = 6;
 export const NONE = 255;                            // 該部位沒穿裝備
 
 export function newProfile() {
@@ -141,7 +141,7 @@ export function settleRun(p, run) {
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
   const newStage = !!run.won && run.stage > p.cleared;
-  if (run.won) p.cleared = Math.min(MAX_STAGE, Math.max(p.cleared, run.stage));
+  if (run.won) p.cleared = Math.min(CFG.MAX_STAGE, Math.max(p.cleared, run.stage));
   return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage };
 }
 
@@ -162,7 +162,13 @@ export function saveProfile(storage, p) {
 function migrate(p) {
   if (!p || typeof p !== 'object') return null;
   if (p.v === VERSION) return p;
-  if (p.v === 4) return { ...p, v: VERSION, cleared: 0 };            // v4 只差通關進度，其餘原樣
+  if (p.v === 4 || p.v === 5) {                                       // v4／v5 有 16 件裝備，只留弓衣戒符各一件，其他折成靈玉
+    const keep = [0, 4, 8, 12], n = { ...p, v: VERSION, cleared: p.cleared || 0, ling: p.ling };
+    n.gear = { lv: keep.map((id) => Math.min(GEAR_MAX, (p.gear && p.gear.lv && p.gear.lv[id]) || 0)), eq: new Array(GEAR_SLOTS.length).fill(NONE) };
+    n.gear.lv.forEach((lv, s) => { if (lv > 0) n.gear.eq[s] = s; });
+    ((p.gear && p.gear.lv) || []).forEach((lv, id) => { if (!keep.includes(id)) n.ling += 100 * lv; });
+    return n;
+  }
   if (p.v < 1 || p.v > 3) return null;
   const n = newProfile();
   n.name = p.name || ''; n.ling = p.ling; n.runs = p.runs; n.best = p.best; n.correct = p.correct;
