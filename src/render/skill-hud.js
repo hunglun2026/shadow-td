@@ -1,8 +1,8 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=4f77c2a5';
-import { BUFFS } from '../data/buffs.js?v=4f77c2a5';
+import { EL_COLOR } from '../data/spells.js?v=235e6a0e';
+import { BUFFS } from '../data/buffs.js?v=235e6a0e';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
@@ -78,7 +78,7 @@ export class SkillHud {
     this.tipTxt.setPosition(x + 12, Y + S + 20);
     if (key !== this.tipKey) {
       this.tipKey = key;
-      this.tipTxt.setText(lines.join('\n'));
+      this.tipTxt.setText(lines.join('\n').replace(/ (?=[一-鿿])/g, '').replace(/(?<=[一-鿿\d]) /g, ''));      // 中文旁的空格會害斷行斷在「每 8｜秒」
       const w = 354, h = this.tipTxt.height + 20;
       this.tipBg.clear().fillStyle(0x3a2a52, 0.94).fillRoundedRect(x, Y + S + 10, w, h, 12)
         .lineStyle(3, colorOf(r.cat), 1).strokeRoundedRect(x, Y + S + 10, w, h, 12);
