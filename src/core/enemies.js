@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=cd05fb3e';
-import { isDisabled } from './damage.js?v=cd05fb3e';
-import { onKill } from './drops.js?v=cd05fb3e';
+import { ENEMIES } from '../data/enemies.js?v=9f016b10';
+import { isDisabled } from './damage.js?v=9f016b10';
+import { onKill } from './drops.js?v=9f016b10';
 
 export function spawnEnemy(g, type, hpMul) {
   const def = ENEMIES[type];

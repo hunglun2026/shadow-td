@@ -1,9 +1,9 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=cd05fb3e';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, plusOf, gearEff, gearName, successRate, fmtStat } from '../data/gear.js?v=cd05fb3e';
-import { BOOK, BADGE } from '../data/progression.js?v=cd05fb3e';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=cd05fb3e';
+import { h, mount } from './dom.js?v=9f016b10';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=9f016b10';
+import { BOOK, BADGE } from '../data/progression.js?v=9f016b10';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=9f016b10';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -24,8 +24,8 @@ export function renderHero(root, ctx) {
     ];
     const slots = GEAR_SLOTS.map((name, s) => {
       const it = GEAR[s], lv = p.gear.lv[s];
-      return h('button', { class: `eqslot${sel === s ? ' sel' : ''}${lv ? '' : ' empty'}`, style: `border-color:${SLOT_COLOR[s]}`, onpointerdown: () => { sel = s; confirming = false; msg = null; redraw(); } },
-        h('div', { class: 'eqicon' }, SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv' }, lv ? gearName(lv) : '未獲得'));
+      return h('button', { class: `eqslot${sel === s ? ' sel' : ''}${lv ? '' : ' empty'}`, style: `border-color:${lv ? gearTier(lv).color : SLOT_COLOR[s]}`, onpointerdown: () => { sel = s; confirming = false; msg = null; redraw(); } },
+        h('div', { class: 'eqicon' }, SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv', style: lv ? `color:${gearTier(lv).color}` : '' }, lv ? `${gearName(lv)} ${gearTier(lv).name}` : '未獲得'));
     });
     const it = GEAR[sel], lv = p.gear.lv[sel], cost = gearCost(p, sel);
     const plus = plusOf(lv), risky = lv > 0 && plus >= GEAR_SAFE, rate = lv > 0 ? successRate(plus) : 0;
@@ -45,7 +45,7 @@ export function renderHero(root, ctx) {
       } else body.push(h('span', { class: 'maxed' }, '已是最高 +99'));
     } else body.push(h('div', { class: 'eqnow' }, '打倒中型或大型 Boss 必掉一件，拿到重複的在安定值以內會自動加 1 級'));
     const detail = h('div', { class: 'eqdetail', style: `border-color:${SLOT_COLOR[sel]}` },
-      h('div', { class: 'eqtitle' }, `${GEAR_SLOTS[sel]}　${it.name}${lv ? ' ' + gearName(lv) : ''}`, h('small', {}, lv ? `最高 +${GEAR_MAX_PLUS}` : '尚未獲得')),
+      h('div', { class: 'eqtitle', style: lv ? `color:${gearTier(lv).color}` : '' }, `${GEAR_SLOTS[sel]}　${it.name}${lv ? ' ' + gearName(lv) + '　' + gearTier(lv).name : ''}`, h('small', {}, lv ? `最高 +${GEAR_MAX_PLUS}` : '尚未獲得')),
       h('div', { class: 'eqdesc' }, it.desc),
       msg ? h('div', { class: msg.ok ? 'eqwin' : 'eqboom' }, msg.text) : null, body);
     mount(root, h('div', { class: 'card wide upg' },
