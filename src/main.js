@@ -1,18 +1,18 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=184be812';
-import { CFG } from './core/config.js?v=184be812';
-import { BattleScene } from './render/scene.js?v=184be812';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=184be812';
-import { renderHome } from './ui/home.js?v=184be812';
-import { renderUpgrade } from './ui/upgrade.js?v=184be812';
-import { renderHero } from './ui/hero.js?v=184be812';
-import { renderRank } from './ui/rank.js?v=184be812';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=184be812';
-import { renderBackup } from './ui/backup.js?v=184be812';
-import { renderCodex } from './ui/codex.js?v=184be812';
-import { initAudio } from './render/audio.js?v=184be812';
-import { renderOver } from './ui/over.js?v=184be812';
-import { showPick } from './ui/pick.js?v=184be812';
+import { newGame, runResult } from './core/game.js?v=c0281db5';
+import { CFG } from './core/config.js?v=c0281db5';
+import { BattleScene } from './render/scene.js?v=c0281db5';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=c0281db5';
+import { renderHome } from './ui/home.js?v=c0281db5';
+import { renderUpgrade } from './ui/upgrade.js?v=c0281db5';
+import { renderHero } from './ui/hero.js?v=c0281db5';
+import { renderRank } from './ui/rank.js?v=c0281db5';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=c0281db5';
+import { renderBackup } from './ui/backup.js?v=c0281db5';
+import { renderCodex } from './ui/codex.js?v=c0281db5';
+import { initAudio } from './render/audio.js?v=c0281db5';
+import { renderOver } from './ui/over.js?v=c0281db5';
+import { showPick } from './ui/pick.js?v=c0281db5';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');

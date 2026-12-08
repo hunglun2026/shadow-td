@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=184be812';
+import { CFG } from '../core/config.js?v=c0281db5';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -19,6 +19,9 @@ export function waveSpec(n, rng, stage = 1) {
     add('big', 2 + more, 3, 10);
     add('crow', 3 + more);
     if (stage >= 2) add('runner', 4 + more);
+    if (stage >= 5) add('splitter', 2 + Math.min(Math.floor(stage / 8), 4), 2, 9);
+    if (stage >= 8) add('healer', 1 + Math.min(Math.floor((stage - 8) / 12), 3), 3, 9);
+    if (stage >= 12) add('bomber', 3 + Math.min(Math.floor((stage - 12) / 6), 6), 2, 12);
     if (stage >= 3) add('turtle', Math.min(stage - 1, 6), 2, 9);
     if (stage >= 2) add('cat', 1, 4, 8);
     list.sort((a, b) => a.at - b.at);
@@ -31,6 +34,9 @@ export function waveSpec(n, rng, stage = 1) {
   if (n >= 3) add('crow', Math.min(1 + Math.floor((n - 3) / 2), 6));
   if (stage >= 2 && n >= 2) add('runner', Math.min(2 + Math.floor(n / 2), 6) + Math.min(stage - 2, 6));       // 第 2 關起，疾衝鼠
   if (stage >= 3 && n >= 4 && n % 2 === 0) add('turtle', 1 + Math.min(Math.floor((stage - 3) / 2), 4));       // 第 3 關起，岩龜
+  if (stage >= 5 && n >= 3) add('splitter', Math.min(1 + Math.floor((n - 3) / 3) + Math.floor(stage / 20), 5));        // 第 5 關起：分裂蟲
+  if (stage >= 8 && n >= 4 && n % 2 === 0) add('healer', 1 + Math.min(Math.floor((stage - 8) / 15), 2));            // 第 8 關起：補師
+  if (stage >= 12 && n >= 2) add('bomber', Math.min(1 + Math.floor(n / 2), 5) + Math.min(Math.floor((stage - 12) / 10), 4));   // 第 12 關起：自爆蟲
   if (n === 7) add('cat', 1, 2, 3);
   if (n === 4 && stage >= 2) add('cat', 1, 2, 4);        // 第 2 關起，第 4 波多一隻中型 Boss
   list.sort((a, b) => a.at - b.at);

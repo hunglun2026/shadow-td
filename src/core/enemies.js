@@ -1,9 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=184be812';
-import { isDisabled } from './damage.js?v=184be812';
-import { onKill } from './drops.js?v=184be812';
+import { ENEMIES } from '../data/enemies.js?v=c0281db5';
+import { isDisabled } from './damage.js?v=c0281db5';
+import { onKill } from './drops.js?v=c0281db5';
 
-export function spawnEnemy(g, type, hpMul) {
+export function spawnEnemy(g, type, hpMul, atX) {
   const def = ENEMIES[type];
   const id = g.nextId++;
   const c = g.cfg;
@@ -11,7 +11,7 @@ export function spawnEnemy(g, type, hpMul) {
   g.enemies.push({
     id, type, def,
     hp: def.hp * hpMul * c.ENEMY_HP_MUL, maxHp: def.hp * hpMul * c.ENEMY_HP_MUL,
-    x: c.SPAWN_X + g.rng.range(0, 60),
+    x: atX ?? c.SPAWN_X + g.rng.range(0, 60),
     y: def.flying ? g.rng.range(300, 360) : c.GROUND_Y,
     stop: def.flying ? c.HERO_X + 70 : c.STOP_X + (id % 8) * (big ? 22 : 14),
     stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
@@ -44,8 +44,26 @@ export function enrage(g) {
   return 1 + (g.waveClock - c.ENRAGE_AT) / c.ENRAGE_EVERY;
 }
 
+// 補師：每隔幾秒，幫範圍內活著的怪（含自己以外）回一點血
+function updateHealers(g, dt) {
+  for (const e of g.enemies) {
+    const hl = e.def.heal;
+    if (!hl || e.dead) continue;
+    e.healT = (e.healT ?? hl.every) - dt;
+    if (e.healT > 0) continue;
+    e.healT = hl.every;
+    let n = 0;
+    for (const o of g.enemies) {
+      if (o === e || o.dead || o.hp >= o.maxHp || Math.abs(o.x - e.x) > hl.range) continue;
+      o.hp = Math.min(o.maxHp, o.hp + o.maxHp * hl.pct); n++;
+    }
+    if (n) g.events.push({ type: 'heal_enemy', x: e.x, id: e.id });
+  }
+}
+
 export function updateEnemies(g, dt) {
   const c = g.cfg;
+  updateHealers(g, dt);
   let attacking = 0;
   const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g);
   for (const e of g.enemies) {
@@ -53,6 +71,12 @@ export function updateEnemies(g, dt) {
     if (e.x > e.stop) {
       e.x -= e.def.speed * e.slow * dt;
       if (e.def.flying) e.y += (c.HERO_Y + 30 - e.y) * Math.min(1, dt * 1.2);
+      continue;
+    }
+    if (e.def.bomb) {                                      // 自爆蟲：到位就爆，不佔攻擊名額
+      e.dead = true;
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul);
+      g.events.push({ type: 'boom', x: e.x, id: e.id });
       continue;
     }
     if (attacking++ >= c.MAX_ATTACKERS) continue;
@@ -66,6 +90,10 @@ export function updateEnemies(g, dt) {
 
 export function sweepDead(g) {
   if (!g.enemies.some((e) => e.dead)) return;
-  for (const e of g.enemies) if (e.dead) onKill(g, e);
+  for (const e of g.enemies) {
+    if (!e.dead) continue;
+    if (e.def.split && !e.def.bomb) for (let i = 0; i < e.def.split; i++) spawnEnemy(g, 'beetle', g.hpMul, e.x + (i ? 24 : -24));   // 分裂
+    if (!e.def.bomb) onKill(g, e);                                                // 自爆蟲自己炸死，不算被打倒（不掉東西）
+  }
   g.enemies = g.enemies.filter((e) => !e.dead);
 }

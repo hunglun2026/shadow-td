@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=184be812';
-import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=184be812';
-import { step } from '../core/game.js?v=184be812';
-import { EL_COLOR } from '../data/spells.js?v=184be812';
-import { buildTextures } from './textures.js?v=184be812';
-import { THEMES } from '../data/stages.js?v=184be812';
-import { Fx } from './fx.js?v=184be812';
-import { HandUI } from './hand-ui.js?v=184be812';
-import { QuizUI } from './quiz-ui.js?v=184be812';
-import { Hud } from './hud.js?v=184be812';
-import { sfx } from './audio.js?v=184be812';
+import { CFG } from '../core/config.js?v=c0281db5';
+import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=c0281db5';
+import { step } from '../core/game.js?v=c0281db5';
+import { EL_COLOR } from '../data/spells.js?v=c0281db5';
+import { buildTextures } from './textures.js?v=c0281db5';
+import { THEMES } from '../data/stages.js?v=c0281db5';
+import { Fx } from './fx.js?v=c0281db5';
+import { HandUI } from './hand-ui.js?v=c0281db5';
+import { QuizUI } from './quiz-ui.js?v=c0281db5';
+import { Hud } from './hud.js?v=c0281db5';
+import { sfx } from './audio.js?v=c0281db5';
 
-const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle' };
+const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 

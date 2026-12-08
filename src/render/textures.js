@@ -1,6 +1,6 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=184be812';
-import { THEMES } from '../data/stages.js?v=184be812';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=c0281db5';
+import { THEMES } from '../data/stages.js?v=c0281db5';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
@@ -70,6 +70,18 @@ export function buildTextures(scene) {
     g.fillStyle(0x6d7280, 1).fillEllipse(56, 34, 86, 50);
     g.fillStyle(0xb7bcc8, 1).fillTriangle(30, 24, 40, 4, 50, 24).fillTriangle(62, 24, 72, 2, 82, 24);
     eyes(g, 56, 52, 16, 8);
+  });
+  bake(scene, 'e_splitter', 80, 62, (g) => {        // 分裂蟲：黃綠色，身上有裂紋
+    blob(g, 80, 62, 0xb7d94a, 0xeaf5b0); eyes(g, 40, 24, 12, 7);
+    g.lineStyle(3, 0x5a7a1a, 1).lineBetween(40, 6, 36, 20).lineBetween(36, 20, 44, 30);
+  });
+  bake(scene, 'e_healer', 64, 66, (g) => {          // 補師：白色小圓身，頭上綠色十字
+    blob(g, 64, 66, 0xf4f4ff, 0xffffff); eyes(g, 32, 34, 9, 6);
+    g.fillStyle(0x3fb86a, 1).fillRect(26, 4, 12, 28).fillRect(18, 12, 28, 12);
+  });
+  bake(scene, 'e_bomber', 56, 52, (g) => {          // 自爆蟲：黑紅色圓球，頭上冒引線
+    blob(g, 56, 52, 0x4a3a52, 0xd63a3a); eyes(g, 28, 24, 8, 6);
+    g.lineStyle(3, 0xffc23a, 1).lineBetween(28, 4, 34, 0).fillStyle(0xff7a45, 1).fillCircle(35, 2, 4);
   });
   bake(scene, 'e_big', 100, 78, (g) => {
     blob(g, 100, 78, 0x9a6bff, 0xd9c8ff); eyes(g, 50, 30, 14, 9);
