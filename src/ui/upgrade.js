@@ -1,9 +1,9 @@
 // 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花靈玉升級，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=0fe11ff2';
-import { HERO_UP, BOOK } from '../data/progression.js?v=0fe11ff2';
-import { BUFFS } from '../data/buffs.js?v=0fe11ff2';
-import { EL_NAME, EL_CSS } from '../data/spells.js?v=0fe11ff2';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards } from '../meta/profile.js?v=0fe11ff2';
+import { h, mount } from './dom.js?v=4177833b';
+import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE } from '../data/progression.js?v=4177833b';
+import { BUFFS } from '../data/buffs.js?v=4177833b';
+import { EL_NAME, EL_CSS } from '../data/spells.js?v=4177833b';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=4177833b';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
@@ -26,7 +26,7 @@ export function renderUpgrade(root, ctx) {
       const branches = BUFFS.filter((b) => b.skill === id && b.book > 0);
       return h('div', { class: 'book', style: `border-color:${EL_CSS[el]}` },
         h('div', { class: 'ctitle', style: `background:${EL_CSS[el]}` }, `${SKILL_NAME[id]}　Lv ${lv}/${BOOK.max}`),
-        h('div', { class: 'snote' }, `技能傷害 +${Math.round(BOOK.dmgPer * lv * 100)}%`),
+        h('div', { class: 'snote' }, `技能傷害 +${Math.round(bookDmg(lv) * 100)}%${lv >= 10 && lv < BOOK.max ? `　→　下一級 +${Math.round(bookDmg(lv + 1) * 100)}%` : ''}`),
         branches.map((b) => h('div', { class: lv >= b.book ? 'br on' : 'br' }, `${lv >= b.book ? '✔' : '🔒'} Lv${b.book}：${b.name}　${b.desc}`)),
         c === null ? h('span', { class: 'maxed' }, '滿級')
           : h('button', { class: 'buy', disabled: !canBook(p, id), onpointerdown: () => buy(() => upgradeBook(p, id)) }, `${c.ling} 靈玉 + ${c.shards} 符片`));
@@ -38,6 +38,9 @@ export function renderUpgrade(root, ctx) {
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
         h('div', { class: 'upstat' }, `靈玉 ${p.ling}　符片 ${totalShards(p)}`)),
       h('h2', {}, '技能書（等級越高，局內三選一會出現越多分支）'), h('div', { class: 'books' }, bookCards),
+      h('div', { class: 'row' }, h('div', { class: 'rname' }, '符片兌換', h('small', {}, `${SHARD_EXCHANGE.batch} 片 → ${SHARD_EXCHANGE.batch * SHARD_EXCHANGE.lingEach} 靈玉`)),
+        h('div', { class: 'rnote' }, '技能書滿了或符片太多時，可以換成靈玉。'),
+        h('button', { class: 'buy', disabled: totalShards(p) < SHARD_EXCHANGE.batch, onpointerdown: () => buy(() => exchangeShards(p)) }, '兌換一次')),
       h('h2', {}, '人物屬性'), h('div', { class: 'rows' }, heroRows),
       h('p', { class: 'tip' }, '打怪會掉符片，答對題目多拿靈玉。打得越遠，拿到越多。')));
   };

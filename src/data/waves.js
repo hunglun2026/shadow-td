@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=0fe11ff2';
+import { CFG } from '../core/config.js?v=4177833b';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -52,7 +52,7 @@ export function waveSpec(n, rng, stage = 1) {
 }
 
 // 關卡血量倍率：前 STEEP 關每關乘 stageGrow（陡），之後改成緩升（冪次），這樣第 100 關還打得到
-const STEEP = 5, TAIL_K = 0.17, TAIL_Q = 1;
+const STEEP = 5, TAIL_K = 0.22, TAIL_Q = 1;
 export const stageMul = (stage, stageGrow) => stageGrow ** (Math.min(stage, STEEP) - 1) * (stage > STEEP ? (1 + TAIL_K * (stage - STEEP)) ** TAIL_Q : 1);
 export function hpMulOf(n, grow, stage = 1, stageGrow = 1) {
   const [a] = grow;

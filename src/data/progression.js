@@ -26,6 +26,8 @@ export const SCROLL = {
   drop: { big: 0.02, mini: 0.006, small: 0.00004 },           // 大 Boss、中型 Boss、一般怪；一關約 8% 掉 1 張，約 12 關才 1 張
   shopBase: 200000, shopStep: 100000, shopMax: 255,           // 第 1 張 20 萬靈玉，之後每買一張再貴 10 萬（機器人記帳：普通學生第 50 局約存 44 萬、400 局約 340 萬，所以要這麼貴）
 };
+// 符片兌換靈玉：技能書滿了之後，多的符片不會浪費。每片 100 靈玉（比直接打怪賺的少很多）
+export const SHARD_EXCHANGE = { batch: 50, lingEach: 100 };
 export const scrollPrice = (bought) => SCROLL.shopBase + SCROLL.shopStep * bought;
 
 export const DROP = {
@@ -40,11 +42,14 @@ export const XP_QUIZ = 1;
 export const XP_KILL = { shielder: 3, ghost: 3, archer: 2, summoner: 30, warlord: 30, splitter: 2, healer: 4, bomber: 1, beetle: 1, crow: 1, runner: 1, turtle: 4, big: 3, cat: 12, general: 30 };
 
 // 技能書（局外）：每個自動技能一本，用靈玉＋該元素符片升級；等級達到門檻才解鎖局內分支選項
+// 技能書 lv 級的技能傷害加成（0.09 = +9%）
+export const bookDmg = (lv) => (lv <= 10 ? BOOK.dmgPer * lv : BOOK.dmgPer * 10 + BOOK.dmgPerLate * (lv - 10));
 export const BOOK = {
-  max: 10,
+  max: 99,                                                          // 技能書最高 99 級：10 級以前是「新手路」，之後是後期靈玉與符片的出口
   skills: { tornado: 'wind', bolt: 'thunder', ice: 'water' },       // 技能 → 要用哪種符片
-  ling: (lv) => 100 + 60 * lv,                                      // 目前 lv 升到 lv+1 的靈玉
+  ling: (lv) => (lv < 10 ? 100 + 60 * lv : 700 + 1000 * (lv - 9)),  // 目前 lv 升到 lv+1 的靈玉；10 級起每級再多 1000
   shards: (lv) => 2 + lv,
-  dmgPer: 0.09,                                                     // 每級技能傷害 +6%
+  dmgPer: 0.09,                                                     // 10 級以前每級技能傷害 +9%
+  dmgPerLate: 0.03,                                                 // 10 級以後每級 +3%（99 級共 +360%）
   unlock: [1, 5, 9],                                                // 三個分支的解鎖等級
 };

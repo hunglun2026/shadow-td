@@ -1,10 +1,10 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=0fe11ff2';
-import { hitWith } from './reactions.js?v=0fe11ff2';
-import { BOOK } from '../data/progression.js?v=0fe11ff2';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=4177833b';
+import { hitWith } from './reactions.js?v=4177833b';
+import { bookDmg } from '../data/progression.js?v=4177833b';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
-const bookMul = (g, id) => 1 + BOOK.dmgPer * (g.meta.book[id] || 0) + g.meta.skillDmg;
+const bookMul = (g, id) => 1 + bookDmg(g.meta.book[id] || 0) + g.meta.skillDmg;
 
 export const SKILLS = {
   tornado: { name: '龍捲風', every: 7, run(g, lv) {          // 在怪最多的地方生出龍捲風，吸住並持續傷害
