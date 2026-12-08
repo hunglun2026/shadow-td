@@ -18,6 +18,9 @@ export const REWARD = {
   perCorrect: 12, correctCap: 300,                            // 每答對一題、單局答題上限
 };
 
+// 關卡徽章：每通關一關，攻擊與血量永久多一點（練滿之後的長期成長，讓第 100 關有路可走）
+export const BADGE = { atk: 0.02, hp: 0.01 };
+
 export const DROP = {
   fireOrb: 0.05, woodOrb: 0.04, shard: 0.04, pity: 25,         // 小怪掉落率；每 25 隻保底 1 片符片
   fireOrbMax: 10, fireOrbAtk: 0.02, woodHeal: 8,

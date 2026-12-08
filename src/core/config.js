@@ -13,9 +13,10 @@ export const CFG = {
   HERO: { hp: 120, atk: 100, shotEvery: 0.8, shotPct: 0.5, range: 900 },
   MAX_ATTACKERS: 4,     // 同時最多幾隻怪能打高台（其餘排隊），血量才會慢慢掉而不是瞬間被圍死
   HP_GROW: [1.09, 1.09],               // 每波血量成長倍率（關內，第二個數字目前沒用到）
+  MAX_STAGE: 100,       // 最後一關，通關第 100 關就是全破
   STAGE_WAVES: 10,      // 一關幾波：前 9 波一般波，最後一波是 Boss 波（Boss 打倒就通關）
   BOSS_HP_MUL: 0.3,     // 守衛將軍的血量再乘多少（他是 Boss 波的牆）
-  STAGE_GROW: 1.7,      // 每多一關，怪的血量再乘多少
+  STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
   ENEMY_HP_MUL: 2.5, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,

@@ -1,11 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK } from '../data/progression.js?v=657a234a';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_UP_COST, GEAR_DUP_REFUND } from '../data/gear.js?v=657a234a';
-import { ELEMENTS } from '../data/spells.js?v=657a234a';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=762af79f';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_UP_COST, GEAR_DUP_REFUND } from '../data/gear.js?v=762af79f';
+import { ELEMENTS } from '../data/spells.js?v=762af79f';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 5;
+export const MAX_STAGE = 100;                       // 要跟 config.js 的 MAX_STAGE 一樣
 export const NONE = 255;                            // 該部位沒穿裝備
 
 export function newProfile() {
@@ -36,7 +37,7 @@ export function derive(p) {
   const gs = gearStats(p), x = (k) => gs[k] || 0;
   const val = (k) => HERO_UP[k].base + HERO_UP[k].per * p.hero[k];
   return {
-    atk: val('atk') * (1 + x('atkPct')), hp: val('hp') * (1 + x('hpPct')), shield: val('shield') + x('shield'),
+    atk: val('atk') * (1 + x('atkPct')) * (1 + BADGE.atk * p.cleared), hp: val('hp') * (1 + x('hpPct')) * (1 + BADGE.hp * p.cleared), shield: val('shield') + x('shield'),
     spd: val('spd') + x('spd'), crit: Math.min(1, val('crit') + x('crit')), cdmg: val('cdmg') + x('cdmg'),
     def: Math.min(0.6, val('def') + x('def')), regen: val('regen') + x('regen'),
     xpPct: x('xpPct'), quizXp: x('quizXp'), lingPct: x('lingPct'), drawSpd: x('drawSpd'),
@@ -140,7 +141,7 @@ export function settleRun(p, run) {
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
   const newStage = !!run.won && run.stage > p.cleared;
-  if (run.won) p.cleared = Math.max(p.cleared, run.stage);
+  if (run.won) p.cleared = Math.min(MAX_STAGE, Math.max(p.cleared, run.stage));
   return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage };
 }
 
