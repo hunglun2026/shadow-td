@@ -35,5 +35,10 @@ BUFFS.push(
   BR('i_long', 'ice', 5, 'water', '冰原', '冰柱落地留下冰面', '冰柱落地後留下 5 秒冰原，裡面的怪變慢一半並持續受傷'),
   BR('i_shatter', 'ice', 9, 'water', '碎冰擊', '打碎凍住的怪會四濺', '冰柱對已凍住的怪傷害 x2.5，碎冰再傷害旁邊的怪'),
 );
+// 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
+export const SRC_INFO = {
+  arrow: ['主角箭矢', '#f4a742'], spell: ['符咒', '#e0556b'], tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'],
+  ice: ['冰柱', '#4aa8ff'], tianshu: ['天書', '#8a6bd8'], summon: ['召喚獸', '#d9a52a'], quiz: ['答題穿透箭', '#4fb534'],
+};
 export const BUFF_BY_ID = Object.fromEntries(BUFFS.map((b) => [b.id, b]));
 export const RARITY_WEIGHT = [55, 33, 12];

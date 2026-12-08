@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=184dbd3f';
-import { hitWith } from './reactions.js?v=184dbd3f';
-import { BOOK } from '../data/progression.js?v=184dbd3f';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=657a234a';
+import { hitWith } from './reactions.js?v=657a234a';
+import { BOOK } from '../data/progression.js?v=657a234a';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + BOOK.dmgPer * (g.meta.book[id] || 0) + g.meta.skillDmg;
@@ -12,7 +12,7 @@ export const SKILLS = {
     if (!t) return;
     const r = 150 * (g.opts.t_wide ? 1.4 : 1), dur = 3 + lv * 0.5;
     const spawn = (x) => {
-      g.zones.push({ x, r, until: g.t + dur, dps: (0.9 + 0.35 * lv) * bookMul(g, 'tornado') * (g.opts.t_stun ? 1.5 : 1), slow: 1, pull: 70, tick: 0.5, el: 'wind', dur, mul: 1, mark: null, stun: g.opts.t_stun ? 0.6 : 0 });
+      g.zones.push({ x, r, until: g.t + dur, dps: (0.9 + 0.35 * lv) * bookMul(g, 'tornado') * (g.opts.t_stun ? 1.5 : 1), slow: 1, pull: 70, tick: 0.5, el: 'wind', dur, mul: 1, mark: null, stun: g.opts.t_stun ? 0.6 : 0, src: 'tornado' });
       g.events.push({ type: 'cast', el: 'wind', sp: 0, stage: 1, x, radius: r, kind: 'zone', arrowBlast: true });
     };
     spawn(t.x);
@@ -54,7 +54,7 @@ export const SKILLS = {
     }
     g.events.push({ type: 'cast', el: 'water', sp: 0, stage: 1, x: t.x, radius: r, kind: 'blast', arrowBlast: true });
     if (g.opts.i_long) {                                   // 冰原：落地處留下 5 秒冰面，裡面的怪變慢並持續受寒冰傷害
-      g.zones.push({ x: t.x, r, until: g.t + 5, dps: (0.5 + 0.15 * lv) * bookMul(g, 'ice'), slow: 0.5, pull: 0, tick: 0.5, el: 'water', dur: 5, mul: 1, mark: { wet: 2 }, stun: 0 });
+      g.zones.push({ x: t.x, r, until: g.t + 5, dps: (0.5 + 0.15 * lv) * bookMul(g, 'ice'), slow: 0.5, pull: 0, tick: 0.5, el: 'water', dur: 5, mul: 1, mark: { wet: 2 }, stun: 0, src: 'ice' });
     }
   } },
 };
@@ -77,6 +77,7 @@ export function updateSkills(g, dt) {
     g.skillT[id] = (g.skillT[id] ?? s.every * 0.4) - dt;
     if (g.skillT[id] > 0) continue;
     g.skillT[id] = s.every * Math.max(0.4, 1 - 0.08 * (lv - 1) - g.meta.cdr);      // 等級與疾符讓冷卻變短
+    g.src = id;
     s.run(g, lv);
   }
 }

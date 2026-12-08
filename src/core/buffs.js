@@ -1,8 +1,8 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=184dbd3f';
-import { XP_NEED } from '../data/progression.js?v=184dbd3f';
-import { drawCard } from './hand.js?v=184dbd3f';
-import { dealDamage, atkOf } from './damage.js?v=184dbd3f';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=657a234a';
+import { XP_NEED } from '../data/progression.js?v=657a234a';
+import { drawCard } from './hand.js?v=657a234a';
+import { dealDamage, atkOf } from './damage.js?v=657a234a';
 
 export function newMods(cfg) {
   return {
@@ -108,6 +108,7 @@ export function rerollPick(g) {
 // 答對題目時才會觸發的 buff（護盾、攻速、穿透箭）
 export function onCorrect(g) {
   const m = g.mods;
+  g.src = 'quiz';
   if (m.shieldPerCorrect) g.hero.shield = Math.min(80, g.hero.shield + m.shieldPerCorrect);
   if (m.haste) g.hasteUntil = g.t + 4;
   if (m.pierce) {

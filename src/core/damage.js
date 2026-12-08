@@ -1,4 +1,5 @@
 // 傷害與狀態的共用函式（施放、主角射箭、天書、召喚都走這裡）
+// g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／tianshu／summon／quiz），結算頁用來顯示各來源傷害
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul;
 
@@ -11,6 +12,8 @@ export function dealDamage(g, e, amount) {
   const cc = g.meta.crit + g.mods.crit;                                  // 暴擊：箭與符咒都會（局外加鷹眼 buff）
   const crit = cc > 0 && g.rng.next() < Math.min(1, cc);
   const d = amount * mul * (crit ? g.meta.cdmg + g.mods.cdmg : 1);
+  const dealt = Math.max(0, Math.min(d, e.hp));                          // 傷害統計不算超出血量的部分
+  g.stats[g.src] = (g.stats[g.src] || 0) + dealt;
   e.hp -= d;
   g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit });
   if (e.hp <= 0) {

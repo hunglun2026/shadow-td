@@ -1,5 +1,6 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=184dbd3f';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=657a234a';
+import { THEMES } from '../data/stages.js?v=657a234a';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
@@ -28,18 +29,18 @@ function blob(g, w, h, body, belly) {
 
 export function buildTextures(scene) {
   // ---- 背景（直式 720x1280）：天空、草地三路、城牆、下方木頭操作區 ----
-  bake(scene, 'bg', 720, 1280, (g) => {
-    g.fillGradientStyle(0x8fd8ff, 0x8fd8ff, 0xe6f8ff, 0xe6f8ff, 1).fillRect(0, 0, 720, 150);
-    g.fillStyle(0xfff3b0, 1).fillCircle(640, 70, 36);
+  THEMES.forEach((th, i) => bake(scene, `bg_${i}`, 720, 1280, (g) => {
+    g.fillGradientStyle(th.sky[0], th.sky[0], th.sky[1], th.sky[1], 1).fillRect(0, 0, 720, 150);
+    g.fillStyle(th.sun, 1).fillCircle(640, 70, 36);
     g.fillStyle(0xffffff, 0.9);
     for (const [x, y, s] of [[120, 60, 0.8], [380, 100, 0.6]]) g.fillEllipse(x, y, 150 * s, 40 * s).fillEllipse(x + 36 * s, y - 14 * s, 100 * s, 36 * s);
-    g.fillStyle(0xa5dfa0, 1).fillEllipse(180, 150, 520, 120).fillEllipse(560, 156, 560, 130);       // 遠山
-    g.fillStyle(0x7fcf7a, 1).fillRect(0, 140, 720, 665);                                              // 草地
+    g.fillStyle(th.hill, 1).fillEllipse(180, 150, 520, 120).fillEllipse(560, 156, 560, 130);          // 遠山
+    g.fillStyle(th.ground, 1).fillRect(0, 140, 720, 665);                                              // 地面
     for (const lx of [140, 360, 580]) {                                                               // 三路
-      g.fillStyle(0x8fda86, 1).fillRoundedRect(lx - 100, 150, 200, 650, 30);
-      g.fillStyle(0xd9b07a, 0.45).fillRoundedRect(lx - 60, 150, 120, 650, 20);
+      g.fillStyle(th.lane, 1).fillRoundedRect(lx - 100, 150, 200, 650, 30);
+      g.fillStyle(th.path, 0.45).fillRoundedRect(lx - 60, 150, 120, 650, 20);
     }
-    g.fillStyle(0x6bbf66, 1).fillRect(0, 140, 720, 8);
+    g.fillStyle(th.edge, 1).fillRect(0, 140, 720, 8);
     g.fillStyle(0xd9b07a, 1).fillRect(0, 800, 720, 72);                                                // 城牆
     g.fillStyle(0xc49a62, 1).fillRect(0, 800, 720, 8);
     g.lineStyle(3, 0x8a6035, 0.6).strokeRect(0, 800, 720, 72);
@@ -47,7 +48,7 @@ export function buildTextures(scene) {
     for (let x = 0; x < 720; x += 48) g.fillRect(x + 6, 786, 30, 16);                                  // 城垛
     g.fillGradientStyle(0xb98b5a, 0xb98b5a, 0x9a7044, 0x9a7044, 1).fillRect(0, 872, 720, 408);         // 下方木頭
     g.fillStyle(0xa57747, 1).fillRect(0, 872, 720, 6);
-  });
+  }));
   // ---- 主角（弓箭手）----
   bake(scene, 'hero', 64, 92, (g) => {
     g.fillStyle(0x3a2a52, 0.18).fillEllipse(32, 88, 44, 8);
@@ -60,6 +61,16 @@ export function buildTextures(scene) {
   });
   // ---- 怪 ----
   bake(scene, 'e_beetle', 56, 44, (g) => { blob(g, 56, 44, 0xff9a4d, 0xffd9a8); eyes(g, 28, 18, 8, 6); });
+  bake(scene, 'e_runner', 48, 36, (g) => {          // 疾衝鼠：小而尖，粉紅色，尾巴往後
+    blob(g, 48, 36, 0xff7aa8, 0xffd0e0); eyes(g, 24, 15, 7, 5);
+    g.fillStyle(0xff7aa8, 1).fillTriangle(8, 12, 14, 0, 20, 12).fillTriangle(40, 12, 34, 0, 28, 12);
+  });
+  bake(scene, 'e_turtle', 112, 84, (g) => {         // 岩龜：灰褐色大殼加岩石尖刺
+    blob(g, 112, 84, 0x8a8f9c, 0xcfd3dc);
+    g.fillStyle(0x6d7280, 1).fillEllipse(56, 34, 86, 50);
+    g.fillStyle(0xb7bcc8, 1).fillTriangle(30, 24, 40, 4, 50, 24).fillTriangle(62, 24, 72, 2, 82, 24);
+    eyes(g, 56, 52, 16, 8);
+  });
   bake(scene, 'e_big', 100, 78, (g) => {
     blob(g, 100, 78, 0x9a6bff, 0xd9c8ff); eyes(g, 50, 30, 14, 9);
     g.fillStyle(0xffffff, 1).fillTriangle(30, 8, 38, 24, 22, 24).fillTriangle(70, 8, 78, 24, 62, 24);

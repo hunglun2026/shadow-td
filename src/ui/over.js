@@ -1,7 +1,22 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=184dbd3f';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=184dbd3f';
-import { GEAR, GEAR_LV_NAME } from '../data/gear.js?v=184dbd3f';
+import { h, mount } from './dom.js?v=657a234a';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=657a234a';
+import { GEAR, GEAR_LV_NAME } from '../data/gear.js?v=657a234a';
+import { SRC_INFO } from '../data/buffs.js?v=657a234a';
+
+// 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
+function statRows(stats, secs) {
+  const rows = Object.entries(stats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = rows.reduce((a, [, v]) => a + v, 0) || 1;
+  const fmt = (n) => (n >= 10000 ? (n / 10000).toFixed(1) + '萬' : String(Math.round(n)));
+  return rows.map(([k, v]) => {
+    const [name, color] = SRC_INFO[k] || [k, '#999'];
+    return h('div', { class: 'statline' },
+      h('span', { class: 'sname' }, name),
+      h('span', { class: 'sbar' }, h('i', { style: `width:${Math.max(3, (v / total) * 100)}%;background:${color}` })),
+      h('span', { class: 'snum' }, `${fmt(v)}　${Math.round(v / Math.max(1, secs))}/秒`));
+  });
+}
 
 export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
@@ -16,6 +31,7 @@ export function renderOver(root, ctx) {
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
+    h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有靈玉 ${profile.ling}，可以去修煉變強`),
     h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉變強'),
     g.won ? h('button', { class: 'go', onpointerdown: ctx.onNext }, `挑戰第 ${g.stage + 1} 關`) : null,

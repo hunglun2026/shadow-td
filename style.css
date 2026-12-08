@@ -95,3 +95,10 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 .gears { margin-top: 8px; display: grid; gap: 4px; }
 .gearget { background: #fff; border-radius: 10px; padding: 4px 10px; font-weight: 900; color: #c76a14; font-size: 15px; }
 @media (min-width: 1000px) { .cols4 { grid-template-columns: repeat(4, 1fr); } }
+
+.stats { background: #f1ecfa; border-radius: 14px; padding: 8px 10px; margin: 10px 0; }
+.stats .small { font-size: 14px; font-weight: 900; color: #5a4a70; margin-bottom: 4px; }
+.statline { display: grid; grid-template-columns: 96px 1fr 128px; align-items: center; gap: 8px; margin: 3px 0; font-size: 14px; font-weight: 700; color: #3a2a52; }
+.statline .sbar { height: 12px; background: #ddd3ee; border-radius: 6px; overflow: hidden; }
+.statline .sbar i { display: block; height: 100%; border-radius: 6px; }
+.statline .snum { text-align: right; font-size: 13px; }

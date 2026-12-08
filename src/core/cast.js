@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=184dbd3f';
-import { aimX } from './aim.js?v=184dbd3f';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=184dbd3f';
-import { hitWith, mark } from './reactions.js?v=184dbd3f';
+import { spellOf, LV_MUL } from '../data/spells.js?v=657a234a';
+import { aimX } from './aim.js?v=657a234a';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=657a234a';
+import { hitWith, mark } from './reactions.js?v=657a234a';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -107,6 +107,7 @@ export function castSpell(g, el, sp, x, stage = 1) {
 export function castFromHand(g, i, x) {
   const card = g.hand[i];
   if (!card || g.over || g.pick) return false;
+  g.src = 'spell';
   g.hand.splice(i, 1);
   let stage = card.lv;
   if (g.overFree && g.t < g.overUntil) { stage = Math.min(10, stage + 2); g.overFree = false; g.events.push({ type: 'overcast' }); }
@@ -128,6 +129,7 @@ export function updateZones(g, dt) {
   for (let i = g.zones.length - 1; i >= 0; i--) {
     const z = g.zones[i];
     if (z.until <= g.t) { g.zones.splice(i, 1); continue; }
+    g.src = z.src || 'spell';
     z.tick -= dt;
     const doTick = z.tick <= 0;
     if (doTick) z.tick += 0.5;
