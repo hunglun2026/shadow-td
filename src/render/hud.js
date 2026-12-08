@@ -1,9 +1,9 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { CFG } from '../core/config.js?v=d836f6d1';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=d836f6d1';
-import { activateTianshu, canActivate } from '../core/game.js?v=d836f6d1';
-import { xpNeed } from '../core/buffs.js?v=d836f6d1';
-import { isMuted, setMuted, initAudio } from './audio.js?v=d836f6d1';
+import { CFG } from '../core/config.js?v=94e257bd';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=94e257bd';
+import { activateTianshu, canActivate } from '../core/game.js?v=94e257bd';
+import { xpNeed } from '../core/buffs.js?v=94e257bd';
+import { isMuted, setMuted, initAudio } from './audio.js?v=94e257bd';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -34,7 +34,7 @@ export class Hud {
 
   sync() {
     const g = this.g, c = CFG;
-    this.wave.setText(g.wave ? `第 ${g.wave} 波` : '準備');
+    this.wave.setText(g.wave ? `${g.stage}-${g.wave}${g.wave >= c.STAGE_WAVES ? ' Boss' : ''}` : '準備');
     const b = this.bars;
     b.clear();
     // 波次倒數條

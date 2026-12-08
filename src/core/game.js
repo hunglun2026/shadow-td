@@ -1,23 +1,23 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=d836f6d1';
-import { makeRng } from './rng.js?v=d836f6d1';
-import { ELEMENTS } from '../data/spells.js?v=d836f6d1';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=d836f6d1';
-import { newProfile, derive } from '../meta/profile.js?v=d836f6d1';
-import { drawCard } from './hand.js?v=d836f6d1';
-import { updateZones, updateSummons } from './cast.js?v=d836f6d1';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=d836f6d1';
-import { updateHero } from './hero.js?v=d836f6d1';
-import { newTianshu, updateTianshu } from './tianshu.js?v=d836f6d1';
-import { newQuiz } from './quiz.js?v=d836f6d1';
-import { updateSkills } from './skills.js?v=d836f6d1';
-import { newMods, openPickIfAny } from './buffs.js?v=d836f6d1';
-import { GEAR } from '../data/gear.js?v=d836f6d1';
+import { CFG } from './config.js?v=94e257bd';
+import { makeRng } from './rng.js?v=94e257bd';
+import { ELEMENTS } from '../data/spells.js?v=94e257bd';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=94e257bd';
+import { newProfile, derive } from '../meta/profile.js?v=94e257bd';
+import { drawCard } from './hand.js?v=94e257bd';
+import { updateZones, updateSummons } from './cast.js?v=94e257bd';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=94e257bd';
+import { updateHero } from './hero.js?v=94e257bd';
+import { newTianshu, updateTianshu } from './tianshu.js?v=94e257bd';
+import { newQuiz } from './quiz.js?v=94e257bd';
+import { updateSkills } from './skills.js?v=94e257bd';
+import { newMods, openPickIfAny } from './buffs.js?v=94e257bd';
+import { GEAR } from '../data/gear.js?v=94e257bd';
 
-export { castFromHand, castAuto } from './cast.js?v=d836f6d1';
-export { activateTianshu, canActivate } from './tianshu.js?v=d836f6d1';
-export { answerQuiz } from './quiz.js?v=d836f6d1';
-export { choosePick, rerollPick } from './buffs.js?v=d836f6d1';
+export { castFromHand, castAuto } from './cast.js?v=94e257bd';
+export { activateTianshu, canActivate } from './tianshu.js?v=94e257bd';
+export { answerQuiz } from './quiz.js?v=94e257bd';
+export { choosePick, rerollPick } from './buffs.js?v=94e257bd';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -26,7 +26,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   const meta = derive(profile || newProfile());
   const g = {
     cfg, rng, seed, meta, t: 0, over: false, kills: 0, nextId: 1, events: [],
-    wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
+    stage: Math.max(1, cfg.stage | 0 || 1), won: false, wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
     hero: { hp: meta.hp, max: meta.hp, atk: meta.atk, shield: 0, cd: 0.5, volleys: 0 },
     atkMul: 1, hasteUntil: 0, overUntil: 0, overFree: false, skills: { tornado: 0, bolt: 0, ice: 0 }, skillT: {}, opts: {},
     hand: [], enemies: [], zones: [], summons: [],
@@ -48,8 +48,9 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 // 這局結束時要交給結算的數字
 export function runResult(g) {
   const gear = [...g.run.gear];
-  if (g.wave >= 8) gear.push(g.rng.int(GEAR.length));                     // 撐到第 8 波以上，結算額外送一件
-  return { wave: g.wave, boss: g.run.boss, correct: g.quiz.correct, shards: g.run.shards, gear };
+  if (g.won) gear.push(g.rng.int(GEAR.length), g.rng.int(GEAR.length));  // 通關寶箱：2 件
+  else if (g.wave >= 8) gear.push(g.rng.int(GEAR.length));                // 沒通關但撐到第 8 波，額外送一件
+  return { wave: g.wave, stage: g.stage, won: g.won, boss: g.run.boss, correct: g.quiz.correct, shards: g.run.shards, gear };
 }
 
 function startWave(g) {
@@ -57,8 +58,8 @@ function startWave(g) {
   g.waveT = g.cfg.WAVE_LEN;
   g.waveClock = 0;
   g.spawnI = 0;
-  g.hpMul = hpMulOf(g.wave, g.cfg.HP_GROW);
-  g.spawns = waveSpec(g.wave, g.rng);
+  g.hpMul = hpMulOf(g.wave, g.cfg.HP_GROW, g.stage, g.cfg.STAGE_GROW);
+  g.spawns = waveSpec(g.wave, g.rng, g.stage);
   const h = g.hero;
   if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復
   if (g.wave % 3 === 0 && g.meta.shield) h.shield = Math.min(h.max * 0.75, h.shield + g.meta.shield);   // 護心鏡
@@ -68,7 +69,8 @@ function startWave(g) {
 
 function spawnDue(g) {
   while (g.spawnI < g.spawns.length && g.spawns[g.spawnI].at <= g.waveClock) {
-    spawnEnemy(g, g.spawns[g.spawnI++].type, g.hpMul);
+    const type = g.spawns[g.spawnI++].type;
+    spawnEnemy(g, type, type === 'general' ? g.hpMul * g.cfg.BOSS_HP_MUL : g.hpMul);
   }
 }
 
@@ -79,8 +81,16 @@ export function step(g, dt) {
   g.t += dt;
   g.waveT -= dt;
   g.waveClock += dt;
-  if (g.waveT <= 0) startWave(g);
+  if (g.waveT <= 0) {
+    if (g.wave < g.cfg.STAGE_WAVES) startWave(g);
+    else g.waveT = 0;                              // Boss 波不會再換波，要把場上的怪全清掉才通關
+  }
   spawnDue(g);
+  if (g.wave >= g.cfg.STAGE_WAVES && g.spawnI >= g.spawns.length && !g.enemies.some((e) => !e.dead)) {
+    g.won = true; g.over = true;
+    g.events.push({ type: 'win', stage: g.stage });
+    return;
+  }
 
   g.drawT -= dt;                                   // 時間補牌（保底）
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.mods.drawEvery : 0;

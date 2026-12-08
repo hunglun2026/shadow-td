@@ -26,14 +26,14 @@ export const BUFFS = [
 const BR = (id, skill, book, cat, name, short, desc) => ({ id, name, short, cat, rarity: book >= 9 ? 2 : book >= 5 ? 1 : 0, max: 1, desc, skill, book });
 BUFFS.push(
   BR('t_wide', 'tornado', 1, 'wind', '大龍捲', '龍捲風範圍變大', '龍捲風範圍 +40%，吸到更多怪'),
-  BR('t_long', 'tornado', 5, 'wind', '長龍捲', '龍捲風停留更久', '龍捲風多持續 2 秒'),
-  BR('t_stun', 'tornado', 9, 'wind', '暈眩龍捲', '龍捲風會暈眩怪', '被龍捲風吸住的怪每 0.5 秒眩暈一下'),
-  BR('b_more', 'bolt', 1, 'thunder', '雷群', '多劈兩道雷', '落雷多 2 道'),
-  BR('b_para', 'bolt', 5, 'thunder', '麻痺雷', '雷會麻痺怪', '被落雷劈中的怪麻痺 1.5 秒'),
-  BR('b_chain', 'bolt', 9, 'thunder', '連鎖雷', '每道雷會連鎖', '每道落雷再電到附近 2 隻怪'),
+  BR('t_long', 'tornado', 5, 'wind', '雙龍捲', '一次召喚兩個龍捲風', '每次召喚兩個龍捲風，第二個出現在另一群怪身上'),
+  BR('t_stun', 'tornado', 9, 'wind', '暈眩風暴', '龍捲風暈眩怪、傷害變高', '被吸住的怪持續暈眩，龍捲風傷害 +50%'),
+  BR('b_more', 'bolt', 1, 'thunder', '雷群', '一次多劈三道雷', '落雷多 3 道'),
+  BR('b_para', 'bolt', 5, 'thunder', '麻痺雷', '雷會麻痺怪、傷害變高', '被劈中的怪麻痺 1.5 秒，落雷傷害 +25%'),
+  BR('b_chain', 'bolt', 9, 'thunder', '連鎖雷', '每道雷會連鎖到旁邊', '每道落雷再電到附近 3 隻怪，各 80% 傷害'),
   BR('i_wide', 'ice', 1, 'water', '大冰柱', '冰柱範圍變大', '冰柱範圍 +50%'),
-  BR('i_long', 'ice', 5, 'water', '寒冰', '冰凍時間更久', '冰柱凍結多 1.5 秒'),
-  BR('i_shatter', 'ice', 9, 'water', '碎冰擊', '冰柱打凍住的怪更痛', '冰柱對已被凍住的怪傷害 x2.5'),
+  BR('i_long', 'ice', 5, 'water', '冰原', '冰柱落地留下冰面', '冰柱落地後留下 5 秒冰原，裡面的怪變慢一半並持續受傷'),
+  BR('i_shatter', 'ice', 9, 'water', '碎冰擊', '打碎凍住的怪會四濺', '冰柱對已凍住的怪傷害 x2.5，碎冰再傷害旁邊的怪'),
 );
 export const BUFF_BY_ID = Object.fromEntries(BUFFS.map((b) => [b.id, b]));
 export const RARITY_WEIGHT = [55, 33, 12];

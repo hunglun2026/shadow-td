@@ -14,6 +14,7 @@ export const HERO_KEYS = Object.keys(HERO_UP);
 
 export const REWARD = {
   perWave: 45, mini: 80, big: 150,                            // 撐過每波、中型 Boss、大 Boss
+  clear: 250,                                                 // 通關獎勵（乘上第幾關）
   perCorrect: 12, correctCap: 300,                            // 每答對一題、單局答題上限
 };
 

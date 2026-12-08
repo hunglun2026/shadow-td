@@ -1,6 +1,6 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=d836f6d1';
-import { power } from '../meta/profile.js?v=d836f6d1';
+import { h, mount } from './dom.js?v=94e257bd';
+import { power } from '../meta/profile.js?v=94e257bd';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -13,9 +13,21 @@ export function renderHome(root, ctx) {
     first ? null : h('div', { class: 'statrow' },
       h('span', {}, `戰力 ${power(p)}`), h('span', {}, `靈玉 ${p.ling}`), h('span', {}, `最高第 ${p.best} 波`)),
     nameInput,
-    h('button', { class: 'go', onpointerdown: () => { ctx.onName(nameInput.value.trim()); ctx.onStart(); } }, '開始守護'),
+    stagePicker(ctx),
+    h('button', { class: 'go', onpointerdown: () => { ctx.onName(nameInput.value.trim()); ctx.onStart(); } }, `開始守護　第 ${ctx.stage} 關`),
     first ? null : h('button', { class: 'go alt', onpointerdown: ctx.onUpgrade }, '修煉變強'),
     h('button', { class: 'go alt', onpointerdown: ctx.onCodex }, '卡片圖鑑'),
     h('button', { class: 'link', onpointerdown: ctx.onBackup }, '備份或還原進度'),
   ));
+}
+
+// 選關：只能選已通關的關卡，加上下一關
+function stagePicker(ctx) {
+  const max = ctx.profile.cleared + 1;
+  if (max < 2) return null;
+  const move = (d) => ctx.onStage(Math.min(max, Math.max(1, ctx.stage + d)));
+  return h('div', { class: 'statrow' },
+    h('button', { class: 'link', onpointerdown: () => move(-1) }, '◀ 上一關'),
+    h('span', {}, `第 ${ctx.stage} 關`),
+    h('button', { class: 'link', onpointerdown: () => move(1) }, '下一關 ▶'));
 }
