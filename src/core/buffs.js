@@ -1,8 +1,8 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=34d03834';
-import { XP_NEED } from '../data/progression.js?v=34d03834';
-import { drawCard } from './hand.js?v=34d03834';
-import { dealDamage, atkOf } from './damage.js?v=34d03834';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=2bec66a6';
+import { XP_NEED } from '../data/progression.js?v=2bec66a6';
+import { drawCard } from './hand.js?v=2bec66a6';
+import { dealDamage, atkOf } from './damage.js?v=2bec66a6';
 
 export function newMods(cfg) {
   return {
@@ -64,7 +64,7 @@ export function addXp(g, n = 1) {
 
 function rollChoices(g) {
   // 分支要先學會該技能、且技能書等級夠才出現；已學會的技能不再出現「學習」，只會出現升級用的同名選項
-  const pool = BUFFS.filter((b) => (g.buffs[b.id] || 0) < b.max
+  const pool = BUFFS.filter((b) => (g.buffs[b.id] || 0) < b.max && !(g.cfg.FUN && b.cat === 'quiz')     // 娛樂模式沒有答題類強化
     && (!b.skill || b.book === 0 || (g.skills[b.skill] > 0 && (g.meta.book[b.skill] || 0) >= b.book)));
   const out = [];
   while (out.length < 3 && pool.length) {

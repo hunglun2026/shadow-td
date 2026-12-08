@@ -1,9 +1,9 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=34d03834';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=34d03834';
-import { GEAR, gearName } from '../data/gear.js?v=34d03834';
-import { CFG } from '../core/config.js?v=34d03834';
-import { SRC_INFO } from '../data/buffs.js?v=34d03834';
+import { h, mount } from './dom.js?v=2bec66a6';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=2bec66a6';
+import { GEAR, gearName } from '../data/gear.js?v=2bec66a6';
+import { CFG } from '../core/config.js?v=2bec66a6';
+import { SRC_INFO } from '../data/buffs.js?v=2bec66a6';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -29,7 +29,7 @@ export function renderOver(root, ctx) {
     g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     h('div', { class: 'rewards' },
       h('div', { class: 'big' }, `金幣 +${sum.ling}`),
-      h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
+      h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
       sum.scrolls ? h('div', { class: 'gearget' }, `📜 掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),

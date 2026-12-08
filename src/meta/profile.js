@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=34d03834';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=34d03834';
-import { ELEMENTS } from '../data/spells.js?v=34d03834';
-import { CFG } from '../core/config.js?v=34d03834';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=2bec66a6';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=2bec66a6';
+import { ELEMENTS } from '../data/spells.js?v=2bec66a6';
+import { CFG } from '../core/config.js?v=2bec66a6';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 7;
@@ -17,6 +17,7 @@ export function newProfile() {
   return {
     v: VERSION, name: '', ling: 0, shards, hero, book: { tornado: 0, bolt: 0, ice: 0 },
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
+    funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
            // cleared：已通關到第幾關
   };
@@ -166,11 +167,14 @@ export function settleRun(p, run) {
   const gotScrolls = Math.min(run.scrolls || 0, 255 - p.scrolls);
   p.scrolls += gotScrolls;
   p.runs += 1;
-  p.correct += run.correct;
+  if (!run.fun) p.correct += run.correct;
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
-  const newStage = !!run.won && run.stage > p.cleared;
-  if (run.won) p.cleared = Math.min(CFG.MAX_STAGE, Math.max(p.cleared, run.stage));
+  const key = run.fun ? 'funCleared' : 'cleared';          // 兩種模式的關卡進度分開（排行榜只看答題模式）
+  const newStage = !!run.won && run.stage > p[key];
+  if (run.won) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
+  const wk = (run.fun ? 'f' : 'n') + run.stage;
+  if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave);
   return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
@@ -180,7 +184,9 @@ export function loadProfile(storage) {
     const raw = storage.getItem(SAVE_KEY);
     if (!raw) return newProfile();
     const p = migrate(JSON.parse(raw));
-    return validate(p) ? p : newProfile();
+    if (!validate(p)) return newProfile();
+    p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {};      // 舊存檔沒有這兩欄
+    return p;
   } catch (e) { return newProfile(); }
 }
 export function saveProfile(storage, p) {
@@ -241,6 +247,7 @@ export function exportCode(p) {
   b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255, p.cleared, p.scrolls, p.bought);
   b.push(p.book.tornado, p.book.bolt, p.book.ice);
   b.push(...p.gear.lv, ...p.gear.eq);
+  if (p.funCleared) b.push(p.funCleared);                                  // 玩過娛樂模式才多 1 個位元組
   const c = crc16(b);
   b.push(c >> 8, c & 255);
   let bits = '';
@@ -259,8 +266,9 @@ export function importCode(text) {
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
   const legacy = bytes.length === BODY;                                                     // v6 舊咒語：少了卷軸與商店兩個欄位（2 個位元組）
-  if ((bytes.length !== BODY + 2 && !legacy) || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
-  const bl = legacy ? BODY - 2 : BODY;
+  const hasFun = bytes.length === BODY + 3;
+  if ((bytes.length !== BODY + 2 && !hasFun && !legacy) || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
+  const bl = legacy ? BODY - 2 : (hasFun ? BODY + 1 : BODY);
   const body = bytes.slice(0, bl), crc = (bytes[bl] << 8) | bytes[bl + 1];
   if (crc16(body) !== crc || body[0] !== (legacy ? 6 : VERSION)) return null;
   const p = newProfile();
@@ -276,5 +284,6 @@ export function importCode(text) {
   p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] }; i += 3;
   p.gear.lv = body.slice(i, i + GEAR.length); i += GEAR.length;
   p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);
+  if (hasFun) p.funCleared = body[bl - 1];
   return validate(p) ? p : null;
 }

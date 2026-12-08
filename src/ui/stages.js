@@ -1,0 +1,32 @@
+// 選關頁：一頁 20 關。打過的可以重打，下一關顯示上次最遠打到第幾波，之後的鎖住。
+import { h, mount } from './dom.js?v=2bec66a6';
+import { CFG } from '../core/config.js?v=2bec66a6';
+
+const PER = 20;
+
+export function renderStages(root, ctx) {
+  const { profile: p, fun } = ctx;
+  const cleared = fun ? p.funCleared : p.cleared;
+  const open = Math.min(CFG.MAX_STAGE, cleared + 1);
+  const pages = Math.ceil(CFG.MAX_STAGE / PER);
+  let page = Math.floor((ctx.stage - 1) / PER);
+  const draw = () => {
+    const cells = [];
+    for (let n = page * PER + 1; n <= Math.min(CFG.MAX_STAGE, (page + 1) * PER); n++) {
+      const far = p.waves[(fun ? 'f' : 'n') + n];
+      const note = n <= cleared ? '✔ 已通關' : n > open ? '🔒' : far ? `到第 ${far} 波` : '挑戰';
+      cells.push(h('button', { class: 'stagecell' + (n <= cleared ? ' done' : '') + (n === ctx.stage ? ' now' : ''), disabled: n > open, onclick: () => ctx.onPickStage(n) },
+        h('b', {}, String(n)), h('small', {}, note)));
+    }
+    const turn = (d) => { page = Math.min(pages - 1, Math.max(0, page + d)); draw(); };
+    mount(root, h('div', { class: 'card' },
+      h('h2', {}, `選擇關卡（${fun ? '完全娛樂' : '答題'}模式）`),
+      h('div', { class: 'stagegrid' }, cells),
+      h('div', { class: 'statrow' },
+        h('button', { class: 'link', disabled: page === 0, onclick: () => turn(-1) }, '◀ 前 20 關'),
+        h('span', {}, `${page + 1} / ${pages}`),
+        h('button', { class: 'link', disabled: page >= pages - 1, onclick: () => turn(1) }, '後 20 關 ▶')),
+      h('button', { class: 'go alt', onclick: ctx.onBack }, '返回')));
+  };
+  draw();
+}

@@ -1,16 +1,16 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=34d03834';
-import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=34d03834';
-import { step } from '../core/game.js?v=34d03834';
-import { EL_COLOR } from '../data/spells.js?v=34d03834';
-import { buildTextures } from './textures.js?v=34d03834';
-import { THEMES } from '../data/stages.js?v=34d03834';
-import { Fx } from './fx.js?v=34d03834';
-import { HandUI } from './hand-ui.js?v=34d03834';
-import { QuizUI } from './quiz-ui.js?v=34d03834';
-import { Hud } from './hud.js?v=34d03834';
-import { sfx } from './audio.js?v=34d03834';
+import { CFG } from '../core/config.js?v=2bec66a6';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=2bec66a6';
+import { step } from '../core/game.js?v=2bec66a6';
+import { EL_COLOR } from '../data/spells.js?v=2bec66a6';
+import { buildTextures } from './textures.js?v=2bec66a6';
+import { THEMES } from '../data/stages.js?v=2bec66a6';
+import { Fx } from './fx.js?v=2bec66a6';
+import { HandUI } from './hand-ui.js?v=2bec66a6';
+import { QuizUI } from './quiz-ui.js?v=2bec66a6';
+import { Hud } from './hud.js?v=2bec66a6';
+import { sfx } from './audio.js?v=2bec66a6';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -19,16 +19,17 @@ const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 export class BattleScene extends Phaser.Scene {
   constructor() { super('battle'); }
 
-  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.picking = false; }
+  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.onWave = data.onWave; this.picking = false; }
 
   create() {
+    setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     buildTextures(this);
     this.add.image(0, 0, `bg_${((this.g.stage || 1) - 1) % THEMES.length}`).setOrigin(0).setDepth(0);
     this.hero = this.add.image(HERO_POS.x, HERO_POS.y, 'hero').setDepth(10);
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
-    this.quiz = new QuizUI(this, this.g, this.fx);
-    this.quiz.hand = this.hand;
+    this.quiz = this.g.cfg.FUN ? null : new QuizUI(this, this.g, this.fx);   // 娛樂模式沒有答題面板
+    if (this.quiz) this.quiz.hand = this.hand;
     this.hud = new Hud(this, this.g);
     this.hpg = this.add.graphics().setDepth(12);          // 怪的血條與狀態點
     this.sprites = new Map();                             // 怪 id -> 圖
@@ -58,7 +59,7 @@ export class BattleScene extends Phaser.Scene {
     this._syncZones();
     this.fx.update(dt);
     this.hand.sync();
-    this.quiz.sync();
+    if (this.quiz) this.quiz.sync();
     this.hud.sync();
     if (g.over && !this.overSent) { this.overSent = true; this.onOver(g); }
   }
@@ -128,7 +129,7 @@ export class BattleScene extends Phaser.Scene {
           fx.text(HERO_POS.x, HERO_POS.y - 70, `+${ev.v}`, '#9be8a0', 26);
           sfx.heal();
           break;
-        case 'merge': fx.text(360, 740, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
+        case 'merge': fx.text(360, HERO_POS.y - 35, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
         case 'drop': {
           const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'] }[ev.kind];
           const q = P(ev.x, ev.id);
@@ -136,13 +137,13 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); break;
-        case 'upgrade': fx.text(360, 700, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
-        case 'wave': this._banner(ev.n); sfx.wave(); break;
+        case 'upgrade': fx.text(360, HERO_POS.y - 75, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
+        case 'wave': this._banner(ev.n); sfx.wave(); if (this.onWave) this.onWave(g); break;
         case 'sword': { const q = P(ev.x, ev.id); fx.burst(q.x, q.y - 20, 0xffe36b, 8); break; }
         case 'quake': this._shake(180, 0.004); break;
-        case 'quiz': ev.ok ? sfx.right() : sfx.wrong(); break;
+        case 'quiz': if (!g.cfg.FUN) ev.ok ? sfx.right() : sfx.wrong(); break;
         case 'overdrive': fx.text(360, 360, `超載！${ev.lv} 階牌＋免費 +2 階`, '#ffc23a', 34); sfx.level(); break;
-        case 'overcast': fx.text(360, 660, '+2 階施放！', '#ffc23a', 30); break;
+        case 'overcast': fx.text(360, HERO_POS.y - 115, '+2 階施放！', '#ffc23a', 30); break;
         default: break;
       }
     }

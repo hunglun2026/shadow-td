@@ -1,6 +1,7 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=34d03834';
-import { THEMES } from '../data/stages.js?v=34d03834';
+import { SHIFT } from './layout.js?v=2bec66a6';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=2bec66a6';
+import { THEMES } from '../data/stages.js?v=2bec66a6';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
@@ -28,6 +29,7 @@ function blob(g, w, h, body, belly) {
 }
 
 export function buildTextures(scene) {
+  const S = SHIFT;
   // ---- 背景（直式 720x1280）：天空、草地三路、城牆、下方木頭操作區 ----
   THEMES.forEach((th, i) => bake(scene, `bg_${i}`, 720, 1280, (g) => {
     g.fillGradientStyle(th.sky[0], th.sky[0], th.sky[1], th.sky[1], 1).fillRect(0, 0, 720, 150);
@@ -35,19 +37,19 @@ export function buildTextures(scene) {
     g.fillStyle(0xffffff, 0.9);
     for (const [x, y, s] of [[120, 60, 0.8], [380, 100, 0.6]]) g.fillEllipse(x, y, 150 * s, 40 * s).fillEllipse(x + 36 * s, y - 14 * s, 100 * s, 36 * s);
     g.fillStyle(th.hill, 1).fillEllipse(180, 150, 520, 120).fillEllipse(560, 156, 560, 130);          // 遠山
-    g.fillStyle(th.ground, 1).fillRect(0, 140, 720, 665);                                              // 地面
+    g.fillStyle(th.ground, 1).fillRect(0, 140, 720, 665 + S);                                              // 地面
     for (const lx of [140, 360, 580]) {                                                               // 三路
-      g.fillStyle(th.lane, 1).fillRoundedRect(lx - 100, 150, 200, 650, 30);
-      g.fillStyle(th.path, 0.45).fillRoundedRect(lx - 60, 150, 120, 650, 20);
+      g.fillStyle(th.lane, 1).fillRoundedRect(lx - 100, 150, 200, 650 + S, 30);
+      g.fillStyle(th.path, 0.45).fillRoundedRect(lx - 60, 150, 120, 650 + S, 20);
     }
     g.fillStyle(th.edge, 1).fillRect(0, 140, 720, 8);
-    g.fillStyle(0xd9b07a, 1).fillRect(0, 800, 720, 72);                                                // 城牆
-    g.fillStyle(0xc49a62, 1).fillRect(0, 800, 720, 8);
-    g.lineStyle(3, 0x8a6035, 0.6).strokeRect(0, 800, 720, 72);
+    g.fillStyle(0xd9b07a, 1).fillRect(0, 800 + S, 720, 72);                                            // 城牆
+    g.fillStyle(0xc49a62, 1).fillRect(0, 800 + S, 720, 8);
+    g.lineStyle(3, 0x8a6035, 0.6).strokeRect(0, 800 + S, 720, 72);
     g.fillStyle(0xd9b07a, 1);
-    for (let x = 0; x < 720; x += 48) g.fillRect(x + 6, 786, 30, 16);                                  // 城垛
-    g.fillGradientStyle(0xb98b5a, 0xb98b5a, 0x9a7044, 0x9a7044, 1).fillRect(0, 872, 720, 408);         // 下方木頭
-    g.fillStyle(0xa57747, 1).fillRect(0, 872, 720, 6);
+    for (let x = 0; x < 720; x += 48) g.fillRect(x + 6, 786 + S, 30, 16);                                  // 城垛
+    g.fillGradientStyle(0xb98b5a, 0xb98b5a, 0x9a7044, 0x9a7044, 1).fillRect(0, 872 + S, 720, 408 - S);         // 下方木頭
+    g.fillStyle(0xa57747, 1).fillRect(0, 872 + S, 720, 6);
   }));
   // ---- 主角（弓箭手）----
   bake(scene, 'hero', 64, 92, (g) => {

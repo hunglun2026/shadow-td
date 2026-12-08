@@ -1,8 +1,7 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=34d03834';
-import { power } from '../meta/profile.js?v=34d03834';
-import { CFG } from '../core/config.js?v=34d03834';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=34d03834';
+import { h, mount } from './dom.js?v=2bec66a6';
+import { power } from '../meta/profile.js?v=2bec66a6';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=2bec66a6';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -18,11 +17,16 @@ export function renderHome(root, ctx) {
   nameInput.addEventListener('change', check);
   mount(root, h('div', { class: 'card home' },
     h('h1', {}, '符咒守護者'),
-    h('p', {}, '點一下符咒就施放，三張一樣的合成升階', h('br'), '答對數學題補牌，手牌滿了就自動合成升階（最高 10 階）'),
+    h('p', {}, '點一下符咒就施放，三張一樣的合成升階', h('br'), ctx.fun ? '系統自動補牌，手牌滿了就自動合成升階（最高 10 階）' : '答對數學題補牌，手牌滿了就自動合成升階（最高 10 階）'),
     first ? null : h('div', { class: 'statrow' },
       h('span', {}, `戰力 ${power(p)}`), h('span', {}, `金幣 ${p.ling}`), h('span', {}, `最高第 ${p.best} 波`)),
+    ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
     nameInput, hint,
-    stagePicker(ctx),
+    h('div', { class: 'moderow' },
+      h('button', { class: 'go' + (ctx.fun ? '' : ' on'), onclick: () => ctx.onMode(false) }, '答題模式'),
+      h('button', { class: 'go' + (ctx.fun ? ' on' : ''), onclick: () => ctx.onMode(true) }, '完全娛樂模式')),
+    ctx.fun ? h('div', { class: 'modehint' }, '不用答題，系統自動補給。關卡進度另外算，不上排行榜') : null,
+    h('button', { class: 'go alt', onclick: ctx.onStages }, `選擇關卡（目前第 ${ctx.stage} 關）`),
     h('button', { class: 'go', onpointerdown: () => { check(); ctx.onStart(); } }, `開始守護　第 ${ctx.stage} 關`),
     first ? null : h('button', { class: 'go alt', onpointerdown: ctx.onHero }, '角色狀態與裝備'),
     first ? null : h('button', { class: 'go alt', onpointerdown: ctx.onUpgrade }, '修煉變強'),
@@ -30,15 +34,4 @@ export function renderHome(root, ctx) {
     h('button', { class: 'go alt', onpointerdown: ctx.onCodex }, '卡片圖鑑'),
     h('button', { class: 'link', onpointerdown: ctx.onBackup }, '備份或還原進度'),
   ));
-}
-
-// 選關：只能選已通關的關卡，加上下一關
-function stagePicker(ctx) {
-  const max = Math.min(CFG.MAX_STAGE, ctx.profile.cleared + 1);
-  if (max < 2) return null;
-  const move = (d) => ctx.onStage(Math.min(max, Math.max(1, ctx.stage + d)));
-  return h('div', { class: 'statrow' },
-    h('button', { class: 'link', onpointerdown: () => move(-1) }, '◀ 上一關'),
-    h('span', {}, `第 ${ctx.stage} 關`),
-    h('button', { class: 'link', onpointerdown: () => move(1) }, '下一關 ▶'));
 }

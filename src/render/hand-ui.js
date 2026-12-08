@@ -1,8 +1,9 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { CFG } from '../core/config.js?v=34d03834';
-import { castAuto } from '../core/game.js?v=34d03834';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=34d03834';
-import { W } from './layout.js?v=34d03834';
+import { HERO_POS } from './layout.js?v=2bec66a6';
+import { CFG } from '../core/config.js?v=2bec66a6';
+import { castAuto } from '../core/game.js?v=2bec66a6';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=2bec66a6';
+import { W } from './layout.js?v=2bec66a6';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];
@@ -47,7 +48,7 @@ export class HandUI {
     if (Math.hypot(p.x - d.x, p.y - d.y) > 30) return;
     const i = this.g.hand.findIndex((c) => c.id === d.id);
     if (i < 0) return;
-    if (!castAuto(this.g, i)) this.fx.text(360, 800, '場上沒有怪', '#ffffff', 24);
+    if (!castAuto(this.g, i)) this.fx.text(360, HERO_POS.y + 25, '場上沒有怪', '#ffffff', 24);
   }
 
   _drawInfo() {

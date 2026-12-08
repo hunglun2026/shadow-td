@@ -25,5 +25,7 @@ export const CFG = {
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
   QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
+  FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
+  FUN_EVERY: 4,         // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
   STEP: 1 / 60,
 };

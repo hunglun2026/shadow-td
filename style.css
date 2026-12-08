@@ -143,3 +143,11 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 .rkmask { position: fixed; inset: 0; background: rgba(58, 42, 82, .6); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
 .rkdlg { background: #fff; border: 5px solid #d63a3a; border-radius: 20px; padding: 16px; max-width: 420px; width: 100%; display: grid; gap: 8px; text-align: center; }
 .rkdtitle { font-weight: 900; font-size: 20px; color: #b32424; }
+.stagegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.stagecell { font: inherit; background: #f1e9ff; border: 3px solid var(--violet); border-radius: 12px; padding: 6px 2px; color: var(--ink); cursor: pointer; }
+.stagecell b { display: block; font-size: 20px; } .stagecell small { font-size: 12px; white-space: nowrap; }
+.stagecell.done { background: #d8f5d0; } .stagecell.now { box-shadow: 0 0 0 4px #ff9a3d; } .stagecell:disabled { opacity: .4; cursor: default; }
+.moderow { display: flex; gap: 8px; margin: 8px 0 0; } .moderow .go { flex: 1; margin: 0; font-size: 17px; padding: 8px; background: #cfc6e0; box-shadow: none; }
+.moderow .go.on { background: var(--violet); }
+.screen > .card { margin: auto; }
+.modehint { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--violet); }

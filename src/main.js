@@ -1,19 +1,20 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=34d03834';
-import { CFG } from './core/config.js?v=34d03834';
-import { BattleScene } from './render/scene.js?v=34d03834';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=34d03834';
-import { renderHome } from './ui/home.js?v=34d03834';
-import { renderUpgrade } from './ui/upgrade.js?v=34d03834';
-import { renderHero } from './ui/hero.js?v=34d03834';
-import { renderRank } from './ui/rank.js?v=34d03834';
-import { renderShop } from './ui/shop.js?v=34d03834';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=34d03834';
-import { renderBackup } from './ui/backup.js?v=34d03834';
-import { renderCodex } from './ui/codex.js?v=34d03834';
-import { initAudio } from './render/audio.js?v=34d03834';
-import { renderOver } from './ui/over.js?v=34d03834';
-import { showPick } from './ui/pick.js?v=34d03834';
+import { newGame, runResult, snapshot } from './core/game.js?v=2bec66a6';
+import { CFG } from './core/config.js?v=2bec66a6';
+import { BattleScene } from './render/scene.js?v=2bec66a6';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=2bec66a6';
+import { renderHome } from './ui/home.js?v=2bec66a6';
+import { renderUpgrade } from './ui/upgrade.js?v=2bec66a6';
+import { renderHero } from './ui/hero.js?v=2bec66a6';
+import { renderRank } from './ui/rank.js?v=2bec66a6';
+import { renderShop } from './ui/shop.js?v=2bec66a6';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=2bec66a6';
+import { renderBackup } from './ui/backup.js?v=2bec66a6';
+import { renderCodex } from './ui/codex.js?v=2bec66a6';
+import { renderStages } from './ui/stages.js?v=2bec66a6';
+import { initAudio } from './render/audio.js?v=2bec66a6';
+import { renderOver } from './ui/over.js?v=2bec66a6';
+import { showPick } from './ui/pick.js?v=2bec66a6';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -27,12 +28,18 @@ const storage = (() => {
   }
 })();
 let profile = loadProfile(storage);
-let stage = Math.min(CFG.MAX_STAGE, profile.cleared + 1);      // 這次要打第幾關（預設是下一個還沒通關的）
+const MODE_KEY = 'shadow-td-fun', PENDING_KEY = 'shadow-td-pending';
+let fun = storage.getItem(MODE_KEY) === '1';                    // 完全娛樂模式（不用答題）
+const clearedOf = () => (fun ? profile.funCleared : profile.cleared);
+const nextStage = () => Math.min(CFG.MAX_STAGE, clearedOf() + 1);
+let stage = nextStage();                                        // 這次要打第幾關（預設是下一個還沒通關的）
+let notice = '';
 const save = () => saveProfile(storage, profile);
 
 const ctx = () => ({
-  profile, stage,
-  onStage: (n) => { stage = n; showHome(); },
+  profile, stage, fun, notice,
+  onStages: showStages,
+  onMode: (v) => { fun = v; storage.setItem(MODE_KEY, v ? '1' : '0'); stage = nextStage(); showHome(); },
   onName: (n) => { profile.name = n; save(); },
   onStart: startRun,
   onUpgrade: showUpgrade,
@@ -45,6 +52,10 @@ const ctx = () => ({
 });
 
 function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); }
+function showStages() {
+  stopGame(); ui.classList.add('show');
+  renderStages(ui, { profile, stage, fun, onBack: showHome, onPickStage: (n) => { stage = n; showHome(); } });
+}
 function showUpgrade() {
   stopGame(); ui.classList.add('show');
   renderUpgrade(ui, { profile, onBack: showHome, onHero: showHero, onChange: save });
@@ -78,8 +89,9 @@ function stopGame() {
 function startRun() {
   stopGame();
   ui.classList.remove('show');
-  stage = Math.min(stage, profile.cleared + 1, CFG.MAX_STAGE);
-  const g = newGame((Math.random() * 1e9) | 0, { stage }, profile);
+  stage = Math.min(stage, nextStage());
+  notice = '';
+  const g = newGame((Math.random() * 1e9) | 0, { stage, FUN: fun }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   phaser = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#8fd8ff',
@@ -91,10 +103,12 @@ function startRun() {
   });
   phaser.scene.add('battle', BattleScene, true, {
     game: g,
+    onWave: (game) => storage.setItem(PENDING_KEY, JSON.stringify(snapshot(game))),     // 每過一波暫存
     onPick: (game, done) => showPick(pickUi, game, done),
     onOver: (game) => {
       const sum = settleRun(profile, runResult(game));
       save();
+      storage.setItem(PENDING_KEY, '');
       ui.classList.add('show');
       submitScore(profile).then((r) => {                       // 送排行榜（背景進行，連不上也不影響）
         const el = document.getElementById('rankline');
@@ -108,7 +122,21 @@ function startRun() {
 
 document.addEventListener('pointerdown', initAudio);          // 瀏覽器要等第一次點擊才能發聲
 
+// 上次打到一半就離開：把已經過關的波數獎勵補發
+function claimPending() {
+  try {
+    const run = JSON.parse(storage.getItem(PENDING_KEY) || 'null');
+    if (!run || !(run.wave > 1)) return;
+    const sum = settleRun(profile, run);
+    save();
+    notice = `上次第 ${run.stage} 關打到第 ${run.wave} 波就離開了，補發金幣 ${sum.ling}`;
+  } catch (e) { /* 暫存壞掉就丟掉 */ }
+  storage.setItem(PENDING_KEY, '');
+}
+
 async function boot() {
+  claimPending();
+  stage = nextStage();
   const wait = new Promise((r) => setTimeout(r, 2500));
   try { await Promise.race([document.fonts.load('900 24px "Noto Sans TC"', '火水土風'), wait]); } catch (e) { /* 字型載不到就用系統字 */ }
   showHome();

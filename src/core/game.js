@@ -1,24 +1,24 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=34d03834';
-import { makeRng } from './rng.js?v=34d03834';
-import { ELEMENTS } from '../data/spells.js?v=34d03834';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=34d03834';
-import { newProfile, derive } from '../meta/profile.js?v=34d03834';
-import { drawCard } from './hand.js?v=34d03834';
-import { updateZones, updateSummons } from './cast.js?v=34d03834';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=34d03834';
-import { updateHero } from './hero.js?v=34d03834';
-import { newTianshu, updateTianshu } from './tianshu.js?v=34d03834';
-import { newQuiz } from './quiz.js?v=34d03834';
-import { updateSkills } from './skills.js?v=34d03834';
-import { newMods, openPickIfAny } from './buffs.js?v=34d03834';
-import { GEAR } from '../data/gear.js?v=34d03834';
-import { ENEMIES } from '../data/enemies.js?v=34d03834';
+import { CFG } from './config.js?v=2bec66a6';
+import { makeRng } from './rng.js?v=2bec66a6';
+import { ELEMENTS } from '../data/spells.js?v=2bec66a6';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=2bec66a6';
+import { newProfile, derive } from '../meta/profile.js?v=2bec66a6';
+import { drawCard } from './hand.js?v=2bec66a6';
+import { updateZones, updateSummons } from './cast.js?v=2bec66a6';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=2bec66a6';
+import { updateHero } from './hero.js?v=2bec66a6';
+import { newTianshu, updateTianshu } from './tianshu.js?v=2bec66a6';
+import { newQuiz, answerQuiz } from './quiz.js?v=2bec66a6';
+import { updateSkills } from './skills.js?v=2bec66a6';
+import { newMods, openPickIfAny } from './buffs.js?v=2bec66a6';
+import { GEAR } from '../data/gear.js?v=2bec66a6';
+import { ENEMIES } from '../data/enemies.js?v=2bec66a6';
 
-export { castFromHand, castAuto } from './cast.js?v=34d03834';
-export { activateTianshu, canActivate } from './tianshu.js?v=34d03834';
-export { answerQuiz } from './quiz.js?v=34d03834';
-export { choosePick, rerollPick } from './buffs.js?v=34d03834';
+export { castFromHand, castAuto } from './cast.js?v=2bec66a6';
+export { activateTianshu, canActivate } from './tianshu.js?v=2bec66a6';
+export { answerQuiz } from './quiz.js?v=2bec66a6';
+export { choosePick, rerollPick } from './buffs.js?v=2bec66a6';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -37,6 +37,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     run: { scrolls: 0, gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.quiz = newQuiz(rng);
+  g.autoT = cfg.FUN_EVERY;
   g.mods.drawEvery = cfg.DRAW_EVERY / (1 + meta.drawSpd);                 // 靈巧戒
   g.drawT = g.mods.drawEvery;
   g.hero.shield = meta.startShield;                                       // 護符：開局就有護盾
@@ -46,12 +47,17 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   return g;
 }
 
+// 打到目前為止可以帶走的東西：每過一波就暫存一次，中途關掉分頁下次補發（不含通關寶箱，也不動亂數）
+export function snapshot(g, gear = [...g.run.gear]) {
+  return { fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear };
+}
+
 // 這局結束時要交給結算的數字
 export function runResult(g) {
   const gear = [...g.run.gear];
   if (g.won) gear.push(g.rng.int(GEAR.length), g.rng.int(GEAR.length));  // 通關寶箱：2 件
   else if (g.wave >= 8) gear.push(g.rng.int(GEAR.length));                // 沒通關但撐到第 8 波，額外送一件
-  return { scrolls: g.run.scrolls, stats: { ...g.stats }, time: g.t, wave: g.wave, stage: g.stage, won: g.won, boss: g.run.boss, correct: g.quiz.correct, shards: g.run.shards, gear };
+  return { ...snapshot(g, gear), stats: { ...g.stats }, time: g.t };
 }
 
 function startWave(g) {
@@ -95,6 +101,8 @@ export function step(g, dt) {
 
   g.drawT -= dt;                                   // 時間補牌（保底）
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.mods.drawEvery : 0;
+
+  if (g.cfg.FUN && (g.autoT -= dt) <= 0) { g.autoT = g.cfg.FUN_EVERY; answerQuiz(g, g.quiz.cur.ans); }   // 娛樂模式自動補給
 
   for (const e of g.enemies) e.slow = 1;
   updateZones(g, dt);

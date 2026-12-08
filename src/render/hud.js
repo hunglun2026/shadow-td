@@ -1,11 +1,12 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { CFG } from '../core/config.js?v=34d03834';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=34d03834';
-import { activateTianshu, canActivate } from '../core/game.js?v=34d03834';
-import { xpNeed } from '../core/buffs.js?v=34d03834';
-import { isMuted, setMuted, initAudio } from './audio.js?v=34d03834';
-import { SkillHud } from './skill-hud.js?v=34d03834';
-import { themeOf } from '../data/stages.js?v=34d03834';
+import { SHIFT } from './layout.js?v=2bec66a6';
+import { CFG } from '../core/config.js?v=2bec66a6';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=2bec66a6';
+import { activateTianshu, canActivate } from '../core/game.js?v=2bec66a6';
+import { xpNeed } from '../core/buffs.js?v=2bec66a6';
+import { isMuted, setMuted, initAudio } from './audio.js?v=2bec66a6';
+import { SkillHud } from './skill-hud.js?v=2bec66a6';
+import { themeOf } from '../data/stages.js?v=2bec66a6';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -16,7 +17,7 @@ export class Hud {
     this.scene = scene; this.g = game;
     this.wave = T(scene, 360, 22, 26, '#ffffff');
     this.bars = scene.add.graphics().setDepth(49);
-    this.hp = T(scene, 360, 850, 16, '#ffffff');
+    this.hp = T(scene, 360, 850 + SHIFT, 16, '#ffffff');
     this.energy = ELEMENTS.map((el, i) => T(scene, 36 + i * 114, 76, 16, '#ffffff', 0));
     this.mute = T(scene, 10, 22, 14, '#ffffff', 0).setInteractive({ useHandCursor: true });
     this.mute.on('pointerdown', () => { setMuted(!isMuted()); initAudio(); });
@@ -27,7 +28,7 @@ export class Hud {
 
   _makeTs(i) {
     const s = this.scene;
-    const x = i === 0 ? 70 : 650, y = 836;
+    const x = i === 0 ? 70 : 650, y = 836 + SHIFT;
     const r = s.add.rectangle(x, y, 116, 52, 0x6b5a8c).setStrokeStyle(4, 0xffffff).setDepth(45).setInteractive({ useHandCursor: true });
     const t = s.add.text(x, y - 9, '', { fontFamily: FONT, fontSize: '18px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
     const u = s.add.text(x, y + 13, '', { fontFamily: FONT, fontSize: '12px', fontStyle: '700', color: '#e9defc' }).setOrigin(0.5).setDepth(46);
@@ -50,9 +51,9 @@ export class Hud {
     this.mute.setText(isMuted() ? '音效：關' : '音效：開');
     // 主角血量與護盾（城牆上）
     const hk = Math.max(0, g.hero.hp / g.hero.max);
-    b.fillStyle(0x3a2a52, 0.6).fillRoundedRect(270, 826, 180, 14, 7).fillStyle(hk > 0.4 ? 0x66e08a : 0xff6b6b, 1).fillRoundedRect(270, 826, 180 * hk, 14, 7);
-    if (g.hero.shield > 0) b.fillStyle(0x3a2a52, 0.6).fillRoundedRect(270, 842, 180, 6, 3).fillStyle(0x6bb8ff, 1).fillRoundedRect(270, 842, 180 * Math.min(1, g.hero.shield / g.hero.max), 6, 3);
-    this.hp.setPosition(360, 858).setText(g.hero.shield > 0 ? `${Math.ceil(g.hero.hp)} +${Math.ceil(g.hero.shield)}盾` : `${Math.ceil(g.hero.hp)}`);
+    b.fillStyle(0x3a2a52, 0.6).fillRoundedRect(270, 826 + SHIFT, 180, 14, 7).fillStyle(hk > 0.4 ? 0x66e08a : 0xff6b6b, 1).fillRoundedRect(270, 826 + SHIFT, 180 * hk, 14, 7);
+    if (g.hero.shield > 0) b.fillStyle(0x3a2a52, 0.6).fillRoundedRect(270, 842 + SHIFT, 180, 6, 3).fillStyle(0x6bb8ff, 1).fillRoundedRect(270, 842 + SHIFT, 180 * Math.min(1, g.hero.shield / g.hero.max), 6, 3);
+    this.hp.setPosition(360, 858 + SHIFT).setText(g.hero.shield > 0 ? `${Math.ceil(g.hero.hp)} +${Math.ceil(g.hero.shield)}盾` : `${Math.ceil(g.hero.hp)}`);
     // 符能（戰場上方一排）
     ELEMENTS.forEach((el, i) => {
       const x = 36 + i * 114;
