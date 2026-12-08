@@ -1,19 +1,19 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=6a91c2d0';
-import { CFG } from './core/config.js?v=6a91c2d0';
-import { BattleScene } from './render/scene.js?v=6a91c2d0';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=6a91c2d0';
-import { renderHome } from './ui/home.js?v=6a91c2d0';
-import { renderUpgrade } from './ui/upgrade.js?v=6a91c2d0';
-import { renderHero } from './ui/hero.js?v=6a91c2d0';
-import { renderRank } from './ui/rank.js?v=6a91c2d0';
-import { renderShop } from './ui/shop.js?v=6a91c2d0';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=6a91c2d0';
-import { renderBackup } from './ui/backup.js?v=6a91c2d0';
-import { renderCodex } from './ui/codex.js?v=6a91c2d0';
-import { initAudio } from './render/audio.js?v=6a91c2d0';
-import { renderOver } from './ui/over.js?v=6a91c2d0';
-import { showPick } from './ui/pick.js?v=6a91c2d0';
+import { newGame, runResult } from './core/game.js?v=58817753';
+import { CFG } from './core/config.js?v=58817753';
+import { BattleScene } from './render/scene.js?v=58817753';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=58817753';
+import { renderHome } from './ui/home.js?v=58817753';
+import { renderUpgrade } from './ui/upgrade.js?v=58817753';
+import { renderHero } from './ui/hero.js?v=58817753';
+import { renderRank } from './ui/rank.js?v=58817753';
+import { renderShop } from './ui/shop.js?v=58817753';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=58817753';
+import { renderBackup } from './ui/backup.js?v=58817753';
+import { renderCodex } from './ui/codex.js?v=58817753';
+import { initAudio } from './render/audio.js?v=58817753';
+import { renderOver } from './ui/over.js?v=58817753';
+import { showPick } from './ui/pick.js?v=58817753';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -80,7 +80,7 @@ function startRun() {
   ui.classList.remove('show');
   stage = Math.min(stage, profile.cleared + 1, CFG.MAX_STAGE);
   const g = newGame((Math.random() * 1e9) | 0, { stage }, profile);
-  window.__g = g;                                        // 測試與除錯用
+  if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   phaser = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },

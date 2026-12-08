@@ -24,7 +24,7 @@ export const BADGE = { atk: 0.02, hp: 0.01 };
 // 幸運卷軸：很難拿。掉落機率（每隻怪）與商店價格（越買越貴）
 export const SCROLL = {
   drop: { big: 0.02, mini: 0.006, small: 0.00004 },           // 大 Boss、中型 Boss、一般怪；一關約 8% 掉 1 張，約 12 關才 1 張
-  shopBase: 30000, shopStep: 15000, shopMax: 255,             // 第 1 張 30000 靈玉，之後每買一張再貴 15000；一般一局只賺幾千到一萬多靈玉
+  shopBase: 200000, shopStep: 100000, shopMax: 255,           // 第 1 張 20 萬靈玉，之後每買一張再貴 10 萬（機器人記帳：普通學生第 50 局約存 44 萬、400 局約 340 萬，所以要這麼貴）
 };
 export const scrollPrice = (bought) => SCROLL.shopBase + SCROLL.shopStep * bought;
 
