@@ -1,14 +1,14 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=235e6a0e';
-import { BattleScene } from './render/scene.js?v=235e6a0e';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=235e6a0e';
-import { renderHome } from './ui/home.js?v=235e6a0e';
-import { renderUpgrade } from './ui/upgrade.js?v=235e6a0e';
-import { renderBackup } from './ui/backup.js?v=235e6a0e';
-import { renderCodex } from './ui/codex.js?v=235e6a0e';
-import { initAudio } from './render/audio.js?v=235e6a0e';
-import { renderOver } from './ui/over.js?v=235e6a0e';
-import { showPick } from './ui/pick.js?v=235e6a0e';
+import { newGame, runResult } from './core/game.js?v=184dbd3f';
+import { BattleScene } from './render/scene.js?v=184dbd3f';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=184dbd3f';
+import { renderHome } from './ui/home.js?v=184dbd3f';
+import { renderUpgrade } from './ui/upgrade.js?v=184dbd3f';
+import { renderBackup } from './ui/backup.js?v=184dbd3f';
+import { renderCodex } from './ui/codex.js?v=184dbd3f';
+import { initAudio } from './render/audio.js?v=184dbd3f';
+import { renderOver } from './ui/over.js?v=184dbd3f';
+import { showPick } from './ui/pick.js?v=184dbd3f';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
