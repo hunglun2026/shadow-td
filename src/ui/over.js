@@ -1,9 +1,9 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=d440627a';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=d440627a';
-import { GEAR, GEAR_LV_NAME } from '../data/gear.js?v=d440627a';
-import { CFG } from '../core/config.js?v=d440627a';
-import { SRC_INFO } from '../data/buffs.js?v=d440627a';
+import { h, mount } from './dom.js?v=164b3fac';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=164b3fac';
+import { GEAR, gearName } from '../data/gear.js?v=164b3fac';
+import { CFG } from '../core/config.js?v=164b3fac';
+import { SRC_INFO } from '../data/buffs.js?v=164b3fac';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -23,7 +23,7 @@ export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
   const shardTxt = ELEMENTS.filter((el) => sum.shards[el] > 0).map((el) => `${EL_NAME[el]}符片 +${sum.shards[el]}`).join('　') || '這局沒有掉符片';
   const gearRows = sum.gear.map((x) => h('div', { class: 'gearget' },
-    `🎁 ${GEAR[x.id].name}`, x.refund ? `　已滿級，換成 ${x.refund} 靈玉` : (x.isNew ? '　新裝備！' : `　升到${GEAR_LV_NAME[x.lv]}`)));
+    `🎁 ${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 靈玉` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
     g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),

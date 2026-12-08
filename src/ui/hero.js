@@ -1,8 +1,9 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
-import { h, mount } from './dom.js?v=d440627a';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_LV_NAME, fmtStat } from '../data/gear.js?v=d440627a';
-import { BOOK, BADGE } from '../data/progression.js?v=d440627a';
-import { power, derive, gearCost, upgradeGear } from '../meta/profile.js?v=d440627a';
+// 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
+import { h, mount } from './dom.js?v=164b3fac';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, plusOf, gearEff, gearName, successRate, fmtStat } from '../data/gear.js?v=164b3fac';
+import { BOOK, BADGE } from '../data/progression.js?v=164b3fac';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=164b3fac';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -12,7 +13,7 @@ const num = (v) => String(Math.round(v));
 
 export function renderHero(root, ctx) {
   const p = ctx.profile;
-  let sel = 0, flash = '';
+  let sel = 0, flash = '', confirming = false, msg = null;       // msg: { ok: true/false, text }
   const redraw = () => {
     const d = derive(p);
     const badgeAtk = BADGE.atk * p.cleared, badgeHp = BADGE.hp * p.cleared;
@@ -23,17 +24,30 @@ export function renderHero(root, ctx) {
     ];
     const slots = GEAR_SLOTS.map((name, s) => {
       const it = GEAR[s], lv = p.gear.lv[s];
-      return h('button', { class: `eqslot${sel === s ? ' sel' : ''}${lv ? '' : ' empty'}`, style: `border-color:${SLOT_COLOR[s]}`, onpointerdown: () => { sel = s; redraw(); } },
-        h('div', { class: 'eqicon' }, SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv' }, lv ? `Lv ${lv}` : '未獲得'));
+      return h('button', { class: `eqslot${sel === s ? ' sel' : ''}${lv ? '' : ' empty'}`, style: `border-color:${SLOT_COLOR[s]}`, onpointerdown: () => { sel = s; confirming = false; msg = null; redraw(); } },
+        h('div', { class: 'eqicon' }, SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv' }, lv ? gearName(lv) : '未獲得'));
     });
     const it = GEAR[sel], lv = p.gear.lv[sel], cost = gearCost(p, sel);
+    const plus = plusOf(lv), risky = lv > 0 && plus >= GEAR_SAFE, rate = lv > 0 ? successRate(plus) : 0;
+    const body = [];
+    if (lv) {
+      body.push(h('div', { class: 'eqnow' }, `現在 ${fmtStat(it, it.per * gearEff(lv))}`, lv < GEAR_MAX ? `　→　強化後 ${fmtStat(it, it.per * gearEff(lv + 1))}` : '　（已是 +99）'));
+      if (cost !== null) {
+        body.push(risky ? h('div', { class: 'eqrisk' }, `成功率 ${pct(rate)}　失敗會爆炸，裝備永久消失！`) : h('div', { class: 'eqsafe' }, `安定值以內（到 +${GEAR_SAFE}），一定成功`));
+        if (confirming) {
+          body.push(h('div', { class: 'eqconfirm' }, `真的要賭嗎？${pct(1 - rate)} 的機率 ${it.name} 會永遠消失`,
+            h('div', { class: 'gbtns' },
+              h('button', { class: 'buy danger', onpointerdown: () => doEnhance() }, `確定強化　${cost} 靈玉`),
+              h('button', { class: 'buy gray', onpointerdown: () => { confirming = false; redraw(); } }, '取消'))));
+        } else {
+          body.push(h('button', { class: risky ? 'buy danger' : 'buy', disabled: p.ling < cost, onpointerdown: () => { if (risky) { confirming = true; msg = null; redraw(); } else doEnhance(); } }, `強化　${cost} 靈玉`));
+        }
+      } else body.push(h('span', { class: 'maxed' }, '已是最高 +99'));
+    } else body.push(h('div', { class: 'eqnow' }, '打倒中型或大型 Boss 必掉一件，拿到重複的在安定值以內會自動加 1 級'));
     const detail = h('div', { class: 'eqdetail', style: `border-color:${SLOT_COLOR[sel]}` },
-      h('div', { class: 'eqtitle' }, `${GEAR_SLOTS[sel]}　${it.name}`, h('small', {}, lv ? `${GEAR_LV_NAME[lv]}　Lv ${lv}/${GEAR_MAX}` : '尚未獲得')),
+      h('div', { class: 'eqtitle' }, `${GEAR_SLOTS[sel]}　${it.name}${lv ? ' ' + gearName(lv) : ''}`, h('small', {}, lv ? `最高 +${GEAR_MAX_PLUS}` : '尚未獲得')),
       h('div', { class: 'eqdesc' }, it.desc),
-      lv ? h('div', { class: 'eqnow' }, `現在 ${fmtStat(it, it.per * lv)}`, lv < GEAR_MAX ? `　→　下一級 ${fmtStat(it, it.per * (lv + 1))}` : '　（已滿級）')
-        : h('div', { class: 'eqnow' }, '打倒中型或大型 Boss 必掉一件，拿到重複的會升級'),
-      lv ? (cost === null ? h('span', { class: 'maxed' }, '滿級')
-        : h('button', { class: 'buy', disabled: p.ling < cost, onpointerdown: () => buy(() => upgradeGear(p, sel)) }, `強化　${cost} 靈玉`)) : null);
+      msg ? h('div', { class: msg.ok ? 'eqwin' : 'eqboom' }, msg.text) : null, body);
     mount(root, h('div', { class: 'card wide upg' },
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
@@ -48,13 +62,15 @@ export function renderHero(root, ctx) {
       h('h2', {}, '技能書'), h('div', { class: 'statgrid' }, Object.keys(BOOK.skills).map((id) => h('div', { class: 'stcell' }, h('span', {}, SKILL_NAME[id]), h('b', {}, `Lv ${p.book[id]}/${BOOK.max}`)))),
       h('div', { class: 'herobtns' }, h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉（人物屬性與技能書）'))));
   };
-  function buy(fn) {
-    const before = power(p);
-    if (!fn()) return;
-    flash = `戰力 +${power(p) - before}`;
-    ctx.onChange();
+  function doEnhance() {
+    const before = power(p), name = GEAR[sel].name;
+    const r = enhanceGear(p, sel);
+    confirming = false;
+    if (!r.ok) return redraw();
+    ctx.onChange();                                     // 先存檔：爆炸不能靠重新整理反悔
+    if (r.result === 'boom') msg = { ok: false, text: `💥 爆炸了！${name} 永遠消失了……` };
+    else { msg = { ok: true, text: `✨ 成功！${name} 變成 ${gearName(r.lv)}` }; flash = `戰力 +${power(p) - before}`; setTimeout(() => { flash = ''; redraw(); }, 1400); }
     redraw();
-    setTimeout(() => { flash = ''; redraw(); }, 1400);
   }
   redraw();
 }

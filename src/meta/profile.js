@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=d440627a';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_UP_COST, GEAR_DUP_REFUND } from '../data/gear.js?v=d440627a';
-import { ELEMENTS } from '../data/spells.js?v=d440627a';
-import { CFG } from '../core/config.js?v=d440627a';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=164b3fac';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=164b3fac';
+import { ELEMENTS } from '../data/spells.js?v=164b3fac';
+import { CFG } from '../core/config.js?v=164b3fac';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 6;
@@ -27,7 +27,7 @@ export function gearStats(p) {
   p.gear.eq.forEach((id) => {
     if (id === NONE) return;
     const lv = p.gear.lv[id], it = GEAR[id];
-    if (lv > 0) s[it.stat] = (s[it.stat] || 0) + it.per * lv;
+    if (lv > 0) s[it.stat] = (s[it.stat] || 0) + it.per * gearEff(lv);
   });
   return s;
 }
@@ -96,11 +96,12 @@ export function upgradeBook(p, id) {
 }
 
 // ---- 裝備 ----
-// 得到一件裝備：沒有就獲得（該部位沒穿就自動穿上），重複就升一級，滿級換成靈玉
+// 得到一件裝備：沒有就獲得（該部位沒穿就自動穿上）；重複掉落只在安定值以內幫忙加 1 級，之後換成靈玉
 export function addGear(p, id) {
   const it = GEAR[id];
-  if (p.gear.lv[id] >= GEAR_MAX) { p.ling += GEAR_DUP_REFUND; return { id, lv: GEAR_MAX, refund: GEAR_DUP_REFUND }; }
-  const isNew = p.gear.lv[id] === 0;
+  const lv = p.gear.lv[id];
+  if (lv > 0 && plusOf(lv) >= GEAR_SAFE) { p.ling += GEAR_DUP_REFUND; return { id, lv, refund: GEAR_DUP_REFUND }; }
+  const isNew = lv === 0;
   p.gear.lv[id] += 1;
   if (p.gear.eq[it.slot] === NONE) p.gear.eq[it.slot] = id;
   return { id, lv: p.gear.lv[id], isNew };
@@ -110,16 +111,21 @@ export function equipGear(p, id) {
   p.gear.eq[GEAR[id].slot] = id;
   return true;
 }
+// 下一次強化要多少靈玉；沒有這件或已經 +99 就是 null
 export function gearCost(p, id) {
   const lv = p.gear.lv[id];
-  return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(lv);
+  return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(plusOf(lv));
 }
-export function upgradeGear(p, id) {
+// 強化一次。回傳 { ok:false } 靈玉不夠；{ ok:true, result:'up', lv } 成功；{ ok:true, result:'boom' } 爆炸（裝備永久消失）。rand 可傳固定亂數來測試
+export function enhanceGear(p, id, rand = Math.random) {
   const c = gearCost(p, id);
-  if (c === null || p.ling < c) return false;
+  if (c === null || p.ling < c) return { ok: false };
   p.ling -= c;
-  p.gear.lv[id] += 1;
-  return true;
+  const lv = p.gear.lv[id];
+  if (rand() < successRate(plusOf(lv))) { p.gear.lv[id] = lv + 1; return { ok: true, result: 'up', lv: lv + 1 }; }
+  p.gear.lv[id] = 0;
+  if (p.gear.eq[GEAR[id].slot] === id) p.gear.eq[GEAR[id].slot] = NONE;
+  return { ok: true, result: 'boom', lv };
 }
 
 // ---- 結算：一局結束把獎勵寫進存檔 ----

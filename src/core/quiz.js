@@ -1,11 +1,11 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=d440627a';
-import { drawCard, upgradeCard } from './hand.js?v=d440627a';
-import { gainEnergy } from './damage.js?v=d440627a';
-import { addXp, onCorrect } from './buffs.js?v=d440627a';
-import { XP_QUIZ } from '../data/progression.js?v=d440627a';
-import { addCard } from './hand.js?v=d440627a';
+import { ELEMENTS } from '../data/spells.js?v=164b3fac';
+import { drawCard, upgradeCard } from './hand.js?v=164b3fac';
+import { gainEnergy } from './damage.js?v=164b3fac';
+import { addXp, onCorrect } from './buffs.js?v=164b3fac';
+import { XP_QUIZ } from '../data/progression.js?v=164b3fac';
+import { addCard } from './hand.js?v=164b3fac';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
