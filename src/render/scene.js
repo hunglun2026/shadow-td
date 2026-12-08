@@ -1,15 +1,15 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=94e257bd';
-import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=94e257bd';
-import { step } from '../core/game.js?v=94e257bd';
-import { EL_COLOR } from '../data/spells.js?v=94e257bd';
-import { buildTextures } from './textures.js?v=94e257bd';
-import { Fx } from './fx.js?v=94e257bd';
-import { HandUI } from './hand-ui.js?v=94e257bd';
-import { QuizUI } from './quiz-ui.js?v=94e257bd';
-import { Hud } from './hud.js?v=94e257bd';
-import { sfx } from './audio.js?v=94e257bd';
+import { CFG } from '../core/config.js?v=1db5ba5b';
+import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=1db5ba5b';
+import { step } from '../core/game.js?v=1db5ba5b';
+import { EL_COLOR } from '../data/spells.js?v=1db5ba5b';
+import { buildTextures } from './textures.js?v=1db5ba5b';
+import { Fx } from './fx.js?v=1db5ba5b';
+import { HandUI } from './hand-ui.js?v=1db5ba5b';
+import { QuizUI } from './quiz-ui.js?v=1db5ba5b';
+import { Hud } from './hud.js?v=1db5ba5b';
+import { sfx } from './audio.js?v=1db5ba5b';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };

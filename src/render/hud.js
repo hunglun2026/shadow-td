@@ -1,9 +1,10 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { CFG } from '../core/config.js?v=94e257bd';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=94e257bd';
-import { activateTianshu, canActivate } from '../core/game.js?v=94e257bd';
-import { xpNeed } from '../core/buffs.js?v=94e257bd';
-import { isMuted, setMuted, initAudio } from './audio.js?v=94e257bd';
+import { CFG } from '../core/config.js?v=1db5ba5b';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=1db5ba5b';
+import { activateTianshu, canActivate } from '../core/game.js?v=1db5ba5b';
+import { xpNeed } from '../core/buffs.js?v=1db5ba5b';
+import { isMuted, setMuted, initAudio } from './audio.js?v=1db5ba5b';
+import { SkillHud } from './skill-hud.js?v=1db5ba5b';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -20,6 +21,7 @@ export class Hud {
     this.mute.on('pointerdown', () => { setMuted(!isMuted()); initAudio(); });
     this.xpTxt = T(scene, 710, 20, 14, '#ffffff', 1);
     this.tsBtns = game.tianshu.map((s, i) => this._makeTs(i));
+    this.skillHud = new SkillHud(scene);
   }
 
   _makeTs(i) {
@@ -56,6 +58,7 @@ export class Hud {
       b.fillStyle(EL_COLOR[el], 1).fillCircle(x - 12, 76, 11);
       this.energy[i].setText(`${EL_NAME[el]}${Math.floor(g.energy[el])}`);
     });
+    this.skillHud.sync(g, b);
     // 天書
     g.tianshu.forEach((s, i) => {
       const ui = this.tsBtns[i];
