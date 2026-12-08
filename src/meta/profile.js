@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice } from '../data/progression.js?v=4177833b';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=4177833b';
-import { ELEMENTS } from '../data/spells.js?v=4177833b';
-import { CFG } from '../core/config.js?v=4177833b';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=fa01dd87';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=fa01dd87';
+import { ELEMENTS } from '../data/spells.js?v=fa01dd87';
+import { CFG } from '../core/config.js?v=fa01dd87';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 7;
@@ -36,7 +36,7 @@ export function gearStats(p) {
 // 從存檔算出實際用的數值（人物屬性＋裝備）
 export function derive(p) {
   const gs = gearStats(p), x = (k) => gs[k] || 0;
-  const val = (k) => HERO_UP[k].base + HERO_UP[k].per * p.hero[k];
+  const val = (k) => heroVal(k, p.hero[k]);
   return {
     atk: val('atk') * (1 + x('atkPct')) * (1 + BADGE.atk * p.cleared), hp: val('hp') * (1 + x('hpPct')) * (1 + BADGE.hp * p.cleared), shield: val('shield') + x('shield'),
     spd: val('spd') + x('spd'), crit: Math.min(1, val('crit') + x('crit')), cdmg: val('cdmg') + x('cdmg'),
@@ -57,7 +57,7 @@ export function power(p) {
 // ---- 人物屬性升級 ----
 export function heroCost(p, key) {
   const u = HERO_UP[key];
-  return p.hero[key] >= u.max ? null : u.cost;
+  return p.hero[key] >= u.max ? null : heroLvCost(key, p.hero[key]);
 }
 export function upgradeHero(p, key) {
   const cost = heroCost(p, key);

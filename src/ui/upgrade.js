@@ -1,9 +1,9 @@
 // 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花靈玉升級，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=4177833b';
-import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE } from '../data/progression.js?v=4177833b';
-import { BUFFS } from '../data/buffs.js?v=4177833b';
-import { EL_NAME, EL_CSS } from '../data/spells.js?v=4177833b';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=4177833b';
+import { h, mount } from './dom.js?v=fa01dd87';
+import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=fa01dd87';
+import { BUFFS } from '../data/buffs.js?v=fa01dd87';
+import { EL_NAME, EL_CSS } from '../data/spells.js?v=fa01dd87';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=fa01dd87';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
@@ -14,10 +14,10 @@ export function renderUpgrade(root, ctx) {
   const redraw = () => {
     const heroRows = Object.entries(HERO_UP).map(([key, u]) => {
       const lv = p.hero[key], cost = heroCost(p, key);
-      const now = u.base + u.per * lv;
+      const now = heroVal(key, lv), next = heroVal(key, lv + 1);
       return h('div', { class: 'row' },
         h('div', { class: 'rname' }, u.name, h('small', {}, `Lv ${lv}/${u.max}`)),
-        h('div', { class: 'rnote' }, h('b', {}, `${u.unit} ${fmt(u, now)}`), cost === null ? '（已滿級）' : ` → ${fmt(u, now + u.per)}`, h('small', {}, u.desc)),
+        h('div', { class: 'rnote' }, h('b', {}, `${u.unit} ${fmt(u, now)}`), cost === null ? '（已滿級）' : ` → ${fmt(u, next)}`, h('small', {}, u.desc)),
         cost === null ? h('span', { class: 'maxed' }, '滿級')
           : h('button', { class: 'buy', disabled: p.ling < cost, onpointerdown: () => buy(() => upgradeHero(p, key)) }, `${cost} 靈玉`));
     });

@@ -1,9 +1,9 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=4177833b';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=4177833b';
-import { BOOK, BADGE } from '../data/progression.js?v=4177833b';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=4177833b';
+import { h, mount } from './dom.js?v=fa01dd87';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=fa01dd87';
+import { BOOK, BADGE } from '../data/progression.js?v=fa01dd87';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=fa01dd87';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
