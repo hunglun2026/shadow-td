@@ -6,6 +6,7 @@ export const CFG = {
   SPAWN_X: 1340,        // 怪從畫面右外側出現
   STOP_X: 255,          // 怪走到這裡停下打主角（再依編號錯開）
   HAND_MAX: 8,
+  HAND_HARD: 12,        // 手牌絕對上限（畫面只排得下兩排 12 張），任何來源都不能超過
   DRAW_EVERY: 7.0,      // 時間補牌的保底秒數
   WAVE_LEN: 22,         // 每波秒數，一波接一波
   SPAWN_SPREAD: 15,     // 一波的怪在前幾秒內陸續出現

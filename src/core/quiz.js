@@ -1,11 +1,11 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=58817753';
-import { drawCard, upgradeCard } from './hand.js?v=58817753';
-import { gainEnergy } from './damage.js?v=58817753';
-import { addXp, onCorrect } from './buffs.js?v=58817753';
-import { XP_QUIZ } from '../data/progression.js?v=58817753';
-import { addCard } from './hand.js?v=58817753';
+import { ELEMENTS } from '../data/spells.js?v=0fe11ff2';
+import { drawCard, upgradeCard } from './hand.js?v=0fe11ff2';
+import { gainEnergy } from './damage.js?v=0fe11ff2';
+import { addXp, onCorrect } from './buffs.js?v=0fe11ff2';
+import { XP_QUIZ } from '../data/progression.js?v=0fe11ff2';
+import { addCard } from './hand.js?v=0fe11ff2';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
@@ -58,7 +58,8 @@ function rewardCorrect(g) {
 function overdrive(g) {
   const q = g.quiz, C = g.cfg.QUIZ;
   const lv = q.streak >= 10 ? 4 : 3;
-  addCard(g, g.rng.pick(ELEMENTS), g.rng.int(3), lv);
+  if (g.hand.length < g.cfg.HAND_HARD) addCard(g, g.rng.pick(ELEMENTS), g.rng.int(3), lv);
+  else if (!upgradeCard(g)) gainEnergy(g, g.rng.pick(ELEMENTS), 1);      // 手牌滿了：改成升一階（畫面排不下第 13 張）
   g.overUntil = g.t + C.overSecs;
   g.overFree = true;
   g.events.push({ type: 'overdrive', lv });

@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=58817753';
-import { aimX } from './aim.js?v=58817753';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=58817753';
-import { hitWith, mark } from './reactions.js?v=58817753';
+import { spellOf, LV_MUL } from '../data/spells.js?v=0fe11ff2';
+import { aimX } from './aim.js?v=0fe11ff2';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=0fe11ff2';
+import { hitWith, mark } from './reactions.js?v=0fe11ff2';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
