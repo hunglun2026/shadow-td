@@ -1,7 +1,7 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=1db5ba5b';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=1db5ba5b';
-import { GEAR, GEAR_LV_NAME } from '../data/gear.js?v=1db5ba5b';
+import { h, mount } from './dom.js?v=00e15ab2';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=00e15ab2';
+import { GEAR, GEAR_LV_NAME } from '../data/gear.js?v=00e15ab2';
 
 export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;

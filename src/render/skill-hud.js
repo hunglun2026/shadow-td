@@ -1,11 +1,11 @@
 // 右上角技能列：主角現在學會的技能與等級（像《甘道夫醒醒啦》）。
 // 自動技能（龍捲風、落雷、冰柱）顯示技能等級，分支學會一個多一顆 ◆；其他強化顯示疊了幾層。
 // 升級或新學會時外框閃一下。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=1db5ba5b';
-import { BUFFS, BUFF_BY_ID } from '../data/buffs.js?v=1db5ba5b';
+import { EL_COLOR } from '../data/spells.js?v=00e15ab2';
+import { BUFFS } from '../data/buffs.js?v=00e15ab2';
 
 const FONT = '"Noto Sans TC", sans-serif';
-const X = 708, Y0 = 150, W = 100, H = 28, GAP = 4, MAX = 10;
+const X = 712, Y0 = 150, W = 128, H = 28, GAP = 4, MAX = 10;
 const CAT_COLOR = { arrow: 0xf4a742, def: 0x6bb8ff, quiz: 0xb58cf0 };         // 非元素類的強化
 const colorOf = (cat) => EL_COLOR[cat] ?? CAT_COLOR[cat] ?? 0xffffff;
 const FLASH_MS = 900;
@@ -16,6 +16,11 @@ export class SkillHud {
     this.prev = {};                      // id → 上次看到的等級，用來判斷剛升級
     this.flash = {};                     // id → 閃到什麼時候（毫秒）
     this.texts = [];
+    // 字型依字分段下載，Phaser 文字只畫一次：先預載會用到的字，載完把文字清掉讓下一幀重畫，不然會卡在備用字型
+    const chars = BUFFS.map((b) => b.name).join('') + 'Lv滿◆0123456789 ';
+    try {
+      document.fonts.load('900 14px "Noto Sans TC"', chars).then(() => { for (const t of this.texts) t.setText(''); });
+    } catch (e) { /* 沒有 document.fonts 就算了 */ }
   }
 
   _text(i) {

@@ -1,10 +1,10 @@
 // 修煉頁：人物 8 項屬性、3 本技能書、16 件裝備。花靈玉升級，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=1db5ba5b';
-import { HERO_UP, BOOK } from '../data/progression.js?v=1db5ba5b';
-import { BUFFS } from '../data/buffs.js?v=1db5ba5b';
-import { GEAR, GEAR_SLOTS, GEAR_BY_SLOT, GEAR_MAX, GEAR_LV_NAME, fmtStat } from '../data/gear.js?v=1db5ba5b';
-import { EL_NAME, EL_CSS } from '../data/spells.js?v=1db5ba5b';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, equipGear, gearCost, upgradeGear } from '../meta/profile.js?v=1db5ba5b';
+import { h, mount } from './dom.js?v=00e15ab2';
+import { HERO_UP, BOOK } from '../data/progression.js?v=00e15ab2';
+import { BUFFS } from '../data/buffs.js?v=00e15ab2';
+import { GEAR, GEAR_SLOTS, GEAR_BY_SLOT, GEAR_MAX, GEAR_LV_NAME, fmtStat } from '../data/gear.js?v=00e15ab2';
+import { EL_NAME, EL_CSS } from '../data/spells.js?v=00e15ab2';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, equipGear, gearCost, upgradeGear } from '../meta/profile.js?v=00e15ab2';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
