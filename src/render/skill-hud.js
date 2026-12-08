@@ -1,8 +1,8 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=7dd8974e';
-import { BUFFS } from '../data/buffs.js?v=7dd8974e';
+import { EL_COLOR } from '../data/spells.js?v=4f77c2a5';
+import { BUFFS } from '../data/buffs.js?v=4f77c2a5';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
@@ -21,7 +21,7 @@ export class SkillHud {
     this.pinned = false;
     this.tipKey = '';
     this.tipBg = scene.add.graphics().setDepth(70).setVisible(false);
-    this.tipTxt = T(scene, 16).setDepth(71).setVisible(false).setWordWrapWidth(330).setLineSpacing(4);
+    this.tipTxt = T(scene, 16).setDepth(71).setVisible(false).setWordWrapWidth(330, true).setLineSpacing(4);
     scene.input.on('pointerdown', (p, over) => { if (!over.some((o) => o.getData && o.getData('skillSlot'))) this.hideTip(); });
     // 字型依字分段下載，Phaser 文字只畫一次：先預載會用到的字，載完清掉讓下一幀重畫，不然會卡在備用字型
     const chars = BUFFS.map((b) => b.name + b.short + b.desc).join('') + 'Lv滿◆◇0123456789 ／每層已級：，。（）%';
