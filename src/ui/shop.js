@@ -1,0 +1,33 @@
+// 商店：目前只賣幸運卷軸，故意很貴、越買越貴，是少數能直接買到的路（另一條是打 Boss 掉）。
+import { h, mount } from './dom.js?v=967dd5ee';
+import { SCROLL } from '../data/progression.js?v=967dd5ee';
+import { SCROLL_BONUS } from '../data/gear.js?v=967dd5ee';
+import { scrollCost, buyScroll } from '../meta/profile.js?v=967dd5ee';
+
+export function renderShop(root, ctx) {
+  const p = ctx.profile;
+  let msg = '';
+  const redraw = () => {
+    const c = scrollCost(p);
+    mount(root, h('div', { class: 'card wide upg' },
+      h('div', { class: 'uptop' },
+        h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
+        h('div', { class: 'upstat' }, h('b', {}, '商店')),
+        h('div', { class: 'upstat' }, `靈玉 ${p.ling}　卷軸 ${p.scrolls}`)),
+      h('div', { class: 'herocard' },
+        h('div', { class: 'heroname' }, '📜 幸運卷軸'),
+        h('div', { class: 'herosub' }, `裝備強化到 +9 以上時用掉 1 張，這次成功率 +${Math.round(SCROLL_BONUS * 100)}%。`),
+        h('div', { class: 'herosub' }, '注意：它不能防爆炸，賭輸了裝備還是會永遠消失。'),
+        h('div', { class: 'herosub' }, `你買過 ${p.bought} 張，每買一張價格再多 ${SCROLL.shopStep} 靈玉。打 Boss 也有機率掉，但很少。`)),
+      msg ? h('div', { class: msg.startsWith('✨') ? 'eqwin' : 'eqrisk' }, msg) : null,
+      c === null ? h('p', {}, '已經買到上限了')
+        : h('button', { class: 'buy danger', disabled: p.ling < c, onpointerdown: () => buy() }, `購買 1 張　${c} 靈玉${p.ling < c ? `（還差 ${c - p.ling}）` : ''}`)));
+  };
+  function buy() {
+    if (!buyScroll(p)) return;
+    ctx.onChange();
+    msg = '✨ 買到 1 張幸運卷軸';
+    redraw();
+  }
+  redraw();
+}

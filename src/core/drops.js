@@ -1,11 +1,12 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=6886a712';
-import { DROP } from '../data/progression.js?v=6886a712';
-import { gainEnergy } from './damage.js?v=6886a712';
-import { upgradeCard } from './hand.js?v=6886a712';
-import { addXp } from './buffs.js?v=6886a712';
-import { XP_KILL } from '../data/progression.js?v=6886a712';
-import { GEAR } from '../data/gear.js?v=6886a712';
+import { ELEMENTS } from '../data/spells.js?v=967dd5ee';
+import { DROP } from '../data/progression.js?v=967dd5ee';
+import { gainEnergy } from './damage.js?v=967dd5ee';
+import { upgradeCard } from './hand.js?v=967dd5ee';
+import { addXp } from './buffs.js?v=967dd5ee';
+import { XP_KILL } from '../data/progression.js?v=967dd5ee';
+import { GEAR } from '../data/gear.js?v=967dd5ee';
+import { SCROLL } from '../data/progression.js?v=967dd5ee';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -13,6 +14,13 @@ function shard(g, e, n) {
     g.run.shards[el]++;
     g.events.push({ type: 'drop', kind: 'shard', el, x: e.x, id: e.id });
   }
+}
+
+// 幸運卷軸：機率很低，掉到畫面上有特別提示
+function scrollDrop(g, e, p) {
+  if (!g.rng.chance(p)) return;
+  g.run.scrolls++;
+  g.events.push({ type: 'drop', kind: 'scroll', x: e.x, id: e.id });
 }
 
 // 掉一件裝備（16 件裡隨機一件；重複會升級，結算時處理）
@@ -51,9 +59,11 @@ export function onKill(g, e) {
     gearDrop(g, e);                                     // Boss 必掉一件裝備
     for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
     g.run.boss[big ? 'big' : 'mini']++;
+    scrollDrop(g, e, big ? SCROLL.drop.big : SCROLL.drop.mini);
     return;
   }
   g.run.sinceShard++;
+  scrollDrop(g, e, SCROLL.drop.small);
   if (g.rng.chance(0.01)) gearDrop(g, e);
   if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard * (1 + g.meta.shardPct))) { shard(g, e, 1); g.run.sinceShard = 0; }
   if (g.rng.chance(DROP.fireOrb)) fireOrb(g, e);

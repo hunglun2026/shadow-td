@@ -1,12 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=6886a712';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=6886a712';
-import { ELEMENTS } from '../data/spells.js?v=6886a712';
-import { CFG } from '../core/config.js?v=6886a712';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, scrollPrice } from '../data/progression.js?v=967dd5ee';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=967dd5ee';
+import { ELEMENTS } from '../data/spells.js?v=967dd5ee';
+import { CFG } from '../core/config.js?v=967dd5ee';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
-export const VERSION = 6;
+export const VERSION = 7;
 export const NONE = 255;                            // 該部位沒穿裝備
 
 export function newProfile() {
@@ -17,7 +17,8 @@ export function newProfile() {
   return {
     v: VERSION, name: '', ling: 0, shards, hero, book: { tornado: 0, bolt: 0, ice: 0 },
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
-    runs: 0, best: 0, correct: 0, cleared: 0,        // cleared：已通關到第幾關
+    runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
+           // cleared：已通關到第幾關
   };
 }
 
@@ -117,15 +118,26 @@ export function gearCost(p, id) {
   return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(plusOf(lv));
 }
 // 強化一次。回傳 { ok:false } 靈玉不夠；{ ok:true, result:'up', lv } 成功；{ ok:true, result:'boom' } 爆炸（裝備永久消失）。rand 可傳固定亂數來測試
-export function enhanceGear(p, id, rand = Math.random) {
+export function enhanceGear(p, id, rand = Math.random, useScroll = false) {
   const c = gearCost(p, id);
   if (c === null || p.ling < c) return { ok: false };
   p.ling -= c;
   const lv = p.gear.lv[id];
-  if (rand() < successRate(plusOf(lv))) { p.gear.lv[id] = lv + 1; return { ok: true, result: 'up', lv: lv + 1 }; }
+  const scroll = useScroll && p.scrolls > 0 && plusOf(lv) >= GEAR_SAFE;      // 安定值以內不需要卷軸，也不會消耗
+  if (scroll) p.scrolls--;
+  if (rand() < successRate(plusOf(lv), scroll)) { p.gear.lv[id] = lv + 1; return { ok: true, result: 'up', lv: lv + 1 }; }
   p.gear.lv[id] = 0;
   if (p.gear.eq[GEAR[id].slot] === id) p.gear.eq[GEAR[id].slot] = NONE;
   return { ok: true, result: 'boom', lv };
+}
+
+// ---- 商店：幸運卷軸，很貴，越買越貴 ----
+export const scrollCost = (p) => (p.bought >= SCROLL.shopMax || p.scrolls >= 255 ? null : scrollPrice(p.bought));
+export function buyScroll(p) {
+  const c = scrollCost(p);
+  if (c === null || p.ling < c) return false;
+  p.ling -= c; p.scrolls++; p.bought++;
+  return true;
 }
 
 // ---- 結算：一局結束把獎勵寫進存檔 ----
@@ -142,13 +154,15 @@ export function settleRun(p, run) {
   p.ling += ling;
   for (const el of ELEMENTS) p.shards[el] += run.shards[el] || 0;
   const gear = (run.gear || []).map((id) => addGear(p, id));
+  const gotScrolls = Math.min(run.scrolls || 0, 255 - p.scrolls);
+  p.scrolls += gotScrolls;
   p.runs += 1;
   p.correct += run.correct;
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
   const newStage = !!run.won && run.stage > p.cleared;
   if (run.won) p.cleared = Math.min(CFG.MAX_STAGE, Math.max(p.cleared, run.stage));
-  return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage };
+  return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
 // ---- 存取 ----
@@ -168,8 +182,9 @@ export function saveProfile(storage, p) {
 function migrate(p) {
   if (!p || typeof p !== 'object') return null;
   if (p.v === VERSION) return p;
+  if (p.v === 6) return { ...p, v: VERSION, scrolls: 0, bought: 0 };
   if (p.v === 4 || p.v === 5) {                                       // v4／v5 有 16 件裝備，只留弓衣戒符各一件，其他折成靈玉
-    const keep = [0, 4, 8, 12], n = { ...p, v: VERSION, cleared: p.cleared || 0, ling: p.ling };
+    const keep = [0, 4, 8, 12], n = { ...p, v: VERSION, cleared: p.cleared || 0, ling: p.ling, scrolls: 0, bought: 0 };
     n.gear = { lv: keep.map((id) => Math.min(GEAR_MAX, (p.gear && p.gear.lv && p.gear.lv[id]) || 0)), eq: new Array(GEAR_SLOTS.length).fill(NONE) };
     n.gear.lv.forEach((lv, s) => { if (lv > 0) n.gear.eq[s] = s; });
     ((p.gear && p.gear.lv) || []).forEach((lv, id) => { if (!keep.includes(id)) n.ling += 100 * lv; });
@@ -185,7 +200,7 @@ function migrate(p) {
 }
 
 function validate(p) {
-  if (!p || p.v !== VERSION || typeof p.ling !== 'number' || p.ling < 0 || !(p.cleared >= 0 && p.cleared <= 255)) return false;
+  if (!p || p.v !== VERSION || typeof p.ling !== 'number' || p.ling < 0 || !(p.cleared >= 0 && p.cleared <= 255) || !(p.scrolls >= 0 && p.scrolls <= 255) || !(p.bought >= 0 && p.bought <= 255)) return false;
   for (const k of HERO_KEYS) if (!(p.hero[k] >= 0 && p.hero[k] <= HERO_UP[k].max)) return false;
   if (!p.book || Object.keys(BOOK.skills).some((k) => !(p.book[k] >= 0 && p.book[k] <= BOOK.max))) return false;
   for (const el of ELEMENTS) if (!(p.shards[el] >= 0)) return false;
@@ -198,7 +213,7 @@ function validate(p) {
 // ---- 備份咒語：把存檔壓成短碼（含檢查碼），換電腦或被清掉時貼回來還原 ----
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
-const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 3 + GEAR.length + GEAR_SLOTS.length;   // 位元組數
+const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + GEAR.length + GEAR_SLOTS.length;   // 位元組數
 
 function crc16(bytes) {
   let c = 0xffff;
@@ -214,7 +229,7 @@ export function exportCode(p) {
   for (const k of HERO_KEYS) b.push(p.hero[k]);
   b.push((p.ling >>> 24) & 255, (p.ling >>> 16) & 255, (p.ling >>> 8) & 255, p.ling & 255);
   for (const el of ELEMENTS) b.push((p.shards[el] >> 8) & 255, p.shards[el] & 255);
-  b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255, p.cleared);
+  b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255, p.cleared, p.scrolls, p.bought);
   b.push(p.book.tornado, p.book.bolt, p.book.ice);
   b.push(...p.gear.lv, ...p.gear.eq);
   const c = crc16(b);
@@ -246,6 +261,7 @@ export function importCode(text) {
   p.best = body[i++];
   p.correct = (body[i] << 8) | body[i + 1]; i += 2;
   p.cleared = body[i++];
+  p.scrolls = body[i++]; p.bought = body[i++];
   p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] }; i += 3;
   p.gear.lv = body.slice(i, i + GEAR.length); i += GEAR.length;
   p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);

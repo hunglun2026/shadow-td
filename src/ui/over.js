@@ -1,9 +1,9 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=6886a712';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=6886a712';
-import { GEAR, gearName } from '../data/gear.js?v=6886a712';
-import { CFG } from '../core/config.js?v=6886a712';
-import { SRC_INFO } from '../data/buffs.js?v=6886a712';
+import { h, mount } from './dom.js?v=967dd5ee';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=967dd5ee';
+import { GEAR, gearName } from '../data/gear.js?v=967dd5ee';
+import { CFG } from '../core/config.js?v=967dd5ee';
+import { SRC_INFO } from '../data/buffs.js?v=967dd5ee';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -31,6 +31,7 @@ export function renderOver(root, ctx) {
       h('div', { class: 'big' }, `靈玉 +${sum.ling}`),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
+      sum.scrolls ? h('div', { class: 'gearget' }, `📜 掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
     h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),

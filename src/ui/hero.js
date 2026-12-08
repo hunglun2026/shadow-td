@@ -1,9 +1,9 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=6886a712';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=6886a712';
-import { BOOK, BADGE } from '../data/progression.js?v=6886a712';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=6886a712';
+import { h, mount } from './dom.js?v=967dd5ee';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=967dd5ee';
+import { BOOK, BADGE } from '../data/progression.js?v=967dd5ee';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=967dd5ee';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -13,7 +13,7 @@ const num = (v) => String(Math.round(v));
 
 export function renderHero(root, ctx) {
   const p = ctx.profile;
-  let sel = 0, flash = '', confirming = false, msg = null;       // msg: { ok: true/false, text }
+  let sel = 0, flash = '', confirming = false, msg = null, useScroll = false;       // msg: { ok: true/false, text }
   const redraw = () => {
     const d = derive(p);
     const badgeAtk = BADGE.atk * p.cleared, badgeHp = BADGE.hp * p.cleared;
@@ -28,12 +28,15 @@ export function renderHero(root, ctx) {
         h('div', { class: 'eqicon' }, SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv', style: lv ? `color:${gearTier(lv).color}` : '' }, lv ? `${gearName(lv)} ${gearTier(lv).name}` : '未獲得'));
     });
     const it = GEAR[sel], lv = p.gear.lv[sel], cost = gearCost(p, sel);
-    const plus = plusOf(lv), risky = lv > 0 && plus >= GEAR_SAFE, rate = lv > 0 ? successRate(plus) : 0;
+    const plus = plusOf(lv), risky = lv > 0 && plus >= GEAR_SAFE, rate = lv > 0 ? successRate(plus, useScroll && p.scrolls > 0) : 0;
     const body = [];
     if (lv) {
       body.push(h('div', { class: 'eqnow' }, `現在 ${fmtStat(it, it.per * gearEff(lv))}`, lv < GEAR_MAX ? `　→　強化後 ${fmtStat(it, it.per * gearEff(lv + 1))}` : '　（已是 +99）'));
       if (cost !== null) {
         body.push(risky ? h('div', { class: 'eqrisk' }, `成功率 ${pct(rate)}　失敗會爆炸，裝備永久消失！`) : h('div', { class: 'eqsafe' }, `安定值以內（到 +${GEAR_SAFE}），一定成功`));
+        if (risky) body.push(p.scrolls > 0
+          ? h('button', { class: `buy ${useScroll ? '' : 'gray'}`, onpointerdown: () => { useScroll = !useScroll; confirming = false; redraw(); } }, useScroll ? `✔ 使用幸運卷軸（成功率 +${Math.round(SCROLL_BONUS * 100)}%，用掉 1 張，失敗還是會爆炸）` : `使用幸運卷軸？（有 ${p.scrolls} 張）`)
+          : h('div', { class: 'eqsafe' }, '沒有幸運卷軸（打 Boss 很少掉，商店很貴）'));
         if (confirming) {
           body.push(h('div', { class: 'eqconfirm' }, `真的要賭嗎？${pct(1 - rate)} 的機率 ${it.name} 會永遠消失`,
             h('div', { class: 'gbtns' },
@@ -52,7 +55,7 @@ export function renderHero(root, ctx) {
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
-        h('div', { class: 'upstat' }, `靈玉 ${p.ling}`)),
+        h('div', { class: 'upstat' }, `靈玉 ${p.ling}　卷軸 ${p.scrolls}`)),
       h('div', { class: 'herocard' },
         h('div', { class: 'heroname' }, p.name || '無名勇者'),
         h('div', { class: 'herosub' }, `已通關第 ${p.cleared} 關　玩過 ${p.runs} 局　答對 ${p.correct} 題`),
@@ -60,11 +63,12 @@ export function renderHero(root, ctx) {
       h('h2', {}, '裝備（點一格看詳情）'), h('div', { class: 'eqrow' }, slots), detail,
       h('h2', {}, '角色屬性'), h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
       h('h2', {}, '技能書'), h('div', { class: 'statgrid' }, Object.keys(BOOK.skills).map((id) => h('div', { class: 'stcell' }, h('span', {}, SKILL_NAME[id]), h('b', {}, `Lv ${p.book[id]}/${BOOK.max}`)))),
-      h('div', { class: 'herobtns' }, h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉（人物屬性與技能書）'))));
+      h('div', { class: 'herobtns' }, h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉（人物屬性與技能書）'), h('button', { class: 'go alt', onpointerdown: ctx.onShop }, '商店（幸運卷軸）'))));
   };
   function doEnhance() {
     const before = power(p), name = GEAR[sel].name;
-    const r = enhanceGear(p, sel);
+    const r = enhanceGear(p, sel, Math.random, useScroll);
+    if (p.scrolls <= 0) useScroll = false;
     confirming = false;
     if (!r.ok) return redraw();
     ctx.onChange();                                     // 先存檔：爆炸不能靠重新整理反悔

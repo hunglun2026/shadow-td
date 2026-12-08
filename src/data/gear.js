@@ -13,7 +13,9 @@ export const gearName = (lv) => (lv > 0 ? `+${plusOf(lv)}` : '未獲得');
 export const GEAR_UP_COST = (plus) => 100 + 50 * plus;
 // 從 +n 強化的成功率：安定值以內 100%；+9 起 80%，每級降 1.8%，最低 3%。
 // 連續賭到 +12 約 48%、+15 約 18%、+20 約 2%、+25 約 0.1%，+50 以上實際上摸不到（+99 是象徵性的上限）
-export const successRate = (plus) => (plus < GEAR_SAFE ? 1 : Math.max(0.03, 0.8 - 0.018 * (plus - GEAR_SAFE)));
+export const SCROLL_BONUS = 0.15;                           // 幸運卷軸：這次強化成功率 +15%（失敗還是會爆炸）
+export const successRate = (plus, scroll = false) => (scroll && plus >= GEAR_SAFE ? Math.min(0.95, base_(plus) + SCROLL_BONUS) : base_(plus));
+const base_ = (plus) => (plus < GEAR_SAFE ? 1 : Math.max(0.03, 0.8 - 0.018 * (plus - GEAR_SAFE)));
 // 加成倍率（乘上裝備的 per）：+0 是 1 倍，到 +9 每級 +1（+9 = 10 倍）；+10 到 +25 每級 +2.5（賭贏很有感）；+25 以後每級 +3
 export const gearEff = (lv) => {
   if (lv <= 0) return 0;

@@ -21,6 +21,13 @@ export const REWARD = {
 // 關卡徽章：每通關一關，攻擊與血量永久多一點（練滿之後的長期成長，讓第 100 關有路可走）
 export const BADGE = { atk: 0.02, hp: 0.01 };
 
+// 幸運卷軸：很難拿。掉落機率（每隻怪）與商店價格（越買越貴）
+export const SCROLL = {
+  drop: { big: 0.02, mini: 0.006, small: 0.00004 },           // 大 Boss、中型 Boss、一般怪；一關約 8% 掉 1 張，約 12 關才 1 張
+  shopBase: 30000, shopStep: 15000, shopMax: 255,             // 第 1 張 30000 靈玉，之後每買一張再貴 15000；一般一局只賺幾千到一萬多靈玉
+};
+export const scrollPrice = (bought) => SCROLL.shopBase + SCROLL.shopStep * bought;
+
 export const DROP = {
   fireOrb: 0.05, woodOrb: 0.04, shard: 0.04, pity: 25,         // 小怪掉落率；每 25 隻保底 1 片符片
   fireOrbMax: 10, fireOrbAtk: 0.02, woodHeal: 8,

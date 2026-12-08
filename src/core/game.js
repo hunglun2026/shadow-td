@@ -1,24 +1,24 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=6886a712';
-import { makeRng } from './rng.js?v=6886a712';
-import { ELEMENTS } from '../data/spells.js?v=6886a712';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=6886a712';
-import { newProfile, derive } from '../meta/profile.js?v=6886a712';
-import { drawCard } from './hand.js?v=6886a712';
-import { updateZones, updateSummons } from './cast.js?v=6886a712';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=6886a712';
-import { updateHero } from './hero.js?v=6886a712';
-import { newTianshu, updateTianshu } from './tianshu.js?v=6886a712';
-import { newQuiz } from './quiz.js?v=6886a712';
-import { updateSkills } from './skills.js?v=6886a712';
-import { newMods, openPickIfAny } from './buffs.js?v=6886a712';
-import { GEAR } from '../data/gear.js?v=6886a712';
-import { ENEMIES } from '../data/enemies.js?v=6886a712';
+import { CFG } from './config.js?v=967dd5ee';
+import { makeRng } from './rng.js?v=967dd5ee';
+import { ELEMENTS } from '../data/spells.js?v=967dd5ee';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=967dd5ee';
+import { newProfile, derive } from '../meta/profile.js?v=967dd5ee';
+import { drawCard } from './hand.js?v=967dd5ee';
+import { updateZones, updateSummons } from './cast.js?v=967dd5ee';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=967dd5ee';
+import { updateHero } from './hero.js?v=967dd5ee';
+import { newTianshu, updateTianshu } from './tianshu.js?v=967dd5ee';
+import { newQuiz } from './quiz.js?v=967dd5ee';
+import { updateSkills } from './skills.js?v=967dd5ee';
+import { newMods, openPickIfAny } from './buffs.js?v=967dd5ee';
+import { GEAR } from '../data/gear.js?v=967dd5ee';
+import { ENEMIES } from '../data/enemies.js?v=967dd5ee';
 
-export { castFromHand, castAuto } from './cast.js?v=6886a712';
-export { activateTianshu, canActivate } from './tianshu.js?v=6886a712';
-export { answerQuiz } from './quiz.js?v=6886a712';
-export { choosePick, rerollPick } from './buffs.js?v=6886a712';
+export { castFromHand, castAuto } from './cast.js?v=967dd5ee';
+export { activateTianshu, canActivate } from './tianshu.js?v=967dd5ee';
+export { answerQuiz } from './quiz.js?v=967dd5ee';
+export { choosePick, rerollPick } from './buffs.js?v=967dd5ee';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -34,7 +34,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     energy: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), reactions: 0,
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,
     mods: newMods(cfg), buffs: {}, xp: 0, lv: 1, pendingPicks: 0, pick: null, rerolls: 1,
-    run: { gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
+    run: { scrolls: 0, gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.quiz = newQuiz(rng);
   g.mods.drawEvery = cfg.DRAW_EVERY / (1 + meta.drawSpd);                 // 靈巧戒
@@ -51,7 +51,7 @@ export function runResult(g) {
   const gear = [...g.run.gear];
   if (g.won) gear.push(g.rng.int(GEAR.length), g.rng.int(GEAR.length));  // 通關寶箱：2 件
   else if (g.wave >= 8) gear.push(g.rng.int(GEAR.length));                // 沒通關但撐到第 8 波，額外送一件
-  return { stats: { ...g.stats }, time: g.t, wave: g.wave, stage: g.stage, won: g.won, boss: g.run.boss, correct: g.quiz.correct, shards: g.run.shards, gear };
+  return { scrolls: g.run.scrolls, stats: { ...g.stats }, time: g.t, wave: g.wave, stage: g.stage, won: g.won, boss: g.run.boss, correct: g.quiz.correct, shards: g.run.shards, gear };
 }
 
 function startWave(g) {

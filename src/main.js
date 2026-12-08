@@ -1,18 +1,19 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=6886a712';
-import { CFG } from './core/config.js?v=6886a712';
-import { BattleScene } from './render/scene.js?v=6886a712';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=6886a712';
-import { renderHome } from './ui/home.js?v=6886a712';
-import { renderUpgrade } from './ui/upgrade.js?v=6886a712';
-import { renderHero } from './ui/hero.js?v=6886a712';
-import { renderRank } from './ui/rank.js?v=6886a712';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=6886a712';
-import { renderBackup } from './ui/backup.js?v=6886a712';
-import { renderCodex } from './ui/codex.js?v=6886a712';
-import { initAudio } from './render/audio.js?v=6886a712';
-import { renderOver } from './ui/over.js?v=6886a712';
-import { showPick } from './ui/pick.js?v=6886a712';
+import { newGame, runResult } from './core/game.js?v=967dd5ee';
+import { CFG } from './core/config.js?v=967dd5ee';
+import { BattleScene } from './render/scene.js?v=967dd5ee';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=967dd5ee';
+import { renderHome } from './ui/home.js?v=967dd5ee';
+import { renderUpgrade } from './ui/upgrade.js?v=967dd5ee';
+import { renderHero } from './ui/hero.js?v=967dd5ee';
+import { renderRank } from './ui/rank.js?v=967dd5ee';
+import { renderShop } from './ui/shop.js?v=967dd5ee';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=967dd5ee';
+import { renderBackup } from './ui/backup.js?v=967dd5ee';
+import { renderCodex } from './ui/codex.js?v=967dd5ee';
+import { initAudio } from './render/audio.js?v=967dd5ee';
+import { renderOver } from './ui/over.js?v=967dd5ee';
+import { showPick } from './ui/pick.js?v=967dd5ee';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -37,6 +38,7 @@ const ctx = () => ({
   onUpgrade: showUpgrade,
   onHero: showHero,
   onRank: showRank,
+  onShop: showShop,
   onBackup: showBackup,
   onCodex: showCodex,
   onHome: showHome,
@@ -49,11 +51,15 @@ function showUpgrade() {
 }
 function showHero() {
   stopGame(); ui.classList.add('show');
-  renderHero(ui, { profile, onBack: showHome, onUpgrade: showUpgrade, onChange: save });
+  renderHero(ui, { profile, onBack: showHome, onUpgrade: showUpgrade, onShop: showShop, onChange: save });
 }
 function showRank() {
   stopGame(); ui.classList.add('show');
   renderRank(ui, { onBack: showHome });
+}
+function showShop() {
+  stopGame(); ui.classList.add('show');
+  renderShop(ui, { profile, onBack: showHero, onChange: save });
 }
 function showCodex() {
   ui.classList.add('show');
