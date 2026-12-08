@@ -1,15 +1,15 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=00e15ab2';
-import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=00e15ab2';
-import { step } from '../core/game.js?v=00e15ab2';
-import { EL_COLOR } from '../data/spells.js?v=00e15ab2';
-import { buildTextures } from './textures.js?v=00e15ab2';
-import { Fx } from './fx.js?v=00e15ab2';
-import { HandUI } from './hand-ui.js?v=00e15ab2';
-import { QuizUI } from './quiz-ui.js?v=00e15ab2';
-import { Hud } from './hud.js?v=00e15ab2';
-import { sfx } from './audio.js?v=00e15ab2';
+import { CFG } from '../core/config.js?v=4d6d3ead';
+import { W, HERO_POS, PX_PER, distY, laneX, P } from './layout.js?v=4d6d3ead';
+import { step } from '../core/game.js?v=4d6d3ead';
+import { EL_COLOR } from '../data/spells.js?v=4d6d3ead';
+import { buildTextures } from './textures.js?v=4d6d3ead';
+import { Fx } from './fx.js?v=4d6d3ead';
+import { HandUI } from './hand-ui.js?v=4d6d3ead';
+import { QuizUI } from './quiz-ui.js?v=4d6d3ead';
+import { Hud } from './hud.js?v=4d6d3ead';
+import { sfx } from './audio.js?v=4d6d3ead';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -39,8 +39,8 @@ export class BattleScene extends Phaser.Scene {
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
     this.speed = 1;                                       // 快轉：1 或 2 倍
-    this.speedBtn = this.add.text(700, 112, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 4, backgroundColor: '#8a6bd8', padding: { x: 10, y: 6 } })
-      .setOrigin(1, 0).setDepth(60).setInteractive({ useHandCursor: true });
+    this.speedBtn = this.add.text(10, 98, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 4, backgroundColor: '#8a6bd8', padding: { x: 10, y: 6 } })
+      .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true });
     this.speedBtn.on('pointerdown', () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.speedBtn.setText(`快轉 x${this.speed}`); });
   }
 

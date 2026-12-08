@@ -1,7 +1,7 @@
 // 點一下施放時的自動瞄準：找最划算的位置。
 // 規則：範圍牌打怪最密的地方；單體牌挑「能觸發元素反應」或「能破 Boss 盾」的怪；回復牌不用瞄準；沒有怪就不放（牌不浪費）。
-import { spellOf } from '../data/spells.js?v=00e15ab2';
-import { enemiesNear } from './damage.js?v=00e15ab2';
+import { spellOf } from '../data/spells.js?v=4d6d3ead';
+import { enemiesNear } from './damage.js?v=4d6d3ead';
 
 // 這隻怪身上有什麼狀態，讓這張牌打下去能多賺一個反應？
 function bonus(g, e, el, sp) {
