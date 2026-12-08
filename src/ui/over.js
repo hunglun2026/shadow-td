@@ -1,9 +1,9 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=c0281db5';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=c0281db5';
-import { GEAR, gearName } from '../data/gear.js?v=c0281db5';
-import { CFG } from '../core/config.js?v=c0281db5';
-import { SRC_INFO } from '../data/buffs.js?v=c0281db5';
+import { h, mount } from './dom.js?v=6886a712';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=6886a712';
+import { GEAR, gearName } from '../data/gear.js?v=6886a712';
+import { CFG } from '../core/config.js?v=6886a712';
+import { SRC_INFO } from '../data/buffs.js?v=6886a712';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {

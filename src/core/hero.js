@@ -1,6 +1,6 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=c0281db5';
-import { hitWith, mark } from './reactions.js?v=c0281db5';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=6886a712';
+import { hitWith, mark } from './reactions.js?v=6886a712';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 
@@ -34,7 +34,7 @@ export function updateHero(g, dt) {
   const h = g.hero, m = g.mods;
   h.cd -= dt;
   if (h.cd > 0) return;
-  const alive = g.enemies.filter((e) => !e.dead && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => a.x - b.x);
+  const alive = g.enemies.filter((e) => !e.dead && !e.cloaked && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => a.x - b.x);
   if (!alive.length) return;
   const haste = g.t < g.hasteUntil ? 1 + m.haste : 1;
   h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd) * (1 + m.spd));

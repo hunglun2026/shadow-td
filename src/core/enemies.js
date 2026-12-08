@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=c0281db5';
-import { isDisabled } from './damage.js?v=c0281db5';
-import { onKill } from './drops.js?v=c0281db5';
+import { ENEMIES } from '../data/enemies.js?v=6886a712';
+import { isDisabled } from './damage.js?v=6886a712';
+import { onKill } from './drops.js?v=6886a712';
 
 export function spawnEnemy(g, type, hpMul, atX) {
   const def = ENEMIES[type];
@@ -13,7 +13,8 @@ export function spawnEnemy(g, type, hpMul, atX) {
     hp: def.hp * hpMul * c.ENEMY_HP_MUL, maxHp: def.hp * hpMul * c.ENEMY_HP_MUL,
     x: atX ?? c.SPAWN_X + g.rng.range(0, 60),
     y: def.flying ? g.rng.range(300, 360) : c.GROUND_Y,
-    stop: def.flying ? c.HERO_X + 70 : c.STOP_X + (id % 8) * (big ? 22 : 14),
+    stop: def.range ? c.HERO_X + def.range + (id % 5) * 18 : def.flying ? c.HERO_X + 70 : c.STOP_X + (id % 8) * (big ? 22 : 14),
+    sh: def.armor ? def.armor * def.hp * hpMul * c.ENEMY_HP_MUL : 0, cloaked: false,
     stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
     st: { wet: 0, burn: 0, poison: 0 },      // 元素狀態（到期時間），給元素反應用
   });
@@ -61,15 +62,37 @@ function updateHealers(g, dt) {
   }
 }
 
+// 隱形怪切換、召喚領主召小怪
+function updateSpecials(g, dt) {
+  for (const e of g.enemies) {
+    if (e.dead) continue;
+    const ck = e.def.cloak;
+    if (ck) {
+      e.cloakT = (e.cloakT ?? ck.on) - dt;
+      if (e.cloakT <= 0) { e.cloaked = !e.cloaked; e.cloakT = e.cloaked ? ck.off : ck.on; }
+    }
+    const sm = e.def.summon;
+    if (sm && e.x < g.cfg.SPAWN_X - 100) {
+      e.sumT = (e.sumT ?? sm.every) - dt;
+      if (e.sumT <= 0) {
+        e.sumT = sm.every;
+        for (let i = 0; i < sm.n; i++) spawnEnemy(g, sm.type, g.hpMul, e.x + 20 + i * 22);
+        g.events.push({ type: 'summon_call', x: e.x, id: e.id });
+      }
+    }
+  }
+}
+
 export function updateEnemies(g, dt) {
   const c = g.cfg;
   updateHealers(g, dt);
+  updateSpecials(g, dt);
   let attacking = 0;
   const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g);
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (e.x > e.stop) {
-      e.x -= e.def.speed * e.slow * dt;
+      e.x -= e.def.speed * e.slow * dt * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
       if (e.def.flying) e.y += (c.HERO_Y + 30 - e.y) * Math.min(1, dt * 1.2);
       continue;
     }
@@ -83,7 +106,7 @@ export function updateEnemies(g, dt) {
     e.atkT -= dt;
     if (e.atkT <= 0) {
       e.atkT = e.def.atkEvery;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul);
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1));
     }
   }
 }

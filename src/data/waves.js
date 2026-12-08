@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=c0281db5';
+import { CFG } from '../core/config.js?v=6886a712';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -14,7 +14,12 @@ export function waveSpec(n, rng, stage = 1) {
   const last = CFG.STAGE_WAVES;
   const more = Math.min(stage - 1, 10);                  // 後面的關卡怪更多（最多多 10 級，不然第 100 關會有幾百隻）
   if (n === last) {                                      // Boss 波：守衛將軍（第 1 關 1 隻，第 3 關起 2 隻）加小怪、護衛
-    add('general', stage >= 3 ? 2 : 1, 2, 6);     // 之後每關血量變多，不再加隻數
+    if (stage < 25) add('general', stage >= 3 ? 2 : 1, 2, 6);
+    else if (stage < 60) add('summoner', stage >= 40 ? 2 : 1, 2, 6);
+    else add('warlord', 2, 2, 6);
+    if (stage >= 15) add('shielder', 2 + Math.min(Math.floor((stage - 15) / 15), 3), 3, 10);
+    if (stage >= 20) add('ghost', 2 + Math.min(Math.floor((stage - 20) / 20), 3), 3, 10);
+    if (stage >= 25) add('archer', 2 + Math.min(Math.floor((stage - 25) / 20), 3), 2, 10);     // 之後每關血量變多，不再加隻數
     add('beetle', 8 + more * 2);
     add('big', 2 + more, 3, 10);
     add('crow', 3 + more);
@@ -37,6 +42,9 @@ export function waveSpec(n, rng, stage = 1) {
   if (stage >= 5 && n >= 3) add('splitter', Math.min(1 + Math.floor((n - 3) / 3) + Math.floor(stage / 20), 5));        // 第 5 關起：分裂蟲
   if (stage >= 8 && n >= 4 && n % 2 === 0) add('healer', 1 + Math.min(Math.floor((stage - 8) / 15), 2));            // 第 8 關起：補師
   if (stage >= 12 && n >= 2) add('bomber', Math.min(1 + Math.floor(n / 2), 5) + Math.min(Math.floor((stage - 12) / 10), 4));   // 第 12 關起：自爆蟲
+  if (stage >= 15 && n >= 3 && n % 2 === 1) add('shielder', 1 + Math.min(Math.floor((stage - 15) / 15), 3));      // 第 15 關起：護盾蟲
+  if (stage >= 20 && n >= 4 && n % 3 === 1) add('ghost', 1 + Math.min(Math.floor((stage - 20) / 20), 3));          // 第 20 關起：隱形怪
+  if (stage >= 25 && n >= 3 && n % 2 === 0) add('archer', 1 + Math.min(Math.floor((stage - 25) / 20), 3));        // 第 25 關起：遠程怪
   if (n === 7) add('cat', 1, 2, 3);
   if (n === 4 && stage >= 2) add('cat', 1, 2, 4);        // 第 2 關起，第 4 波多一隻中型 Boss
   list.sort((a, b) => a.at - b.at);

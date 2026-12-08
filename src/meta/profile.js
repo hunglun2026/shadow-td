@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=c0281db5';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=c0281db5';
-import { ELEMENTS } from '../data/spells.js?v=c0281db5';
-import { CFG } from '../core/config.js?v=c0281db5';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE } from '../data/progression.js?v=6886a712';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=6886a712';
+import { ELEMENTS } from '../data/spells.js?v=6886a712';
+import { CFG } from '../core/config.js?v=6886a712';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 6;

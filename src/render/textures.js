@@ -1,6 +1,6 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=c0281db5';
-import { THEMES } from '../data/stages.js?v=c0281db5';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=6886a712';
+import { THEMES } from '../data/stages.js?v=6886a712';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
@@ -82,6 +82,37 @@ export function buildTextures(scene) {
   bake(scene, 'e_bomber', 56, 52, (g) => {          // 自爆蟲：黑紅色圓球，頭上冒引線
     blob(g, 56, 52, 0x4a3a52, 0xd63a3a); eyes(g, 28, 24, 8, 6);
     g.lineStyle(3, 0xffc23a, 1).lineBetween(28, 4, 34, 0).fillStyle(0xff7a45, 1).fillCircle(35, 2, 4);
+  });
+  bake(scene, 'e_shielder', 84, 66, (g) => {        // 護盾蟲：藍灰色，前面一面圓盾
+    blob(g, 84, 66, 0x6f8fb8, 0xc9d8ee); eyes(g, 42, 26, 12, 7);
+    g.fillStyle(0xaec7e8, 1).fillCircle(42, 46, 20).lineStyle(4, 0xffffff, 1).strokeCircle(42, 46, 20);
+  });
+  bake(scene, 'e_ghost', 62, 64, (g) => {           // 隱形怪：白色幽靈，下擺是波浪
+    g.fillStyle(0xf2f2ff, 1).fillEllipse(31, 28, 50, 52).fillRect(6, 28, 50, 26);
+    g.fillStyle(0xf2f2ff, 1).fillTriangle(6, 54, 16, 54, 11, 64).fillTriangle(20, 54, 30, 54, 25, 64).fillTriangle(34, 54, 44, 54, 39, 64).fillTriangle(48, 54, 58, 54, 53, 64);
+    eyes(g, 31, 26, 9, 6);
+  });
+  bake(scene, 'e_archer', 64, 58, (g) => {          // 遠程怪：綠色，右邊拿一張弓
+    blob(g, 64, 58, 0x5fbf6a, 0xcdeccf); eyes(g, 28, 24, 9, 6);
+    g.lineStyle(4, 0x8a6035, 1).beginPath().arc(52, 30, 18, -1.2, 1.2).strokePath().lineStyle(2, 0xffffff, 1).lineBetween(52 + Math.cos(-1.2) * 18, 30 + Math.sin(-1.2) * 18, 52 + Math.cos(1.2) * 18, 30 + Math.sin(1.2) * 18);
+  });
+  bake(scene, 'e_summoner', 170, 190, (g) => {      // 召喚領主：紫色長袍，頭上一個法陣
+    g.fillStyle(0x3a2a52, 0.2).fillEllipse(85, 184, 110, 12);
+    g.fillStyle(0x7a4fd0, 1).fillTriangle(85, 50, 25, 175, 145, 175);
+    g.fillStyle(0xb99af0, 1).fillCircle(85, 48, 30);
+    g.fillStyle(0x4b2f8a, 1).fillTriangle(85, 0, 55, 30, 115, 30);
+    eyes(g, 85, 52, 12, 8);
+    g.lineStyle(4, 0xffd23f, 1).strokeCircle(85, 100, 20).lineBetween(85, 80, 85, 120).lineBetween(65, 100, 105, 100);
+  });
+  bake(scene, 'e_warlord', 180, 190, (g) => {       // 狂戰將：紅色大身軀，兩把斧
+    g.fillStyle(0x3a2a52, 0.2).fillEllipse(90, 184, 120, 12);
+    g.fillStyle(0xc0392b, 1).fillRoundedRect(40, 56, 100, 118, 18);
+    g.fillStyle(0xe8806f, 1).fillRoundedRect(54, 72, 72, 48, 12);
+    g.fillStyle(0xf0c8bd, 1).fillCircle(90, 40, 32);
+    g.fillStyle(0x7a1f16, 1).fillTriangle(60, 22, 52, 0, 72, 14).fillTriangle(120, 22, 128, 0, 108, 14);
+    eyes(g, 90, 44, 13, 8);
+    g.lineStyle(7, 0x8a6035, 1).lineBetween(14, 30, 14, 170).lineBetween(166, 30, 166, 170);
+    g.fillStyle(0xdfe6ee, 1).fillTriangle(14, 30, 0, 56, 30, 56).fillTriangle(166, 30, 150, 56, 180, 56);
   });
   bake(scene, 'e_big', 100, 78, (g) => {
     blob(g, 100, 78, 0x9a6bff, 0xd9c8ff); eyes(g, 50, 30, 14, 9);
