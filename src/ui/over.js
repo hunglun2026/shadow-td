@@ -1,9 +1,9 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=9f016b10';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=9f016b10';
-import { GEAR, gearName } from '../data/gear.js?v=9f016b10';
-import { CFG } from '../core/config.js?v=9f016b10';
-import { SRC_INFO } from '../data/buffs.js?v=9f016b10';
+import { h, mount } from './dom.js?v=184be812';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=184be812';
+import { GEAR, gearName } from '../data/gear.js?v=184be812';
+import { CFG } from '../core/config.js?v=184be812';
+import { SRC_INFO } from '../data/buffs.js?v=184be812';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -32,6 +32,7 @@ export function renderOver(root, ctx) {
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
+    h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有靈玉 ${profile.ling}，可以去修煉變強`),
     h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉變強'),

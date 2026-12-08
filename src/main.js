@@ -1,16 +1,18 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult } from './core/game.js?v=9f016b10';
-import { CFG } from './core/config.js?v=9f016b10';
-import { BattleScene } from './render/scene.js?v=9f016b10';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=9f016b10';
-import { renderHome } from './ui/home.js?v=9f016b10';
-import { renderUpgrade } from './ui/upgrade.js?v=9f016b10';
-import { renderHero } from './ui/hero.js?v=9f016b10';
-import { renderBackup } from './ui/backup.js?v=9f016b10';
-import { renderCodex } from './ui/codex.js?v=9f016b10';
-import { initAudio } from './render/audio.js?v=9f016b10';
-import { renderOver } from './ui/over.js?v=9f016b10';
-import { showPick } from './ui/pick.js?v=9f016b10';
+import { newGame, runResult } from './core/game.js?v=184be812';
+import { CFG } from './core/config.js?v=184be812';
+import { BattleScene } from './render/scene.js?v=184be812';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=184be812';
+import { renderHome } from './ui/home.js?v=184be812';
+import { renderUpgrade } from './ui/upgrade.js?v=184be812';
+import { renderHero } from './ui/hero.js?v=184be812';
+import { renderRank } from './ui/rank.js?v=184be812';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=184be812';
+import { renderBackup } from './ui/backup.js?v=184be812';
+import { renderCodex } from './ui/codex.js?v=184be812';
+import { initAudio } from './render/audio.js?v=184be812';
+import { renderOver } from './ui/over.js?v=184be812';
+import { showPick } from './ui/pick.js?v=184be812';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -34,6 +36,7 @@ const ctx = () => ({
   onStart: startRun,
   onUpgrade: showUpgrade,
   onHero: showHero,
+  onRank: showRank,
   onBackup: showBackup,
   onCodex: showCodex,
   onHome: showHome,
@@ -47,6 +50,10 @@ function showUpgrade() {
 function showHero() {
   stopGame(); ui.classList.add('show');
   renderHero(ui, { profile, onBack: showHome, onUpgrade: showUpgrade, onChange: save });
+}
+function showRank() {
+  stopGame(); ui.classList.add('show');
+  renderRank(ui, { onBack: showHome });
 }
 function showCodex() {
   ui.classList.add('show');
@@ -83,6 +90,11 @@ function startRun() {
       const sum = settleRun(profile, runResult(game));
       save();
       ui.classList.add('show');
+      submitScore(profile).then((r) => {                       // 送排行榜（背景進行，連不上也不影響）
+        const el = document.getElementById('rankline');
+        if (!el || r.skipped) { if (el && r.skipped) el.textContent = profile.name ? '' : '取個綽號、通關後就能上排行榜'; return; }
+        el.textContent = r.ok ? (r.rank ? `排行榜第 ${r.rank} 名（已通關第 ${r.cleared} 關）` : '已送出成績') : (ERR_TEXT[r.error] || '');
+      });
       renderOver(ui, { ...ctx(), g: game, sum, onAgain: startRun, onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); } });
     },
   });

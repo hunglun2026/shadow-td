@@ -1,0 +1,63 @@
+// 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
+import { nameProblem } from '../core/names.js?v=184be812';
+
+const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
+const mem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+};
+
+// 裝置識別碼：第一次產生一組隨機字串。換瀏覽器或清資料就是新玩家（沒有登入）
+export function getCid() {
+  let c = store.get(CID_KEY);
+  if (!c || !/^[A-Za-z0-9_-]{8,40}$/.test(c)) {
+    const a = new Uint8Array(18);
+    (self.crypto || window.crypto).getRandomValues(a);
+    c = [...a].map((x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
+    store.set(CID_KEY, c);
+  }
+  return c;
+}
+export const myId = () => store.get(PID_KEY) || '';
+
+async function post(path, body) {
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+    const j = await r.json().catch(() => ({ ok: false, error: 'server' }));
+    return j;
+  } catch (e) { return { ok: false, error: 'offline' }; }
+}
+
+// 送成績：沒有綽號或綽號不合格就不送（回傳 skipped）
+export async function submitScore(profile) {
+  if (!profile.name || nameProblem(profile.name) || profile.cleared < 1) return { ok: false, skipped: true };
+  const r = await post('/api/score', { cid: getCid(), name: profile.name, cleared: profile.cleared });
+  if (r.ok && r.id) store.set(PID_KEY, r.id);
+  return r;
+}
+
+export async function fetchTop() {
+  try {
+    const r = await fetch('/api/top', { cache: 'no-store' });
+    const j = await r.json();
+    return j.ok ? j.list : null;
+  } catch (e) { return null; }
+}
+
+export const reportPlayer = (target, why) => post('/api/report', { cid: getCid(), target, why });
+
+// 錯誤代碼 → 給學生看的白話
+export const ERR_TEXT = {
+  not_eligible: '要通關 3 關、而且帳號建立滿 1 天，才能檢舉',
+  daily_limit: '今天的檢舉次數用完了（一天 3 次）',
+  dup: '你已經檢舉過這位了',
+  self: '不能檢舉自己',
+  not_found: '這位已經不在榜上了',
+  report_banned: '你之前的檢舉被判定不實，暫時不能檢舉',
+  cleared_before: '這個綽號已經有人看過，沒有問題',
+  rate: '操作太快了，等一下再試',
+  offline: '連不上網路，晚點再試',
+  name: '綽號不能用，換一個才能上榜',
+  banned: '這個帳號不能上榜',
+};

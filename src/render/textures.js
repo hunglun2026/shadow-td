@@ -1,6 +1,6 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=9f016b10';
-import { THEMES } from '../data/stages.js?v=9f016b10';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=184be812';
+import { THEMES } from '../data/stages.js?v=184be812';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
