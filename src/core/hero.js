@@ -1,6 +1,6 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=4d6d3ead';
-import { hitWith, mark } from './reactions.js?v=4d6d3ead';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=7dd8974e';
+import { hitWith, mark } from './reactions.js?v=7dd8974e';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 

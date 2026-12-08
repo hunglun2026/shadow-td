@@ -1,34 +1,52 @@
-// 戰場上方天空帶的技能列：主角現在學會的技能與等級（像《甘道夫醒醒啦》）。放在非戰場的區域，不擋怪。
-// 自動技能（龍捲風、落雷、冰柱）顯示技能等級，分支學會一個多一顆 ◆；其他強化顯示疊了幾層。
-// 升級或新學會時外框閃一下。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=4d6d3ead';
-import { BUFFS } from '../data/buffs.js?v=4d6d3ead';
+// 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
+// 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
+// 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
+import { EL_COLOR } from '../data/spells.js?v=7dd8974e';
+import { BUFFS } from '../data/buffs.js?v=7dd8974e';
 
 const FONT = '"Noto Sans TC", sans-serif';
-const X0 = 108, X1 = 712, Y = 98, H = 28, GAP = 4;          // 橫排範圍：快轉鈕右邊到畫面右緣，天空帶 y 98~126
-const CAT_COLOR = { arrow: 0xf4a742, def: 0x6bb8ff, quiz: 0xb58cf0 };         // 非元素類的強化
+const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
+const MAX = Math.floor((X1 - X0 + GAP) / (S + GAP));         // 排得下幾個
+const CAT_COLOR = { arrow: 0xf4a742, def: 0x6bb8ff, quiz: 0xb58cf0 };    // 非元素類的強化
 const colorOf = (cat) => EL_COLOR[cat] ?? CAT_COLOR[cat] ?? 0xffffff;
-const FLASH_MS = 900;
+const FLASH_MS = 900, TIP_MS = 4000;
+const T = (s, size, color = '#ffffff') => s.add.text(0, 0, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a2a52', strokeThickness: 3 });
 
 export class SkillHud {
   constructor(scene) {
     this.scene = scene;
-    this.prev = {};                      // id → 上次看到的等級，用來判斷剛升級
-    this.flash = {};                     // id → 閃到什麼時候（毫秒）
-    this.texts = [];
-    // 字型依字分段下載，Phaser 文字只畫一次：先預載會用到的字，載完把文字清掉讓下一幀重畫，不然會卡在備用字型
-    const chars = BUFFS.map((b) => b.name).join('') + 'Lv滿◆0123456789 ';
+    this.prev = {}; this.flash = {};      // id → 上次等級／閃到什麼時候（毫秒）
+    this.slots = [];                      // 每格：{ hit, glyph, lv }
+    this.tip = null;                      // { id, until } 目前開著說明的技能
+    this.pinned = false;
+    this.tipKey = '';
+    this.tipBg = scene.add.graphics().setDepth(70).setVisible(false);
+    this.tipTxt = T(scene, 16).setDepth(71).setVisible(false).setWordWrapWidth(330).setLineSpacing(4);
+    scene.input.on('pointerdown', (p, over) => { if (!over.some((o) => o.getData && o.getData('skillSlot'))) this.hideTip(); });
+    // 字型依字分段下載，Phaser 文字只畫一次：先預載會用到的字，載完清掉讓下一幀重畫，不然會卡在備用字型
+    const chars = BUFFS.map((b) => b.name + b.short + b.desc).join('') + 'Lv滿◆◇0123456789 ／每層已級：，。（）%';
     try {
-      document.fonts.load('900 14px "Noto Sans TC"', chars).then(() => { for (const t of this.texts) t.setText(''); });
+      document.fonts.load('900 16px "Noto Sans TC"', chars).then(() => {
+        for (const s of this.slots) { s.glyph.setText(''); s.lv.setText(''); }
+        this.tipKey = '';
+        this.tipTxt.setText('');
+      });
     } catch (e) { /* 沒有 document.fonts 就算了 */ }
   }
 
-  _text(i) {
-    if (!this.texts[i]) {
-      this.texts[i] = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 3 })
-        .setOrigin(0, 0.5).setDepth(51);
+  _slot(i) {
+    if (!this.slots[i]) {
+      const hit = this.scene.add.rectangle(0, 0, S, S, 0x000000, 0.001).setOrigin(0, 0).setDepth(52).setInteractive({ useHandCursor: true }).setData('skillSlot', true);
+      hit.on('pointerover', (p) => { if (!p.wasTouch) this.showTip(hit.getData('id')); });
+      hit.on('pointerout', (p) => { if (!p.wasTouch && !this.pinned) this.hideTip(); });
+      hit.on('pointerdown', (p) => {
+        const id = hit.getData('id');
+        if (p.wasTouch) { if (this.tip && this.tip.id === id) this.hideTip(); else this.showTip(id, true); }
+        else { this.pinned = true; this.showTip(id); }          // 滑鼠點一下＝固定住說明，點別處才關
+      });
+      this.slots[i] = { hit, glyph: T(this.scene, 20).setOrigin(0.5).setDepth(51), lv: T(this.scene, 12).setOrigin(1, 1).setDepth(53) };
     }
-    return this.texts[i];
+    return this.slots[i];
   }
 
   // 要顯示的列：自動技能在前，其他強化依拿到的順序
@@ -36,38 +54,63 @@ export class SkillHud {
     const owned = BUFFS.filter((b) => g.buffs[b.id] && !(b.skill && !b.learn));
     owned.sort((a, b) => (b.learn ? 1 : 0) - (a.learn ? 1 : 0));
     return owned.map((b) => {
-      const branches = b.learn ? BUFFS.filter((x) => x.skill === b.skill && !x.learn && g.buffs[x.id]).length : 0;
-      return { id: b.id, cat: b.cat, name: b.name, lv: g.buffs[b.id], max: b.max, branches, skill: !!b.learn };
+      const branches = b.learn ? BUFFS.filter((x) => x.skill === b.skill && !x.learn && g.buffs[x.id]) : [];
+      return { id: b.id, def: b, cat: b.cat, name: b.name, lv: g.buffs[b.id], max: b.max, branches };
     });
+  }
+
+  showTip(id, auto = false) {
+    this.tip = { id, until: auto ? this.scene.time.now + TIP_MS : Infinity };
+    this.tipKey = '';                      // 讓下一幀重畫說明
+  }
+  hideTip() { this.tip = null; this.pinned = false; this.tipBg.setVisible(false); this.tipTxt.setVisible(false); }
+
+  _drawTip(g, rows, idx) {
+    const r = rows[idx];
+    const lines = [`${r.name}　${r.lv >= r.max && r.max > 1 ? '已滿級' : `Lv${r.lv}／${r.max}`}`, r.def.desc];
+    if (r.def.learn) {
+      for (const b of BUFFS.filter((x) => x.skill === r.def.skill && !x.learn)) {
+        lines.push(`${g.buffs[b.id] ? '◆' : '◇'} ${b.name}：${b.desc}`);
+      }
+    }
+    const key = lines.join('|');
+    const x = Math.max(10, Math.min(X1 - 340, X0 + idx * (S + GAP)));
+    this.tipTxt.setPosition(x + 12, Y + S + 20);
+    if (key !== this.tipKey) {
+      this.tipKey = key;
+      this.tipTxt.setText(lines.join('\n'));
+      const w = 354, h = this.tipTxt.height + 20;
+      this.tipBg.clear().fillStyle(0x3a2a52, 0.94).fillRoundedRect(x, Y + S + 10, w, h, 12)
+        .lineStyle(3, colorOf(r.cat), 1).strokeRoundedRect(x, Y + S + 10, w, h, 12);
+    }
+    this.tipBg.setVisible(true); this.tipTxt.setVisible(true);
   }
 
   sync(g, gfx) {
     const now = this.scene.time.now;
-    const rows = this.rows(g);
-    let x = X0, shown = 0, full = false;
-    for (let i = 0; i < rows.length; i++) {
-      const r = rows[i];
+    const rows = this.rows(g).slice(0, MAX);
+    rows.forEach((r, i) => {
+      const x = X0 + i * (S + GAP), c = colorOf(r.cat), s = this._slot(i);
       if (this.prev[r.id] !== undefined && r.lv > this.prev[r.id]) this.flash[r.id] = now + FLASH_MS;
       if (this.prev[r.id] === undefined && g.t > 1) this.flash[r.id] = now + FLASH_MS;      // 新學會
       this.prev[r.id] = r.lv;
-      const lvTxt = r.lv >= r.max && r.max > 1 ? '滿' : `Lv${r.lv}`;
-      const t = this._text(i).setText(`${r.name} ${lvTxt}${r.branches ? ' ' + '◆'.repeat(r.branches) : ''}`);
-      const w = Math.ceil(t.width) + 18;
-      if (full || (x + w > X1 - 40 && i < rows.length - 1) || x + w > X1) { full = true; t.setVisible(false); continue; }     // 放不下的收成「+N」（最後留 40px），之後的也都收
-      shown++;
       const flashing = (this.flash[r.id] || 0) > now && Math.floor(now / 150) % 2 === 0;
-      gfx.fillStyle(0x3a2a52, 0.78).fillRoundedRect(x, Y, w, H, 8);
-      gfx.fillStyle(colorOf(r.cat), 1).fillRoundedRect(x, Y, 6, H, { tl: 8, bl: 8, tr: 0, br: 0 });
-      gfx.lineStyle(flashing ? 3 : 1.5, flashing ? 0xffffff : colorOf(r.cat), flashing ? 1 : 0.8).strokeRoundedRect(x, Y, w, H, 8);
-      t.setPosition(x + 12, Y + H / 2).setVisible(true);
-      x += w + GAP;
+      gfx.fillStyle(0x3a2a52, 0.82).fillRoundedRect(x, Y, S, S, 10);
+      gfx.fillStyle(c, 1).fillCircle(x + S / 2, Y + S / 2 - 1, 15);
+      gfx.lineStyle(flashing ? 4 : 2, flashing ? 0xffffff : c, 1).strokeRoundedRect(x, Y, S, S, 10);
+      for (let k = 0; k < r.branches.length; k++) gfx.fillStyle(0xffffff, 1).fillCircle(x + 7 + k * 8, Y + 6, 3);   // 分支學會幾個，左上角幾顆白點
+      s.hit.setPosition(x, Y).setData('id', r.id);
+      s.glyph.setPosition(x + S / 2, Y + S / 2 - 1).setText(r.name[0]).setVisible(true);
+      s.lv.setPosition(x + S - 2, Y + S - 1).setText(r.lv >= r.max && r.max > 1 ? '滿' : String(r.lv)).setVisible(true);
+      s.hit.setVisible(true).setActive(true);
+    });
+    for (let i = rows.length; i < this.slots.length; i++) {
+      const s = this.slots[i];
+      s.glyph.setVisible(false); s.lv.setVisible(false); s.hit.setVisible(false).setActive(false);
     }
-    for (let i = rows.length; i < this.texts.length; i++) this.texts[i].setVisible(false);
-    const hidden = rows.length - shown;
-    if (hidden > 0) {
-      gfx.fillStyle(0x3a2a52, 0.78).fillRoundedRect(x, Y, 36, H, 8);
-      this.more = this.more || this.scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 3 }).setOrigin(0.5).setDepth(51);
-      this.more.setPosition(x + 18, Y + H / 2).setText(`+${hidden}`).setVisible(true);
-    } else if (this.more) this.more.setVisible(false);
+    if (this.tip) {
+      const idx = rows.findIndex((r) => r.id === this.tip.id);
+      if (idx < 0 || now > this.tip.until) this.hideTip(); else this._drawTip(g, rows, idx);
+    }
   }
 }
