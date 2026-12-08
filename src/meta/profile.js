@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, scrollPrice } from '../data/progression.js?v=967dd5ee';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=967dd5ee';
-import { ELEMENTS } from '../data/spells.js?v=967dd5ee';
-import { CFG } from '../core/config.js?v=967dd5ee';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, scrollPrice } from '../data/progression.js?v=6a91c2d0';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=6a91c2d0';
+import { ELEMENTS } from '../data/spells.js?v=6a91c2d0';
+import { CFG } from '../core/config.js?v=6a91c2d0';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 7;
@@ -249,9 +249,11 @@ export function importCode(text) {
   for (const ch of s) bits += ALPHA.indexOf(ch).toString(2).padStart(5, '0');
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  if (bytes.length !== BODY + 2 || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
-  const body = bytes.slice(0, BODY), crc = (bytes[BODY] << 8) | bytes[BODY + 1];
-  if (crc16(body) !== crc || body[0] !== VERSION) return null;
+  const legacy = bytes.length === BODY;                                                     // v6 舊咒語：少了卷軸與商店兩個欄位（2 個位元組）
+  if ((bytes.length !== BODY + 2 && !legacy) || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
+  const bl = legacy ? BODY - 2 : BODY;
+  const body = bytes.slice(0, bl), crc = (bytes[bl] << 8) | bytes[bl + 1];
+  if (crc16(body) !== crc || body[0] !== (legacy ? 6 : VERSION)) return null;
   const p = newProfile();
   let i = 1;
   for (const k of HERO_KEYS) p.hero[k] = body[i++];
@@ -261,7 +263,7 @@ export function importCode(text) {
   p.best = body[i++];
   p.correct = (body[i] << 8) | body[i + 1]; i += 2;
   p.cleared = body[i++];
-  p.scrolls = body[i++]; p.bought = body[i++];
+  if (!legacy) { p.scrolls = body[i++]; p.bought = body[i++]; }
   p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] }; i += 3;
   p.gear.lv = body.slice(i, i + GEAR.length); i += GEAR.length;
   p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);
