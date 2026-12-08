@@ -1,9 +1,9 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=fa01dd87';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=fa01dd87';
-import { BOOK, BADGE } from '../data/progression.js?v=fa01dd87';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=fa01dd87';
+import { h, mount } from './dom.js?v=3e905f2f';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=3e905f2f';
+import { BOOK, BADGE } from '../data/progression.js?v=3e905f2f';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=3e905f2f';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -40,10 +40,10 @@ export function renderHero(root, ctx) {
         if (confirming) {
           body.push(h('div', { class: 'eqconfirm' }, `真的要賭嗎？${pct(1 - rate)} 的機率 ${it.name} 會永遠消失`,
             h('div', { class: 'gbtns' },
-              h('button', { class: 'buy danger', onpointerdown: () => doEnhance() }, `確定強化　${cost} 靈玉`),
+              h('button', { class: 'buy danger', onpointerdown: () => doEnhance() }, `確定強化　${cost} 金幣`),
               h('button', { class: 'buy gray', onpointerdown: () => { confirming = false; redraw(); } }, '取消'))));
         } else {
-          body.push(h('button', { class: risky ? 'buy danger' : 'buy', disabled: p.ling < cost, onpointerdown: () => { if (risky) { confirming = true; msg = null; redraw(); } else doEnhance(); } }, `強化　${cost} 靈玉`));
+          body.push(h('button', { class: risky ? 'buy danger' : 'buy', disabled: p.ling < cost, onpointerdown: () => { if (risky) { confirming = true; msg = null; redraw(); } else doEnhance(); } }, `強化　${cost} 金幣`));
         }
       } else body.push(h('span', { class: 'maxed' }, '已是最高 +99'));
     } else body.push(h('div', { class: 'eqnow' }, '打倒中型或大型 Boss 必掉一件，拿到重複的在安定值以內會自動加 1 級'));
@@ -55,7 +55,7 @@ export function renderHero(root, ctx) {
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
-        h('div', { class: 'upstat' }, `靈玉 ${p.ling}　卷軸 ${p.scrolls}`)),
+        h('div', { class: 'upstat' }, `金幣 ${p.ling}　卷軸 ${p.scrolls}`)),
       h('div', { class: 'herocard' },
         h('div', { class: 'heroname' }, p.name || '無名勇者'),
         h('div', { class: 'herosub' }, `已通關第 ${p.cleared} 關　玩過 ${p.runs} 局　答對 ${p.correct} 題`),

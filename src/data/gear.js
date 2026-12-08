@@ -6,11 +6,11 @@ export const GEAR_SLOTS = ['弓', '衣', '戒', '符'];
 export const GEAR_SAFE = 9;                                  // 安定值：到這裡以前強化一定成功
 export const GEAR_MAX_PLUS = 99;
 export const GEAR_MAX = GEAR_MAX_PLUS + 1;                   // lv 的上限
-export const GEAR_DUP_REFUND = 100;                          // 重複掉落又不能加級時：換成靈玉
+export const GEAR_DUP_REFUND = 100;                          // 重複掉落又不能加級時：換成金幣
 export const plusOf = (lv) => lv - 1;
 export const gearName = (lv) => (lv > 0 ? `+${plusOf(lv)}` : '未獲得');
-// 強化費用（目前 +n 要升到 +n+1 要多少靈玉）
-export const GEAR_UP_COST = (plus) => (plus < GEAR_SAFE ? 100 + 50 * plus : 3000 + 1500 * (plus - GEAR_SAFE));   // 安定值內很便宜；+9 起每賭一次要幾千到幾萬（靈玉不然會一直堆著沒地方花）
+// 強化費用（目前 +n 要升到 +n+1 要多少金幣）
+export const GEAR_UP_COST = (plus) => (plus < GEAR_SAFE ? 100 + 50 * plus : 3000 + 1500 * (plus - GEAR_SAFE));   // 安定值內很便宜；+9 起每賭一次要幾千到幾萬（金幣不然會一直堆著沒地方花）
 // 從 +n 強化的成功率：安定值以內 100%；+9 起 80%，每級降 1.8%，最低 3%。
 // 連續賭到 +12 約 48%、+15 約 18%、+20 約 2%、+25 約 0.1%，+50 以上實際上摸不到（+99 是象徵性的上限）
 export const SCROLL_BONUS = 0.15;                           // 幸運卷軸：這次強化成功率 +15%（失敗還是會爆炸）

@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
-// 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、靈玉與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=fa01dd87';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=fa01dd87';
-import { ELEMENTS } from '../data/spells.js?v=fa01dd87';
-import { CFG } from '../core/config.js?v=fa01dd87';
+// 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=3e905f2f';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=3e905f2f';
+import { ELEMENTS } from '../data/spells.js?v=3e905f2f';
+import { CFG } from '../core/config.js?v=3e905f2f';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 7;
@@ -97,7 +97,7 @@ export function upgradeBook(p, id) {
 }
 
 // ---- 裝備 ----
-// 得到一件裝備：沒有就獲得（該部位沒穿就自動穿上）；重複掉落只在安定值以內幫忙加 1 級，之後換成靈玉
+// 得到一件裝備：沒有就獲得（該部位沒穿就自動穿上）；重複掉落只在安定值以內幫忙加 1 級，之後換成金幣
 export function addGear(p, id) {
   const it = GEAR[id];
   const lv = p.gear.lv[id];
@@ -112,12 +112,12 @@ export function equipGear(p, id) {
   p.gear.eq[GEAR[id].slot] = id;
   return true;
 }
-// 下一次強化要多少靈玉；沒有這件或已經 +99 就是 null
+// 下一次強化要多少金幣；沒有這件或已經 +99 就是 null
 export function gearCost(p, id) {
   const lv = p.gear.lv[id];
   return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(plusOf(lv));
 }
-// 強化一次。回傳 { ok:false } 靈玉不夠；{ ok:true, result:'up', lv } 成功；{ ok:true, result:'boom' } 爆炸（裝備永久消失）。rand 可傳固定亂數來測試
+// 強化一次。回傳 { ok:false } 金幣不夠；{ ok:true, result:'up', lv } 成功；{ ok:true, result:'boom' } 爆炸（裝備永久消失）。rand 可傳固定亂數來測試
 export function enhanceGear(p, id, rand = Math.random, useScroll = false) {
   const c = gearCost(p, id);
   if (c === null || p.ling < c) return { ok: false };
@@ -131,7 +131,7 @@ export function enhanceGear(p, id, rand = Math.random, useScroll = false) {
   return { ok: true, result: 'boom', lv };
 }
 
-// ---- 符片兌換靈玉：每次換 SHARD_EXCHANGE.batch 片 ----
+// ---- 符片兌換金幣：每次換 SHARD_EXCHANGE.batch 片 ----
 export function exchangeShards(p) {
   const n = SHARD_EXCHANGE.batch;
   if (totalShards(p) < n) return false;
@@ -192,7 +192,7 @@ function migrate(p) {
   if (!p || typeof p !== 'object') return null;
   if (p.v === VERSION) return p;
   if (p.v === 6) return { ...p, v: VERSION, scrolls: 0, bought: 0 };
-  if (p.v === 4 || p.v === 5) {                                       // v4／v5 有 16 件裝備，只留弓衣戒符各一件，其他折成靈玉
+  if (p.v === 4 || p.v === 5) {                                       // v4／v5 有 16 件裝備，只留弓衣戒符各一件，其他折成金幣
     const keep = [0, 4, 8, 12], n = { ...p, v: VERSION, cleared: p.cleared || 0, ling: p.ling, scrolls: 0, bought: 0 };
     n.gear = { lv: keep.map((id) => Math.min(GEAR_MAX, (p.gear && p.gear.lv && p.gear.lv[id]) || 0)), eq: new Array(GEAR_SLOTS.length).fill(NONE) };
     n.gear.lv.forEach((lv, s) => { if (lv > 0) n.gear.eq[s] = s; });

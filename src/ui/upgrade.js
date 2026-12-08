@@ -1,9 +1,9 @@
-// 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花靈玉升級，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=fa01dd87';
-import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=fa01dd87';
-import { BUFFS } from '../data/buffs.js?v=fa01dd87';
-import { EL_NAME, EL_CSS } from '../data/spells.js?v=fa01dd87';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=fa01dd87';
+// 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花金幣升級，升級有「戰力 +N」回饋。
+import { h, mount } from './dom.js?v=3e905f2f';
+import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=3e905f2f';
+import { BUFFS } from '../data/buffs.js?v=3e905f2f';
+import { EL_NAME, EL_CSS } from '../data/spells.js?v=3e905f2f';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=3e905f2f';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
@@ -19,7 +19,7 @@ export function renderUpgrade(root, ctx) {
         h('div', { class: 'rname' }, u.name, h('small', {}, `Lv ${lv}/${u.max}`)),
         h('div', { class: 'rnote' }, h('b', {}, `${u.unit} ${fmt(u, now)}`), cost === null ? '（已滿級）' : ` → ${fmt(u, next)}`, h('small', {}, u.desc)),
         cost === null ? h('span', { class: 'maxed' }, '滿級')
-          : h('button', { class: 'buy', disabled: p.ling < cost, onpointerdown: () => buy(() => upgradeHero(p, key)) }, `${cost} 靈玉`));
+          : h('button', { class: 'buy', disabled: p.ling < cost, onpointerdown: () => buy(() => upgradeHero(p, key)) }, `${cost} 金幣`));
     });
     const bookCards = Object.keys(BOOK.skills).map((id) => {
       const lv = p.book[id], c = bookCost(p, id), el = BOOK.skills[id];
@@ -29,20 +29,20 @@ export function renderUpgrade(root, ctx) {
         h('div', { class: 'snote' }, `技能傷害 +${Math.round(bookDmg(lv) * 100)}%${lv >= 10 && lv < BOOK.max ? `　→　下一級 +${Math.round(bookDmg(lv + 1) * 100)}%` : ''}`),
         branches.map((b) => h('div', { class: lv >= b.book ? 'br on' : 'br' }, `${lv >= b.book ? '✔' : '🔒'} Lv${b.book}：${b.name}　${b.desc}`)),
         c === null ? h('span', { class: 'maxed' }, '滿級')
-          : h('button', { class: 'buy', disabled: !canBook(p, id), onpointerdown: () => buy(() => upgradeBook(p, id)) }, `${c.ling} 靈玉 + ${c.shards} 符片`));
+          : h('button', { class: 'buy', disabled: !canBook(p, id), onpointerdown: () => buy(() => upgradeBook(p, id)) }, `${c.ling} 金幣 + ${c.shards} 符片`));
     });
     mount(root, h('div', { class: 'card wide upg' },
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('button', { class: 'go alt sm', onpointerdown: ctx.onHero }, '角色狀態與裝備'),
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
-        h('div', { class: 'upstat' }, `靈玉 ${p.ling}　符片 ${totalShards(p)}`)),
+        h('div', { class: 'upstat' }, `金幣 ${p.ling}　符片 ${totalShards(p)}`)),
       h('h2', {}, '技能書（等級越高，局內三選一會出現越多分支）'), h('div', { class: 'books' }, bookCards),
-      h('div', { class: 'row' }, h('div', { class: 'rname' }, '符片兌換', h('small', {}, `${SHARD_EXCHANGE.batch} 片 → ${SHARD_EXCHANGE.batch * SHARD_EXCHANGE.lingEach} 靈玉`)),
-        h('div', { class: 'rnote' }, '技能書滿了或符片太多時，可以換成靈玉。'),
+      h('div', { class: 'row' }, h('div', { class: 'rname' }, '符片兌換', h('small', {}, `${SHARD_EXCHANGE.batch} 片 → ${SHARD_EXCHANGE.batch * SHARD_EXCHANGE.lingEach} 金幣`)),
+        h('div', { class: 'rnote' }, '技能書滿了或符片太多時，可以換成金幣。'),
         h('button', { class: 'buy', disabled: totalShards(p) < SHARD_EXCHANGE.batch, onpointerdown: () => buy(() => exchangeShards(p)) }, '兌換一次')),
       h('h2', {}, '人物屬性'), h('div', { class: 'rows' }, heroRows),
-      h('p', { class: 'tip' }, '打怪會掉符片，答對題目多拿靈玉。打得越遠，拿到越多。')));
+      h('p', { class: 'tip' }, '打怪會掉符片，答對題目多拿金幣。打得越遠，拿到越多。')));
   };
   function buy(fn) {
     const before = power(p);

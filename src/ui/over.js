@@ -1,9 +1,9 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=fa01dd87';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=fa01dd87';
-import { GEAR, gearName } from '../data/gear.js?v=fa01dd87';
-import { CFG } from '../core/config.js?v=fa01dd87';
-import { SRC_INFO } from '../data/buffs.js?v=fa01dd87';
+import { h, mount } from './dom.js?v=3e905f2f';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=3e905f2f';
+import { GEAR, gearName } from '../data/gear.js?v=3e905f2f';
+import { CFG } from '../core/config.js?v=3e905f2f';
+import { SRC_INFO } from '../data/buffs.js?v=3e905f2f';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -23,19 +23,19 @@ export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
   const shardTxt = ELEMENTS.filter((el) => sum.shards[el] > 0).map((el) => `${EL_NAME[el]}符片 +${sum.shards[el]}`).join('　') || '這局沒有掉符片';
   const gearRows = sum.gear.map((x) => h('div', { class: 'gearget' },
-    `🎁 ${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 靈玉` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
+    `🎁 ${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 金幣` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
     g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     h('div', { class: 'rewards' },
-      h('div', { class: 'big' }, `靈玉 +${sum.ling}`),
+      h('div', { class: 'big' }, `金幣 +${sum.ling}`),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
       sum.scrolls ? h('div', { class: 'gearget' }, `📜 掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
     h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
-    h('p', {}, `現在有靈玉 ${profile.ling}，可以去修煉變強`),
+    h('p', {}, `現在有金幣 ${profile.ling}，可以去修煉變強`),
     h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉變強'),
     h('button', { class: 'go alt', onpointerdown: ctx.onHero }, '角色狀態與裝備'),
     g.won && g.stage < CFG.MAX_STAGE ? h('button', { class: 'go', onpointerdown: ctx.onNext }, `挑戰第 ${g.stage + 1} 關`) : null,

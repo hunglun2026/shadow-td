@@ -1,5 +1,5 @@
 // 局外成長的所有數字（規格見 筆記/成長系統規格-v1.md）。改平衡只動這裡。
-// 人物 8 項屬性：base 起始值、per 每級加多少、max 等級上限、cost 每級靈玉、fmt 顯示方式（num 整數／pct 百分比）
+// 人物 8 項屬性：base 起始值、per 每級加多少、max 等級上限、cost 每級金幣、fmt 顯示方式（num 整數／pct 百分比）
 export const HERO_UP = {
   atk: { name: '箭術', unit: '攻擊', base: 100, per: 5, soft: 30, max: 99, cost: 250, fmt: 'num', desc: '主角攻擊力，所有符咒傷害都是它的倍數' },
   spd: { name: '攻速', unit: '射箭速度', base: 0, per: 0.03, soft: 20, max: 99, cost: 220, fmt: 'pct', desc: '主角射箭更快' },
@@ -16,7 +16,7 @@ export const heroVal = (key, lv) => {
   const u = HERO_UP[key];
   return u.base + u.per * Math.min(lv, u.soft) + u.per * HERO_LATE.gain * Math.max(0, lv - u.soft);
 };
-export const heroLvCost = (key, lv) => {                           // 目前 lv 升到 lv+1 要多少靈玉
+export const heroLvCost = (key, lv) => {                           // 目前 lv 升到 lv+1 要多少金幣
   const u = HERO_UP[key];
   return Math.round(u.cost * (lv < u.soft ? 1 : 1 + HERO_LATE.costStep * (lv - u.soft + 1)));
 };
@@ -31,12 +31,12 @@ export const REWARD = {
 // 關卡徽章：每通關一關，攻擊與血量永久多一點（練滿之後的長期成長，讓第 100 關有路可走）
 export const BADGE = { atk: 0.02, hp: 0.01 };
 
-// 幸運卷軸：很難拿。掉落機率（每隻怪）與商店價格（越買越貴）
+// 幸運卷軸：很難拿。掉落機率（每隻怪）與商店價格（固定）
 export const SCROLL = {
   drop: { big: 0.02, mini: 0.006, small: 0.00004 },           // 大 Boss、中型 Boss、一般怪；一關約 8% 掉 1 張，約 12 關才 1 張
-  shopBase: 200000, shopStep: 100000, shopMax: 255,           // 第 1 張 20 萬靈玉，之後每買一張再貴 10 萬（機器人記帳：普通學生第 50 局約存 44 萬、400 局約 340 萬，所以要這麼貴）
+  shopBase: 200000, shopStep: 0, shopMax: 255,                // 每張固定 20 萬金幣，不會越買越貴（Steve 2026-12-09）
 };
-// 符片兌換靈玉：技能書滿了之後，多的符片不會浪費。每片 100 靈玉（比直接打怪賺的少很多）
+// 符片兌換金幣：技能書滿了之後，多的符片不會浪費。每片 100 金幣（比直接打怪賺的少很多）
 export const SHARD_EXCHANGE = { batch: 50, lingEach: 100 };
 export const scrollPrice = (bought) => SCROLL.shopBase + SCROLL.shopStep * bought;
 
@@ -51,13 +51,13 @@ export const XP_NEED = (lv) => 8 + 3 * (lv - 1);
 export const XP_QUIZ = 1;
 export const XP_KILL = { shielder: 3, ghost: 3, archer: 2, summoner: 30, warlord: 30, splitter: 2, healer: 4, bomber: 1, beetle: 1, crow: 1, runner: 1, turtle: 4, big: 3, cat: 12, general: 30 };
 
-// 技能書（局外）：每個自動技能一本，用靈玉＋該元素符片升級；等級達到門檻才解鎖局內分支選項
+// 技能書（局外）：每個自動技能一本，用金幣＋該元素符片升級；等級達到門檻才解鎖局內分支選項
 // 技能書 lv 級的技能傷害加成（0.09 = +9%）
 export const bookDmg = (lv) => (lv <= 10 ? BOOK.dmgPer * lv : BOOK.dmgPer * 10 + BOOK.dmgPerLate * (lv - 10));
 export const BOOK = {
-  max: 99,                                                          // 技能書最高 99 級：10 級以前是「新手路」，之後是後期靈玉與符片的出口
+  max: 99,                                                          // 技能書最高 99 級：10 級以前是「新手路」，之後是後期金幣與符片的出口
   skills: { tornado: 'wind', bolt: 'thunder', ice: 'water' },       // 技能 → 要用哪種符片
-  ling: (lv) => (lv < 10 ? 100 + 60 * lv : 700 + 1000 * (lv - 9)),  // 目前 lv 升到 lv+1 的靈玉；10 級起每級再多 1000
+  ling: (lv) => (lv < 10 ? 100 + 60 * lv : 700 + 1000 * (lv - 9)),  // 目前 lv 升到 lv+1 的金幣；10 級起每級再多 1000
   shards: (lv) => 2 + lv,
   dmgPer: 0.09,                                                     // 10 級以前每級技能傷害 +9%
   dmgPerLate: 0.03,                                                 // 10 級以後每級 +3%（99 級共 +360%）

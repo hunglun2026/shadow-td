@@ -1,6 +1,6 @@
 // 備份咒語：顯示目前進度的短碼，或貼上舊碼還原（換電腦、被清掉時用）
-import { h, mount } from './dom.js?v=fa01dd87';
-import { exportCode, importCode } from '../meta/profile.js?v=fa01dd87';
+import { h, mount } from './dom.js?v=3e905f2f';
+import { exportCode, importCode } from '../meta/profile.js?v=3e905f2f';
 
 export function renderBackup(root, ctx) {
   const code = exportCode(ctx.profile);
