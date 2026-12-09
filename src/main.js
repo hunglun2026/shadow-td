@@ -1,20 +1,20 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult, snapshot } from './core/game.js?v=55336b0a';
-import { CFG } from './core/config.js?v=55336b0a';
-import { BattleScene } from './render/scene.js?v=55336b0a';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=55336b0a';
-import { renderHome } from './ui/home.js?v=55336b0a';
-import { renderUpgrade } from './ui/upgrade.js?v=55336b0a';
-import { renderHero } from './ui/hero.js?v=55336b0a';
-import { renderRank } from './ui/rank.js?v=55336b0a';
-import { renderShop } from './ui/shop.js?v=55336b0a';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=55336b0a';
-import { renderBackup } from './ui/backup.js?v=55336b0a';
-import { renderCodex } from './ui/codex.js?v=55336b0a';
-import { renderStages } from './ui/stages.js?v=55336b0a';
-import { initAudio } from './render/audio.js?v=55336b0a';
-import { renderOver } from './ui/over.js?v=55336b0a';
-import { showPick } from './ui/pick.js?v=55336b0a';
+import { newGame, runResult, snapshot } from './core/game.js?v=a5837b4c';
+import { CFG } from './core/config.js?v=a5837b4c';
+import { BattleScene } from './render/scene.js?v=a5837b4c';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=a5837b4c';
+import { renderHome } from './ui/home.js?v=a5837b4c';
+import { renderUpgrade } from './ui/upgrade.js?v=a5837b4c';
+import { renderHero } from './ui/hero.js?v=a5837b4c';
+import { renderRank } from './ui/rank.js?v=a5837b4c';
+import { renderShop } from './ui/shop.js?v=a5837b4c';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=a5837b4c';
+import { renderBackup } from './ui/backup.js?v=a5837b4c';
+import { renderCodex } from './ui/codex.js?v=a5837b4c';
+import { renderStages } from './ui/stages.js?v=a5837b4c';
+import { initAudio } from './render/audio.js?v=a5837b4c';
+import { renderOver } from './ui/over.js?v=a5837b4c';
+import { showPick } from './ui/pick.js?v=a5837b4c';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -143,13 +143,15 @@ function claimPending() {
   try {
     const run = JSON.parse(storage.getItem(PENDING_KEY) || 'null');
     const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || (run.gear || []).length > 0
-      || Object.values(run.shards || {}).some((n) => n > 0) || (run.boss?.mini || 0) + (run.boss?.big || 0) > 0);
+      || Object.values(run.shards || {}).some((n) => n > 0) || (run.boss?.mini || 0) + (run.boss?.big || 0) > 0
+      || (run.lv && (run.lv !== profile.lv || run.xp !== profile.xp || run.picks !== profile.picks
+        || JSON.stringify(run.buffs) !== JSON.stringify(profile.buffs))));      // 永久成長有變（剛開局就升級、選強化）也要補
     if (!got) return;                                            // 第 1 波什麼都還沒拿到就離開：沒東西可補
     const sum = settleRun(profile, run);
     save();
     const extra = [sum.gear.length && `裝備 ${sum.gear.length} 件`, sum.scrolls && `卷軸 ${sum.scrolls}`,
       Object.values(sum.shards).reduce((a, b) => a + b, 0) && `符片 ${Object.values(sum.shards).reduce((a, b) => a + b, 0)}`].filter(Boolean);
-    notice = `上次第 ${run.stage} 關${run.wave > 0 ? `打到第 ${run.wave} 波` : '剛開始'}就離開了，已補發金幣 ${sum.ling}${extra.length ? '、' + extra.join('、') : ''}`;
+    notice = `上次第 ${run.stage} 關${run.wave > 0 ? `打到第 ${run.wave} 波` : '剛開始'}就離開了，進度已保留（人物 Lv${profile.lv}），補發金幣 ${sum.ling}${extra.length ? '、' + extra.join('、') : ''}`;
   } catch (e) { /* 暫存壞掉就丟掉 */ }
   storage.setItem(PENDING_KEY, '');
 }
