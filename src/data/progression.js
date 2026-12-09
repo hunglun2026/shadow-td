@@ -28,6 +28,12 @@ export const REWARD = {
   perCorrect: 12, correctCap: 300,                            // 每答對一題、單局答題上限
 };
 
+// 三星：過關時剩下的血量比例。二星、三星各有一次寶箱（每關每種模式只能領一次）
+export const STAR = { two: 0.5, three: 0.85, chest: { 2: (stage) => 150 + 20 * stage, 3: (stage) => 300 + 40 * stage } };
+export const starsFor = (hpRatio) => (hpRatio >= STAR.three ? 3 : hpRatio >= STAR.two ? 2 : 1);
+// 分批開放：通過第幾關才能用（讓新手一開始不會看到一堆按鈕）
+export const UNLOCK = { hero: 2, rank: 3, shop: 5 };
+
 // 關卡徽章：每通關一關，攻擊與血量永久多一點（練滿之後的長期成長，讓第 100 關有路可走）
 export const BADGE = { atk: 0.02, hp: 0.01 };
 

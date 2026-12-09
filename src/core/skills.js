@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=2bec66a6';
-import { hitWith } from './reactions.js?v=2bec66a6';
-import { bookDmg } from '../data/progression.js?v=2bec66a6';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=9c1723ec';
+import { hitWith } from './reactions.js?v=9c1723ec';
+import { bookDmg } from '../data/progression.js?v=9c1723ec';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + bookDmg(g.meta.book[id] || 0) + g.meta.skillDmg;
@@ -56,6 +56,38 @@ export const SKILLS = {
     if (g.opts.i_long) {                                   // 冰原：落地處留下 5 秒冰面，裡面的怪變慢並持續受寒冰傷害
       g.zones.push({ x: t.x, r, until: g.t + 5, dps: (0.5 + 0.15 * lv) * bookMul(g, 'ice'), slow: 0.5, pull: 0, tick: 0.5, el: 'water', dur: 5, mul: 1, mark: { wet: 2 }, stun: 0, src: 'ice' });
     }
+  } },
+  meteor: { name: '流星火雨', every: 9, run(g, lv) {        // 幾顆火球砸在隨機怪身上，小範圍爆炸
+    const n = 2 + Math.ceil(lv / 2) + (g.opts.m_more ? 2 : 0);
+    for (let i = 0; i < n; i++) {
+      const alive = g.enemies.filter((e) => !e.dead);
+      if (!alive.length) break;
+      const t = alive[g.rng.int(alive.length)];
+      for (const e of enemiesNear(g, t.x, 90)) hitWith(g, e, 'fire', (1.1 + 0.25 * lv) * atkOf(g) * bookMul(g, 'meteor'));
+      if (g.opts.m_burn) g.zones.push({ x: t.x, r: 90, until: g.t + 3, dps: 0.5 * bookMul(g, 'meteor'), slow: 1, pull: 0, tick: 0.5, el: 'fire', dur: 3, mul: 1, mark: { burn: 2 }, stun: 0, src: 'meteor' });
+      g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: t.x, radius: 90, kind: 'blast', arrowBlast: true });
+    }
+  } },
+  thorn: { name: '荊棘叢', every: 10, run(g, lv) {          // 在最靠近主角的怪腳下長出荊棘，減速、持續傷害、讓怪中毒
+    let near = null;
+    for (const e of g.enemies) if (!e.dead && (!near || e.x < near.x)) near = e;
+    if (!near) return;
+    const r = 140 * (g.opts.h_wide ? 1.5 : 1), dur = 4 + lv * 0.5;
+    g.zones.push({ x: near.x, r, until: g.t + dur, dps: (0.9 + 0.3 * lv) * bookMul(g, 'thorn'), slow: 0.55, pull: 0, tick: 0.5, el: 'wood', dur, mul: 1, mark: { poison: 3 }, stun: 0, src: 'thorn' });
+    if (g.opts.h_heal) g.hero.hp = Math.min(g.hero.max, g.hero.hp + 6 + 2 * lv);
+    g.events.push({ type: 'cast', el: 'wood', sp: 0, stage: 1, x: near.x, radius: r, kind: 'zone', arrowBlast: true });
+  } },
+  rock: { name: '巨岩', every: 11, run(g, lv) {             // 大石頭砸在怪最多的地方：高傷害、擊退、暈眩
+    const t = densest(g);
+    if (!t) return;
+    const r = 130;
+    for (const e of enemiesNear(g, t.x, r)) {
+      hitWith(g, e, 'earth', (2.2 + 0.5 * lv) * atkOf(g) * bookMul(g, 'rock'));
+      if (e.dead || e.def.boss) continue;
+      e.x = Math.min(g.cfg.SPAWN_X, e.x + (g.opts.r_push ? 180 : 70));
+      e.stun = Math.max(e.stun, g.t + (g.opts.r_stun ? 2 : 0.6));
+    }
+    g.events.push({ type: 'cast', el: 'earth', sp: 0, stage: 1, x: t.x, radius: r, kind: 'blast', arrowBlast: true });
   } },
 };
 

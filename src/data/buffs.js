@@ -14,6 +14,9 @@ export const BUFFS = [
   { id: 'tornado_skill', name: '龍捲風', short: '自動召喚龍捲風', cat: 'wind', rarity: 1, max: 5, skill: 'tornado', book: 0, learn: true, desc: '主角每 7 秒在怪最多的地方召喚龍捲風，吸住怪並持續傷害；再拿一次升一級，冷卻變短' },
   { id: 'bolt_skill', name: '落雷', short: '自動從天劈雷', cat: 'thunder', rarity: 1, max: 5, skill: 'bolt', book: 0, learn: true, desc: '每 5 秒劈下 3 道雷打隨機的怪（濕的怪會感電）；再拿一次多一道雷、傷害更高' },
   { id: 'ice_skill', name: '冰柱', short: '自動砸下冰柱', cat: 'water', rarity: 1, max: 5, skill: 'ice', book: 0, learn: true, desc: '每 8 秒在怪群上砸冰柱，傷害並凍住範圍內的怪，同時弄濕牠們；再拿一次凍更久' },
+  { id: 'meteor_skill', name: '流星火雨', short: '自動落下火球', cat: 'fire', rarity: 1, max: 5, skill: 'meteor', book: 0, learn: true, desc: '每 9 秒落下幾顆火球，小範圍爆炸；再拿一次火球更多、傷害更高' },
+  { id: 'thorn_skill', name: '荊棘叢', short: '腳下長出荊棘', cat: 'wood', rarity: 1, max: 5, skill: 'thorn', book: 0, learn: true, desc: '每 10 秒在最靠近的怪腳下長出荊棘，讓怪變慢、中毒；再拿一次持續更久' },
+  { id: 'rock_skill', name: '巨岩', short: '砸下大石頭', cat: 'earth', rarity: 1, max: 5, skill: 'rock', book: 0, learn: true, desc: '每 11 秒用巨岩砸怪群，高傷害、擊退、暈眩；再拿一次傷害更高' },
   { id: 'iron_wall', name: '鐵壁', short: '受到的傷害變少', cat: 'def', rarity: 0, max: 3, desc: '受到的傷害 -8%' },
   { id: 'vamp', name: '嗜血', short: '打倒怪會回血', cat: 'def', rarity: 0, max: 3, desc: '每打倒一隻怪回復 2 點血' },
   { id: 'hp_up', name: '強健體魄', short: '血量上限變高', cat: 'def', rarity: 0, max: 3, desc: '最大血量 +20%，並立刻回復那些血' },
@@ -35,10 +38,19 @@ BUFFS.push(
   BR('i_long', 'ice', 5, 'water', '冰原', '冰柱落地留下冰面', '冰柱落地後留下 5 秒冰原，裡面的怪變慢一半並持續受傷'),
   BR('i_shatter', 'ice', 9, 'water', '碎冰擊', '打碎凍住的怪會四濺', '冰柱對已凍住的怪傷害 x2.5，碎冰再傷害旁邊的怪'),
 );
+// 火、木、土三個技能的分支：學會就能出現（book -1 代表不需要技能書）
+BUFFS.push(
+  BR('m_more', 'meteor', -1, 'fire', '密集火雨', '多落兩顆火球', '流星火雨多 2 顆'),
+  BR('m_burn', 'meteor', -1, 'fire', '焦土', '落地留下火海', '火球落地後燃燒 3 秒'),
+  BR('h_wide', 'thorn', -1, 'wood', '蔓延', '荊棘範圍變大', '荊棘叢範圍 +50%'),
+  BR('h_heal', 'thorn', -1, 'wood', '生命之藤', '長荊棘時回血', '每次長出荊棘，主角回一點血'),
+  BR('r_push', 'rock', -1, 'earth', '山崩', '把怪推得更遠', '巨岩的擊退距離大幅增加'),
+  BR('r_stun', 'rock', -1, 'earth', '震昏', '暈眩更久', '被巨岩砸中的怪暈眩 2 秒'),
+);
 // 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
 export const SRC_INFO = {
   arrow: ['主角箭矢', '#f4a742'], spell: ['符咒', '#e0556b'], tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'],
-  ice: ['冰柱', '#4aa8ff'], tianshu: ['天書', '#8a6bd8'], summon: ['召喚獸', '#d9a52a'], quiz: ['答題穿透箭', '#4fb534'],
+  ice: ['冰柱', '#4aa8ff'], meteor: ['流星火雨', '#ff7a45'], thorn: ['荊棘叢', '#4fb534'], rock: ['巨岩', '#c9952a'], tianshu: ['天書', '#8a6bd8'], summon: ['召喚獸', '#d9a52a'], quiz: ['答題穿透箭', '#4fb534'],
 };
 export const BUFF_BY_ID = Object.fromEntries(BUFFS.map((b) => [b.id, b]));
 export const RARITY_WEIGHT = [55, 33, 12];

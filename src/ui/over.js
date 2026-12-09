@@ -1,9 +1,10 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=2bec66a6';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=2bec66a6';
-import { GEAR, gearName } from '../data/gear.js?v=2bec66a6';
-import { CFG } from '../core/config.js?v=2bec66a6';
-import { SRC_INFO } from '../data/buffs.js?v=2bec66a6';
+import { h, mount } from './dom.js?v=9c1723ec';
+import { gate } from './gate.js?v=9c1723ec';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=9c1723ec';
+import { GEAR, gearName } from '../data/gear.js?v=9c1723ec';
+import { CFG } from '../core/config.js?v=9c1723ec';
+import { SRC_INFO } from '../data/buffs.js?v=9c1723ec';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -27,7 +28,10 @@ export function renderOver(root, ctx) {
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
     g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
+    g.won ? h('div', { class: 'overstars' }, '★'.repeat(sum.stars) + '☆'.repeat(3 - sum.stars)) : null,
     h('div', { class: 'rewards' },
+      sum.chest ? h('div', { class: 'gearget' }, `🎁 星級寶箱：金幣 +${sum.chest}`) : null,
+      g.won && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, `金幣 +${sum.ling}`),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
@@ -37,7 +41,7 @@ export function renderOver(root, ctx) {
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去修煉變強`),
     h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉變強'),
-    h('button', { class: 'go alt', onpointerdown: ctx.onHero }, '角色狀態與裝備'),
+    gate(profile, 'hero', '角色狀態與裝備', ctx.onHero),
     g.won && g.stage < CFG.MAX_STAGE ? h('button', { class: 'go', onpointerdown: ctx.onNext }, `挑戰第 ${g.stage + 1} 關`) : null,
     h('button', { class: 'go alt', onpointerdown: ctx.onAgain }, g.won ? '再打這一關' : '再玩一次'),
     h('button', { class: 'link', onpointerdown: ctx.onHome }, '回首頁')));

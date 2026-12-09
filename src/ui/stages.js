@@ -1,6 +1,6 @@
 // 選關頁：一頁 20 關。打過的可以重打，下一關顯示上次最遠打到第幾波，之後的鎖住。
-import { h, mount } from './dom.js?v=2bec66a6';
-import { CFG } from '../core/config.js?v=2bec66a6';
+import { h, mount } from './dom.js?v=9c1723ec';
+import { CFG } from '../core/config.js?v=9c1723ec';
 
 const PER = 20;
 
@@ -14,7 +14,7 @@ export function renderStages(root, ctx) {
     const cells = [];
     for (let n = page * PER + 1; n <= Math.min(CFG.MAX_STAGE, (page + 1) * PER); n++) {
       const far = p.waves[(fun ? 'f' : 'n') + n];
-      const note = n <= cleared ? '✔ 已通關' : n > open ? '🔒' : far ? `到第 ${far} 波` : '挑戰';
+      const note = n <= cleared ? '★'.repeat(p.stars[(fun ? 'f' : 'n') + n] || 1) : n > open ? '🔒' : far ? `到第 ${far} 波` : '挑戰';
       cells.push(h('button', { class: 'stagecell' + (n <= cleared ? ' done' : '') + (n === ctx.stage ? ' now' : ''), disabled: n > open, onclick: () => ctx.onPickStage(n) },
         h('b', {}, String(n)), h('small', {}, note)));
     }

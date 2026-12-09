@@ -1,8 +1,8 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=2bec66a6';
-import { XP_NEED } from '../data/progression.js?v=2bec66a6';
-import { drawCard } from './hand.js?v=2bec66a6';
-import { dealDamage, atkOf } from './damage.js?v=2bec66a6';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=9c1723ec';
+import { XP_NEED } from '../data/progression.js?v=9c1723ec';
+import { drawCard } from './hand.js?v=9c1723ec';
+import { dealDamage, atkOf } from './damage.js?v=9c1723ec';
 
 export function newMods(cfg) {
   return {
@@ -45,6 +45,15 @@ const EFFECT = {
   i_wide: (g) => { g.opts.i_wide = 1; },
   i_long: (g) => { g.opts.i_long = 1; },
   i_shatter: (g) => { g.opts.i_shatter = 1; },
+  m_more: (g) => { g.opts.m_more = 1; },
+  m_burn: (g) => { g.opts.m_burn = 1; },
+  h_wide: (g) => { g.opts.h_wide = 1; },
+  h_heal: (g) => { g.opts.h_heal = 1; },
+  r_push: (g) => { g.opts.r_push = 1; },
+  r_stun: (g) => { g.opts.r_stun = 1; },
+  meteor_skill: (g) => { g.skills.meteor += 1; },
+  thorn_skill: (g) => { g.skills.thorn += 1; },
+  rock_skill: (g) => { g.skills.rock += 1; },
   tornado_skill: (g) => { g.skills.tornado += 1; },
   bolt_skill: (g) => { g.skills.bolt += 1; },
   ice_skill: (g) => { g.skills.ice += 1; },

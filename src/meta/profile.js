@@ -1,9 +1,9 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=2bec66a6';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=2bec66a6';
-import { ELEMENTS } from '../data/spells.js?v=2bec66a6';
-import { CFG } from '../core/config.js?v=2bec66a6';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=9c1723ec';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=9c1723ec';
+import { ELEMENTS } from '../data/spells.js?v=9c1723ec';
+import { CFG } from '../core/config.js?v=9c1723ec';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 7;
@@ -17,11 +17,14 @@ export function newProfile() {
   return {
     v: VERSION, name: '', ling: 0, shards, hero, book: { tornado: 0, bolt: 0, ice: 0 },
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
-    funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
+    stars: {}, funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
            // cleared：已通關到第幾關
   };
 }
+
+// 這個功能開放了沒（兩種模式取通關較多的那個）
+export const unlocked = (p, key) => Math.max(p.cleared, p.funCleared | 0) >= UNLOCK[key];
 
 // 穿在身上的裝備加成：{ 欄位: 數值 }
 export function gearStats(p) {
@@ -162,6 +165,14 @@ export function settleRun(p, run) {
   const base = parts.waves + parts.boss + parts.quiz + parts.clear;
   const ling = Math.round(base * (1 + derive(p).lingPct));
   p.ling += ling;
+  let stars = 0, chest = 0;
+  if (run.won) {
+    const sk = (run.fun ? 'f' : 'n') + run.stage, had = p.stars[sk] || 0;
+    stars = starsFor(run.hp || 0);
+    for (let s = Math.max(2, had + 1); s <= stars; s++) chest += STAR.chest[s](run.stage);
+    p.stars[sk] = Math.max(had, stars);
+    p.ling += chest;
+  }
   for (const el of ELEMENTS) p.shards[el] += run.shards[el] || 0;
   const gear = (run.gear || []).map((id) => addGear(p, id));
   const gotScrolls = Math.min(run.scrolls || 0, 255 - p.scrolls);
@@ -175,7 +186,7 @@ export function settleRun(p, run) {
   if (run.won) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
   const wk = (run.fun ? 'f' : 'n') + run.stage;
   if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave);
-  return { ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
+  return { stars, chest, ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
 // ---- 存取 ----
@@ -185,7 +196,7 @@ export function loadProfile(storage) {
     if (!raw) return newProfile();
     const p = migrate(JSON.parse(raw));
     if (!validate(p)) return newProfile();
-    p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {};      // 舊存檔沒有這兩欄
+    p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {}; p.stars = p.stars || {};      // 舊存檔沒有這兩欄
     return p;
   } catch (e) { return newProfile(); }
 }

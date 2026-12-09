@@ -1,24 +1,24 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=2bec66a6';
-import { makeRng } from './rng.js?v=2bec66a6';
-import { ELEMENTS } from '../data/spells.js?v=2bec66a6';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=2bec66a6';
-import { newProfile, derive } from '../meta/profile.js?v=2bec66a6';
-import { drawCard } from './hand.js?v=2bec66a6';
-import { updateZones, updateSummons } from './cast.js?v=2bec66a6';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=2bec66a6';
-import { updateHero } from './hero.js?v=2bec66a6';
-import { newTianshu, updateTianshu } from './tianshu.js?v=2bec66a6';
-import { newQuiz, answerQuiz } from './quiz.js?v=2bec66a6';
-import { updateSkills } from './skills.js?v=2bec66a6';
-import { newMods, openPickIfAny } from './buffs.js?v=2bec66a6';
-import { GEAR } from '../data/gear.js?v=2bec66a6';
-import { ENEMIES } from '../data/enemies.js?v=2bec66a6';
+import { CFG } from './config.js?v=9c1723ec';
+import { makeRng } from './rng.js?v=9c1723ec';
+import { ELEMENTS } from '../data/spells.js?v=9c1723ec';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=9c1723ec';
+import { newProfile, derive } from '../meta/profile.js?v=9c1723ec';
+import { drawCard } from './hand.js?v=9c1723ec';
+import { updateZones, updateSummons } from './cast.js?v=9c1723ec';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=9c1723ec';
+import { updateHero } from './hero.js?v=9c1723ec';
+import { newTianshu, updateTianshu } from './tianshu.js?v=9c1723ec';
+import { newQuiz, answerQuiz } from './quiz.js?v=9c1723ec';
+import { updateSkills } from './skills.js?v=9c1723ec';
+import { newMods, openPickIfAny } from './buffs.js?v=9c1723ec';
+import { GEAR } from '../data/gear.js?v=9c1723ec';
+import { ENEMIES } from '../data/enemies.js?v=9c1723ec';
 
-export { castFromHand, castAuto } from './cast.js?v=2bec66a6';
-export { activateTianshu, canActivate } from './tianshu.js?v=2bec66a6';
-export { answerQuiz } from './quiz.js?v=2bec66a6';
-export { choosePick, rerollPick } from './buffs.js?v=2bec66a6';
+export { castFromHand, castAuto } from './cast.js?v=9c1723ec';
+export { activateTianshu, canActivate } from './tianshu.js?v=9c1723ec';
+export { answerQuiz } from './quiz.js?v=9c1723ec';
+export { choosePick, rerollPick } from './buffs.js?v=9c1723ec';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -29,7 +29,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     stats: {}, src: 'arrow', cfg, rng, seed, meta, t: 0, over: false, kills: 0, nextId: 1, events: [],
     stage: Math.max(1, cfg.stage | 0 || 1), won: false, wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
     hero: { hp: meta.hp, max: meta.hp, atk: meta.atk, shield: 0, cd: 0.5, volleys: 0 },
-    atkMul: 1, hasteUntil: 0, overUntil: 0, overFree: false, skills: { tornado: 0, bolt: 0, ice: 0 }, skillT: {}, opts: {},
+    atkMul: 1, hasteUntil: 0, overUntil: 0, overFree: false, skills: { tornado: 0, bolt: 0, ice: 0, meteor: 0, thorn: 0, rock: 0 }, skillT: {}, opts: {},
     hand: [], enemies: [], zones: [], summons: [],
     energy: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), reactions: 0,
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,
@@ -49,7 +49,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 
 // 打到目前為止可以帶走的東西：每過一波就暫存一次，中途關掉分頁下次補發（不含通關寶箱，也不動亂數）
 export function snapshot(g, gear = [...g.run.gear]) {
-  return { fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear };
+  return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear };
 }
 
 // 這局結束時要交給結算的數字

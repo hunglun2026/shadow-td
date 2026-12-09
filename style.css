@@ -151,3 +151,5 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 .moderow .go.on { background: var(--violet); }
 .screen > .card { margin: auto; }
 .modehint { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--violet); }
+.go.locked { background: #cfc6e0; box-shadow: none; font-size: 16px; cursor: default; }
+.overstars { font-size: 40px; color: #ffb020; letter-spacing: 6px; }

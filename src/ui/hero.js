@@ -1,9 +1,10 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=2bec66a6';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=2bec66a6';
-import { BOOK, BADGE } from '../data/progression.js?v=2bec66a6';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=2bec66a6';
+import { h, mount } from './dom.js?v=9c1723ec';
+import { gate } from './gate.js?v=9c1723ec';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=9c1723ec';
+import { BOOK, BADGE } from '../data/progression.js?v=9c1723ec';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=9c1723ec';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -63,7 +64,7 @@ export function renderHero(root, ctx) {
       h('h2', {}, '裝備（點一格看詳情）'), h('div', { class: 'eqrow' }, slots), detail,
       h('h2', {}, '角色屬性'), h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
       h('h2', {}, '技能書'), h('div', { class: 'statgrid' }, Object.keys(BOOK.skills).map((id) => h('div', { class: 'stcell' }, h('span', {}, SKILL_NAME[id]), h('b', {}, `Lv ${p.book[id]}/${BOOK.max}`)))),
-      h('div', { class: 'herobtns' }, h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉（人物屬性與技能書）'), h('button', { class: 'go alt', onpointerdown: ctx.onShop }, '商店（幸運卷軸）'))));
+      h('div', { class: 'herobtns' }, h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉（人物屬性與技能書）'), gate(p, 'shop', '商店（幸運卷軸）', ctx.onShop))));
   };
   function doEnhance() {
     const before = power(p), name = GEAR[sel].name;
