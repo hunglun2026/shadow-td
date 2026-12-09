@@ -1,20 +1,20 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult, snapshot } from './core/game.js?v=6ecda58f';
-import { CFG } from './core/config.js?v=6ecda58f';
-import { BattleScene } from './render/scene.js?v=6ecda58f';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=6ecda58f';
-import { renderHome } from './ui/home.js?v=6ecda58f';
-import { renderUpgrade } from './ui/upgrade.js?v=6ecda58f';
-import { renderHero } from './ui/hero.js?v=6ecda58f';
-import { renderRank } from './ui/rank.js?v=6ecda58f';
-import { renderShop } from './ui/shop.js?v=6ecda58f';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=6ecda58f';
-import { renderBackup } from './ui/backup.js?v=6ecda58f';
-import { renderCodex } from './ui/codex.js?v=6ecda58f';
-import { renderStages } from './ui/stages.js?v=6ecda58f';
-import { initAudio } from './render/audio.js?v=6ecda58f';
-import { renderOver } from './ui/over.js?v=6ecda58f';
-import { showPick } from './ui/pick.js?v=6ecda58f';
+import { newGame, runResult, snapshot } from './core/game.js?v=d762da13';
+import { CFG } from './core/config.js?v=d762da13';
+import { BattleScene } from './render/scene.js?v=d762da13';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=d762da13';
+import { renderHome } from './ui/home.js?v=d762da13';
+import { renderUpgrade } from './ui/upgrade.js?v=d762da13';
+import { renderHero } from './ui/hero.js?v=d762da13';
+import { renderRank } from './ui/rank.js?v=d762da13';
+import { renderShop } from './ui/shop.js?v=d762da13';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=d762da13';
+import { renderBackup } from './ui/backup.js?v=d762da13';
+import { renderCodex } from './ui/codex.js?v=d762da13';
+import { renderStages } from './ui/stages.js?v=d762da13';
+import { initAudio } from './render/audio.js?v=d762da13';
+import { renderOver } from './ui/over.js?v=d762da13';
+import { showPick } from './ui/pick.js?v=d762da13';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -149,7 +149,7 @@ function claimPending() {
     save();
     const extra = [sum.gear.length && `裝備 ${sum.gear.length} 件`, sum.scrolls && `卷軸 ${sum.scrolls}`,
       Object.values(sum.shards).reduce((a, b) => a + b, 0) && `符片 ${Object.values(sum.shards).reduce((a, b) => a + b, 0)}`].filter(Boolean);
-    notice = `上次第 ${run.stage} 關打到第 ${run.wave} 波就離開了，已補發金幣 ${sum.ling}${extra.length ? '、' + extra.join('、') : ''}`;
+    notice = `上次第 ${run.stage} 關${run.wave > 0 ? `打到第 ${run.wave} 波` : '剛開始'}就離開了，已補發金幣 ${sum.ling}${extra.length ? '、' + extra.join('、') : ''}`;
   } catch (e) { /* 暫存壞掉就丟掉 */ }
   storage.setItem(PENDING_KEY, '');
 }

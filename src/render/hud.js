@@ -1,12 +1,12 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=6ecda58f';
-import { CFG } from '../core/config.js?v=6ecda58f';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=6ecda58f';
-import { activateTianshu, canActivate } from '../core/game.js?v=6ecda58f';
-import { xpNeed } from '../core/buffs.js?v=6ecda58f';
-import { isMuted, setMuted, initAudio } from './audio.js?v=6ecda58f';
-import { SkillHud } from './skill-hud.js?v=6ecda58f';
-import { themeOf } from '../data/stages.js?v=6ecda58f';
+import { SHIFT } from './layout.js?v=d762da13';
+import { CFG } from '../core/config.js?v=d762da13';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=d762da13';
+import { activateTianshu, canActivate } from '../core/game.js?v=d762da13';
+import { xpNeed } from '../core/buffs.js?v=d762da13';
+import { isMuted, setMuted, initAudio } from './audio.js?v=d762da13';
+import { SkillHud } from './skill-hud.js?v=d762da13';
+import { themeOf } from '../data/stages.js?v=d762da13';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
