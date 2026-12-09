@@ -1,7 +1,7 @@
 // 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { SHIFT } from './layout.js?v=9c1723ec';
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=9c1723ec';
-import { THEMES } from '../data/stages.js?v=9c1723ec';
+import { SHIFT } from './layout.js?v=2812231f';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=2812231f';
+import { THEMES } from '../data/stages.js?v=2812231f';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 

@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=9c1723ec';
+import { CFG } from '../core/config.js?v=2812231f';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -55,7 +55,9 @@ export function waveSpec(n, rng, stage = 1) {
 const STEEP = 5, TAIL_K = 0.55, TAIL_Q = 1;
 // 第 LATE_FROM 關以後怪血量再逐關複利加成：玩家後期成長是滾雪球的，不加這段會越打越快
 const LATE_FROM = 80, LATE_G = 1.006;
-export const stageMul = (stage, stageGrow) => stageGrow ** (Math.min(stage, STEEP) - 1) * (stage > STEEP ? (1 + TAIL_K * (stage - STEEP)) ** TAIL_Q : 1) * LATE_G ** Math.max(0, stage - LATE_FROM);
+// 第 1~8 關新手期放寬（Steve 2026-12-09 實玩偏難）：怪血量再打折，第 9 關以後不變
+const EARLY_EASE = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
+export const stageMul = (stage, stageGrow) => stageGrow ** (Math.min(stage, STEEP) - 1) * (stage > STEEP ? (1 + TAIL_K * (stage - STEEP)) ** TAIL_Q : 1) * LATE_G ** Math.max(0, stage - LATE_FROM) * (EARLY_EASE[stage - 1] ?? 1);
 export function hpMulOf(n, grow, stage = 1, stageGrow = 1) {
   const [a] = grow;
   return a ** (n - 1) * stageMul(stage, stageGrow);

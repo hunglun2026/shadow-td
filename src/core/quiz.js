@@ -1,11 +1,11 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=9c1723ec';
-import { drawCard, upgradeCard } from './hand.js?v=9c1723ec';
-import { gainEnergy } from './damage.js?v=9c1723ec';
-import { addXp, onCorrect } from './buffs.js?v=9c1723ec';
-import { XP_QUIZ } from '../data/progression.js?v=9c1723ec';
-import { addCard } from './hand.js?v=9c1723ec';
+import { ELEMENTS } from '../data/spells.js?v=2812231f';
+import { drawCard, upgradeCard } from './hand.js?v=2812231f';
+import { gainEnergy } from './damage.js?v=2812231f';
+import { addXp, onCorrect } from './buffs.js?v=2812231f';
+import { XP_QUIZ } from '../data/progression.js?v=2812231f';
+import { addCard } from './hand.js?v=2812231f';
 
 const SEQ = [];
 for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
@@ -70,14 +70,17 @@ export function answerQuiz(g, i) {
   const q = g.quiz, C = g.cfg.QUIZ;
   if (g.over || g.t < q.lockUntil) return null;
   const ok = i === q.cur.ans;
+  // 快轉 N 倍時人答題的速度不變，同一段遊戲時間只答得到 1/N 題；所以每題的牌與經驗乘 N、答錯鎖定也乘 N，
+  // 讓每一秒真實時間的收穫跟一倍速一樣（Steve 2026-12-09 反映三倍速偏難）。連擊只算一次
+  const sp = g.speed || 1;
   if (ok) {
     q.correct++;
-    const n = C.bonusDraw + (g.mods.third && q.correct % 3 === 0 ? 1 : 0);
+    const n = (C.bonusDraw + (g.mods.third && q.correct % 3 === 0 ? 1 : 0)) * sp;
     for (let k = 0; k < n; k++) rewardCorrect(g);
     if (!q.retry) {                                    // 重考答對只補牌，不加連擊、不加經驗
       q.streak++;
       q.maxStreak = Math.max(q.maxStreak, q.streak);
-      addXp(g, XP_QUIZ + g.meta.quizXp);
+      addXp(g, (XP_QUIZ + g.meta.quizXp) * sp);
       onCorrect(g);
       if (q.streak % C.overEvery === 0) overdrive(g);
     }
@@ -86,7 +89,7 @@ export function answerQuiz(g, i) {
   } else {
     q.wrong++;
     q.streak = 0;
-    q.lockUntil = g.t + C.lock;
+    q.lockUntil = g.t + C.lock * sp;
     q.retry = true;                                    // 同一題再考一次（選項重新排列），亂猜學不到東西
     const right = q.cur.options[q.cur.ans];
     q.cur.options = g.rng.shuffle(q.cur.options.slice());
