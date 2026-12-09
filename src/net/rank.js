@@ -1,5 +1,5 @@
 // 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
-import { nameProblem } from '../core/names.js?v=a5837b4c';
+import { nameProblem } from '../core/names.js?v=0f3b49e6';
 
 const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
 const mem = {};

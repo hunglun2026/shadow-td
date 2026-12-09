@@ -1,20 +1,20 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult, snapshot } from './core/game.js?v=a5837b4c';
-import { CFG } from './core/config.js?v=a5837b4c';
-import { BattleScene } from './render/scene.js?v=a5837b4c';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=a5837b4c';
-import { renderHome } from './ui/home.js?v=a5837b4c';
-import { renderUpgrade } from './ui/upgrade.js?v=a5837b4c';
-import { renderHero } from './ui/hero.js?v=a5837b4c';
-import { renderRank } from './ui/rank.js?v=a5837b4c';
-import { renderShop } from './ui/shop.js?v=a5837b4c';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=a5837b4c';
-import { renderBackup } from './ui/backup.js?v=a5837b4c';
-import { renderCodex } from './ui/codex.js?v=a5837b4c';
-import { renderStages } from './ui/stages.js?v=a5837b4c';
-import { initAudio } from './render/audio.js?v=a5837b4c';
-import { renderOver } from './ui/over.js?v=a5837b4c';
-import { showPick } from './ui/pick.js?v=a5837b4c';
+import { newGame, runResult, snapshot } from './core/game.js?v=0f3b49e6';
+import { CFG } from './core/config.js?v=0f3b49e6';
+import { BattleScene } from './render/scene.js?v=0f3b49e6';
+import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=0f3b49e6';
+import { renderHome } from './ui/home.js?v=0f3b49e6';
+import { renderUpgrade } from './ui/upgrade.js?v=0f3b49e6';
+import { renderHero } from './ui/hero.js?v=0f3b49e6';
+import { renderRank } from './ui/rank.js?v=0f3b49e6';
+import { renderShop } from './ui/shop.js?v=0f3b49e6';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=0f3b49e6';
+import { renderBackup } from './ui/backup.js?v=0f3b49e6';
+import { renderCodex } from './ui/codex.js?v=0f3b49e6';
+import { renderStages } from './ui/stages.js?v=0f3b49e6';
+import { initAudio } from './render/audio.js?v=0f3b49e6';
+import { renderOver } from './ui/over.js?v=0f3b49e6';
+import { showPick } from './ui/pick.js?v=0f3b49e6';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');

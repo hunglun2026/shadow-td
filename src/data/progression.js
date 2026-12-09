@@ -54,7 +54,7 @@ export const DROP = {
 
 // 局內經驗條（參考《甘道夫醒醒啦》：擊殺怪累積經驗，條滿升級就暫停出三選一）。答題給額外經驗，所以答得多升得快
 // 升下一級要的經驗：q 是二次項（永久成長後等級越高越慢，數值在 config.js 的 XP_Q）
-export const XP_NEED = (lv, q = 0) => 8 + 3 * (lv - 1) + q * (lv - 1) ** 2;
+export const XP_NEED = (lv, q = 0) => Math.round(8 + 3 * (lv - 1) + q * (lv - 1) ** 2);
 export const XP_QUIZ = 1;
 export const XP_KILL = { shielder: 3, ghost: 3, archer: 2, summoner: 30, warlord: 30, splitter: 2, healer: 4, bomber: 1, beetle: 1, crow: 1, runner: 1, turtle: 4, big: 3, cat: 12, general: 30 };
 
