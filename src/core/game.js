@@ -1,30 +1,32 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=d762da13';
-import { makeRng } from './rng.js?v=d762da13';
-import { ELEMENTS } from '../data/spells.js?v=d762da13';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=d762da13';
-import { newProfile, derive } from '../meta/profile.js?v=d762da13';
-import { drawCard } from './hand.js?v=d762da13';
-import { updateZones, updateSummons } from './cast.js?v=d762da13';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=d762da13';
-import { updateHero } from './hero.js?v=d762da13';
-import { newTianshu, updateTianshu } from './tianshu.js?v=d762da13';
-import { newQuiz, answerQuiz } from './quiz.js?v=d762da13';
-import { updateSkills } from './skills.js?v=d762da13';
-import { newMods, openPickIfAny } from './buffs.js?v=d762da13';
-import { GEAR } from '../data/gear.js?v=d762da13';
-import { ENEMIES } from '../data/enemies.js?v=d762da13';
+import { CFG } from './config.js?v=55336b0a';
+import { makeRng } from './rng.js?v=55336b0a';
+import { ELEMENTS } from '../data/spells.js?v=55336b0a';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=55336b0a';
+import { newProfile, derive } from '../meta/profile.js?v=55336b0a';
+import { drawCard } from './hand.js?v=55336b0a';
+import { updateZones, updateSummons } from './cast.js?v=55336b0a';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=55336b0a';
+import { updateHero } from './hero.js?v=55336b0a';
+import { newTianshu, updateTianshu } from './tianshu.js?v=55336b0a';
+import { newQuiz, answerQuiz } from './quiz.js?v=55336b0a';
+import { updateSkills } from './skills.js?v=55336b0a';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=55336b0a';
+import { autoCastStep } from './autocast.js?v=55336b0a';
+import { GEAR } from '../data/gear.js?v=55336b0a';
+import { ENEMIES } from '../data/enemies.js?v=55336b0a';
 
-export { castFromHand, castAuto } from './cast.js?v=d762da13';
-export { activateTianshu, canActivate } from './tianshu.js?v=d762da13';
-export { answerQuiz } from './quiz.js?v=d762da13';
-export { choosePick, rerollPick } from './buffs.js?v=d762da13';
+export { castFromHand, castAuto } from './cast.js?v=55336b0a';
+export { activateTianshu, canActivate } from './tianshu.js?v=55336b0a';
+export { answerQuiz } from './quiz.js?v=55336b0a';
+export { choosePick, rerollPick } from './buffs.js?v=55336b0a';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   const cfg = { ...CFG, ...cfgOverride };
   const rng = makeRng(seed);
-  const meta = derive(profile || newProfile());
+  const prof = profile || newProfile();
+  const meta = derive(prof);
   const g = {
     stats: {}, src: 'arrow', cfg, rng, seed, meta, t: 0, over: false, kills: 0, nextId: 1, events: [],
     stage: Math.max(1, cfg.stage | 0 || 1), won: false, wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
@@ -41,6 +43,9 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   g.mods.drawEvery = cfg.DRAW_EVERY / (1 + meta.drawSpd);                 // 靈巧戒
   g.drawT = g.mods.drawEvery;
   g.hero.shield = meta.startShield;                                       // 護符：開局就有護盾
+  // 永久成長：人物等級、經驗、選過的強化、還沒選的升級都從存檔接著來（Steve 2026-12-09）
+  g.lv = prof.lv || 1; g.xp = prof.xp || 0; g.pendingPicks = prof.picks || 0;
+  applyStoredBuffs(g, prof.buffs);
   // 開局「天官賜福」：隨機給 4 份符能（每份 1 或 2 點）
   for (let i = 0; i < 4; i++) g.energy[rng.pick(ELEMENTS)] += 1 + rng.int(2);
   g.events.push({ type: 'roulette' });
@@ -49,7 +54,8 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 
 // 打到目前為止可以帶走的東西：每過一波就暫存一次，中途關掉分頁下次補發（不含通關寶箱，也不動亂數）
 export function snapshot(g, gear = [...g.run.gear]) {
-  return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear };
+  return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear,
+    lv: g.lv, xp: g.xp, buffs: { ...g.buffs }, picks: g.pendingPicks + (g.pick ? 1 : 0) };    // 永久成長（存檔直接用這些值）
 }
 
 // 這局結束時要交給結算的數字
@@ -65,7 +71,7 @@ function startWave(g) {
   g.waveT = g.cfg.WAVE_LEN;
   g.waveClock = 0;
   g.spawnI = 0;
-  g.hpMul = hpMulOf(g.wave, g.cfg.HP_GROW, g.stage, g.cfg.STAGE_GROW);
+  g.hpMul = hpMulOf(g.wave, g.cfg.HP_GROW, g.stage, g.cfg.STAGE_GROW, [g.cfg.STAGE_TAIL_K, g.cfg.STAGE_TAIL_Q, g.cfg.EARLY_EASE, g.cfg.STAGE_BUMP]);
   g.spawns = waveSpec(g.wave, g.rng, g.stage);
   const h = g.hero;
   if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復
@@ -77,7 +83,7 @@ function startWave(g) {
 function spawnDue(g) {
   while (g.spawnI < g.spawns.length && g.spawns[g.spawnI].at <= g.waveClock) {
     const type = g.spawns[g.spawnI++].type;
-    spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL : g.hpMul);
+    spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (type === 'summoner' && g.stage >= 40 ? g.cfg.BOSS_SCALE.pair : 1) : g.hpMul);   // 第 40 關起召喚領主 2 隻，各自血量打折
   }
 }
 
@@ -103,6 +109,7 @@ export function step(g, dt) {
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.mods.drawEvery : 0;
 
   if (g.cfg.FUN && (g.autoT -= dt) <= 0) { g.autoT = g.cfg.FUN_EVERY; answerQuiz(g, g.quiz.cur.ans); }   // 娛樂模式自動補給
+  autoCastStep(g, dt);                             // 快轉自動出牌（開關在畫面上）
 
   for (const e of g.enemies) e.slow = 1;
   updateZones(g, dt);

@@ -1,8 +1,9 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT } from '../data/buffs.js?v=d762da13';
-import { XP_NEED } from '../data/progression.js?v=d762da13';
-import { drawCard } from './hand.js?v=d762da13';
-import { dealDamage, atkOf } from './damage.js?v=d762da13';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER } from '../data/buffs.js?v=55336b0a';
+import { XP_NEED } from '../data/progression.js?v=55336b0a';
+import { CFG } from './config.js?v=55336b0a';
+import { drawCard } from './hand.js?v=55336b0a';
+import { dealDamage, atkOf } from './damage.js?v=55336b0a';
 
 export function newMods(cfg) {
   return {
@@ -10,12 +11,13 @@ export function newMods(cfg) {
     drawEvery: cfg.DRAW_EVERY, handCap: cfg.HAND_MAX,
     mergeEnergy: 1, blueChance: 0, third: false,
     haste: 0, shieldPerCorrect: 0, arrow: 1, waveShield: 0, pierce: 0,
-    multi: 0, pierceArrow: 0, blast: 0, spd: 0, crit: 0, cdmg: 0, dr: 0, killHeal: 0, ench: [],
+    multi: 0, pierceArrow: 0, blast: 0, spd: 0, crit: 0, cdmg: 0, dr: 0, killHeal: 0, ench: [], power: 0,
   };
 }
 
-// 全部是主角的技能，整局永久疊加（沒有時間限制）
+// 全部是主角的技能，永久疊加：選過的存在存檔，每局開始由 applyStoredBuffs 套回來
 const EFFECT = {
+  cultivate: (g) => { g.mods.power += 0.02; },
   multi_shot: (g) => { g.mods.multi += 1; },
   pierce_arrow: (g) => { g.mods.pierceArrow += 1; },
   blast_arrow: (g) => { g.mods.blast += 1; },
@@ -59,12 +61,21 @@ const EFFECT = {
   ice_skill: (g) => { g.skills.ice += 1; },
 };
 
-export function xpNeed(lv) { return XP_NEED(lv); }
+export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
+
+// 開局把存檔裡選過的 buff 全部套回來（不認得的 id 跳過，存檔升級時不會壞）
+export function applyStoredBuffs(g, stored = {}) {
+  for (const [id, n] of Object.entries(stored)) {
+    if (!EFFECT[id]) continue;
+    for (let k = 0; k < n; k++) EFFECT[id](g);
+    g.buffs[id] = n;
+  }
+}
 
 export function addXp(g, n = 1) {
   g.xp += n * (1 + g.meta.xpPct);
-  while (g.xp >= xpNeed(g.lv)) {
-    g.xp -= xpNeed(g.lv);
+  while (g.xp >= xpNeed(g.lv, g.cfg.XP_Q)) {
+    g.xp -= xpNeed(g.lv, g.cfg.XP_Q);
     g.lv++;
     g.pendingPicks++;
     g.events.push({ type: 'levelup', lv: g.lv });
@@ -73,9 +84,10 @@ export function addXp(g, n = 1) {
 
 function rollChoices(g) {
   // 分支要先學會該技能、且技能書等級夠才出現；已學會的技能不再出現「學習」，只會出現升級用的同名選項
-  const pool = BUFFS.filter((b) => (g.buffs[b.id] || 0) < b.max && !(g.cfg.FUN && b.cat === 'quiz')     // 娛樂模式沒有答題類強化
+  const pool = BUFFS.filter((b) => b !== FILLER && (g.buffs[b.id] || 0) < b.max && !(g.cfg.FUN && b.cat === 'quiz')     // 娛樂模式沒有答題類強化
     && (!b.skill || b.book === 0 || (g.skills[b.skill] > 0 && (g.meta.book[b.skill] || 0) >= b.book)));
   const out = [];
+  if (pool.length < 3) out.push(FILLER.id);                    // 快疊滿了：補一個「修為」
   while (out.length < 3 && pool.length) {
     let total = pool.reduce((a, b) => a + RARITY_WEIGHT[b.rarity], 0);
     let x = g.rng.next() * total;

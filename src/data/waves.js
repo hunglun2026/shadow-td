@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=d762da13';
+import { CFG } from '../core/config.js?v=55336b0a';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -25,7 +25,7 @@ export function waveSpec(n, rng, stage = 1) {
     add('crow', 3 + more);
     if (stage >= 2) add('runner', 4 + more);
     if (stage >= 5) add('splitter', 2 + Math.min(Math.floor(stage / 8), 4), 2, 9);
-    if (stage >= 8) add('healer', 1 + Math.min(Math.floor((stage - 8) / 12), 3), 3, 9);
+    if (stage >= 8) add('healer', 1 + Math.min(Math.floor((stage - 8) / 12), 1), 3, 9);   // Boss 波補師最多 2 隻（3 隻在第 32 關變成牆）
     if (stage >= 12) add('bomber', 3 + Math.min(Math.floor((stage - 12) / 6), 6), 2, 12);
     if (stage >= 3) add('turtle', Math.min(stage - 1, 6), 2, 9);
     if (stage >= 2) add('cat', 1, 4, 8);
@@ -55,10 +55,20 @@ export function waveSpec(n, rng, stage = 1) {
 const STEEP = 5, TAIL_K = 0.55, TAIL_Q = 1;
 // 第 LATE_FROM 關以後怪血量再逐關複利加成：玩家後期成長是滾雪球的，不加這段會越打越快
 const LATE_FROM = 80, LATE_G = 1.006;
-// 第 1~8 關新手期放寬（Steve 2026-12-09 實玩偏難）：怪血量再打折，第 9 關以後不變
-const EARLY_EASE = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
-export const stageMul = (stage, stageGrow) => stageGrow ** (Math.min(stage, STEEP) - 1) * (stage > STEEP ? (1 + TAIL_K * (stage - STEEP)) ** TAIL_Q : 1) * LATE_G ** Math.max(0, stage - LATE_FROM) * (EARLY_EASE[stage - 1] ?? 1);
-export function hpMulOf(n, grow, stage = 1, stageGrow = 1) {
+// 第 1~11 關新手期放寬（Steve 2026-12-09 實玩偏難；第 8 關補師出現所以多折一點）：怪血量再打折
+const EARLY_EASE = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.85, 0.8, 0.85, 0.9, 0.95];
+export const stageMul = (stage, stageGrow, tk = TAIL_K, tq = TAIL_Q, ease = EARLY_EASE) => stageGrow ** (Math.min(stage, STEEP) - 1) * (stage > STEEP ? (1 + tk * (stage - STEEP)) ** tq : 1) * LATE_G ** Math.max(0, stage - LATE_FROM) * (ease[stage - 1] ?? 1);
+// 中段加強：永久成長在第 13~42 關長得最快（強化陸續疊滿），這段怪血量再乘一條折線，不然一路一次就過
+// pts 是 [[關, 倍率], ...]，中間線性內插，範圍外是 1
+export function bumpOf(stage, pts = []) {
+  if (!pts.length || stage <= pts[0][0] || stage >= pts[pts.length - 1][0]) return 1;
+  for (let i = 1; i < pts.length; i++) {
+    const [s1, m1] = pts[i - 1], [s2, m2] = pts[i];
+    if (stage <= s2) return m1 + (m2 - m1) * (stage - s1) / (s2 - s1);
+  }
+  return 1;
+}
+export function hpMulOf(n, grow, stage = 1, stageGrow = 1, tail = []) {
   const [a] = grow;
-  return a ** (n - 1) * stageMul(stage, stageGrow);
+  return a ** (n - 1) * stageMul(stage, stageGrow, tail[0], tail[1], tail[2]) * bumpOf(stage, tail[3]);
 }

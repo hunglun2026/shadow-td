@@ -1,10 +1,11 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=d762da13';
-import { gate } from './gate.js?v=d762da13';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=d762da13';
-import { BOOK, BADGE } from '../data/progression.js?v=d762da13';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=d762da13';
+import { h, mount } from './dom.js?v=55336b0a';
+import { gate } from './gate.js?v=55336b0a';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=55336b0a';
+import { BOOK, BADGE } from '../data/progression.js?v=55336b0a';
+import { BUFFS } from '../data/buffs.js?v=55336b0a';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=55336b0a';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -63,6 +64,8 @@ export function renderHero(root, ctx) {
         h('div', { class: 'herosub' }, `關卡徽章：攻擊 +${pct(badgeAtk)}　血量 +${pct(badgeHp)}（每通關一關永久增加）`)),
       h('h2', {}, '裝備（點一格看詳情）'), h('div', { class: 'eqrow' }, slots), detail,
       h('h2', {}, '角色屬性'), h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
+      h('h2', {}, `人物 Lv${p.lv}・永久強化（每局升級選的都會留著）`),
+      h('div', { class: 'statgrid' }, BUFFS.filter((b) => p.buffs[b.id]).map((b) => h('div', { class: 'stcell' }, h('span', {}, b.name), h('b', {}, b.max === Infinity ? `+${2 * p.buffs[b.id]}%` : `${p.buffs[b.id]}/${b.max}`)))),
       h('h2', {}, '技能書'), h('div', { class: 'statgrid' }, Object.keys(BOOK.skills).map((id) => h('div', { class: 'stcell' }, h('span', {}, SKILL_NAME[id]), h('b', {}, `Lv ${p.book[id]}/${BOOK.max}`)))),
       h('div', { class: 'herobtns' }, h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉（人物屬性與技能書）'), gate(p, 'shop', '商店（幸運卷軸）', ctx.onShop))));
   };

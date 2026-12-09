@@ -16,16 +16,22 @@ export const CFG = {
   HP_GROW: [1.09, 1.09],               // 每波血量成長倍率（關內，第二個數字目前沒用到）
   MAX_STAGE: 200,       // 最後一關，通關這一關就是全破
   STAGE_WAVES: 10,      // 一關幾波：前 9 波一般波，最後一波是 Boss 波（Boss 打倒就通關）
+  BOSS_SCALE: { general: 1, summoner: 2.5, warlord: 0.6, pair: 0.7 },   // pair：第 40 關起召喚領主變 2 隻時各自再乘   // 三種 Boss 各自再乘的血量（換 Boss 的關卡難度才不會突然掉下來或跳上去）
   BOSS_HP_MUL: 0.3,     // 守衛將軍的血量再乘多少（他是 Boss 波的牆）
-  STAGE_DMG: 0.02,      // 每多一關，怪打主角的傷害多幾（0.02 = 每關 +2%）
+  STAGE_DMG: 0.012,      // 每多一關，怪打主角的傷害多幾（0.02 = 每關 +2%）
   ENRAGE_AT: 100,       // Boss 波打超過幾秒怪開始狂暴，傷害逐步變高（不讓一關拖半小時）
   ENRAGE_EVERY: 20,     // 狂暴後每過幾秒傷害再 +100%
+  STAGE_TAIL_K: 0.2, STAGE_TAIL_Q: 2.3,   // 第 5 關以後怪血量 (1 + K x (關 - 5))^Q（永久成長要配這條一起調）
+  STAGE_BUMP: [[12, 1], [18, 1.4], [26, 1.6], [44, 1.5], [60, 1.25], [90, 1]],       // 中段加強折線 [[關, 倍率], ...]，見 data/waves.js 的 bumpOf
+  EARLY_EASE: undefined, // 新手期血量折扣（不填就用 data/waves.js 的 EARLY_EASE）
+  XP_Q: 0.3,              // 升級經驗的二次項，見 data/progression.js 的 XP_NEED
   STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
   ENEMY_HP_MUL: 2.5, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
   QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
-  FUN_EVERY: 4,         // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
+  AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
+  FUN_EVERY: 4,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
   STEP: 1 / 60,
 };

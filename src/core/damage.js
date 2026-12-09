@@ -11,7 +11,7 @@ export function dealDamage(g, e, amount) {
   if (e.def.shield) mul = e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
   const cc = g.meta.crit + g.mods.crit;                                  // 暴擊：箭與符咒都會（局外加鷹眼 buff）
   const crit = cc > 0 && g.rng.next() < Math.min(1, cc);
-  let d = amount * mul * (crit ? g.meta.cdmg + g.mods.cdmg : 1);
+  let d = amount * mul * (crit ? g.meta.cdmg + g.mods.cdmg : 1) * (1 + g.mods.power);   // power：修為
   if (e.cloaked && (g.src === 'arrow' || g.src === 'quiz')) return;      // 隱形中：箭和單體技打不到，範圍技可以
   if (e.sh > 0) {                                                        // 護盾：先吃護盾，被眩暈或冰凍直接破盾
     if (isDisabled(g, e)) e.sh = 0;

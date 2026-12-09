@@ -1,8 +1,8 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=d762da13';
-import { BUFFS } from '../data/buffs.js?v=d762da13';
+import { EL_COLOR } from '../data/spells.js?v=55336b0a';
+import { BUFFS } from '../data/buffs.js?v=55336b0a';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
@@ -67,7 +67,7 @@ export class SkillHud {
 
   _drawTip(g, rows, idx) {
     const r = rows[idx];
-    const lines = [`${r.name}　${r.lv >= r.max && r.max > 1 ? '已滿級' : `Lv${r.lv}／${r.max}`}`, r.def.desc];
+    const lines = [`${r.name}　${r.max === Infinity ? `Lv${r.lv}` : r.lv >= r.max && r.max > 1 ? '已滿級' : `Lv${r.lv}／${r.max}`}`, r.def.desc];
     if (r.def.learn) {
       for (const b of BUFFS.filter((x) => x.skill === r.def.skill && !x.learn)) {
         lines.push(`${g.buffs[b.id] ? '◆' : '◇'} ${b.name}：${b.desc}`);

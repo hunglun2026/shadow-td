@@ -1,8 +1,8 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=d762da13';
-import { gate } from './gate.js?v=d762da13';
-import { power } from '../meta/profile.js?v=d762da13';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=d762da13';
+import { h, mount } from './dom.js?v=55336b0a';
+import { gate } from './gate.js?v=55336b0a';
+import { power } from '../meta/profile.js?v=55336b0a';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=55336b0a';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -20,7 +20,7 @@ export function renderHome(root, ctx) {
     h('h1', {}, '符咒守護者'),
     h('p', {}, '點一下符咒就施放，三張一樣的合成升階', h('br'), ctx.fun ? '系統自動補牌，手牌滿了就自動合成升階（最高 10 階）' : '答對數學題補牌，手牌滿了就自動合成升階（最高 10 階）'),
     first ? null : h('div', { class: 'statrow' },
-      h('span', {}, `戰力 ${power(p)}`), h('span', {}, `金幣 ${p.ling}`), h('span', {}, `最高第 ${p.best} 波`)),
+      h('span', {}, `人物 Lv${p.lv}`), h('span', {}, `戰力 ${power(p)}`), h('span', {}, `金幣 ${p.ling}`), h('span', {}, `最高第 ${p.best} 波`)),
     ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
     nameInput, hint,
     h('div', { class: 'moderow' },

@@ -1,12 +1,13 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=d762da13';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=d762da13';
-import { ELEMENTS } from '../data/spells.js?v=d762da13';
-import { CFG } from '../core/config.js?v=d762da13';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=55336b0a';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=55336b0a';
+import { ELEMENTS } from '../data/spells.js?v=55336b0a';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=55336b0a';
+import { CFG } from '../core/config.js?v=55336b0a';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
-export const VERSION = 7;
+export const VERSION = 8;
 export const NONE = 255;                            // 該部位沒穿裝備
 
 export function newProfile() {
@@ -19,6 +20,7 @@ export function newProfile() {
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
     stars: {}, funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
+    lv: 1, xp: 0, buffs: {}, picks: 0,                                 // v8 永久成長：人物等級、經驗、選過的強化（id→層數）、還沒選的升級次數
            // cleared：已通關到第幾關
   };
 }
@@ -178,6 +180,7 @@ export function settleRun(p, run) {
   const gotScrolls = Math.min(run.scrolls || 0, 255 - p.scrolls);
   p.scrolls += gotScrolls;
   p.runs += 1;
+  if (run.lv) { p.lv = run.lv; p.xp = run.xp; p.buffs = { ...run.buffs }; p.picks = run.picks || 0; }   // 局內升的等級與強化永久留著
   if (!run.fun) p.correct += run.correct;
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
@@ -208,9 +211,10 @@ export function saveProfile(storage, p) {
 function migrate(p) {
   if (!p || typeof p !== 'object') return null;
   if (p.v === VERSION) return p;
-  if (p.v === 6) return { ...p, v: VERSION, scrolls: 0, bought: 0 };
+  if (p.v === 7) return { ...p, v: VERSION, lv: 1, xp: 0, buffs: {}, picks: 0 };    // v7 → v8：加永久成長欄位，其他不動
+  if (p.v === 6) return migrate({ ...p, v: 7, scrolls: 0, bought: 0 });
   if (p.v === 4 || p.v === 5) {                                       // v4／v5 有 16 件裝備，只留弓衣戒符各一件，其他折成金幣
-    const keep = [0, 4, 8, 12], n = { ...p, v: VERSION, cleared: p.cleared || 0, ling: p.ling, scrolls: 0, bought: 0 };
+    const keep = [0, 4, 8, 12], n = { ...p, v: VERSION, lv: 1, xp: 0, buffs: {}, picks: 0, cleared: p.cleared || 0, ling: p.ling, scrolls: 0, bought: 0 };
     n.gear = { lv: keep.map((id) => Math.min(GEAR_MAX, (p.gear && p.gear.lv && p.gear.lv[id]) || 0)), eq: new Array(GEAR_SLOTS.length).fill(NONE) };
     n.gear.lv.forEach((lv, s) => { if (lv > 0) n.gear.eq[s] = s; });
     ((p.gear && p.gear.lv) || []).forEach((lv, id) => { if (!keep.includes(id)) n.ling += 100 * lv; });
@@ -230,6 +234,8 @@ function validate(p) {
   for (const k of HERO_KEYS) if (!(p.hero[k] >= 0 && p.hero[k] <= HERO_UP[k].max)) return false;
   if (!p.book || Object.keys(BOOK.skills).some((k) => !(p.book[k] >= 0 && p.book[k] <= BOOK.max))) return false;
   for (const el of ELEMENTS) if (!(p.shards[el] >= 0)) return false;
+  if (!(p.lv >= 1) || !(p.xp >= 0) || !(p.picks >= 0) || !p.buffs || typeof p.buffs !== 'object') return false;
+  for (const [id, n] of Object.entries(p.buffs)) if (!BUFF_BY_ID[id] || !(n >= 0 && n <= BUFF_BY_ID[id].max)) return false;
   const g = p.gear;
   if (!g || g.lv.length !== GEAR.length || g.eq.length !== GEAR_SLOTS.length) return false;
   if (g.lv.some((lv) => !(lv >= 0 && lv <= GEAR_MAX))) return false;
@@ -239,7 +245,10 @@ function validate(p) {
 // ---- 備份咒語：把存檔壓成短碼（含檢查碼），換電腦或被清掉時貼回來還原 ----
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
-const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + GEAR.length + GEAR_SLOTS.length;   // 位元組數
+const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + GEAR.length + GEAR_SLOTS.length;   // v7 的位元組數
+// 備份咒語裡強化的順序：照 BUFFS 的順序（修為另外存）。之後新增強化只能加在 BUFFS 最後面，不然舊咒語會對錯
+const BUF_ORDER = BUFFS.filter((x) => x.max !== Infinity);
+const EXT = 1 + 2 + 3 + 1 + 2 + Math.ceil(BUF_ORDER.length / 2);
 
 function crc16(bytes) {
   let c = 0xffff;
@@ -258,15 +267,17 @@ export function exportCode(p) {
   b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255, p.cleared, p.scrolls, p.bought);
   b.push(p.book.tornado, p.book.bolt, p.book.ice);
   b.push(...p.gear.lv, ...p.gear.eq);
-  if (p.funCleared) b.push(p.funCleared);                                  // 玩過娛樂模式才多 1 個位元組
+  // v8：娛樂關卡固定 1 位元組，再接永久成長（等級 2、經驗 3、待選 1、修為 2、其他強化每個半位元組）
+  b.push(p.funCleared | 0, (p.lv >> 8) & 255, p.lv & 255);
+  const xp = Math.min(0xffffff, Math.floor(p.xp));
+  b.push((xp >> 16) & 255, (xp >> 8) & 255, xp & 255, Math.min(255, p.picks));
+  const cul = Math.min(0xffff, p.buffs.cultivate || 0);
+  b.push(cul >> 8, cul & 255);
+  const nib = BUF_ORDER.map((x) => p.buffs[x.id] || 0);
+  for (let k = 0; k < nib.length; k += 2) b.push((nib[k] << 4) | (nib[k + 1] || 0));
   const c = crc16(b);
   b.push(c >> 8, c & 255);
-  let bits = '';
-  for (const x of b) bits += x.toString(2).padStart(8, '0');
-  while (bits.length % 5) bits += '0';
-  let s = '';
-  for (let i = 0; i < bits.length; i += 5) s += ALPHA[parseInt(bits.slice(i, i + 5), 2)];
-  return s.match(/.{1,4}/g).join('-');
+  return encode(b).match(/.{1,4}/g).join('-');
 }
 
 export function importCode(text) {
@@ -276,12 +287,13 @@ export function importCode(text) {
   for (const ch of s) bits += ALPHA.indexOf(ch).toString(2).padStart(5, '0');
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  if (bytes.length === BODY + EXT + 2 && bytes[0] === VERSION) return importV8(bytes, bits);
   const legacy = bytes.length === BODY;                                                     // v6 舊咒語：少了卷軸與商店兩個欄位（2 個位元組）
   const hasFun = bytes.length === BODY + 3;
   if ((bytes.length !== BODY + 2 && !hasFun && !legacy) || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
   const bl = legacy ? BODY - 2 : (hasFun ? BODY + 1 : BODY);
   const body = bytes.slice(0, bl), crc = (bytes[bl] << 8) | bytes[bl + 1];
-  if (crc16(body) !== crc || body[0] !== (legacy ? 6 : VERSION)) return null;
+  if (crc16(body) !== crc || body[0] !== (legacy ? 6 : 7)) return null;
   const p = newProfile();
   let i = 1;
   for (const k of HERO_KEYS) p.hero[k] = body[i++];
@@ -297,4 +309,34 @@ export function importCode(text) {
   p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);
   if (hasFun) p.funCleared = body[bl - 1];
   return validate(p) ? p : null;
+}
+
+// v8 咒語：前面跟 v7 一樣（以 v7 版號解），後面接永久成長
+function importV8(bytes, bits) {
+  if (/1/.test(bits.slice(bytes.length * 8))) return null;
+  const bl = BODY + EXT, body = bytes.slice(0, bl);
+  if (crc16(body) !== ((bytes[bl] << 8) | bytes[bl + 1])) return null;
+  const v7 = body.slice(0, BODY);
+  v7[0] = 7;
+  const c = crc16(v7), p = importCode(encode([...v7, c >> 8, c & 255]));
+  if (!p) return null;
+  let i = BODY;
+  p.funCleared = body[i++];
+  p.lv = (body[i] << 8) | body[i + 1]; i += 2;
+  p.xp = (body[i] << 16) | (body[i + 1] << 8) | body[i + 2]; i += 3;
+  p.picks = body[i++];
+  const cul = (body[i] << 8) | body[i + 1]; i += 2;
+  p.buffs = {};
+  if (cul) p.buffs.cultivate = cul;
+  BUF_ORDER.forEach((x, k) => { const n = (body[i + (k >> 1)] >> (k % 2 ? 0 : 4)) & 15; if (n) p.buffs[x.id] = n; });
+  return validate(p) ? p : null;
+}
+
+function encode(b) {
+  let bits = '';
+  for (const x of b) bits += x.toString(2).padStart(8, '0');
+  while (bits.length % 5) bits += '0';
+  let s = '';
+  for (let i = 0; i < bits.length; i += 5) s += ALPHA[parseInt(bits.slice(i, i + 5), 2)];
+  return s;
 }

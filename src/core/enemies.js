@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=d762da13';
-import { isDisabled } from './damage.js?v=d762da13';
-import { onKill } from './drops.js?v=d762da13';
+import { ENEMIES } from '../data/enemies.js?v=55336b0a';
+import { isDisabled } from './damage.js?v=55336b0a';
+import { onKill } from './drops.js?v=55336b0a';
 
 export function spawnEnemy(g, type, hpMul, atX) {
   const def = ENEMIES[type];
@@ -56,7 +56,8 @@ function updateHealers(g, dt) {
     let n = 0;
     for (const o of g.enemies) {
       if (o === e || o.dead || o.hp >= o.maxHp || Math.abs(o.x - e.x) > hl.range) continue;
-      o.hp = Math.min(o.maxHp, o.hp + o.maxHp * hl.pct); n++;
+      // Boss 與中型 Boss 只補 1/4：照最大血量百分比補，大怪會補到打不死（平衡機器人在第 8、20、32 關抓到的牆）
+      o.hp = Math.min(o.maxHp, o.hp + o.maxHp * hl.pct * (o.def.boss || o.def.mini ? 0.25 : 1)); n++;
     }
     if (n) g.events.push({ type: 'heal_enemy', x: e.x, id: e.id });
   }

@@ -47,6 +47,9 @@ BUFFS.push(
   BR('r_push', 'rock', -1, 'earth', '山崩', '把怪推得更遠', '巨岩的擊退距離大幅增加'),
   BR('r_stun', 'rock', -1, 'earth', '震昏', '暈眩更久', '被巨岩砸中的怪暈眩 2 秒'),
 );
+// 修為：其他強化不夠三個可選時才補進來，沒有上限，讓升級永遠有東西拿（Steve 2026-12-09：所有東西都留著當成長）
+export const FILLER = { id: 'cultivate', name: '修為', short: '全部傷害 +2%', cat: 'def', rarity: 0, max: Infinity, desc: '全部傷害 +2%（其他強化都疊滿才會出現，沒有上限）' };
+BUFFS.push(FILLER);
 // 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
 export const SRC_INFO = {
   arrow: ['主角箭矢', '#f4a742'], spell: ['符咒', '#e0556b'], tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'],
