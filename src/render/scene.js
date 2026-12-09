@@ -1,16 +1,16 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=2812231f';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=2812231f';
-import { step } from '../core/game.js?v=2812231f';
-import { EL_COLOR } from '../data/spells.js?v=2812231f';
-import { buildTextures } from './textures.js?v=2812231f';
-import { THEMES } from '../data/stages.js?v=2812231f';
-import { Fx } from './fx.js?v=2812231f';
-import { HandUI } from './hand-ui.js?v=2812231f';
-import { QuizUI } from './quiz-ui.js?v=2812231f';
-import { Hud } from './hud.js?v=2812231f';
-import { sfx } from './audio.js?v=2812231f';
+import { CFG } from '../core/config.js?v=6ecda58f';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=6ecda58f';
+import { step } from '../core/game.js?v=6ecda58f';
+import { EL_COLOR } from '../data/spells.js?v=6ecda58f';
+import { buildTextures } from './textures.js?v=6ecda58f';
+import { THEMES } from '../data/stages.js?v=6ecda58f';
+import { Fx } from './fx.js?v=6ecda58f';
+import { HandUI } from './hand-ui.js?v=6ecda58f';
+import { QuizUI } from './quiz-ui.js?v=6ecda58f';
+import { Hud } from './hud.js?v=6ecda58f';
+import { sfx } from './audio.js?v=6ecda58f';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -19,7 +19,7 @@ const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 export class BattleScene extends Phaser.Scene {
   constructor() { super('battle'); }
 
-  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.onWave = data.onWave; this.picking = false; }
+  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.onWave = data.onWave; this.onLoot = data.onLoot;this.picking = false; }
 
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
@@ -134,6 +134,7 @@ export class BattleScene extends Phaser.Scene {
           const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'] }[ev.kind];
           const q = P(ev.x, ev.id);
           if (T) fx.text(q.x, q.y - 90, T[0], T[1], 20);
+          if (this.onLoot && (ev.kind === 'shard' || ev.kind === 'scroll' || ev.kind === 'gear')) this.onLoot(g);   // 帶得走的東西當下暫存
           break;
         }
         case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); break;

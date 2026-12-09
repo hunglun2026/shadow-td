@@ -1,6 +1,6 @@
 // 綽號規則：前端（輸入時檢查）與排行榜後端（真正把關）共用同一份，純函式不碰畫面。
 // 規則：1~8 個字；擋髒話、諧音、注音拼髒話、簡體字、電話、網址、帳號；只收一般文字與少數符號。
-import { SIMP_ONLY } from './simp.js?v=2812231f';
+import { SIMP_ONLY } from './simp.js?v=6ecda58f';
 
 export const NAME_MAX = 8;
 
