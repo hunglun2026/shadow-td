@@ -1,10 +1,10 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=b6f9de92';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=b6f9de92';
-import { ELEMENTS } from '../data/spells.js?v=b6f9de92';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=b6f9de92';
-import { CFG } from '../core/config.js?v=b6f9de92';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=370ea7c2';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=370ea7c2';
+import { ELEMENTS } from '../data/spells.js?v=370ea7c2';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=370ea7c2';
+import { CFG } from '../core/config.js?v=370ea7c2';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -314,7 +314,14 @@ export function importCode(text) {
   p.gear.lv = body.slice(i, i + GEAR.length); i += GEAR.length;
   p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);
   if (hasFun) p.funCleared = body[bl - 1];
+  lockStars(p);
   return validate(p) ? p : null;
+}
+
+// 咒語裡沒有星級（放進去咒語會長到學生抄不完）：還原時已通關的關卡一律當作三星，三星寶箱不能靠還原咒語重領
+function lockStars(p) {
+  for (let st = 1; st <= p.cleared; st++) p.stars['n' + st] = 3;
+  for (let st = 1; st <= (p.funCleared | 0); st++) p.stars['f' + st] = 3;
 }
 
 // v8 咒語：前面跟 v7 一樣（以 v7 版號解），後面接永久成長
@@ -335,6 +342,7 @@ function importV8(bytes, bits) {
   p.buffs = {};
   if (cul) p.buffs.cultivate = cul;
   BUF_ORDER.forEach((x, k) => { const n = (body[i + (k >> 1)] >> (k % 2 ? 0 : 4)) & 15; if (n) p.buffs[x.id] = n; });
+  lockStars(p);
   return validate(p) ? p : null;
 }
 

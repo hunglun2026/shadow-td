@@ -1,6 +1,6 @@
 // 帳號網路層：登入狀態、雲端存檔上傳下載、登入時挑進度多的那份。連不上就安靜失敗，不影響遊戲。
 // 後端規則見 functions/_lib/acct.js。沒登入就跟以前一樣只存在這台電腦。
-import { getCid, setCid } from './rank.js?v=b6f9de92';
+import { getCid, setCid } from './rank.js?v=370ea7c2';
 
 const TOKEN_KEY = 'shadow-td-token', USER_KEY = 'shadow-td-user', BAK_KEY = 'shadow-td-local-backup';
 const mem = {};
