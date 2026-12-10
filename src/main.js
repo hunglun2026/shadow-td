@@ -1,20 +1,22 @@
-// 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔只寫在 localStorage（沒有登入）。
-import { newGame, runResult, snapshot } from './core/game.js?v=0f3b49e6';
-import { CFG } from './core/config.js?v=0f3b49e6';
-import { BattleScene } from './render/scene.js?v=0f3b49e6';
-import { loadProfile, saveProfile, settleRun } from './meta/profile.js?v=0f3b49e6';
-import { renderHome } from './ui/home.js?v=0f3b49e6';
-import { renderUpgrade } from './ui/upgrade.js?v=0f3b49e6';
-import { renderHero } from './ui/hero.js?v=0f3b49e6';
-import { renderRank } from './ui/rank.js?v=0f3b49e6';
-import { renderShop } from './ui/shop.js?v=0f3b49e6';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=0f3b49e6';
-import { renderBackup } from './ui/backup.js?v=0f3b49e6';
-import { renderCodex } from './ui/codex.js?v=0f3b49e6';
-import { renderStages } from './ui/stages.js?v=0f3b49e6';
-import { initAudio } from './render/audio.js?v=0f3b49e6';
-import { renderOver } from './ui/over.js?v=0f3b49e6';
-import { showPick } from './ui/pick.js?v=0f3b49e6';
+// 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
+import { newGame, runResult, snapshot } from './core/game.js?v=f5d71c9c';
+import { CFG } from './core/config.js?v=f5d71c9c';
+import { BattleScene } from './render/scene.js?v=f5d71c9c';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=f5d71c9c';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=f5d71c9c';
+import { renderAccount } from './ui/account.js?v=f5d71c9c';
+import { renderHome } from './ui/home.js?v=f5d71c9c';
+import { renderUpgrade } from './ui/upgrade.js?v=f5d71c9c';
+import { renderHero } from './ui/hero.js?v=f5d71c9c';
+import { renderRank } from './ui/rank.js?v=f5d71c9c';
+import { renderShop } from './ui/shop.js?v=f5d71c9c';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=f5d71c9c';
+import { renderBackup } from './ui/backup.js?v=f5d71c9c';
+import { renderCodex } from './ui/codex.js?v=f5d71c9c';
+import { renderStages } from './ui/stages.js?v=f5d71c9c';
+import { initAudio } from './render/audio.js?v=f5d71c9c';
+import { renderOver } from './ui/over.js?v=f5d71c9c';
+import { showPick } from './ui/pick.js?v=f5d71c9c';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -34,7 +36,24 @@ const clearedOf = () => (fun ? profile.funCleared : profile.cleared);
 const nextStage = () => Math.min(CFG.MAX_STAGE, clearedOf() + 1);
 let stage = nextStage();                                        // 這次要打第幾關（預設是下一個還沒通關的）
 let notice = '';
-const save = () => saveProfile(storage, profile);
+// 存檔：先寫這台電腦，有登入就排一次雲端上傳（4 秒內的多次存檔合併成一次，離開頁面時立刻傳）
+let cloudTimer = 0, cloudDirty = false;
+const cloudPush = async () => {
+  clearTimeout(cloudTimer); cloudTimer = 0;
+  if (!cloudDirty || !loggedIn()) return;
+  cloudDirty = false;
+  const r = await pushSave(profile);
+  if (r.error === 'stale') await cloudSync();                // 別台電腦玩得比較多：重新挑進度多的那份
+};
+const save = () => {
+  saveProfile(storage, profile);
+  if (loggedIn()) { cloudDirty = true; if (!cloudTimer) cloudTimer = setTimeout(cloudPush, 4000); }
+};
+async function cloudSync() {
+  const s = await syncOnLogin(profile, parseProfile);
+  if (s.profile !== profile) { profile = s.profile; saveProfile(storage, profile); stage = nextStage(); }
+  return s;
+}
 
 const ctx = () => ({
   profile, stage, fun, notice,
@@ -49,6 +68,8 @@ const ctx = () => ({
   onBackup: showBackup,
   onCodex: showCodex,
   onHome: showHome,
+  onAccount: () => showAccount(),
+  account: loggedIn() ? user() : '',
 });
 
 function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); }
@@ -76,6 +97,15 @@ function showCodex() {
   ui.classList.add('show');
   renderCodex(ui, { onBack: showHome });
 }
+function showAccount(note = '') {
+  stopGame(); ui.classList.add('show');
+  renderAccount(ui, {
+    note, onBack: showHome, sync: cloudSync,
+    onLoggedIn: (s) => { notice = `已登入 ${user()}。${s.note || ''}`; showHome(); },
+    onSynced: () => {},
+    onLoggedOut: (msg) => { notice = msg || '已登出，進度留在這台電腦'; showHome(); },
+  });
+}
 function showBackup() {
   ui.classList.add('show');
   renderBackup(ui, { profile, onBack: showHome, onRestore: (p) => { profile = p; save(); } });
@@ -85,8 +115,8 @@ function showBackup() {
 // 撿到東西當下、每 3 秒、切走或關掉分頁時各存一次，下次開遊戲由 claimPending 補發
 let liveGame = null, liveTimer = 0;
 const savePending = () => { if (liveGame && !liveGame.over) storage.setItem(PENDING_KEY, JSON.stringify(snapshot(liveGame))); };
-addEventListener('pagehide', savePending);
-document.addEventListener('visibilitychange', () => { if (document.hidden) savePending(); });
+addEventListener('pagehide', () => { savePending(); cloudPush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { savePending(); cloudPush(); } });
 
 function stopGame() {
   savePending();
@@ -160,7 +190,9 @@ async function boot() {
   claimPending();
   stage = nextStage();
   const wait = new Promise((r) => setTimeout(r, 2500));
-  try { await Promise.race([document.fonts.load('900 24px "Noto Sans TC"', '火水土風'), wait]); } catch (e) { /* 字型載不到就用系統字 */ }
+  // 有登入：跟字型一起等雲端同步（最多 3 秒；比較慢就在背景同步完，下一個畫面就會用新進度）
+  const sync = loggedIn() ? cloudSync().then((s) => { if (s.from === 'cloud') notice = notice || s.note; }).catch(() => {}) : null;
+  try { await Promise.race([Promise.all([document.fonts.load('900 24px "Noto Sans TC"', '火水土風'), sync]), wait.then(() => new Promise((r) => setTimeout(r, 500)))]); } catch (e) { /* 字型載不到就用系統字 */ }
   showHome();
 }
 

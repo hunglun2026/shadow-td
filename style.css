@@ -152,4 +152,6 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 .screen > .card { margin: auto; }
 .modehint { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--violet); }
 .go.locked { background: #cfc6e0; box-shadow: none; font-size: 16px; cursor: default; }
+.go.danger { background: #d63a3a; box-shadow: 0 6px 0 #9e2222; }   /* 危險動作（刪除帳號） */
+.acctbtn { margin-top: 12px; font-size: 17px; }
 .overstars { font-size: 40px; color: #ffb020; letter-spacing: 6px; }

@@ -1,10 +1,10 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=0f3b49e6';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=0f3b49e6';
-import { ELEMENTS } from '../data/spells.js?v=0f3b49e6';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=0f3b49e6';
-import { CFG } from '../core/config.js?v=0f3b49e6';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=f5d71c9c';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=f5d71c9c';
+import { ELEMENTS } from '../data/spells.js?v=f5d71c9c';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=f5d71c9c';
+import { CFG } from '../core/config.js?v=f5d71c9c';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -41,10 +41,11 @@ export function gearStats(p) {
 
 // 從存檔算出實際用的數值（人物屬性＋裝備）
 export function derive(p) {
+  const badge = Math.max(p.cleared, p.funCleared | 0);         // 通關徽章：兩種模式取通關較多的（娛樂模式通關也算成長，Steve 2026-12-10）
   const gs = gearStats(p), x = (k) => gs[k] || 0;
   const val = (k) => heroVal(k, p.hero[k]);
   return {
-    atk: val('atk') * (1 + x('atkPct')) * (1 + BADGE.atk * p.cleared), hp: val('hp') * (1 + x('hpPct')) * (1 + BADGE.hp * p.cleared), shield: val('shield') + x('shield'),
+    atk: val('atk') * (1 + x('atkPct')) * (1 + BADGE.atk * badge), hp: val('hp') * (1 + x('hpPct')) * (1 + BADGE.hp * badge), shield: val('shield') + x('shield'),
     spd: val('spd') + x('spd'), crit: Math.min(1, val('crit') + x('crit')), cdmg: val('cdmg') + x('cdmg'),
     def: Math.min(0.6, val('def') + x('def')), regen: val('regen') + x('regen'),
     xpPct: x('xpPct'), quizXp: x('quizXp'), lingPct: x('lingPct'), drawSpd: x('drawSpd'),
@@ -196,12 +197,17 @@ export function settleRun(p, run) {
 export function loadProfile(storage) {
   try {
     const raw = storage.getItem(SAVE_KEY);
-    if (!raw) return newProfile();
-    const p = migrate(JSON.parse(raw));
-    if (!validate(p)) return newProfile();
+    return (raw && parseProfile(JSON.parse(raw))) || newProfile();
+  } catch (e) { return newProfile(); }
+}
+// 外來的存檔物件（本機或雲端）：升級成新格式並檢查，不合格回 null
+export function parseProfile(obj) {
+  try {
+    const p = migrate(JSON.parse(JSON.stringify(obj)));
+    if (!validate(p)) return null;
     p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {}; p.stars = p.stars || {};      // 舊存檔沒有這兩欄
     return p;
-  } catch (e) { return newProfile(); }
+  } catch (e) { return null; }
 }
 export function saveProfile(storage, p) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(p)); return true; } catch (e) { return false; }

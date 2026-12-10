@@ -1,5 +1,5 @@
 // 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
-import { nameProblem } from '../core/names.js?v=0f3b49e6';
+import { nameProblem } from '../core/names.js?v=f5d71c9c';
 
 const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
 const mem = {};
@@ -20,6 +20,8 @@ export function getCid() {
   return c;
 }
 export const myId = () => store.get(PID_KEY) || '';
+// 登入雲端帳號時沿用帳號原本的識別碼，換電腦排行榜還是同一個人
+export function setCid(c) { if (/^[A-Za-z0-9_-]{8,40}$/.test(c || '') && c !== store.get(CID_KEY)) { store.set(CID_KEY, c); store.set(PID_KEY, ''); } }
 
 async function post(path, body) {
   try {
