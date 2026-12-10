@@ -1,5 +1,6 @@
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
+const TEXT_TOP = 190;                                  // 上方資訊列（技能列底在 y=134）＋飄字往上 38px 的空間
 
 export class Fx {
   constructor(scene) {
@@ -30,6 +31,7 @@ export class Fx {
   }
 
   text(x, y, str, color = '#ffffff', size = 22) {
+    y = Math.max(y, TEXT_TOP);                           // 怪從上方出來，傷害數字會飄進上方資訊列：最高只到這裡
     const o = this._take(this.texts, () => {
       const t = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '900' });
       this.texts.add(t);

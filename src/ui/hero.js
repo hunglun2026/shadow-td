@@ -1,11 +1,11 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=f5d71c9c';
-import { gate } from './gate.js?v=f5d71c9c';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=f5d71c9c';
-import { BOOK, BADGE } from '../data/progression.js?v=f5d71c9c';
-import { BUFFS } from '../data/buffs.js?v=f5d71c9c';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=f5d71c9c';
+import { h, mount } from './dom.js?v=b6f9de92';
+import { gate } from './gate.js?v=b6f9de92';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=b6f9de92';
+import { BOOK, BADGE } from '../data/progression.js?v=b6f9de92';
+import { BUFFS } from '../data/buffs.js?v=b6f9de92';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=b6f9de92';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
@@ -57,7 +57,7 @@ export function renderHero(root, ctx) {
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
-        h('div', { class: 'upstat' }, `金幣 ${p.ling}　卷軸 ${p.scrolls}`)),
+        h('div', { class: 'upstat' }, h('span', {}, `金幣 ${p.ling}`), h('span', {}, `卷軸 ${p.scrolls}`))),
       h('div', { class: 'herocard' },
         h('div', { class: 'heroname' }, p.name || '無名勇者'),
         h('div', { class: 'herosub' }, `已通關第 ${p.cleared} 關　玩過 ${p.runs} 局　答對 ${p.correct} 題`),

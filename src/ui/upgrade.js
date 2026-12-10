@@ -1,10 +1,10 @@
 // 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花金幣升級，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=f5d71c9c';
-import { gate } from './gate.js?v=f5d71c9c';
-import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=f5d71c9c';
-import { BUFFS } from '../data/buffs.js?v=f5d71c9c';
-import { EL_NAME, EL_CSS } from '../data/spells.js?v=f5d71c9c';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=f5d71c9c';
+import { h, mount } from './dom.js?v=b6f9de92';
+import { gate } from './gate.js?v=b6f9de92';
+import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=b6f9de92';
+import { BUFFS } from '../data/buffs.js?v=b6f9de92';
+import { EL_NAME, EL_CSS } from '../data/spells.js?v=b6f9de92';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=b6f9de92';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
@@ -37,7 +37,7 @@ export function renderUpgrade(root, ctx) {
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         gate(p, 'hero', '角色狀態與裝備', ctx.onHero, 'sm'),
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
-        h('div', { class: 'upstat' }, `金幣 ${p.ling}　符片 ${totalShards(p)}`)),
+        h('div', { class: 'upstat' }, h('span', {}, `金幣 ${p.ling}`), h('span', {}, `符片 ${totalShards(p)}`))),
       h('h2', {}, '技能書（等級越高，局內三選一會出現越多分支）'), h('div', { class: 'books' }, bookCards),
       h('div', { class: 'row' }, h('div', { class: 'rname' }, '符片兌換', h('small', {}, `${SHARD_EXCHANGE.batch} 片 → ${SHARD_EXCHANGE.batch * SHARD_EXCHANGE.lingEach} 金幣`)),
         h('div', { class: 'rnote' }, '技能書滿了或符片太多時，可以換成金幣。'),

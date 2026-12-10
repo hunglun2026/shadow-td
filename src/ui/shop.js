@@ -1,8 +1,8 @@
 // 商店：目前只賣幸運卷軸，故意很貴（固定價），是少數能直接買到的路（另一條是打 Boss 掉）。
-import { h, mount } from './dom.js?v=f5d71c9c';
-import { SCROLL } from '../data/progression.js?v=f5d71c9c';
-import { SCROLL_BONUS } from '../data/gear.js?v=f5d71c9c';
-import { scrollCost, buyScroll } from '../meta/profile.js?v=f5d71c9c';
+import { h, mount } from './dom.js?v=b6f9de92';
+import { SCROLL } from '../data/progression.js?v=b6f9de92';
+import { SCROLL_BONUS } from '../data/gear.js?v=b6f9de92';
+import { scrollCost, buyScroll } from '../meta/profile.js?v=b6f9de92';
 
 export function renderShop(root, ctx) {
   const p = ctx.profile;
@@ -13,7 +13,7 @@ export function renderShop(root, ctx) {
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('b', {}, '商店')),
-        h('div', { class: 'upstat' }, `金幣 ${p.ling}　卷軸 ${p.scrolls}`)),
+        h('div', { class: 'upstat' }, h('span', {}, `金幣 ${p.ling}`), h('span', {}, `卷軸 ${p.scrolls}`))),
       h('div', { class: 'herocard' },
         h('div', { class: 'heroname' }, '📜 幸運卷軸'),
         h('div', { class: 'herosub' }, `裝備強化到 +9 以上時用掉 1 張，這次成功率 +${Math.round(SCROLL_BONUS * 100)}%。`),

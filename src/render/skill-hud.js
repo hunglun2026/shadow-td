@@ -1,8 +1,8 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=f5d71c9c';
-import { BUFFS } from '../data/buffs.js?v=f5d71c9c';
+import { EL_COLOR } from '../data/spells.js?v=b6f9de92';
+import { BUFFS } from '../data/buffs.js?v=b6f9de92';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
@@ -10,6 +10,9 @@ const MAX = Math.floor((X1 - X0 + GAP) / (S + GAP));         // 排得下幾個
 const CAT_COLOR = { arrow: 0xf4a742, def: 0x6bb8ff, quiz: 0xb58cf0 };    // 非元素類的強化
 const colorOf = (cat) => EL_COLOR[cat] ?? CAT_COLOR[cat] ?? 0xffffff;
 const FLASH_MS = 900, TIP_MS = 4000;
+// 排不下時的合併方式：箭術、元素箭（火冰雷毒）、防禦、答題、修為
+const GROUPS = { arrow: ['箭術', 'arrow'], ench: ['元素箭', 'fire'], def: ['防禦', 'def'], quiz: ['答題', 'quiz'], cult: ['修為', 'wind'] };
+const GROUP_OF = (b) => (b.max === Infinity ? 'cult' : b.cat === 'arrow' ? 'arrow' : b.cat === 'def' ? 'def' : b.cat === 'quiz' ? 'quiz' : 'ench');
 const T = (s, size, color = '#ffffff') => s.add.text(0, 0, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a2a52', strokeThickness: 3 });
 
 export class SkillHud {
@@ -49,14 +52,29 @@ export class SkillHud {
     return this.slots[i];
   }
 
-  // 要顯示的列：自動技能在前，其他強化依拿到的順序
+  // 要顯示的列：自動技能在前，其他強化依拿到的順序。
+  // 強化永久累積後會超過一排（MAX 格），這時自動技能照舊一格一個，其他強化依種類合成一格（點開看裡面每一項）
   rows(g) {
     const owned = BUFFS.filter((b) => g.buffs[b.id] && !(b.skill && !b.learn));
     owned.sort((a, b) => (b.learn ? 1 : 0) - (a.learn ? 1 : 0));
-    return owned.map((b) => {
+    const one = (b) => {
       const branches = b.learn ? BUFFS.filter((x) => x.skill === b.skill && !x.learn && g.buffs[x.id]) : [];
       return { id: b.id, def: b, cat: b.cat, name: b.name, lv: g.buffs[b.id], max: b.max, branches };
-    });
+    };
+    if (owned.length <= MAX) return owned.map(one);
+    const out = owned.filter((b) => b.learn).map(one), groups = {};
+    for (const b of owned) {
+      if (b.learn) continue;
+      const k = GROUP_OF(b);
+      (groups[k] = groups[k] || []).push(b);
+    }
+    for (const [k, list] of Object.entries(groups)) {
+      const [name, cat] = GROUPS[k], lv = list.reduce((a, b) => a + g.buffs[b.id], 0);
+      const max = list.some((b) => b.max === Infinity) ? Infinity : list.reduce((a, b) => a + b.max, 0);
+      const desc = list.map((b) => `・${b.name} ${b.max === Infinity ? `Lv${g.buffs[b.id]}` : `${g.buffs[b.id]}／${b.max}`}：${b.short}`).join('\n');
+      out.push({ id: 'grp_' + k, def: { desc }, cat, name, lv, max, branches: [], group: true });
+    }
+    return out.slice(0, MAX);
   }
 
   showTip(id, auto = false) {
@@ -67,7 +85,7 @@ export class SkillHud {
 
   _drawTip(g, rows, idx) {
     const r = rows[idx];
-    const lines = [`${r.name}　${r.max === Infinity ? `Lv${r.lv}` : r.lv >= r.max && r.max > 1 ? '已滿級' : `Lv${r.lv}／${r.max}`}`, r.def.desc];
+    const lines = [r.group ? `${r.name}（共 ${r.def.desc.split('\n').length} 項）` : `${r.name}　${r.max === Infinity ? `Lv${r.lv}` : r.lv >= r.max && r.max > 1 ? '已滿級' : `Lv${r.lv}／${r.max}`}`, r.def.desc];
     if (r.def.learn) {
       for (const b of BUFFS.filter((x) => x.skill === r.def.skill && !x.learn)) {
         lines.push(`${g.buffs[b.id] ? '◆' : '◇'} ${b.name}：${b.desc}`);
