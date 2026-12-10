@@ -1,10 +1,10 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=24a61d90';
-import { gate } from './gate.js?v=24a61d90';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=24a61d90';
-import { GEAR, gearName } from '../data/gear.js?v=24a61d90';
-import { CFG } from '../core/config.js?v=24a61d90';
-import { SRC_INFO } from '../data/buffs.js?v=24a61d90';
+import { h, mount } from './dom.js?v=a42ab111';
+import { gate } from './gate.js?v=a42ab111';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=a42ab111';
+import { GEAR, gearName } from '../data/gear.js?v=a42ab111';
+import { CFG } from '../core/config.js?v=a42ab111';
+import { SRC_INFO } from '../data/buffs.js?v=a42ab111';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -25,26 +25,26 @@ function studyLine(g, st) {
   if (g.cfg.FUN || !st) return null;
   const n = st.right + st.wrong;
   if (!n) return null;
-  return h('div', { class: 'small study' }, `📖 這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}`);
+  return h('div', { class: 'small study' }, `這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}`);
 }
 
 export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
   const shardTxt = ELEMENTS.filter((el) => sum.shards[el] > 0).map((el) => `${EL_NAME[el]}符片 +${sum.shards[el]}`).join('　') || '這局沒有掉符片';
   const gearRows = sum.gear.map((x) => h('div', { class: 'gearget' },
-    `🎁 ${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 金幣` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
+    `獲得　${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 金幣` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
     g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     g.won ? h('div', { class: 'overstars' }, '★'.repeat(sum.stars) + '☆'.repeat(3 - sum.stars)) : null,
     h('div', { class: 'rewards' },
-      sum.chest ? h('div', { class: 'gearget' }, `🎁 星級寶箱：金幣 +${sum.chest}`) : null,
+      sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
       g.won && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, `金幣 +${sum.ling}`),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
       studyLine(g, sum.study),
-      sum.scrolls ? h('div', { class: 'gearget' }, `📜 掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
+      sum.scrolls ? h('div', { class: 'gearget' }, `掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
     h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),

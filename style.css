@@ -179,3 +179,79 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 .missrow b { color: #2e9e57; }
 .missrow small { grid-column: 1 / -1; font-weight: 700; font-size: 12px; color: #a08070; }
 .study { color: #2e7d4f; font-weight: 900; }
+
+/* ================================================================
+   美術 v2 主題：手繪墨線＋紙張質感＋局部亮色（筆記/美術風格-v2.md）
+   放在檔尾蓋掉前面的紫色圓角樣式。換紙張或主視覺圖時要把 ?v= 一起改（圖片是長快取）。
+   不規則的 border-radius 是讓框線看起來像手畫的（同一招用在卡片、按鈕、標籤）
+   ================================================================ */
+:root {
+  --ink: #2b2622; --paper: #f6eedb; --paper2: #ece0c2; --accent: #c8412f; --accent-d: #8f2a1e;
+  --gold: #e3a72f; --violet: #35507a; --jade: #3c7d55;
+  --hand: 16px 5px 18px 6px / 6px 18px 5px 16px;
+}
+html, body { background: #3a332b; }
+.screen { background: rgba(43, 38, 34, .5); }
+.screen.homebg { background: #6f8b5c url("assets/art/title.webp?v=a1") center / cover no-repeat; align-items: stretch; padding: 0; }
+.card {
+  background: var(--paper) url("assets/art/ui_paper.webp?v=a1") center / 256px; border: 3px solid var(--ink);
+  border-radius: var(--hand); box-shadow: 5px 6px 0 rgba(43, 38, 34, .85);
+}
+h1, h2 { color: var(--ink); letter-spacing: .04em; }
+p { color: #5a4c3e; }
+.go {
+  background: var(--accent); color: #fff8ea; border: 3px solid var(--ink); border-radius: var(--hand);
+  box-shadow: 3px 4px 0 var(--ink); letter-spacing: .06em;
+}
+.go.alt { background: var(--paper2); color: var(--ink); box-shadow: 3px 4px 0 var(--ink); }
+.go:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.go.locked { background: #ddd3bd; color: #8a7d68; border-style: dashed; box-shadow: none; }
+.go.danger { background: #a8281c; box-shadow: 3px 4px 0 var(--ink); }
+.link { color: var(--violet); }
+.nick, .codebox { border: 3px solid var(--ink); border-radius: var(--hand); background: #fffaf0; color: var(--ink); }
+.statrow span { background: var(--paper2); border: 2px solid var(--ink); border-radius: 8px 3px 9px 3px; color: var(--ink); }
+.newbest { background: var(--gold); border: 2px solid var(--ink); border-radius: 8px 3px 9px 3px; color: var(--ink); }
+.moderow .go { background: #ddd3bd; color: #7a6d58; box-shadow: none; }
+.moderow .go.on { background: var(--violet); color: #fff8ea; box-shadow: 2px 3px 0 var(--ink); }
+.modehint { color: var(--violet); }
+/* 原本淡紫色的小區塊一律改成紙色＋淡墨框 */
+.row, .col, .srow, .cardinfo, .stats, .stcell, .rkrow, .stagecell, .codeshow, .br, .herocard, .rewards, .react, .missrow,
+.book, .cgroup, .eqslot, .eqdetail, .topic, .gearget {
+  background: rgba(255, 250, 238, .78); border: 2px solid rgba(43, 38, 34, .45); border-radius: 10px 4px 11px 4px; color: var(--ink);
+}
+.br.on, .stagecell.done { background: #dfe9cf; }
+.rkrow.top3, .rewards { background: #fbeccb; }
+.stagecell.now { box-shadow: 0 0 0 3px var(--accent); }
+.topic.on { background: #e3e8f1; border-color: var(--violet); }
+.chip { border-color: var(--ink); color: var(--ink); background: #fffaf0; border-radius: 9px 3px 10px 3px; }
+.chip.on { background: var(--violet); color: #fff8ea; }
+.ctitle, .ptag { border: 2px solid var(--ink); }
+.pickcard { background: #fffaf0 url("assets/art/ui_paper.webp?v=a1") center / 256px; border: 3px solid var(--ink); border-top-width: 10px; border-radius: var(--hand); box-shadow: 4px 5px 0 var(--ink); }
+.pickcard .pbig { color: var(--ink); }
+.buy { border: 2px solid var(--ink); border-radius: 8px 3px 9px 3px; box-shadow: 2px 3px 0 var(--ink); }
+.overstars { color: var(--gold); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.rkn.top1, .rkn.top2, .rkn.top3 { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50% 45% 52% 46%; color: var(--ink); }
+.rkn.top1 { background: #f0c048; } .rkn.top2 { background: #d4d4cf; } .rkn.top3 { background: #d99a5c; }
+.eqicon { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50% 46% 52% 45%; background: var(--paper2); font-size: 22px; font-weight: 900; color: var(--ink); }
+.weekbars i { background: var(--violet); }
+.study { color: var(--jade); }
+
+/* 歡迎畫面 */
+.home { display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; width: 100%; max-width: 520px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+.logo { text-align: center; padding-top: 2vh; }
+.logo h1 {
+  margin: 0; font-size: clamp(46px, 13vw, 72px); font-weight: 900; letter-spacing: .08em; color: #ffd76a;
+  -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 4px 6px 0 rgba(43, 38, 34, .55); transform: rotate(-2deg);
+}
+.logo .tagline {
+  display: inline-block; margin-top: 8px; padding: 4px 14px; font-weight: 900; font-size: 16px; color: var(--ink);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 8px 3px 9px 3px; transform: rotate(1deg);
+}
+.homepanel { max-width: none; padding: 14px 16px; text-align: center; }
+.homepanel .statrow { margin-bottom: 8px; }
+.homepanel .statrow span { font-size: 13px; padding: 2px 10px; }
+.go.start { font-size: 26px; padding: 14px 20px; }
+.go.sm2 { font-size: 16px; padding: 8px 10px; margin-top: 8px; }
+.moregrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+.moregrid .go.locked { font-size: 13px; }
+@media (max-height: 760px) { .logo h1 { font-size: 44px; } .go.start { font-size: 22px; padding: 10px; } }

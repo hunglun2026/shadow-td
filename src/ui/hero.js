@@ -1,14 +1,14 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=24a61d90';
-import { gate } from './gate.js?v=24a61d90';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=24a61d90';
-import { BOOK, BADGE } from '../data/progression.js?v=24a61d90';
-import { BUFFS } from '../data/buffs.js?v=24a61d90';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=24a61d90';
+import { h, mount } from './dom.js?v=a42ab111';
+import { gate } from './gate.js?v=a42ab111';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=a42ab111';
+import { BOOK, BADGE } from '../data/progression.js?v=a42ab111';
+import { BUFFS } from '../data/buffs.js?v=a42ab111';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=a42ab111';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
-const SLOT_ICON = ['🏹', '🛡️', '💍', '📜'];
+const SLOT_ICON = ['弓', '甲', '戒', '符'];        // 用字當圖示（手繪墨線風不用 emoji）
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 const num = (v) => String(Math.round(v));
@@ -76,8 +76,8 @@ export function renderHero(root, ctx) {
     confirming = false;
     if (!r.ok) return redraw();
     ctx.onChange();                                     // 先存檔：爆炸不能靠重新整理反悔
-    if (r.result === 'boom') msg = { ok: false, text: `💥 爆炸了！${name} 永遠消失了……` };
-    else { msg = { ok: true, text: `✨ 成功！${name} 變成 ${gearName(r.lv)}` }; flash = `戰力 +${power(p) - before}`; setTimeout(() => { flash = ''; redraw(); }, 1400); }
+    if (r.result === 'boom') msg = { ok: false, text: `爆炸了！${name} 永遠消失了……` };
+    else { msg = { ok: true, text: `成功！${name} 變成 ${gearName(r.lv)}` }; flash = `戰力 +${power(p) - before}`; setTimeout(() => { flash = ''; redraw(); }, 1400); }
     redraw();
   }
   redraw();

@@ -1,9 +1,9 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS } from './layout.js?v=24a61d90';
-import { CFG } from '../core/config.js?v=24a61d90';
-import { castAuto } from '../core/game.js?v=24a61d90';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=24a61d90';
-import { W } from './layout.js?v=24a61d90';
+import { HERO_POS } from './layout.js?v=a42ab111';
+import { CFG } from '../core/config.js?v=a42ab111';
+import { castAuto } from '../core/game.js?v=a42ab111';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=a42ab111';
+import { W } from './layout.js?v=a42ab111';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];
@@ -16,20 +16,21 @@ export class HandUI {
     for (let i = 0; i < CFG.QUIZ.softCap + 4; i++) this.slots.push(this._makeSlot(i));
     this.infoId = -1; this.infoUntil = 0;
     this.infoG = scene.add.graphics().setDepth(70);
-    this.infoT = [0, 1, 2].map((i) => scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: i === 0 ? '18px' : '14px', fontStyle: i === 0 ? '900' : '700', color: '#3a2a52', wordWrap: { width: 680 } }).setDepth(71).setVisible(false));
+    this.infoT = [0, 1, 2].map((i) => scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: i === 0 ? '18px' : '14px', fontStyle: i === 0 ? '900' : '700', color: '#2b2622', wordWrap: { width: 680 } }).setDepth(71).setVisible(false));
     scene.input.on('pointerup', (p) => this._up(p));
   }
 
   _makeSlot(i) {
     const s = this.scene;
     const bg = s.add.image(0, 0, 'card_fire_0').setInteractive({ useHandCursor: true });
-    const name = s.add.text(0, 14, '', { fontFamily: FONT, fontSize: '19px', fontStyle: '900', color: '#3a2a52' }).setOrigin(0.5);
-    const glyph = s.add.text(0, -18, '', { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 5 }).setOrigin(0.5);
-    const tag = s.add.text(0, 40, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '700', color: '#3a2a52' }).setOrigin(0.5);
-    const lv = s.add.text(-31, -50, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 3 }).setOrigin(0, 0.5);
-    const box = s.add.container(0, ROW_Y[0], [bg, glyph, name, tag, lv]).setDepth(40).setVisible(false);
+    const name = s.add.text(0, 14, '', { fontFamily: FONT, fontSize: '19px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5);
+    const glyph = s.add.text(0, -18, '', { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 5 }).setOrigin(0.5);
+    const tag = s.add.text(0, 40, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '700', color: '#2b2622' }).setOrigin(0.5);
+    const lv = s.add.text(-31, -50, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 3 }).setOrigin(0, 0.5);
+    const icon = s.add.image(0, -18, '__DEFAULT').setVisible(false);          // 元素圖（美術 v2，有載入才顯示，沒有就顯示字）
+    const box = s.add.container(0, ROW_Y[0], [bg, icon, glyph, name, tag, lv]).setDepth(40).setVisible(false);
     bg.on('pointerdown', (p) => this._down(i, p));
-    return { box, bg, name, glyph, tag, lv, cardId: -1 };
+    return { box, bg, icon, name, glyph, tag, lv, cardId: -1 };
   }
 
   _down(i, p) {
@@ -62,7 +63,7 @@ export class HandUI {
     this.infoG.fillStyle(0xffffff, 0.96).fillRoundedRect(x0, y0, w, hgt, 14).lineStyle(4, EL_COLOR[c.el], 1).strokeRoundedRect(x0, y0, w, hgt, 14);
     this.infoT[0].setText(`${EL_NAME[c.el]}系・${sp.name}　${c.lv} 階（${TIER_NAME[lvTier(c.lv)]}）　威力 x${LV_MUL[c.lv - 1]}　${sp.role}`).setPosition(x0 + 14, y0 + 8).setColor(EL_CSS[c.el]);
     this.infoT[1].setText(sp.desc).setPosition(x0 + 14, y0 + 34);
-    this.infoT[2].setText('提示：' + sp.hint).setPosition(x0 + 14, y0 + 62).setColor('#8a6bd8');
+    this.infoT[2].setText('提示：' + sp.hint).setPosition(x0 + 14, y0 + 62).setColor('#35507a');
   }
 
   // 每幀把遊戲手牌同步到牌位（內容沒變就不改文字）
@@ -81,7 +82,10 @@ export class HandUI {
         s.cardId = c.id; s.lvShown = c.lv;
         const tier = lvTier(c.lv);
         s.bg.setTexture(`card_${c.el}_${tier}`);
-        s.glyph.setText(EL_NAME[c.el]);
+        const art = this.scene.textures.exists(`el_${c.el}`);
+        s.icon.setVisible(art);
+        if (art) s.icon.setTexture(`el_${c.el}`).setDisplaySize(46 * s.icon.width / s.icon.height, 46);
+        s.glyph.setText(art ? '' : EL_NAME[c.el]);
         s.name.setText(spellOf(c.el, c.sp).name);
         s.lv.setText(c.lv + '階');
         s.tag.setText(TIER_NAME[tier]).setColor(TIER_CSS[tier]);

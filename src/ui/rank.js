@@ -1,6 +1,6 @@
 // 排行榜畫面：前 50 名（通關關數），每列可檢舉。檢舉要先選原因、再確認，並說明亂檢舉的後果。
-import { h, mount } from './dom.js?v=24a61d90';
-import { fetchTop, reportPlayer, myId, ERR_TEXT } from '../net/rank.js?v=24a61d90';
+import { h, mount } from './dom.js?v=a42ab111';
+import { fetchTop, reportPlayer, myId, ERR_TEXT } from '../net/rank.js?v=a42ab111';
 
 const WHY = [['bad', '髒話或不雅的綽號'], ['private', '有電話、網址或帳號'], ['other', '其他不適合的綽號']];
 
@@ -9,7 +9,7 @@ export function renderRank(root, ctx) {
   const redraw = () => {
     const me = myId();
     const rows = (list || []).map((e) => h('div', { class: `rkrow${e.id === me ? ' me' : ''}${e.rank <= 3 ? ' top3' : ''}` },
-      h('span', { class: 'rkn' }, e.rank <= 3 ? ['🥇', '🥈', '🥉'][e.rank - 1] : String(e.rank)),
+      h('span', { class: 'rkn' + (e.rank <= 3 ? ' top' + e.rank : '') }, String(e.rank)),   // 前三名用金銀銅印章樣式（不用 emoji）
       h('span', { class: 'rkname' }, e.name, e.id === me ? h('small', {}, '（你）') : null),
       h('span', { class: 'rkc' }, `第 ${e.cleared} 關`),
       e.id === me ? h('span', { class: 'rkflag' }) : h('button', { class: 'rkflagbtn', title: '檢舉', onpointerdown: () => { pick = e; note = ''; redraw(); } }, '⚑')));

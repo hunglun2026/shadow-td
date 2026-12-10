@@ -1,5 +1,5 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=24a61d90';
+import { answerQuiz } from '../core/game.js?v=a42ab111';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
@@ -14,16 +14,17 @@ export class QuizUI {
     this.scene = scene; this.g = game; this.fx = fx; this.hand = null;
     this.shownKey = '';
     const panel = scene.add.graphics().setDepth(40);
-    panel.fillStyle(0xffffff, 0.94).fillRoundedRect(6, Y0, 708, 120, 16).lineStyle(4, 0x8a6bd8, 1).strokeRoundedRect(6, Y0, 708, 120, 16);
+    panel.fillStyle(0x2b2622, 0.85).fillRoundedRect(11, Y0 + 6, 708, 120, 10)            // 紙卡的錯位陰影（美術 v2）
+      .fillStyle(0xf6eedb, 1).fillRoundedRect(6, Y0, 708, 120, 10).lineStyle(3, 0x2b2622, 1).strokeRoundedRect(6, Y0, 708, 120, 10);
     this.glow = scene.add.graphics().setDepth(39);
     this.bar = scene.add.graphics().setDepth(42);
-    this.title = scene.add.text(360, Y0 + 14, '', { fontFamily: FONT, fontSize: '15px', fontStyle: '900', color: '#8a6bd8' }).setOrigin(0.5).setDepth(41);
-    this.full = scene.add.text(700, Y0 + 98, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '700', color: '#7a6a90' }).setOrigin(1, 0.5).setDepth(41);
-    this.stem = scene.add.text(130, Y0 + 66, '', { fontFamily: FONT, fontSize: '38px', fontStyle: '900', color: '#3a2a52' }).setOrigin(0.5).setDepth(41);
+    this.title = scene.add.text(360, Y0 + 14, '', { fontFamily: FONT, fontSize: '15px', fontStyle: '900', color: '#35507a' }).setOrigin(0.5).setDepth(41);
+    this.full = scene.add.text(700, Y0 + 98, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '700', color: '#6e6050' }).setOrigin(1, 0.5).setDepth(41);
+    this.stem = scene.add.text(130, Y0 + 66, '', { fontFamily: FONT, fontSize: '38px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(41);
     this.btns = [];
     for (let i = 0; i < 3; i++) {
-      const r = scene.add.rectangle(BX[i], Y0 + 66, 136, 64, 0xe9defc).setStrokeStyle(3, 0x8a6bd8).setDepth(41).setInteractive({ useHandCursor: true });
-      const t = scene.add.text(BX[i], Y0 + 66, '', { fontFamily: FONT, fontSize: '30px', fontStyle: '900', color: '#3a2a52' }).setOrigin(0.5).setDepth(42);
+      const r = scene.add.rectangle(BX[i], Y0 + 66, 136, 64, 0xf3ead3).setStrokeStyle(3, 0x2b2622).setDepth(41).setInteractive({ useHandCursor: true });
+      const t = scene.add.text(BX[i], Y0 + 66, '', { fontFamily: FONT, fontSize: '30px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(42);
       r.on('pointerup', (p) => { if (Math.hypot(p.x - p.downX, p.y - p.downY) < 20) this._pick(i, r); });   // 滑過不算作答
       this.btns.push({ r, t });
     }
@@ -33,7 +34,7 @@ export class QuizUI {
     const ok = answerQuiz(this.g, i);
     if (ok === null) return;
     rect.setFillStyle(ok ? 0x9be8a0 : 0xffa0a0);
-    this.scene.time.delayedCall(220, () => rect.setFillStyle(0xe9defc));
+    this.scene.time.delayedCall(220, () => rect.setFillStyle(0xf3ead3));
     const s = this.g.quiz.streak;
     this.fx.text(360, Y0 - 16, ok ? (s >= 2 ? `答對！連擊 ${s}` : '答對！') : '再想想', ok ? '#9be8a0' : '#ffb0b0', 26);
   }
@@ -50,15 +51,15 @@ export class QuizUI {
     this.btns.forEach((b, i) => {
       b.r.setAlpha(locked ? 0.4 : 1);
       const show = locked && q.retry && i === q.cur.ans;                           // 答錯後亮出正解
-      b.r.setStrokeStyle(show ? 6 : 3, show ? 0x2e9e57 : 0x8a6bd8);
+      b.r.setStrokeStyle(show ? 6 : 3, show ? 0x3c7d55 : 0x2b2622);
     });
     const over = g.t < g.overUntil && g.overFree;
     this.title.setText(over ? '超載！下一張牌免費 +2 階' : locked ? '看看正確答案，再答一次' : q.retry ? '同一題，再試一次' : `連擊 ${q.streak}　（連對 5 題超載）`);
-    this.title.setColor(over ? '#ff7a45' : '#8a6bd8');
+    this.title.setColor(over ? '#ff7a45' : '#35507a');
     // 補牌倒數條（面板底部）；手牌滿了就顯示提示
     const handFull = g.hand.length >= g.mods.handCap;
     const dk = handFull ? 1 : 1 - Math.max(0, g.drawT) / g.mods.drawEvery;
-    this.bar.clear().fillStyle(0xd9d0ea, 1).fillRoundedRect(20, Y0 + 106, 680, 6, 3).fillStyle(handFull ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(20, Y0 + 106, 680 * dk, 6, 3);
+    this.bar.clear().fillStyle(0xddd3bd, 1).fillRoundedRect(20, Y0 + 106, 680, 6, 3).fillStyle(handFull ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(20, Y0 + 106, 680 * dk, 6, 3);
     this.full.setText(handFull ? '手牌滿了：答對會讓牌升階' : '');
     this.glow.clear();
     if (over) this.glow.lineStyle(10, 0xffc23a, 0.9).strokeRoundedRect(4, 1000, 712, 272, 16);   // 手牌區金框

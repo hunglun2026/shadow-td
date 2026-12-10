@@ -1,19 +1,22 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=24a61d90';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=24a61d90';
-import { step } from '../core/game.js?v=24a61d90';
-import { EL_COLOR } from '../data/spells.js?v=24a61d90';
-import { buildTextures } from './textures.js?v=24a61d90';
-import { THEMES } from '../data/stages.js?v=24a61d90';
-import { Fx } from './fx.js?v=24a61d90';
-import { HandUI } from './hand-ui.js?v=24a61d90';
-import { QuizUI } from './quiz-ui.js?v=24a61d90';
-import { Hud } from './hud.js?v=24a61d90';
-import { sfx } from './audio.js?v=24a61d90';
+import { CFG } from '../core/config.js?v=a42ab111';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=a42ab111';
+import { step } from '../core/game.js?v=a42ab111';
+import { EL_COLOR } from '../data/spells.js?v=a42ab111';
+import { buildTextures } from './textures.js?v=a42ab111';
+import { THEMES } from '../data/stages.js?v=a42ab111';
+import { Fx } from './fx.js?v=a42ab111';
+import { HandUI } from './hand-ui.js?v=a42ab111';
+import { QuizUI } from './quiz-ui.js?v=a42ab111';
+import { Hud } from './hud.js?v=a42ab111';
+import { sfx } from './audio.js?v=a42ab111';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a42ab111';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
+// 正式美術是 2 倍解析度：縮到 ART_H 指定的顯示高度；佔位圖照原尺寸
+const fitArt = (img, key) => img.setScale(ART_H[key] ? ART_H[key] / img.frame.height : 1);
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 
 export class BattleScene extends Phaser.Scene {
@@ -21,11 +24,16 @@ export class BattleScene extends Phaser.Scene {
 
   init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.onWave = data.onWave; this.onLoot = data.onLoot;this.picking = false; }
 
+  // 正式美術（手繪墨線風，筆記/美術風格-v2.md）：有的才載入，沒有的由 textures.js 畫佔位圖
+  preload() {
+    for (const k of ART) if (k !== 'title' && k !== 'ui_paper') this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+  }
+
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     buildTextures(this);
     this.add.image(0, 0, `bg_${((this.g.stage || 1) - 1) % THEMES.length}`).setOrigin(0).setDepth(0);
-    this.hero = this.add.image(HERO_POS.x, HERO_POS.y, 'hero').setDepth(10);
+    this.hero = fitArt(this.add.image(HERO_POS.x, HERO_POS.y, 'hero').setDepth(10), 'hero');
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
     this.quiz = this.g.cfg.FUN ? null : new QuizUI(this, this.g, this.fx);   // 娛樂模式沒有答題面板
@@ -41,12 +49,12 @@ export class BattleScene extends Phaser.Scene {
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
     this.speed = 1;                                       // 快轉：1 或 2 倍
-    this.speedBtn = this.add.text(10, 98, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 4, backgroundColor: '#8a6bd8', padding: { x: 10, y: 6 } })
+    this.speedBtn = this.add.text(10, 98, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, backgroundColor: '#35507a', padding: { x: 10, y: 6 } })
       .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true });
     // 快轉時才出現「自動出牌」開關（預設關，記住上次的選擇）
     let autoOn = false;
     try { autoOn = localStorage.getItem('shadow-td-autocast') === '1'; } catch (e) { /* 瀏覽器不給存就用預設 */ }
-    this.autoBtn = this.add.text(10, 140, '', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#3a2a52', strokeThickness: 4, padding: { x: 10, y: 6 } })
+    this.autoBtn = this.add.text(10, 140, '', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, padding: { x: 10, y: 6 } })
       .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true }).setVisible(false);
     const syncAuto = () => {
       this.g.autoCast = autoOn && this.speed > 1;
@@ -177,7 +185,7 @@ export class BattleScene extends Phaser.Scene {
     let s = this.sprites.get(e.id);
     if (!s) {
       s = this.pool.pop() || this.add.image(0, 0, 'e_beetle').setDepth(11);
-      s.setTexture(TYPE_TEX[e.type]).setVisible(true).setOrigin(0.5, 1).clearTint();
+      fitArt(s.setTexture(TYPE_TEX[e.type]).setVisible(true).setOrigin(0.5, 1).clearTint(), TYPE_TEX[e.type]);
       this.sprites.set(e.id, s);
     }
     return s;
@@ -200,9 +208,9 @@ export class BattleScene extends Phaser.Scene {
       const top = s.y - s.displayHeight - 8;
       if (e.hp < e.maxHp) {
         const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;
-        hp.fillStyle(0x3a2a52, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * k, 6);
+        hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * k, 6);
       }
-      if (e.sh > 0) hp.fillStyle(0x3a2a52, 0.7).fillRect(q.x - Math.max(34, e.def.size * 1.4) / 2, top - 8, Math.max(34, e.def.size * 1.4), 5).fillStyle(0x6bb8ff, 1).fillRect(q.x - Math.max(34, e.def.size * 1.4) / 2, top - 8, Math.max(34, e.def.size * 1.4) * Math.min(1, e.sh / (e.def.armor * e.maxHp)), 5);
+      if (e.sh > 0) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - Math.max(34, e.def.size * 1.4) / 2, top - 8, Math.max(34, e.def.size * 1.4), 5).fillStyle(0x6bb8ff, 1).fillRect(q.x - Math.max(34, e.def.size * 1.4) / 2, top - 8, Math.max(34, e.def.size * 1.4) * Math.min(1, e.sh / (e.def.armor * e.maxHp)), 5);
       let dx = 0;                                                                   // 元素狀態小圓點：濕、燃燒、中毒
       for (const [k, color] of Object.entries(STATUS_DOT)) {
         if (e.st[k] > g.t) { hp.fillStyle(color, 1).fillCircle(q.x - 16 + dx, top - 8, 5).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - 16 + dx, top - 8, 5); dx += 13; }
@@ -219,7 +227,7 @@ export class BattleScene extends Phaser.Scene {
       (z) => this.add.image(W / 2, distY(z.x), 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126)),
       (z, s) => s.setAlpha(0.18 + 0.1 * Math.sin(g.t * 6)));
     this._syncSet(g.summons, this.sumSprites,
-      (u) => this.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]),
+      (u) => fitArt(this.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]), 'beast'),
       () => {});
   }
 

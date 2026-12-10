@@ -39,7 +39,7 @@ export class Fx {
     });
     if (!o) return;
     o.setText(str).setPosition(x, y).setOrigin(0.5).setAlpha(1).setDepth(30)
-      .setStyle({ fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a2a52', strokeThickness: 4 });
+      .setStyle({ fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b2622', strokeThickness: 4 });
     this.live.push({ o, g: this.texts, t: 0, dur: 0.7, kind: 'text', y0: y });
   }
 

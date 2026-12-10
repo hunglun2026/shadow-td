@@ -1,8 +1,8 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=24a61d90';
-import { BUFFS } from '../data/buffs.js?v=24a61d90';
+import { EL_COLOR } from '../data/spells.js?v=a42ab111';
+import { BUFFS } from '../data/buffs.js?v=a42ab111';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
@@ -13,7 +13,7 @@ const FLASH_MS = 900, TIP_MS = 4000;
 // 排不下時的合併方式：箭術、元素箭（火冰雷毒）、防禦、答題、修為
 const GROUPS = { arrow: ['箭術', 'arrow'], ench: ['元素箭', 'fire'], def: ['防禦', 'def'], quiz: ['答題', 'quiz'], cult: ['修為', 'wind'] };
 const GROUP_OF = (b) => (b.max === Infinity ? 'cult' : b.cat === 'arrow' ? 'arrow' : b.cat === 'def' ? 'def' : b.cat === 'quiz' ? 'quiz' : 'ench');
-const T = (s, size, color = '#ffffff') => s.add.text(0, 0, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a2a52', strokeThickness: 3 });
+const T = (s, size, color = '#ffffff') => s.add.text(0, 0, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b2622', strokeThickness: 3 });
 
 export class SkillHud {
   constructor(scene) {
@@ -98,7 +98,7 @@ export class SkillHud {
       this.tipKey = key;
       this.tipTxt.setText(lines.join('\n').replace(/ (?=[一-鿿])/g, '').replace(/(?<=[一-鿿\d]) /g, ''));      // 中文旁的空格會害斷行斷在「每 8｜秒」
       const w = 354, h = this.tipTxt.height + 20;
-      this.tipBg.clear().fillStyle(0x3a2a52, 0.94).fillRoundedRect(x, Y + S + 10, w, h, 12)
+      this.tipBg.clear().fillStyle(0x2b2622, 0.94).fillRoundedRect(x, Y + S + 10, w, h, 12)
         .lineStyle(3, colorOf(r.cat), 1).strokeRoundedRect(x, Y + S + 10, w, h, 12);
     }
     this.tipBg.setVisible(true); this.tipTxt.setVisible(true);
@@ -113,7 +113,7 @@ export class SkillHud {
       if (this.prev[r.id] === undefined && g.t > 1) this.flash[r.id] = now + FLASH_MS;      // 新學會
       this.prev[r.id] = r.lv;
       const flashing = (this.flash[r.id] || 0) > now && Math.floor(now / 150) % 2 === 0;
-      gfx.fillStyle(0x3a2a52, 0.82).fillRoundedRect(x, Y, S, S, 10);
+      gfx.fillStyle(0x2b2622, 0.82).fillRoundedRect(x, Y, S, S, 10);
       gfx.fillStyle(c, 1).fillCircle(x + S / 2, Y + S / 2 - 1, 15);
       gfx.lineStyle(flashing ? 4 : 2, flashing ? 0xffffff : c, 1).strokeRoundedRect(x, Y, S, S, 10);
       for (let k = 0; k < r.branches.length; k++) gfx.fillStyle(0xffffff, 1).fillCircle(x + 7 + k * 8, Y + 6, 3);   // 分支學會幾個，左上角幾顆白點

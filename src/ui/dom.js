@@ -15,5 +15,6 @@ export function h(tag, attrs = {}, ...kids) {
 }
 
 export function mount(root, ...nodes) {
+  root.classList.remove('homebg');                      // 只有歡迎畫面要主視覺背景，換頁就拿掉（home.js 會再加回去）
   root.replaceChildren(...nodes);
 }

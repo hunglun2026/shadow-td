@@ -1,13 +1,14 @@
-// 用程式畫的佔位美術（明亮卡通）。之後換成正式圖集，只要把這裡的 key 對到圖就行。
-import { SHIFT } from './layout.js?v=24a61d90';
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=24a61d90';
-import { THEMES } from '../data/stages.js?v=24a61d90';
+// 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
+import { SHIFT } from './layout.js?v=a42ab111';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=a42ab111';
+import { THEMES } from '../data/stages.js?v=a42ab111';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
 function makeG(scene) { return scene.make.graphics({ x: 0, y: 0, add: false }); }
 
 function bake(scene, key, w, h, draw) {
+  if (scene.textures.exists(key)) return;              // 已經載入正式美術（assets/art）就不畫佔位圖
   const g = makeG(scene);
   draw(g);
   g.generateTexture(key, w, h);
@@ -22,10 +23,10 @@ function eyes(g, cx, cy, gap, r) {
 }
 
 function blob(g, w, h, body, belly) {
-  g.fillStyle(0x3a2a52, 0.18).fillEllipse(w / 2, h - 4, w * 0.8, 10);       // 影子
+  g.fillStyle(0x2b2622, 0.18).fillEllipse(w / 2, h - 4, w * 0.8, 10);       // 影子
   g.fillStyle(body, 1).fillEllipse(w / 2, h / 2 + 2, w * 0.92, h * 0.8);
   g.fillStyle(belly, 1).fillEllipse(w / 2, h * 0.62, w * 0.6, h * 0.4);
-  g.lineStyle(3, 0x3a2a52, 0.7).strokeEllipse(w / 2, h / 2 + 2, w * 0.92, h * 0.8);
+  g.lineStyle(3, 0x2b2622, 0.7).strokeEllipse(w / 2, h / 2 + 2, w * 0.92, h * 0.8);
 }
 
 export function buildTextures(scene) {
@@ -53,7 +54,7 @@ export function buildTextures(scene) {
   }));
   // ---- 主角（弓箭手）----
   bake(scene, 'hero', 64, 92, (g) => {
-    g.fillStyle(0x3a2a52, 0.18).fillEllipse(32, 88, 44, 8);
+    g.fillStyle(0x2b2622, 0.18).fillEllipse(32, 88, 44, 8);
     g.fillStyle(0x4a7de0, 1).fillRoundedRect(14, 38, 36, 46, 10);
     g.fillStyle(0xffd9b0, 1).fillCircle(32, 26, 18);
     g.fillStyle(0x2f4aa0, 1).fillEllipse(32, 12, 44, 20);
@@ -99,7 +100,7 @@ export function buildTextures(scene) {
     g.lineStyle(4, 0x8a6035, 1).beginPath().arc(52, 30, 18, -1.2, 1.2).strokePath().lineStyle(2, 0xffffff, 1).lineBetween(52 + Math.cos(-1.2) * 18, 30 + Math.sin(-1.2) * 18, 52 + Math.cos(1.2) * 18, 30 + Math.sin(1.2) * 18);
   });
   bake(scene, 'e_summoner', 170, 190, (g) => {      // 召喚領主：紫色長袍，頭上一個法陣
-    g.fillStyle(0x3a2a52, 0.2).fillEllipse(85, 184, 110, 12);
+    g.fillStyle(0x2b2622, 0.2).fillEllipse(85, 184, 110, 12);
     g.fillStyle(0x7a4fd0, 1).fillTriangle(85, 50, 25, 175, 145, 175);
     g.fillStyle(0xb99af0, 1).fillCircle(85, 48, 30);
     g.fillStyle(0x4b2f8a, 1).fillTriangle(85, 0, 55, 30, 115, 30);
@@ -107,7 +108,7 @@ export function buildTextures(scene) {
     g.lineStyle(4, 0xffd23f, 1).strokeCircle(85, 100, 20).lineBetween(85, 80, 85, 120).lineBetween(65, 100, 105, 100);
   });
   bake(scene, 'e_warlord', 180, 190, (g) => {       // 狂戰將：紅色大身軀，兩把斧
-    g.fillStyle(0x3a2a52, 0.2).fillEllipse(90, 184, 120, 12);
+    g.fillStyle(0x2b2622, 0.2).fillEllipse(90, 184, 120, 12);
     g.fillStyle(0xc0392b, 1).fillRoundedRect(40, 56, 100, 118, 18);
     g.fillStyle(0xe8806f, 1).fillRoundedRect(54, 72, 72, 48, 12);
     g.fillStyle(0xf0c8bd, 1).fillCircle(90, 40, 32);
@@ -133,7 +134,7 @@ export function buildTextures(scene) {
     g.fillStyle(0xff6b8a, 1).fillTriangle(60, 62, 70, 62, 65, 70);
   });
   bake(scene, 'e_general', 170, 190, (g) => {
-    g.fillStyle(0x3a2a52, 0.2).fillEllipse(85, 184, 110, 12);
+    g.fillStyle(0x2b2622, 0.2).fillEllipse(85, 184, 110, 12);
     g.fillStyle(0x4b6cc8, 1).fillRoundedRect(40, 60, 90, 110, 18);
     g.fillStyle(0x8fa8e8, 1).fillRoundedRect(52, 74, 66, 50, 12);
     g.fillStyle(0xd8e2ff, 1).fillCircle(85, 40, 30);
@@ -156,7 +157,7 @@ export function buildTextures(scene) {
   for (const el of ELEMENTS) {
     for (let r = 0; r < TIER_COLOR.length; r++) {
       bake(scene, `card_${el}_${r}`, 78, 114, (g) => {
-        g.fillStyle(0x3a2a52, 0.25).fillRoundedRect(3, 5, 74, 108, 12);
+        g.fillStyle(0x2b2622, 0.25).fillRoundedRect(3, 5, 74, 108, 12);
         g.fillStyle(TIER_COLOR[r], 1).fillRoundedRect(0, 0, 74, 108, 12);
         g.fillStyle(EL_COLOR[el], 1).fillRoundedRect(5, 5, 64, 98, 9);
         g.fillStyle(0xffffff, 0.35).fillRoundedRect(5, 5, 64, 34, { tl: 9, tr: 9, bl: 0, br: 0 });

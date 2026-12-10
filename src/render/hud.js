@@ -1,16 +1,16 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=24a61d90';
-import { CFG } from '../core/config.js?v=24a61d90';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=24a61d90';
-import { activateTianshu, canActivate } from '../core/game.js?v=24a61d90';
-import { xpNeed } from '../core/buffs.js?v=24a61d90';
-import { isMuted, setMuted, initAudio } from './audio.js?v=24a61d90';
-import { SkillHud } from './skill-hud.js?v=24a61d90';
-import { themeOf } from '../data/stages.js?v=24a61d90';
+import { SHIFT } from './layout.js?v=a42ab111';
+import { CFG } from '../core/config.js?v=a42ab111';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=a42ab111';
+import { activateTianshu, canActivate } from '../core/game.js?v=a42ab111';
+import { xpNeed } from '../core/buffs.js?v=a42ab111';
+import { isMuted, setMuted, initAudio } from './audio.js?v=a42ab111';
+import { SkillHud } from './skill-hud.js?v=a42ab111';
+import { themeOf } from '../data/stages.js?v=a42ab111';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
-  s.add.text(x, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a2a52', strokeThickness: 4 }).setOrigin(o, 0.5).setDepth(50);
+  s.add.text(x, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b2622', strokeThickness: 4 }).setOrigin(o, 0.5).setDepth(50);
 
 export class Hud {
   constructor(scene, game) {
@@ -43,16 +43,16 @@ export class Hud {
     b.clear();
     // 波次倒數條
     const wk = Math.max(0, Math.min(1, g.waveT / c.WAVE_LEN));
-    b.fillStyle(0x3a2a52, 0.55).fillRoundedRect(230, 42, 260, 12, 6).fillStyle(0xffd23f, 1).fillRoundedRect(230, 42, 260 * wk, 12, 6);
+    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(230, 42, 260, 12, 6).fillStyle(0xffd23f, 1).fillRoundedRect(230, 42, 260 * wk, 12, 6);
     // 局內經驗（答對累積，滿了三選一強化）
     const need = xpNeed(g.lv, g.cfg.XP_Q), xk = Math.min(1, g.xp / need);
-    b.fillStyle(0x3a2a52, 0.55).fillRoundedRect(500, 36, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 36, 210 * xk, 12, 6);
+    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(500, 36, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 36, 210 * xk, 12, 6);
     this.xpTxt.setText(`等級 ${g.lv}　經驗 ${Math.floor(g.xp)}/${need}`);
     this.mute.setText(isMuted() ? '音效：關' : '音效：開');
     // 主角血量與護盾（城牆上）
     const hk = Math.max(0, g.hero.hp / g.hero.max);
-    b.fillStyle(0x3a2a52, 0.6).fillRoundedRect(270, 826 + SHIFT, 180, 14, 7).fillStyle(hk > 0.4 ? 0x66e08a : 0xff6b6b, 1).fillRoundedRect(270, 826 + SHIFT, 180 * hk, 14, 7);
-    if (g.hero.shield > 0) b.fillStyle(0x3a2a52, 0.6).fillRoundedRect(270, 842 + SHIFT, 180, 6, 3).fillStyle(0x6bb8ff, 1).fillRoundedRect(270, 842 + SHIFT, 180 * Math.min(1, g.hero.shield / g.hero.max), 6, 3);
+    b.fillStyle(0x2b2622, 0.6).fillRoundedRect(270, 826 + SHIFT, 180, 14, 7).fillStyle(hk > 0.4 ? 0x66e08a : 0xff6b6b, 1).fillRoundedRect(270, 826 + SHIFT, 180 * hk, 14, 7);
+    if (g.hero.shield > 0) b.fillStyle(0x2b2622, 0.6).fillRoundedRect(270, 842 + SHIFT, 180, 6, 3).fillStyle(0x6bb8ff, 1).fillRoundedRect(270, 842 + SHIFT, 180 * Math.min(1, g.hero.shield / g.hero.max), 6, 3);
     this.hp.setPosition(360, 858 + SHIFT).setText(g.hero.shield > 0 ? `${Math.ceil(g.hero.hp)} +${Math.ceil(g.hero.shield)}盾` : `${Math.ceil(g.hero.hp)}`);
     // 符能（戰場上方一排）
     ELEMENTS.forEach((el, i) => {
