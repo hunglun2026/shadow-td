@@ -1,22 +1,24 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=370ea7c2';
-import { CFG } from './core/config.js?v=370ea7c2';
-import { BattleScene } from './render/scene.js?v=370ea7c2';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=370ea7c2';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=370ea7c2';
-import { renderAccount } from './ui/account.js?v=370ea7c2';
-import { renderHome } from './ui/home.js?v=370ea7c2';
-import { renderUpgrade } from './ui/upgrade.js?v=370ea7c2';
-import { renderHero } from './ui/hero.js?v=370ea7c2';
-import { renderRank } from './ui/rank.js?v=370ea7c2';
-import { renderShop } from './ui/shop.js?v=370ea7c2';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=370ea7c2';
-import { renderBackup } from './ui/backup.js?v=370ea7c2';
-import { renderCodex } from './ui/codex.js?v=370ea7c2';
-import { renderStages } from './ui/stages.js?v=370ea7c2';
-import { initAudio } from './render/audio.js?v=370ea7c2';
-import { renderOver } from './ui/over.js?v=370ea7c2';
-import { showPick } from './ui/pick.js?v=370ea7c2';
+import { newGame, runResult, snapshot } from './core/game.js?v=24a61d90';
+import { CFG } from './core/config.js?v=24a61d90';
+import { BattleScene } from './render/scene.js?v=24a61d90';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=24a61d90';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=24a61d90';
+import { renderAccount } from './ui/account.js?v=24a61d90';
+import { renderLearn } from './ui/learn.js?v=24a61d90';
+import { TOPIC_BY_ID } from './data/topics.js?v=24a61d90';
+import { renderHome } from './ui/home.js?v=24a61d90';
+import { renderUpgrade } from './ui/upgrade.js?v=24a61d90';
+import { renderHero } from './ui/hero.js?v=24a61d90';
+import { renderRank } from './ui/rank.js?v=24a61d90';
+import { renderShop } from './ui/shop.js?v=24a61d90';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=24a61d90';
+import { renderBackup } from './ui/backup.js?v=24a61d90';
+import { renderCodex } from './ui/codex.js?v=24a61d90';
+import { renderStages } from './ui/stages.js?v=24a61d90';
+import { initAudio } from './render/audio.js?v=24a61d90';
+import { renderOver } from './ui/over.js?v=24a61d90';
+import { showPick } from './ui/pick.js?v=24a61d90';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -69,6 +71,8 @@ const ctx = () => ({
   onCodex: showCodex,
   onHome: showHome,
   onAccount: () => showAccount(),
+  onLearn: () => showLearn(),
+  topics: profile.learn.grade || profile.learn.pick.map((id) => TOPIC_BY_ID[id].name).slice(0, 2).join('、') + (profile.learn.pick.length > 2 ? ` 等 ${profile.learn.pick.length} 種` : ''),
   account: loggedIn() ? user() : '',
 });
 
@@ -96,6 +100,10 @@ function showShop() {
 function showCodex() {
   ui.classList.add('show');
   renderCodex(ui, { onBack: showHome });
+}
+function showLearn(tab) {
+  stopGame(); ui.classList.add('show');
+  renderLearn(ui, { profile, tab, onBack: showHome, onChange: save });
 }
 function showAccount(note = '') {
   stopGame(); ui.classList.add('show');
@@ -132,7 +140,8 @@ function startRun() {
   ui.classList.remove('show');
   stage = Math.min(stage, nextStage());
   notice = '';
-  const g = newGame((Math.random() * 1e9) | 0, { stage, FUN: fun }, profile);
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 學習紀錄的「每天練習量」用學生電腦的日期
+  const g = newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   liveGame = g;
   liveTimer = setInterval(savePending, 3000);

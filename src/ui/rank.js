@@ -1,6 +1,6 @@
 // 排行榜畫面：前 50 名（通關關數），每列可檢舉。檢舉要先選原因、再確認，並說明亂檢舉的後果。
-import { h, mount } from './dom.js?v=370ea7c2';
-import { fetchTop, reportPlayer, myId, ERR_TEXT } from '../net/rank.js?v=370ea7c2';
+import { h, mount } from './dom.js?v=24a61d90';
+import { fetchTop, reportPlayer, myId, ERR_TEXT } from '../net/rank.js?v=24a61d90';
 
 const WHY = [['bad', '髒話或不雅的綽號'], ['private', '有電話、網址或帳號'], ['other', '其他不適合的綽號']];
 

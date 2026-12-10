@@ -1,6 +1,6 @@
 // 備份咒語：顯示目前進度的短碼，或貼上舊碼還原（換電腦、被清掉時用）
-import { h, mount } from './dom.js?v=370ea7c2';
-import { exportCode, importCode } from '../meta/profile.js?v=370ea7c2';
+import { h, mount } from './dom.js?v=24a61d90';
+import { exportCode, importCode } from '../meta/profile.js?v=24a61d90';
 
 export function renderBackup(root, ctx) {
   const code = exportCode(ctx.profile);
@@ -17,6 +17,7 @@ export function renderBackup(root, ctx) {
       const p = importCode(box.value);
       if (!p) { msg.textContent = '咒語不對，請檢查有沒有抄錯'; return; }
       p.name = ctx.profile.name;
+      p.learn = ctx.profile.learn;                       // 咒語裡沒有學習紀錄：留這台電腦的
       ctx.onRestore(p);
       msg.textContent = '還原成功！';
     } }, '還原'),

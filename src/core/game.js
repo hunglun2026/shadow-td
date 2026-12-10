@@ -1,25 +1,26 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=370ea7c2';
-import { makeRng } from './rng.js?v=370ea7c2';
-import { ELEMENTS } from '../data/spells.js?v=370ea7c2';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=370ea7c2';
-import { newProfile, derive } from '../meta/profile.js?v=370ea7c2';
-import { drawCard } from './hand.js?v=370ea7c2';
-import { updateZones, updateSummons } from './cast.js?v=370ea7c2';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=370ea7c2';
-import { updateHero } from './hero.js?v=370ea7c2';
-import { newTianshu, updateTianshu } from './tianshu.js?v=370ea7c2';
-import { newQuiz, answerQuiz } from './quiz.js?v=370ea7c2';
-import { updateSkills } from './skills.js?v=370ea7c2';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=370ea7c2';
-import { autoCastStep } from './autocast.js?v=370ea7c2';
-import { GEAR } from '../data/gear.js?v=370ea7c2';
-import { ENEMIES } from '../data/enemies.js?v=370ea7c2';
+import { CFG } from './config.js?v=24a61d90';
+import { makeRng } from './rng.js?v=24a61d90';
+import { ELEMENTS } from '../data/spells.js?v=24a61d90';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=24a61d90';
+import { newProfile, derive } from '../meta/profile.js?v=24a61d90';
+import { drawCard } from './hand.js?v=24a61d90';
+import { updateZones, updateSummons } from './cast.js?v=24a61d90';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=24a61d90';
+import { updateHero } from './hero.js?v=24a61d90';
+import { newTianshu, updateTianshu } from './tianshu.js?v=24a61d90';
+import { newQuiz, answerQuiz } from './quiz.js?v=24a61d90';
+import { updateSkills } from './skills.js?v=24a61d90';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=24a61d90';
+import { newLog } from '../meta/learn.js?v=24a61d90';
+import { autoCastStep } from './autocast.js?v=24a61d90';
+import { GEAR } from '../data/gear.js?v=24a61d90';
+import { ENEMIES } from '../data/enemies.js?v=24a61d90';
 
-export { castFromHand, castAuto } from './cast.js?v=370ea7c2';
-export { activateTianshu, canActivate } from './tianshu.js?v=370ea7c2';
-export { answerQuiz } from './quiz.js?v=370ea7c2';
-export { choosePick, rerollPick } from './buffs.js?v=370ea7c2';
+export { castFromHand, castAuto } from './cast.js?v=24a61d90';
+export { activateTianshu, canActivate } from './tianshu.js?v=24a61d90';
+export { answerQuiz } from './quiz.js?v=24a61d90';
+export { choosePick, rerollPick } from './buffs.js?v=24a61d90';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -38,7 +39,8 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     mods: newMods(cfg), buffs: {}, xp: 0, lv: 1, pendingPicks: 0, pick: null, rerolls: 1,
     run: { scrolls: 0, gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
-  g.quiz = newQuiz(rng);
+  g.quiz = newQuiz(rng, prof.learn || null);
+  g.learnLog = newLog();                                                  // 這局的答題紀錄，結算時併進存檔的 learn
   g.autoT = cfg.FUN_EVERY;
   g.mods.drawEvery = cfg.DRAW_EVERY / (1 + meta.drawSpd);                 // 靈巧戒
   g.drawT = g.mods.drawEvery;
@@ -55,7 +57,8 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 // 打到目前為止可以帶走的東西：每過一波就暫存一次，中途關掉分頁下次補發（不含通關寶箱，也不動亂數）
 export function snapshot(g, gear = [...g.run.gear]) {
   return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear,
-    lv: g.lv, xp: g.xp, buffs: { ...g.buffs }, picks: g.pendingPicks + (g.pick ? 1 : 0) };    // 永久成長（存檔直接用這些值）
+    lv: g.lv, xp: g.xp, buffs: { ...g.buffs }, picks: g.pendingPicks + (g.pick ? 1 : 0),
+    learn: JSON.parse(JSON.stringify(g.learnLog)), day: g.cfg.today || '' };      // today 由 main.js 給（核心不讀時鐘）    // 永久成長（存檔直接用這些值）
 }
 
 // 這局結束時要交給結算的數字

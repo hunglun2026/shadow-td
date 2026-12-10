@@ -1,10 +1,10 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=370ea7c2';
-import { gate } from './gate.js?v=370ea7c2';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=370ea7c2';
-import { GEAR, gearName } from '../data/gear.js?v=370ea7c2';
-import { CFG } from '../core/config.js?v=370ea7c2';
-import { SRC_INFO } from '../data/buffs.js?v=370ea7c2';
+import { h, mount } from './dom.js?v=24a61d90';
+import { gate } from './gate.js?v=24a61d90';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=24a61d90';
+import { GEAR, gearName } from '../data/gear.js?v=24a61d90';
+import { CFG } from '../core/config.js?v=24a61d90';
+import { SRC_INFO } from '../data/buffs.js?v=24a61d90';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -18,6 +18,14 @@ function statRows(stats, secs) {
       h('span', { class: 'sbar' }, h('i', { style: `width:${Math.max(3, (v / total) * 100)}%;background:${color}` })),
       h('span', { class: 'snum' }, `${fmt(v)}　${Math.round(v / Math.max(1, secs))}/秒`));
   });
+}
+
+// 這局的學習成果（娛樂模式沒有答題，不顯示）
+function studyLine(g, st) {
+  if (g.cfg.FUN || !st) return null;
+  const n = st.right + st.wrong;
+  if (!n) return null;
+  return h('div', { class: 'small study' }, `📖 這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}`);
 }
 
 export function renderOver(root, ctx) {
@@ -35,6 +43,7 @@ export function renderOver(root, ctx) {
       h('div', { class: 'big' }, `金幣 +${sum.ling}`),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
+      studyLine(g, sum.study),
       sum.scrolls ? h('div', { class: 'gearget' }, `📜 掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
     h('div', { class: 'small', id: 'rankline' }, ''),

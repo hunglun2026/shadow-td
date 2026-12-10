@@ -1,49 +1,25 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
-// 出題：先照乘法表由小到大依序（2×1、2×2…），之後從題庫隨機並避開最近問過的。
-import { ELEMENTS } from '../data/spells.js?v=370ea7c2';
-import { drawCard, upgradeCard } from './hand.js?v=370ea7c2';
-import { gainEnergy } from './damage.js?v=370ea7c2';
-import { addXp, onCorrect } from './buffs.js?v=370ea7c2';
-import { XP_QUIZ } from '../data/progression.js?v=370ea7c2';
-import { addCard } from './hand.js?v=370ea7c2';
+// 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
+import { ELEMENTS } from '../data/spells.js?v=24a61d90';
+import { drawCard, upgradeCard } from './hand.js?v=24a61d90';
+import { gainEnergy } from './damage.js?v=24a61d90';
+import { addXp, onCorrect } from './buffs.js?v=24a61d90';
+import { XP_QUIZ } from '../data/progression.js?v=24a61d90';
+import { addCard } from './hand.js?v=24a61d90';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=24a61d90';
 
-const SEQ = [];
-for (const t of [2, 3, 4, 5]) for (let m = 1; m <= 9; m++) SEQ.push([t, m]);
-
-const key = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
-
-function build(a, b, rng) {
-  const p = a * b;
-  const cand = rng.shuffle([(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1), p + a, p - a, p + b, p - b, p + 10, p - 10]
-    .filter((v, i, arr) => v > 0 && v !== p && arr.indexOf(v) === i));
-  const wrong = cand.slice(0, 2);
-  while (wrong.length < 2) {
-    const v = p + rng.int(25) - 12;
-    if (v > 0 && v !== p && !wrong.includes(v)) wrong.push(v);
-  }
-  const options = rng.shuffle([p, ...wrong]);
-  return { a, b, stem: `${a} × ${b} = ?`, options, ans: options.indexOf(p), key: key(a, b) };
-}
-
-export function newQuiz(rng) {
-  const q = { seqI: 0, recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, cur: null, retry: false, maxStreak: 0 };
+// 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
+export function newQuiz(rng, learn = null) {
+  const q = { recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, cur: null, retry: false, maxStreak: 0, learn };
   q.cur = nextQuestion(q, rng);
   return q;
 }
 
 function nextQuestion(q, rng) {
-  let a, b;
-  if (q.seqI < SEQ.length) {
-    [a, b] = SEQ[q.seqI++];
-  } else {
-    do {
-      a = 2 + rng.int(8);
-      b = 1 + rng.int(9);
-    } while (q.recent.includes(key(a, b)));
-  }
-  q.recent.push(key(a, b));
+  const cur = chooseQuestion(q.learn, rng, q.recent);
+  q.recent.push(cur.key);
   if (q.recent.length > 14) q.recent.shift();
-  return build(a, b, rng);
+  return cur;
 }
 
 // 答對的獎勵（Steve 2026-12-08）：手牌還沒滿就補牌（可超出時間補牌的 8 張，到 softCap）；
@@ -70,6 +46,7 @@ export function answerQuiz(g, i) {
   const q = g.quiz, C = g.cfg.QUIZ;
   if (g.over || g.t < q.lockUntil) return null;
   const ok = i === q.cur.ans;
+  if (!g.cfg.FUN && !q.retry && g.learnLog) logAnswer(g.learnLog, q.cur, ok);   // 只記第一次作答；重考同一題不算
   // 快轉 N 倍時人答題的速度不變，同一段遊戲時間只答得到 1/N 題；所以每題的牌與經驗乘 N、答錯鎖定也乘 N，
   // 讓每一秒真實時間的收穫跟一倍速一樣（Steve 2026-12-09 反映三倍速偏難）。連擊只算一次
   const sp = g.speed || 1;

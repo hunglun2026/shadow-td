@@ -1,8 +1,13 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=370ea7c2';
+import { answerQuiz } from '../core/game.js?v=24a61d90';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
+// 題型變多以後題目長短不一（分數、方程式）：從預設字級往下縮，直到放得進 maxW
+function fit(t, str, maxW, base, min) {
+  t.setText(str);
+  for (let fs = base; fs >= min; fs -= 2) { t.setFontSize(fs); if (t.width <= maxW) return; }
+}
 
 export class QuizUI {
   constructor(scene, game, fx) {
@@ -38,8 +43,8 @@ export class QuizUI {
     const key = q.cur.stem + q.correct + q.wrong + q.cur.options.join(',');
     if (this.shownKey !== key) {
       this.shownKey = key;
-      this.stem.setText(q.cur.stem);
-      q.cur.options.forEach((v, i) => this.btns[i].t.setText(String(v)));
+      fit(this.stem.setAlign('center'), q.cur.stem.replace('，', '\n'), 250, 38, 18);   // 方程式在逗號換行
+      q.cur.options.forEach((v, i) => fit(this.btns[i].t, String(v), 126, 30, 16));
     }
     const locked = g.t < q.lockUntil;
     this.btns.forEach((b, i) => {
