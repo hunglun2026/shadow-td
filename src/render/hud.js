@@ -1,12 +1,12 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=a42ab111';
-import { CFG } from '../core/config.js?v=a42ab111';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=a42ab111';
-import { activateTianshu, canActivate } from '../core/game.js?v=a42ab111';
-import { xpNeed } from '../core/buffs.js?v=a42ab111';
-import { isMuted, setMuted, initAudio } from './audio.js?v=a42ab111';
-import { SkillHud } from './skill-hud.js?v=a42ab111';
-import { themeOf } from '../data/stages.js?v=a42ab111';
+import { SHIFT } from './layout.js?v=e09e34cc';
+import { CFG } from '../core/config.js?v=e09e34cc';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=e09e34cc';
+import { activateTianshu, canActivate } from '../core/game.js?v=e09e34cc';
+import { xpNeed } from '../core/buffs.js?v=e09e34cc';
+import { isMuted, setMuted, initAudio } from './audio.js?v=e09e34cc';
+import { SkillHud } from './skill-hud.js?v=e09e34cc';
+import { themeOf } from '../data/stages.js?v=e09e34cc';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -29,9 +29,9 @@ export class Hud {
   _makeTs(i) {
     const s = this.scene;
     const x = i === 0 ? 70 : 650, y = 836 + SHIFT;
-    const r = s.add.rectangle(x, y, 116, 52, 0x6b5a8c).setStrokeStyle(4, 0xffffff).setDepth(45).setInteractive({ useHandCursor: true });
+    const r = s.add.rectangle(x, y, 116, 52, 0x5c5245).setStrokeStyle(3, 0x2b2622).setDepth(45).setInteractive({ useHandCursor: true });
     const t = s.add.text(x, y - 9, '', { fontFamily: FONT, fontSize: '18px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
-    const u = s.add.text(x, y + 13, '', { fontFamily: FONT, fontSize: '12px', fontStyle: '700', color: '#e9defc' }).setOrigin(0.5).setDepth(46);
+    const u = s.add.text(x, y + 13, '', { fontFamily: FONT, fontSize: '12px', fontStyle: '700', color: "#f3ead3" }).setOrigin(0.5).setDepth(46);
     r.on('pointerdown', () => activateTianshu(this.g, i));
     return { r, t, u };
   }
@@ -67,9 +67,9 @@ export class Hud {
       const ready = canActivate(g, i);
       const reqTxt = Object.entries(s.def.req).map(([el, n]) => `${EL_NAME[el]}${n}`).join(' ');
       ui.t.setText(s.def.name);
-      if (s.on) { ui.r.setFillStyle(0x3fb86a); ui.u.setText(`自動 ${Math.max(0, s.t).toFixed(0)}秒`); }
-      else if (ready) { ui.r.setFillStyle(0xff9a3d); ui.u.setText('點我啟動'); }
-      else { ui.r.setFillStyle(0x6b5a8c); ui.u.setText(`需要 ${reqTxt}`); }
+      if (s.on) { ui.r.setFillStyle(0x3c7d55); ui.u.setText(`自動 ${Math.max(0, s.t).toFixed(0)}秒`); }
+      else if (ready) { ui.r.setFillStyle(0xc8412f); ui.u.setText('點我啟動'); }
+      else { ui.r.setFillStyle(0x5c5245); ui.u.setText(`需要 ${reqTxt}`); }
     });
   }
 }

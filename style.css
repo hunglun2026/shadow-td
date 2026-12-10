@@ -255,3 +255,7 @@ p { color: #5a4c3e; }
 .moregrid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
 .moregrid .go.locked { font-size: 13px; }
 @media (max-height: 760px) { .logo h1 { font-size: 44px; } .go.start { font-size: 22px; padding: 10px; } }
+/* 歡迎畫面面板縮短：次要按鈕兩欄、小字可換行，主視覺的主角才露得出來 */
+.moregrid .go.sm2 { font-size: 13px; line-height: 1.3; padding: 7px 6px; letter-spacing: 0; }
+.homepanel { padding: 12px 12px; background-color: rgba(246, 238, 219, .94); }
+.homepanel .go.start { margin-top: 10px; }

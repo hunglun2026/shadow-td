@@ -1,8 +1,8 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=a42ab111';
-import { gate } from './gate.js?v=a42ab111';
-import { power } from '../meta/profile.js?v=a42ab111';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=a42ab111';
+import { h, mount } from './dom.js?v=e09e34cc';
+import { gate } from './gate.js?v=e09e34cc';
+import { power } from '../meta/profile.js?v=e09e34cc';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=e09e34cc';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -29,16 +29,16 @@ export function renderHome(root, ctx) {
       first ? null : h('div', { class: 'statrow' },
         h('span', {}, `人物 Lv${p.lv}`), h('span', {}, `戰力 ${power(p)}`), h('span', {}, `金幣 ${p.ling}`), h('span', {}, `最高第 ${p.best} 波`)),
       ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
-      nameInput, hint,
+      first ? null : nameInput, first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開），面板短一點才看得到主視覺
       h('div', { class: 'moderow' },
         h('button', { class: 'go' + (ctx.fun ? '' : ' on'), onclick: () => ctx.onMode(false) }, '答題模式'),
         h('button', { class: 'go' + (ctx.fun ? ' on' : ''), onclick: () => ctx.onMode(true) }, '完全娛樂模式')),
       ctx.fun ? h('div', { class: 'modehint' }, '不用答題，系統自動補給。關卡進度另外算，不上排行榜') : null,
       h('button', { class: 'go start', onpointerdown: () => { check(); ctx.onStart(); } }, `開始守護　第 ${ctx.stage} 關`),
-      h('button', { class: 'go alt', onclick: ctx.onStages }, `選擇關卡（目前第 ${ctx.stage} 關）`),
-      h('div', { class: 'moregrid' }, more),
-      h('button', { class: 'go alt sm2 wide2', onpointerdown: ctx.onLearn }, `學習設定與紀錄（目前：${ctx.topics}）`),
-      h('button', { class: 'go alt sm2 wide2', onpointerdown: ctx.onAccount }, ctx.account ? `帳號 ${ctx.account}（雲端存檔開啟）` : '登入／建立帳號（換電腦也能接著玩）'),
+      h('div', { class: 'moregrid' },
+        h('button', { class: 'go alt sm2', onclick: ctx.onStages }, `選擇關卡（目前第 ${ctx.stage} 關）`), ...more,
+        h('button', { class: 'go alt sm2', onpointerdown: ctx.onLearn }, `學習設定與紀錄（目前：${ctx.topics}）`),
+        h('button', { class: 'go alt sm2', onpointerdown: ctx.onAccount }, ctx.account ? `帳號 ${ctx.account}（雲端存檔開啟）` : '登入／建立帳號（換電腦也能接著玩）')),
       h('button', { class: 'link', onpointerdown: ctx.onBackup }, '備份或還原進度'))));
   root.classList.add('homebg');
 }
