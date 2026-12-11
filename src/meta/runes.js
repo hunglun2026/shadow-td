@@ -1,5 +1,5 @@
 // 符石的存檔操作（純函式，Node 可測）：p.runes { 'fire1': 顆數 }、p.sock [每個部位鑲的符石或 '']
-import { RUNE, RUNE_MAX, RUNE_MERGE, parseRune, runeKey, runeVal } from '../data/runes.js?v=92f4a881';
+import { RUNE, RUNE_MAX, RUNE_MERGE, parseRune, runeKey, runeVal } from '../data/runes.js?v=fe0aa72a';
 
 const NONE = 255;
 export const normRunes = (p) => {

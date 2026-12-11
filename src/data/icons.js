@@ -1,6 +1,6 @@
 // 圖示對照（美術 v2）：強化、技能、天書、裝備各用哪張 assets/art 圖。戰場（Phaser）與 DOM 畫面共用。
 // 圖還沒生出來時 hasArt 回 false，畫面各自退回原本的字或色塊。
-import { ART, ART_V } from '../../assets/art/list.js?v=92f4a881';
+import { ART, ART_V } from '../../assets/art/list.js?v=fe0aa72a';
 
 const HAS = new Set(ART);
 export const hasArt = (k) => HAS.has(k);

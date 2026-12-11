@@ -317,6 +317,7 @@ p { color: #5a4c3e; }
   background: url("assets/art/ui_ribbon.webp?v=b1") center / 100% 100% no-repeat;
 }
 .card > h1, .pick h1 { display: table; }
+.uptop h1 { white-space: nowrap; font-size: 20px; padding: 6px 28px 12px; margin: 0; }
 /* 首頁：頂端資源列 */
 .topbar { display: flex; gap: 8px; justify-content: flex-end; padding: 0 2px; }
 .topbar .res { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px 2px 4px; background: rgba(43, 38, 34, .78); border: 2px solid #1d1915; border-radius: 999px; color: #fff3d6; font-weight: 900; font-size: 15px; }
@@ -348,7 +349,7 @@ p { color: #5a4c3e; }
 .link.backup .lico { width: 22px; height: 22px; object-fit: contain; }
 /* 小格子也用畫的格框 */
 .stagecell { border: 0; padding: 14% 4%; background: url("assets/art/ui_slot.webp?v=b1") center / 100% 100% no-repeat; }
-.stagecell.done { background-color: transparent; }
+.stagecell.done, .stagecell:disabled { background: url("assets/art/ui_slot.webp?v=b1") center / 100% 100% no-repeat; }   /* 舊樣式的 background 簡寫會蓋掉木框，這裡補回 */
 .stagecell.now { box-shadow: none; transform: scale(1.06); filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 2px var(--accent)); }
 /* 三選一：會進化的那張發金光框 */
 .pickcard.evo { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold), 4px 5px 0 var(--ink); }

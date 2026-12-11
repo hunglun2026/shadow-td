@@ -1,26 +1,26 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=92f4a881';
-import { CFG } from './core/config.js?v=92f4a881';
-import { BattleScene } from './render/scene.js?v=92f4a881';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=92f4a881';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=92f4a881';
-import { renderAccount } from './ui/account.js?v=92f4a881';
-import { renderLearn } from './ui/learn.js?v=92f4a881';
-import { renderAchieve } from './ui/achieve.js?v=92f4a881';
-import { claimable } from './meta/achieve.js?v=92f4a881';
-import { TOPIC_BY_ID } from './data/topics.js?v=92f4a881';
-import { renderHome } from './ui/home.js?v=92f4a881';
-import { renderUpgrade } from './ui/upgrade.js?v=92f4a881';
-import { renderHero } from './ui/hero.js?v=92f4a881';
-import { renderRank } from './ui/rank.js?v=92f4a881';
-import { renderShop } from './ui/shop.js?v=92f4a881';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=92f4a881';
-import { renderBackup } from './ui/backup.js?v=92f4a881';
-import { renderCodex } from './ui/codex.js?v=92f4a881';
-import { renderStages } from './ui/stages.js?v=92f4a881';
-import { initAudio } from './render/audio.js?v=92f4a881';
-import { renderOver } from './ui/over.js?v=92f4a881';
-import { showPick } from './ui/pick.js?v=92f4a881';
+import { newGame, runResult, snapshot } from './core/game.js?v=fe0aa72a';
+import { CFG } from './core/config.js?v=fe0aa72a';
+import { BattleScene } from './render/scene.js?v=fe0aa72a';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=fe0aa72a';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=fe0aa72a';
+import { renderAccount } from './ui/account.js?v=fe0aa72a';
+import { renderLearn } from './ui/learn.js?v=fe0aa72a';
+import { renderAchieve } from './ui/achieve.js?v=fe0aa72a';
+import { claimable } from './meta/achieve.js?v=fe0aa72a';
+import { TOPIC_BY_ID } from './data/topics.js?v=fe0aa72a';
+import { renderHome } from './ui/home.js?v=fe0aa72a';
+import { renderUpgrade } from './ui/upgrade.js?v=fe0aa72a';
+import { renderHero } from './ui/hero.js?v=fe0aa72a';
+import { renderRank } from './ui/rank.js?v=fe0aa72a';
+import { renderShop } from './ui/shop.js?v=fe0aa72a';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=fe0aa72a';
+import { renderBackup } from './ui/backup.js?v=fe0aa72a';
+import { renderCodex } from './ui/codex.js?v=fe0aa72a';
+import { renderStages } from './ui/stages.js?v=fe0aa72a';
+import { initAudio } from './render/audio.js?v=fe0aa72a';
+import { renderOver } from './ui/over.js?v=fe0aa72a';
+import { showPick } from './ui/pick.js?v=fe0aa72a';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -161,6 +161,7 @@ function startRun() {
     input: { activePointers: 2 },
     scene: [],
   });
+  if (/[?&]debug/.test(location.search)) window.__phaser = phaser;   // 測試量幀數與特效數用
   phaser.scene.add('battle', BattleScene, true, {
     game: g,
     onWave: savePending,                                         // 每過一波暫存

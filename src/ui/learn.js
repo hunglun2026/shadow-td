@@ -1,8 +1,8 @@
 // 學習設定與紀錄（規格：筆記/學習系統規格-v1.md）。設定頁：選參考年級或自己勾題型；紀錄頁：正確率、每天練習量、錯題本。
 // 只改 profile.learn，存檔交給 ctx.onChange（main.js 的 save，有登入會同步到雲端）。
-import { h, mount } from './dom.js?v=92f4a881';
-import { TOPICS, TOPIC_BY_ID, GRADES } from '../data/topics.js?v=92f4a881';
-import { makeRng } from '../core/rng.js?v=92f4a881';
+import { h, mount } from './dom.js?v=fe0aa72a';
+import { TOPICS, TOPIC_BY_ID, GRADES } from '../data/topics.js?v=fe0aa72a';
+import { makeRng } from '../core/rng.js?v=fe0aa72a';
 
 const pct = (r, w) => (r + w ? Math.round((100 * r) / (r + w)) : 0);
 const sample = (id) => TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)).s;      // 固定種子：範例題每次一樣，不會一直跳
