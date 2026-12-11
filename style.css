@@ -264,3 +264,4 @@ p { color: #5a4c3e; }
 .eqicon img { width: 36px; height: 36px; object-fit: contain; }
 @media (max-width: 760px) { .picon { width: 48px; height: 48px; } }
 .ctitle { display: flex; align-items: center; gap: 6px; } .cticon { width: 26px; height: 26px; object-fit: contain; background: #fffaf0; border-radius: 50%; padding: 2px; }
+.pickcard .ptag { border-radius: 7px 3px 8px 3px; box-shadow: 1px 2px 0 var(--ink); }   /* 種類標籤改成紙籤樣式，不用圓膠囊 */
