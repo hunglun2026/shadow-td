@@ -1,7 +1,7 @@
 // 學習紀錄（規格：筆記/學習系統規格-v1.md）。純函式，不碰畫面，Node 可測。
 // 存在玩家存檔 p.learn：{ pick 勾選的題型, grade 選的年級, t {題型:[對,錯]}, miss 錯題本[{k,s,a,w,n,ok}], days {日期:題數} }
 // 一局裡的紀錄先記在 g.learnLog（隨暫存與結算交給 mergeLearn），娛樂模式不記。
-import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=e09e34cc';
+import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=e0a47a65';
 
 const MISS_MAX = 40, MISS_RATE = 0.3, FIX_NEED = 2, DAYS_KEEP = 30;
 

@@ -1,12 +1,13 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=e09e34cc';
-import { CFG } from '../core/config.js?v=e09e34cc';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=e09e34cc';
-import { activateTianshu, canActivate } from '../core/game.js?v=e09e34cc';
-import { xpNeed } from '../core/buffs.js?v=e09e34cc';
-import { isMuted, setMuted, initAudio } from './audio.js?v=e09e34cc';
-import { SkillHud } from './skill-hud.js?v=e09e34cc';
-import { themeOf } from '../data/stages.js?v=e09e34cc';
+import { SHIFT } from './layout.js?v=e0a47a65';
+import { CFG } from '../core/config.js?v=e0a47a65';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=e0a47a65';
+import { activateTianshu, canActivate } from '../core/game.js?v=e0a47a65';
+import { xpNeed } from '../core/buffs.js?v=e0a47a65';
+import { isMuted, setMuted, initAudio } from './audio.js?v=e0a47a65';
+import { SkillHud } from './skill-hud.js?v=e0a47a65';
+import { TIANSHU_ICON } from '../data/icons.js?v=e0a47a65';
+import { themeOf } from '../data/stages.js?v=e0a47a65';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -30,8 +31,11 @@ export class Hud {
     const s = this.scene;
     const x = i === 0 ? 70 : 650, y = 836 + SHIFT;
     const r = s.add.rectangle(x, y, 116, 52, 0x5c5245).setStrokeStyle(3, 0x2b2622).setDepth(45).setInteractive({ useHandCursor: true });
-    const t = s.add.text(x, y - 9, '', { fontFamily: FONT, fontSize: '18px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
-    const u = s.add.text(x, y + 13, '', { fontFamily: FONT, fontSize: '12px', fontStyle: '700', color: "#f3ead3" }).setOrigin(0.5).setDepth(46);
+    const icon = TIANSHU_ICON[this.g.tianshu[i].def.id], art = s.textures.exists(icon);
+    if (art) s.add.image(x - 36, y, icon).setDisplaySize(36, 36).setDepth(46);      // 美術 v2 天書圖示（左邊），字往右移
+    const tx = art ? x + 14 : x;
+    const t = s.add.text(tx, y - 9, '', { fontFamily: FONT, fontSize: '18px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
+    const u = s.add.text(tx, y + 13, '', { fontFamily: FONT, fontSize: '12px', fontStyle: '700', color: "#f3ead3" }).setOrigin(0.5).setDepth(46);
     r.on('pointerdown', () => activateTianshu(this.g, i));
     return { r, t, u };
   }

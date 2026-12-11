@@ -1,8 +1,9 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=e09e34cc';
-import { BUFFS } from '../data/buffs.js?v=e09e34cc';
+import { EL_COLOR } from '../data/spells.js?v=e0a47a65';
+import { BUFFS } from '../data/buffs.js?v=e0a47a65';
+import { iconOfBuff } from '../data/icons.js?v=e0a47a65';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 108, X1 = 712, Y = 94, S = 40, GAP = 5;           // 圖示 40x40，從快轉鈕右邊排到畫面右緣
@@ -47,7 +48,8 @@ export class SkillHud {
         if (p.wasTouch) { if (this.tip && this.tip.id === id) this.hideTip(); else this.showTip(id, true); }
         else { this.pinned = true; this.showTip(id); }          // 滑鼠點一下＝固定住說明，點別處才關
       });
-      this.slots[i] = { hit, glyph: T(this.scene, 20).setOrigin(0.5).setDepth(51), lv: T(this.scene, 12).setOrigin(1, 1).setDepth(53) };
+      this.slots[i] = { hit, glyph: T(this.scene, 20).setOrigin(0.5).setDepth(51), lv: T(this.scene, 12).setOrigin(1, 1).setDepth(53),
+        img: this.scene.add.image(0, 0, '__DEFAULT').setDepth(51).setVisible(false) };      // 美術 v2 圖示（有圖才用）
     }
     return this.slots[i];
   }
@@ -113,18 +115,21 @@ export class SkillHud {
       if (this.prev[r.id] === undefined && g.t > 1) this.flash[r.id] = now + FLASH_MS;      // 新學會
       this.prev[r.id] = r.lv;
       const flashing = (this.flash[r.id] || 0) > now && Math.floor(now / 150) % 2 === 0;
-      gfx.fillStyle(0x2b2622, 0.82).fillRoundedRect(x, Y, S, S, 10);
-      gfx.fillStyle(c, 1).fillCircle(x + S / 2, Y + S / 2 - 1, 15);
+      const icon = r.group ? r.id : iconOfBuff(r.def), art = this.scene.textures.exists(icon);
+      gfx.fillStyle(art ? 0xf6eedb : 0x2b2622, art ? 1 : 0.82).fillRoundedRect(x, Y, S, S, 10);      // 有圖：紙色底；沒圖：深色底＋元素色圓
+      if (!art) gfx.fillStyle(c, 1).fillCircle(x + S / 2, Y + S / 2 - 1, 15);
+      s.img.setVisible(art);
+      if (art) s.img.setTexture(icon).setDisplaySize(34, 34).setPosition(x + S / 2, Y + S / 2);
       gfx.lineStyle(flashing ? 4 : 2, flashing ? 0xffffff : c, 1).strokeRoundedRect(x, Y, S, S, 10);
       for (let k = 0; k < r.branches.length; k++) gfx.fillStyle(0xffffff, 1).fillCircle(x + 7 + k * 8, Y + 6, 3);   // 分支學會幾個，左上角幾顆白點
       s.hit.setPosition(x, Y).setData('id', r.id);
-      s.glyph.setPosition(x + S / 2, Y + S / 2 - 1).setText(r.name[0]).setVisible(true);
+      s.glyph.setPosition(x + S / 2, Y + S / 2 - 1).setText(art ? '' : r.name[0]).setVisible(!art);
       s.lv.setPosition(x + S - 2, Y + S - 1).setText(r.lv >= r.max && r.max > 1 ? '滿' : String(r.lv)).setVisible(true);
       s.hit.setVisible(true).setActive(true);
     });
     for (let i = rows.length; i < this.slots.length; i++) {
       const s = this.slots[i];
-      s.glyph.setVisible(false); s.lv.setVisible(false); s.hit.setVisible(false).setActive(false);
+      s.glyph.setVisible(false); s.lv.setVisible(false); s.img.setVisible(false); s.hit.setVisible(false).setActive(false);
     }
     if (this.tip) {
       const idx = rows.findIndex((r) => r.id === this.tip.id);

@@ -1,7 +1,8 @@
 // 三選一 buff：遊戲暫停，大字標題＋顏色，國小學生一眼看得懂；每局有 1 次免費重抽
-import { h, mount } from './dom.js?v=e09e34cc';
-import { BUFF_BY_ID } from '../data/buffs.js?v=e09e34cc';
-import { choosePick, rerollPick } from '../core/game.js?v=e09e34cc';
+import { h, mount } from './dom.js?v=e0a47a65';
+import { BUFF_BY_ID } from '../data/buffs.js?v=e0a47a65';
+import { choosePick, rerollPick } from '../core/game.js?v=e0a47a65';
+import { iconOfBuff, hasArt, artUrl } from '../data/icons.js?v=e0a47a65';
 
 const CAT_NAME = { fire: '火箭', water: '水箭', earth: '土', wind: '風', thunder: '雷箭', wood: '木箭', arrow: '箭術', def: '生存', quiz: '答題', hero: '主角' };
 const RARITY_TAG = ['', '稀有', '傳說'];
@@ -12,6 +13,7 @@ export function showPick(root, g, onDone) {
       const b = BUFF_BY_ID[id], have = g.buffs[id] || 0;
       return h('button', { class: `pickcard cat-${b.cat} rar-${b.rarity}`, onpointerdown: () => { choosePick(g, i); root.classList.remove('show'); onDone(); } },
         h('div', { class: 'ptag' }, `${CAT_NAME[b.cat]}${RARITY_TAG[b.rarity] ? '　' + RARITY_TAG[b.rarity] : ''}`),
+        hasArt(iconOfBuff(b)) ? h('img', { class: 'picon', src: artUrl(iconOfBuff(b)), alt: '' }) : null,      // 美術 v2 圖示
         h('div', { class: 'pbig' }, b.short),
         h('div', { class: 'pname' }, b.name, have ? h('small', {}, `　已有 ${have} 層`) : null),
         h('div', { class: 'pdesc' }, b.desc));

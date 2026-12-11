@@ -1,14 +1,15 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=e09e34cc';
-import { gate } from './gate.js?v=e09e34cc';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=e09e34cc';
-import { BOOK, BADGE } from '../data/progression.js?v=e09e34cc';
-import { BUFFS } from '../data/buffs.js?v=e09e34cc';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=e09e34cc';
+import { h, mount } from './dom.js?v=e0a47a65';
+import { gate } from './gate.js?v=e0a47a65';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=e0a47a65';
+import { BOOK, BADGE } from '../data/progression.js?v=e0a47a65';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=e0a47a65';
+import { BUFFS } from '../data/buffs.js?v=e0a47a65';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=e0a47a65';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
-const SLOT_ICON = ['弓', '甲', '戒', '符'];        // 用字當圖示（手繪墨線風不用 emoji）
+const SLOT_ICON = ['弓', '甲', '戒', '符'];        // 沒有圖示時用字（手繪墨線風不用 emoji）
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 const num = (v) => String(Math.round(v));
@@ -27,7 +28,7 @@ export function renderHero(root, ctx) {
     const slots = GEAR_SLOTS.map((name, s) => {
       const it = GEAR[s], lv = p.gear.lv[s];
       return h('button', { class: `eqslot${sel === s ? ' sel' : ''}${lv ? '' : ' empty'}`, style: `border-color:${lv ? gearTier(lv).color : SLOT_COLOR[s]}`, onpointerdown: () => { sel = s; confirming = false; msg = null; redraw(); } },
-        h('div', { class: 'eqicon' }, SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv', style: lv ? `color:${gearTier(lv).color}` : '' }, lv ? `${gearName(lv)} ${gearTier(lv).name}` : '未獲得'));
+        h('div', { class: 'eqicon' }, hasArt(GEAR_ICON[s]) ? h('img', { src: artUrl(GEAR_ICON[s]), alt: '' }) : SLOT_ICON[s]), h('div', { class: 'eqname' }, lv ? it.name : name), h('div', { class: 'eqlv', style: lv ? `color:${gearTier(lv).color}` : '' }, lv ? `${gearName(lv)} ${gearTier(lv).name}` : '未獲得'));
     });
     const it = GEAR[sel], lv = p.gear.lv[sel], cost = gearCost(p, sel);
     const plus = plusOf(lv), risky = lv > 0 && plus >= GEAR_SAFE, rate = lv > 0 ? successRate(plus, useScroll && p.scrolls > 0) : 0;
