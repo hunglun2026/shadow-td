@@ -1,6 +1,7 @@
 // 備份咒語：顯示目前進度的短碼，或貼上舊碼還原（換電腦、被清掉時用）
-import { h, mount } from './dom.js?v=34b0cf41';
-import { exportCode, importCode } from '../meta/profile.js?v=34b0cf41';
+import { h, mount } from './dom.js?v=5983205e';
+import { exportCode, importCode } from '../meta/profile.js?v=5983205e';
+import { lockAch } from '../meta/achieve.js?v=5983205e';
 
 export function renderBackup(root, ctx) {
   const code = exportCode(ctx.profile);
@@ -18,6 +19,7 @@ export function renderBackup(root, ctx) {
       if (!p) { msg.textContent = '咒語不對，請檢查有沒有抄錯'; return; }
       p.name = ctx.profile.name;
       p.learn = ctx.profile.learn;                       // 咒語裡沒有學習紀錄：留這台電腦的
+      lockAch(p);                                         // 咒語沒有成就紀錄：已達成的當作領過
       ctx.onRestore(p);
       msg.textContent = '還原成功！';
     } }, '還原'),

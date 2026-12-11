@@ -1,11 +1,11 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=34b0cf41';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=34b0cf41';
-import { ELEMENTS } from '../data/spells.js?v=34b0cf41';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=34b0cf41';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=34b0cf41';
-import { CFG } from '../core/config.js?v=34b0cf41';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=5983205e';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=5983205e';
+import { ELEMENTS } from '../data/spells.js?v=5983205e';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=5983205e';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=5983205e';
+import { CFG } from '../core/config.js?v=5983205e';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -21,7 +21,7 @@ export function newProfile() {
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
     stars: {}, funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
-    lv: 1, xp: 0, buffs: {}, picks: 0, learn: newLearn(),   // learn：學習紀錄（meta/learn.js）
+    lv: 1, xp: 0, buffs: {}, picks: 0, learn: newLearn(), ach: {}, bosses: 0, bestStreak: 0, fixed: 0,   // ach：領過的成就；其餘三個是成就用的累計   // learn：學習紀錄（meta/learn.js）
                                     // v8 永久成長：人物等級、經驗、選過的強化（id→層數）、還沒選的升級次數
            // cleared：已通關到第幾關
   };
@@ -183,7 +183,10 @@ export function settleRun(p, run) {
   const gotScrolls = Math.min(run.scrolls || 0, 255 - p.scrolls);
   p.scrolls += gotScrolls;
   p.runs += 1;
-  const study = run.fun || !run.learn ? { right: 0, wrong: 0, added: 0 } : mergeLearn(p.learn = normLearn(p.learn), run.learn, run.day);   // 娛樂模式不記學習
+  const study = run.fun || !run.learn ? { right: 0, wrong: 0, added: 0, fixed: 0 } : mergeLearn(p.learn = normLearn(p.learn), run.learn, run.day);   // 娛樂模式不記學習
+  p.bosses = (p.bosses | 0) + ((run.boss && run.boss.mini) | 0) + ((run.boss && run.boss.big) | 0);
+  if (!run.fun) p.bestStreak = Math.max(p.bestStreak | 0, run.streak | 0);
+  p.fixed = (p.fixed | 0) + study.fixed;
   if (run.lv) { p.lv = run.lv; p.xp = run.xp; p.buffs = { ...run.buffs }; p.picks = run.picks || 0; }   // 局內升的等級與強化永久留著
   if (!run.fun) p.correct += run.correct;
   const newBest = run.wave > p.best;
@@ -210,6 +213,7 @@ export function parseProfile(obj) {
     if (!validate(p)) return null;
     p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {}; p.stars = p.stars || {};      // 舊存檔沒有這兩欄
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
+    p.ach = p.ach && typeof p.ach === 'object' ? p.ach : {}; p.bosses = p.bosses | 0; p.bestStreak = p.bestStreak | 0; p.fixed = p.fixed | 0;   // 舊存檔沒有成就欄位
     return p;
   } catch (e) { return null; }
 }

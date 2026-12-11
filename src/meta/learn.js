@@ -1,7 +1,7 @@
 // 學習紀錄（規格：筆記/學習系統規格-v1.md）。純函式，不碰畫面，Node 可測。
 // 存在玩家存檔 p.learn：{ pick 勾選的題型, grade 選的年級, t {題型:[對,錯]}, miss 錯題本[{k,s,a,w,n,ok}], days {日期:題數} }
 // 一局裡的紀錄先記在 g.learnLog（隨暫存與結算交給 mergeLearn），娛樂模式不記。
-import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=34b0cf41';
+import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=5983205e';
 
 const MISS_MAX = 40, MISS_RATE = 0.3, FIX_NEED = 2, DAYS_KEEP = 30;
 
@@ -61,7 +61,7 @@ export function logAnswer(log, q, ok) {
 
 // 結算：把一局的紀錄併進存檔。回傳 { right, wrong, added }（結算頁顯示用）
 export function mergeLearn(learn, log, day = '') {
-  if (!log || !log.n) return { right: 0, wrong: 0, added: 0 };
+  if (!log || !log.n) return { right: 0, wrong: 0, added: 0, fixed: 0 };
   let right = 0, wrong = 0, added = 0;
   for (const [id, [r, w]] of Object.entries(log.t)) {
     const t = (learn.t[id] = learn.t[id] || [0, 0]);
@@ -75,13 +75,16 @@ export function mergeLearn(learn, log, day = '') {
     const m = learn.miss.find((x) => x.k === k);
     if (m && !log.miss[k]) m.ok = (m.ok || 0) + c;
   }
-  learn.miss = learn.miss.filter((m) => (m.ok || 0) < FIX_NEED).slice(0, MISS_MAX);   // 連續答對 2 次就移出錯題本
+  const before = learn.miss.length;
+  learn.miss = learn.miss.filter((m) => (m.ok || 0) < FIX_NEED);                       // 連續答對 2 次就移出錯題本（畢業）
+  const fixed = before - learn.miss.length;
+  learn.miss = learn.miss.slice(0, MISS_MAX);
   if (day) {
     learn.days[day] = (learn.days[day] || 0) + log.n;
     const keep = Object.keys(learn.days).sort().slice(-DAYS_KEEP);
     for (const d of Object.keys(learn.days)) if (!keep.includes(d)) delete learn.days[d];
   }
-  return { right, wrong, added };
+  return { right, wrong, added, fixed };
 }
 
 export const topicList = () => TOPICS;

@@ -1,0 +1,25 @@
+// 成就頁：學習、遊戲兩區，每項顯示進度條；達成後按「領取」拿金幣（存檔交給 ctx.onChange）
+import { h, mount } from './dom.js?v=5983205e';
+import { achList, claimAch } from '../meta/achieve.js?v=5983205e';
+
+export function renderAchieve(root, ctx) {
+  const p = ctx.profile;
+  let msg = '';
+  const draw = () => {
+    const list = achList(p);
+    const row = (a) => h('div', { class: 'achrow' + (a.claimed ? ' got' : a.done ? ' ready' : '') },
+      h('div', { class: 'achtext' }, h('b', {}, a.name), h('small', {}, a.desc)),
+      h('div', { class: 'achbar' }, h('i', { style: `width:${Math.round((100 * a.now) / a.goal)}%` }), h('span', {}, `${a.now} / ${a.goal}`)),
+      a.claimed ? h('span', { class: 'achdone' }, '已領取')
+        : a.done ? h('button', { class: 'buy', onpointerdown: () => { const got = claimAch(p, a.id); if (got) { msg = `領到金幣 ${got}！`; ctx.onChange(); draw(); } } }, `領取 ${a.gold}`)
+          : h('span', { class: 'achgold' }, `金幣 ${a.gold}`));
+    const sec = (cat, title) => [h('h2', {}, title), h('div', { class: 'achlist' }, list.filter((a) => a.cat === cat).map(row))];
+    const got = list.filter((a) => a.claimed).length;
+    mount(root, h('div', { class: 'card wide' },
+      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
+        h('div', { class: 'upstat' }, h('span', {}, `成就 ${got} / ${list.length}`), h('span', {}, `金幣 ${p.ling}`))),
+      msg ? h('div', { class: 'eqwin' }, msg) : null,
+      ...sec('learn', '學習成就'), ...sec('play', '守護成就')));
+  };
+  draw();
+}

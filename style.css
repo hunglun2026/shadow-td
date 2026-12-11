@@ -271,3 +271,15 @@ p { color: #5a4c3e; }
 .book { border-width: 2px !important; }
 .book .ctitle, .cgroup .ctitle { border: 2px solid var(--ink); border-radius: 7px 3px 8px 3px; text-shadow: 1px 1px 0 rgba(43, 38, 34, .6); }
 .eqdetail { border-width: 3px !important; }
+/* 成就頁 */
+.achlist { display: grid; gap: 6px; }
+.achrow { display: grid; grid-template-columns: 1fr 120px auto; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(255, 250, 238, .78); border: 2px solid rgba(43, 38, 34, .45); border-radius: 10px 4px 11px 4px; }
+.achrow.ready { background: #fbeccb; border-color: var(--gold); }
+.achrow.got { opacity: .6; }
+.achtext b { display: block; color: var(--ink); font-size: 16px; } .achtext small { color: #6e6050; font-weight: 700; font-size: 13px; }
+.achbar { position: relative; height: 18px; background: #ddd3bd; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.achbar i { display: block; height: 100%; background: var(--jade); }
+.achbar span { position: absolute; inset: 0; text-align: center; font-size: 11px; font-weight: 900; color: var(--ink); line-height: 14px; }
+.achdone, .achgold { font-weight: 900; font-size: 13px; color: #6e6050; white-space: nowrap; }
+.go.ready { background: var(--gold); }
+@media (max-width: 480px) { .achrow { grid-template-columns: 1fr auto; } .achbar { grid-column: 1 / -1; order: 3; } }

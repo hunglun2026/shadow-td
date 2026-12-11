@@ -1,8 +1,8 @@
 // 首頁：開始、修煉、備份。第一次進來只有「開始守護」，第一局打完才出現修煉（降低新手負擔）。
-import { h, mount } from './dom.js?v=34b0cf41';
-import { gate } from './gate.js?v=34b0cf41';
-import { power } from '../meta/profile.js?v=34b0cf41';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=34b0cf41';
+import { h, mount } from './dom.js?v=5983205e';
+import { gate } from './gate.js?v=5983205e';
+import { power } from '../meta/profile.js?v=5983205e';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=5983205e';
 
 export function renderHome(root, ctx) {
   const p = ctx.profile;
@@ -22,6 +22,7 @@ export function renderHome(root, ctx) {
     first ? null : h('button', { class: 'go alt sm2', onpointerdown: ctx.onUpgrade }, '修煉變強'),
     first ? null : gate(p, 'rank', '排行榜', ctx.onRank, 'sm2'),
     h('button', { class: 'go alt sm2', onpointerdown: ctx.onCodex }, '卡片圖鑑'),
+    first ? null : h('button', { class: 'go alt sm2' + (ctx.achReady ? ' ready' : ''), onpointerdown: ctx.onAchieve }, ctx.achReady ? `成就（${ctx.achReady} 個可領）` : '成就'),
   ];
   mount(root, h('div', { class: 'home' },
     h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目抽符咒，守住村子的大門')),
