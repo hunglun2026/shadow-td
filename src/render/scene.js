@@ -1,22 +1,25 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=9b5e1dd6';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=9b5e1dd6';
-import { step } from '../core/game.js?v=9b5e1dd6';
-import { EL_COLOR } from '../data/spells.js?v=9b5e1dd6';
-import { buildTextures } from './textures.js?v=9b5e1dd6';
-import { THEMES } from '../data/stages.js?v=9b5e1dd6';
-import { Fx } from './fx.js?v=9b5e1dd6';
-import { HandUI } from './hand-ui.js?v=9b5e1dd6';
-import { QuizUI } from './quiz-ui.js?v=9b5e1dd6';
-import { Hud } from './hud.js?v=9b5e1dd6';
-import { sfx } from './audio.js?v=9b5e1dd6';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=9b5e1dd6';
+import { CFG } from '../core/config.js?v=34b0cf41';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout } from './layout.js?v=34b0cf41';
+import { step } from '../core/game.js?v=34b0cf41';
+import { EL_COLOR } from '../data/spells.js?v=34b0cf41';
+import { buildTextures } from './textures.js?v=34b0cf41';
+import { THEMES } from '../data/stages.js?v=34b0cf41';
+import { Fx } from './fx.js?v=34b0cf41';
+import { HandUI } from './hand-ui.js?v=34b0cf41';
+import { QuizUI } from './quiz-ui.js?v=34b0cf41';
+import { Hud } from './hud.js?v=34b0cf41';
+import { sfx } from './audio.js?v=34b0cf41';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=34b0cf41';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 正式美術是 2 倍解析度：縮到 ART_H 指定的顯示高度；佔位圖照原尺寸
-const fitArt = (img, key) => img.setScale(ART_H[key] ? ART_H[key] / img.frame.height : 1);
+const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
+// 打擊感（game-feel 技能：壓扁回彈）。每幀用「距離事件多久」算出大小，時間到一定回到原本大小（不累積）
+const SQUASH_MS = 120, RECOIL_MS = 110;
+const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 
 export class BattleScene extends Phaser.Scene {
@@ -41,7 +44,8 @@ export class BattleScene extends Phaser.Scene {
     this.hud = new Hud(this, this.g);
     this.hpg = this.add.graphics().setDepth(12);          // 怪的血條與狀態點
     this.sprites = new Map();                             // 怪 id -> 圖
-    this.flash = new Map();                               // 怪 id -> 閃白到什麼時候（毫秒）
+    this.flash = new Map();
+    this.hitAt = new Map();                               // 怪 id → 最近一次被打的時間（毫秒），壓扁回彈用                               // 怪 id -> 閃白到什麼時候（毫秒）
     this.zoneSprites = new Map();                         // 區域物件 -> 圖
     this.sumSprites = new Map();
     this.pool = [];
@@ -73,6 +77,7 @@ export class BattleScene extends Phaser.Scene {
     else if (!g.over && g.pendingPicks > 0) step(g, 0);   // 有待選的升級：開啟選擇
     if (g.pick && !this.picking) { this.picking = true; this.onPick(g, () => { this.picking = false; }); }
     this._events();
+    this._syncHero();
     this._syncEnemies();
     this._syncZones();
     this.fx.update(dt);
@@ -103,6 +108,7 @@ export class BattleScene extends Phaser.Scene {
         case 'dmg': {
           const q = P(ev.x, ev.id);
           this.flash.set(ev.id, now + 70);
+          this.hitAt.set(ev.id, now);                     // 壓扁回彈從這時開始
           if (ev.crit) {
             fx.text(q.x, q.y - 70, `${ev.v}!`, '#ffd23f', 32);
             this.hitstop = Math.max(this.hitstop, 0.04);
@@ -128,6 +134,7 @@ export class BattleScene extends Phaser.Scene {
         case 'arrow': {
           const from = ev.fromId !== undefined ? P(ev.from, ev.fromId) : { x: hp.x, y: hp.y }, b = P(ev.tx, ev.tid);
           fx.arrow(from.x, from.y, b.x, b.y - 24);
+          if (ev.fromId === undefined) this.recoilAt = now;  // 主角射的才有後座力
           break;
         }
         case 'pierce': { const b = P(ev.tx, ev.tid); fx.arrow(hp.x, hp.y, b.x, b.y - 24); break; }
@@ -139,6 +146,7 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'hero_hit':
           this.hero.setTint(0xff8a8a);
+          this.hurtAt = now;
           this.time.delayedCall(120, () => this.hero.clearTint());
           this._shake(90, 0.002);
           sfx.hurt();
@@ -191,6 +199,14 @@ export class BattleScene extends Phaser.Scene {
     return s;
   }
 
+  // 主角：輕微呼吸（站著不會完全靜止）、射箭往下壓一點、受傷橫向壓扁
+  _syncHero() {
+    const now = this.time.now, b = this.hero.base || 1;
+    const breath = Math.sin(now / 520) * 0.012;
+    const rk = squash((now - (this.recoilAt ?? -1e9)) / RECOIL_MS), hk = squash((now - (this.hurtAt ?? -1e9)) / SQUASH_MS);
+    this.hero.setScale(b * (1 + 0.04 * rk + 0.12 * hk), b * (1 + breath - 0.07 * rk - 0.1 * hk));
+  }
+
   _syncEnemies() {
     const g = this.g, seen = new Set(), hp = this.hpg, now = this.time.now;
     hp.clear();
@@ -205,6 +221,8 @@ export class BattleScene extends Phaser.Scene {
       else if (e.stun > g.t) s.setTint(0xffe36b);
       else s.clearTint();
       s.setAlpha(e.cloaked ? 0.22 : 1);                                              // 隱形中變很淡
+      const hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS);
+      s.setScale((s.base || 1) * (1 + 0.16 * hk), (s.base || 1) * (1 - 0.14 * hk));
       const top = s.y - s.displayHeight - 8;
       if (e.hp < e.maxHp) {
         const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;
@@ -217,7 +235,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     for (const [id, s] of this.sprites) {
-      if (!seen.has(id)) { s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); }
+      if (!seen.has(id)) { s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); }
     }
   }
 

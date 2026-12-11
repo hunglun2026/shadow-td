@@ -265,3 +265,9 @@ p { color: #5a4c3e; }
 @media (max-width: 760px) { .picon { width: 48px; height: 48px; } }
 .ctitle { display: flex; align-items: center; gap: 6px; } .cticon { width: 26px; height: 26px; object-fit: contain; background: #fffaf0; border-radius: 50%; padding: 2px; }
 .pickcard .ptag { border-radius: 7px 3px 8px 3px; box-shadow: 1px 2px 0 var(--ink); }   /* 種類標籤改成紙籤樣式，不用圓膠囊 */
+/* 修煉、角色、商店的購買鈕：亮綠改成墨綠；技能書框線變細，標題色條加墨框（元素色保留） */
+.buy { background: var(--jade); color: #fff8ea; }
+.buy:disabled { background: #b8ad97; box-shadow: none; }
+.book { border-width: 2px !important; }
+.book .ctitle, .cgroup .ctitle { border: 2px solid var(--ink); border-radius: 7px 3px 8px 3px; text-shadow: 1px 1px 0 rgba(43, 38, 34, .6); }
+.eqdetail { border-width: 3px !important; }

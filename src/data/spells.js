@@ -64,7 +64,7 @@ export const MAX_LV = 10;
 export const LV_MUL = [1, 1.4, 1.9, 2.6, 3.5, 4.7, 6.2, 8, 10, 12.5];           // 傷害倍率
 export const lvTier = (lv) => (lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0);   // 外框顏色：白 藍 紫 金
 export const TIER_NAME = ['普通', '稀有', '史詩', '傳說'];
-export const TIER_COLOR = [0xffffff, 0x5aa9ff, 0xb36bff, 0xffc23a];
+export const TIER_COLOR = [0xd8ccb0, 0x4a7fc0, 0x8a55c0, 0xe3a72f];   // 美術 v2：降一點彩度配紙張
 export const TIER_CSS = ['#5a4a70', '#1d5fc0', '#6a2fc0', '#c76a14'];
 export const spellOf = (el, r) => SPELLS[el][r];
 
