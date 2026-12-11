@@ -10,6 +10,7 @@ export class Fx {
     this.texts = scene.add.group({ classType: Phaser.GameObjects.Text, maxSize: 60 });
     this.arrows = scene.add.group({ defaultKey: 'arrow', maxSize: 20 });
     this.dots = scene.add.group({ defaultKey: 'dot', maxSize: 120 });
+    this.sprs = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 90 });   // 美術 v2 圖片特效（箭、爆炸、流星…）
     this.boltG = scene.add.graphics().setDepth(24);
     this.bolts = [];
   }
@@ -21,6 +22,31 @@ export class Fx {
     o.setActive(true).setVisible(true);
     return o;
   }
+
+  // ---- 美術 v2 圖片特效（手繪特效圖，assets/art/fx_*）----
+  has(key) { return this.scene.textures.exists(key); }
+  // 一張圖從 (x,y) 動到 (x2,y2)、寬度 w→w2、透明度 1→a1、旋轉 rot＋spin。then：結束後要接的下一段（例：流星落地爆炸）
+  spr(key, x, y, o = {}) {
+    if (!this.has(key)) return false;
+    const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
+    if (!img) return false;
+    img.setTexture(key).setPosition(x, y).setAlpha(o.a0 ?? 1).setRotation(o.rot || 0).setDepth(o.depth ?? 22).setFlipX(!!o.flip).clearTint();
+    const fw = img.frame.width, fh = img.frame.height;
+    const sy = o.h ? o.h / fh : null;
+    this.live.push({ o: img, g: this.sprs, t: 0, dur: o.dur ?? 0.4, kind: 'spr', x, y, x2: o.x2 ?? x, y2: o.y2 ?? y,
+      s0: (o.w ?? fw) / fw, s1: (o.w2 ?? o.w ?? fw) / fw, sy, a0: o.a0 ?? 1, a1: o.a1 ?? 0, rot: o.rot || 0, spin: o.spin || 0, ease: o.ease || 'out', then: o.then });
+    return true;
+  }
+  // 元素爆發：從小炸開到 size 寬、淡出
+  boom(el, x, y, size = 160) {
+    return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
+  }
+  // 從天上掉下來（流星、冰柱、巨岩），落地接 then
+  fall(key, x, y, w, then, from = { dx: 140, dy: -420 }) {
+    const rot = Math.atan2(-from.dy, -from.dx) - Math.PI / 2;
+    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: 0.32, a1: 1, ease: 'in', rot: key === 'fx_boulder' ? 0 : rot, spin: key === 'fx_boulder' ? 6 : 0, depth: 26, then });
+  }
+  hit(x, y) { this.spr('fx_hit', x, y, { w: 30, w2: 70, dur: 0.22, a1: 0, rot: Math.random() * 6, depth: 27 }); }
 
   // 橢圓環（直式戰場上，範圍是橫跨三路的一條帶）：rx 橫向半徑、ry 縱向半徑
   ring(x, y, rx, color, ry = rx) {
@@ -44,6 +70,7 @@ export class Fx {
   }
 
   arrow(x1, y1, x2, y2) {
+    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 64, dur: 0.14, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 15 })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);
@@ -52,6 +79,8 @@ export class Fx {
 
   // 閃電：從 (x1,y1) 到 (x2,y2) 的鋸齒線，0.18 秒後消失
   bolt(x1, y1, x2, y2) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (this.spr('fx_bolt', (x1 + x2) / 2, (y1 + y2) / 2, { w: 46, h: Math.max(60, len), dur: 0.2, a1: 0, rot: Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, depth: 24 })) { this.boom('thunder', x2, y2, 70); return; }
     if (this.bolts.length > 24) return;
     const pts = [[x1, y1]];
     for (let i = 1; i < 5; i++) pts.push([x1 + (x2 - x1) * i / 5 + (Math.random() - 0.5) * 36, y1 + (y2 - y1) * i / 5 + (Math.random() - 0.5) * 36]);
@@ -91,6 +120,13 @@ export class Fx {
       if (f.kind === 'ring') { o.setScale(0.2 + (f.s1 - 0.2) * k, 0.2 + (f.s2 - 0.2) * k).setAlpha(0.9 * (1 - k)); }
       else if (f.kind === 'text') { o.y = f.y0 - 38 * k; o.setAlpha(1 - k * k); }
       else if (f.kind === 'arrow') { o.setPosition(f.x1 + (f.x2 - f.x1) * k, f.y1 + (f.y2 - f.y1) * k); }
+      else if (f.kind === 'spr') {
+        const e = f.ease === 'in' ? k * k : f.ease === 'lin' ? k : 1 - (1 - k) * (1 - k);
+        const sc = f.s0 + (f.s1 - f.s0) * e;
+        o.setPosition(f.x + (f.x2 - f.x) * e, f.y + (f.y2 - f.y) * e).setScale(sc, f.sy ?? sc).setRotation(f.rot + f.spin * f.t);
+        o.setAlpha(f.a0 + (f.a1 - f.a0) * (f.a1 < f.a0 ? Math.max(0, (k - 0.35) / 0.65) : k));   // 淡出從 35% 才開始，前段看得清楚
+        if (k >= 1 && f.then) { const fn = f.then; f.then = null; fn(); }
+      }
       else if (f.kind === 'dot') { o.x += f.vx * dt; o.y += f.vy * dt; f.vy += 300 * dt; o.setAlpha(1 - k); }
       if (k >= 1) {
         f.g.killAndHide(o);

@@ -283,3 +283,13 @@ p { color: #5a4c3e; }
 .achdone, .achgold { font-weight: 900; font-size: 13px; color: #6e6050; white-space: nowrap; }
 .go.ready { background: var(--gold); }
 @media (max-width: 480px) { .achrow { grid-template-columns: 1fr auto; } .achbar { grid-column: 1 / -1; order: 3; } }
+/* 符石（角色頁） */
+.socketrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.socket { font: inherit; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; cursor: pointer; background: rgba(255, 250, 238, .78); border: 2px solid rgba(43, 38, 34, .45); border-radius: 10px 4px 11px 4px; color: var(--ink); font-weight: 900; font-size: 12px; }
+.socket.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.socket small { font-size: 11px; color: #6e6050; font-weight: 700; } .socket small.off { color: var(--accent); }
+.socket .hole { display: grid; place-items: center; width: 34px; height: 34px; border: 2px dashed rgba(43, 38, 34, .5); border-radius: 50%; font-size: 10px; color: #8a7d68; }
+.runeimg { width: 34px; height: 34px; object-fit: contain; }
+.runebag { display: grid; gap: 6px; margin-top: 8px; }
+.runerow { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255, 250, 238, .78); border: 2px solid rgba(43, 38, 34, .45); border-radius: 10px 4px 11px 4px; }
+.runetext b { display: block; color: var(--ink); } .runetext small { color: #6e6050; font-weight: 700; font-size: 12px; }

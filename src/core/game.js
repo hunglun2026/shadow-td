@@ -1,26 +1,26 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=5983205e';
-import { makeRng } from './rng.js?v=5983205e';
-import { ELEMENTS } from '../data/spells.js?v=5983205e';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=5983205e';
-import { newProfile, derive } from '../meta/profile.js?v=5983205e';
-import { drawCard } from './hand.js?v=5983205e';
-import { updateZones, updateSummons } from './cast.js?v=5983205e';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=5983205e';
-import { updateHero } from './hero.js?v=5983205e';
-import { newTianshu, updateTianshu } from './tianshu.js?v=5983205e';
-import { newQuiz, answerQuiz } from './quiz.js?v=5983205e';
-import { updateSkills } from './skills.js?v=5983205e';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=5983205e';
-import { newLog } from '../meta/learn.js?v=5983205e';
-import { autoCastStep } from './autocast.js?v=5983205e';
-import { GEAR } from '../data/gear.js?v=5983205e';
-import { ENEMIES } from '../data/enemies.js?v=5983205e';
+import { CFG } from './config.js?v=783972f6';
+import { makeRng } from './rng.js?v=783972f6';
+import { ELEMENTS } from '../data/spells.js?v=783972f6';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=783972f6';
+import { newProfile, derive } from '../meta/profile.js?v=783972f6';
+import { drawCard } from './hand.js?v=783972f6';
+import { updateZones, updateSummons } from './cast.js?v=783972f6';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=783972f6';
+import { updateHero } from './hero.js?v=783972f6';
+import { newTianshu, updateTianshu } from './tianshu.js?v=783972f6';
+import { newQuiz, answerQuiz } from './quiz.js?v=783972f6';
+import { updateSkills } from './skills.js?v=783972f6';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=783972f6';
+import { newLog } from '../meta/learn.js?v=783972f6';
+import { autoCastStep } from './autocast.js?v=783972f6';
+import { GEAR } from '../data/gear.js?v=783972f6';
+import { ENEMIES } from '../data/enemies.js?v=783972f6';
 
-export { castFromHand, castAuto } from './cast.js?v=5983205e';
-export { activateTianshu, canActivate } from './tianshu.js?v=5983205e';
-export { answerQuiz } from './quiz.js?v=5983205e';
-export { choosePick, rerollPick } from './buffs.js?v=5983205e';
+export { castFromHand, castAuto } from './cast.js?v=783972f6';
+export { activateTianshu, canActivate } from './tianshu.js?v=783972f6';
+export { answerQuiz } from './quiz.js?v=783972f6';
+export { choosePick, rerollPick } from './buffs.js?v=783972f6';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -37,7 +37,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     energy: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), reactions: 0,
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,
     mods: newMods(cfg), buffs: {}, xp: 0, lv: 1, pendingPicks: 0, pick: null, rerolls: 1,
-    run: { scrolls: 0, gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
+    run: { scrolls: 0, runes: [], gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.quiz = newQuiz(rng, prof.learn || null);
   g.learnLog = newLog();                                                  // 這局的答題紀錄，結算時併進存檔的 learn
@@ -58,7 +58,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 export function snapshot(g, gear = [...g.run.gear]) {
   return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear,
     lv: g.lv, xp: g.xp, buffs: { ...g.buffs }, picks: g.pendingPicks + (g.pick ? 1 : 0),
-    learn: JSON.parse(JSON.stringify(g.learnLog)), day: g.cfg.today || '', streak: g.quiz.maxStreak };      // today 由 main.js 給（核心不讀時鐘）    // 永久成長（存檔直接用這些值）
+    learn: JSON.parse(JSON.stringify(g.learnLog)), day: g.cfg.today || '', streak: g.quiz.maxStreak, runes: [...g.run.runes] };      // today 由 main.js 給（核心不讀時鐘）    // 永久成長（存檔直接用這些值）
 }
 
 // 這局結束時要交給結算的數字

@@ -1,6 +1,6 @@
 // 快轉時的自動出牌（Steve 2026-12-09）：快轉時人點牌跟不上，打開後由系統照一般學生的節奏出牌。
 // 只在 g.autoCast 為 true 時動作（畫面那邊：快轉中且開關打開）。瞄準沿用點一下施放的 castAuto。
-import { castAuto } from './cast.js?v=5983205e';
+import { castAuto } from './cast.js?v=783972f6';
 
 export function autoCastStep(g, dt) {
   if (!g.autoCast || !g.hand.length) return;

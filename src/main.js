@@ -1,26 +1,26 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=5983205e';
-import { CFG } from './core/config.js?v=5983205e';
-import { BattleScene } from './render/scene.js?v=5983205e';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=5983205e';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=5983205e';
-import { renderAccount } from './ui/account.js?v=5983205e';
-import { renderLearn } from './ui/learn.js?v=5983205e';
-import { renderAchieve } from './ui/achieve.js?v=5983205e';
-import { claimable } from './meta/achieve.js?v=5983205e';
-import { TOPIC_BY_ID } from './data/topics.js?v=5983205e';
-import { renderHome } from './ui/home.js?v=5983205e';
-import { renderUpgrade } from './ui/upgrade.js?v=5983205e';
-import { renderHero } from './ui/hero.js?v=5983205e';
-import { renderRank } from './ui/rank.js?v=5983205e';
-import { renderShop } from './ui/shop.js?v=5983205e';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=5983205e';
-import { renderBackup } from './ui/backup.js?v=5983205e';
-import { renderCodex } from './ui/codex.js?v=5983205e';
-import { renderStages } from './ui/stages.js?v=5983205e';
-import { initAudio } from './render/audio.js?v=5983205e';
-import { renderOver } from './ui/over.js?v=5983205e';
-import { showPick } from './ui/pick.js?v=5983205e';
+import { newGame, runResult, snapshot } from './core/game.js?v=783972f6';
+import { CFG } from './core/config.js?v=783972f6';
+import { BattleScene } from './render/scene.js?v=783972f6';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=783972f6';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=783972f6';
+import { renderAccount } from './ui/account.js?v=783972f6';
+import { renderLearn } from './ui/learn.js?v=783972f6';
+import { renderAchieve } from './ui/achieve.js?v=783972f6';
+import { claimable } from './meta/achieve.js?v=783972f6';
+import { TOPIC_BY_ID } from './data/topics.js?v=783972f6';
+import { renderHome } from './ui/home.js?v=783972f6';
+import { renderUpgrade } from './ui/upgrade.js?v=783972f6';
+import { renderHero } from './ui/hero.js?v=783972f6';
+import { renderRank } from './ui/rank.js?v=783972f6';
+import { renderShop } from './ui/shop.js?v=783972f6';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=783972f6';
+import { renderBackup } from './ui/backup.js?v=783972f6';
+import { renderCodex } from './ui/codex.js?v=783972f6';
+import { renderStages } from './ui/stages.js?v=783972f6';
+import { initAudio } from './render/audio.js?v=783972f6';
+import { renderOver } from './ui/over.js?v=783972f6';
+import { showPick } from './ui/pick.js?v=783972f6';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -189,7 +189,7 @@ document.addEventListener('pointerdown', initAudio);          // 瀏覽器要等
 function claimPending() {
   try {
     const run = JSON.parse(storage.getItem(PENDING_KEY) || 'null');
-    const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || (run.gear || []).length > 0
+    const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || (run.gear || []).length > 0 || (run.runes || []).length > 0
       || Object.values(run.shards || {}).some((n) => n > 0) || (run.boss?.mini || 0) + (run.boss?.big || 0) > 0
       || (run.lv && (run.lv !== profile.lv || run.xp !== profile.xp || run.picks !== profile.picks
         || JSON.stringify(run.buffs) !== JSON.stringify(profile.buffs))));      // 永久成長有變（剛開局就升級、選強化）也要補

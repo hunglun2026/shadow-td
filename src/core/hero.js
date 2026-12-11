@@ -1,6 +1,6 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=5983205e';
-import { hitWith, mark } from './reactions.js?v=5983205e';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=783972f6';
+import { hitWith, mark } from './reactions.js?v=783972f6';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 
@@ -44,6 +44,6 @@ export function updateHero(g, dt) {
   if (m.blast && h.volleys % (m.blast >= 2 ? 3 : 5) === 0) {                             // 爆裂：每幾次射擊，目標爆炸
     const t = alive[0];
     for (const o of enemiesNear(g, t.x, 110)) dealDamage(g, o, base * 1.2);
-    g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: t.x, radius: 110, kind: 'blast', arrowBlast: true });
+    g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: t.x, radius: 110, kind: 'blast', arrowBlast: true, skill: 'blastArrow' });   // skill 只給畫面挑特效用，不影響規則
   }
 }

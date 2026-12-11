@@ -1,10 +1,11 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=5983205e';
-import { gate } from './gate.js?v=5983205e';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=5983205e';
-import { GEAR, gearName } from '../data/gear.js?v=5983205e';
-import { CFG } from '../core/config.js?v=5983205e';
-import { SRC_INFO } from '../data/buffs.js?v=5983205e';
+import { h, mount } from './dom.js?v=783972f6';
+import { RUNE } from '../data/runes.js?v=783972f6';
+import { gate } from './gate.js?v=783972f6';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=783972f6';
+import { GEAR, gearName } from '../data/gear.js?v=783972f6';
+import { CFG } from '../core/config.js?v=783972f6';
+import { SRC_INFO } from '../data/buffs.js?v=783972f6';
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -45,7 +46,8 @@ export function renderOver(root, ctx) {
       h('div', { class: 'small' }, shardTxt),
       studyLine(g, sum.study),
       sum.scrolls ? h('div', { class: 'gearget' }, `掉到 ${sum.scrolls} 張幸運卷軸！`) : null,
-      gearRows.length ? h('div', { class: 'gears' }, gearRows) : null),
+      gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
+      sum.runes && sum.runes.length ? h('div', { class: 'gearget' }, `獲得符石　${sum.runes.map((el) => RUNE[el].name).join('、')}（Lv1，到角色頁鑲嵌）`) : null),
     h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去修煉變強`),
