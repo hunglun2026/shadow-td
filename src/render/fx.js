@@ -13,7 +13,8 @@ export class Fx {
     this.sprs = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 90 });   // 美術 v2 圖片特效（箭、爆炸、流星…）
     this.boltG = scene.add.graphics().setDepth(24);
     this.bolts = [];
-    this.cap = 150;                                    // 同時存在的特效上限；掉幀時 scene 會降到 80（busy 時先省掉不重要的）
+    this.cap = 150;
+    this.nText = 0;                                    // 畫面上的飄字數：文字每次換內容都要重畫一張圖，最吃效能，所以單獨限量                                    // 同時存在的特效上限；掉幀時 scene 會降到 80（busy 時先省掉不重要的）
   }
 
   // 畫面太忙：碎粒子、小傷害字、次要爆炸先不畫（暴擊、反應、Boss、大招照畫）
@@ -63,6 +64,7 @@ export class Fx {
 
   text(x, y, str, color = '#ffffff', size = 22, low = false) {
     if (low && this.busy()) return;
+    if (size < 30 && this.nText >= (low ? 8 : 16)) return;   // 30 以上是波次、反應、合成這類重要提示，照出；一般傷害字最多 8 個、全部最多 16 個（後期一出手就是一整排，疊在一起也看不清）
     y = Math.max(y, TEXT_TOP);                           // 怪從上方出來，傷害數字會飄進上方資訊列：最高只到這裡
     const o = this._take(this.texts, () => {
       const t = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '900' });
@@ -72,6 +74,7 @@ export class Fx {
     if (!o) return;
     o.setText(str).setPosition(x, y).setOrigin(0.5).setAlpha(1).setDepth(30)
       .setStyle({ fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b2622', strokeThickness: 4 });
+    this.nText++;
     this.live.push({ o, g: this.texts, t: 0, dur: 0.7, kind: 'text', y0: y });
   }
 
@@ -143,6 +146,7 @@ export class Fx {
       }
       else if (f.kind === 'dot') { o.x += f.vx * dt; o.y += f.vy * dt; f.vy += 300 * dt; o.setAlpha(1 - k); }
       if (k >= 1) {
+        if (f.kind === 'text') this.nText--;
         f.g.killAndHide(o);
         o.setActive(false);
         this.live[i] = this.live[this.live.length - 1];

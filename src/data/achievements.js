@@ -1,6 +1,6 @@
 // 成就（2026-12-12）：學習與遊戲兩類，達成後到成就頁按「領取」拿金幣。只讀存檔裡已有的數字，不改規則。
 // cur(p) 回傳目前進度，goal 是目標；達成＝cur >= goal。領過的記在 p.ach[id] = 1。
-import { plusOf } from './gear.js?v=fe0aa72a';
+import { plusOf } from './gear.js?v=21dcdf51';
 
 const total = (o) => Object.values(o || {}).reduce((a, v) => a + (Array.isArray(v) ? v[0] : 0), 0);   // 學習紀錄裡答對總數
 function bestDays(days = {}) {                                // 最長連續練習天數
