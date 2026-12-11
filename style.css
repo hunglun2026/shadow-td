@@ -293,3 +293,63 @@ p { color: #5a4c3e; }
 .runebag { display: grid; gap: 6px; margin-top: 8px; }
 .runerow { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(255, 250, 238, .78); border: 2px solid rgba(43, 38, 34, .45); border-radius: 10px 4px 11px 4px; }
 .runetext b { display: block; color: var(--ink); } .runetext small { color: #6e6050; font-weight: 700; font-size: 12px; }
+/* ================================================================
+   美術 v3（2026-12-12，Steve：「參考別人的 UI，我們的超級 AI 感」）
+   參考手繪塔防／卡牌遊戲：框、按鈕、標題緞帶都是畫的（assets/art/ui_*，border-image 九宮格拉伸），
+   首頁改成頂端資源列＋大開始鈕＋圖示格。換 ui_* 圖要把 ?v= 一起改（長快取）。
+   ================================================================ */
+.card {
+  border: 18px solid transparent; border-image: url("assets/art/ui_panel.webp?v=b1") 48 fill / 18px stretch;
+  background: none; border-radius: 0; box-shadow: none; filter: drop-shadow(4px 6px 0 rgba(43, 38, 34, .55));
+}
+.go {
+  border: 12px solid transparent; border-image: url("assets/art/ui_btn.webp?v=b1") 40 fill / 12px stretch;
+  background: none; border-radius: 0; box-shadow: none; color: #fff8ea; text-shadow: 0 2px 0 rgba(43, 38, 34, .7);
+  filter: drop-shadow(2px 4px 0 rgba(43, 38, 34, .6));
+}
+.go.alt, .go.locked, .moderow .go { border-image-source: url("assets/art/ui_btn2.webp?v=b1"); background: none; color: var(--ink); text-shadow: none; }
+.go.locked { opacity: .55; filter: grayscale(.6); }
+.go.danger { filter: drop-shadow(2px 4px 0 rgba(43, 38, 34, .6)) hue-rotate(-8deg) saturate(1.3); }
+.go:active { transform: translateY(3px); filter: drop-shadow(1px 1px 0 rgba(43, 38, 34, .6)); box-shadow: none; }
+/* 頁面標題：紅緞帶 */
+.uptop h1, .card > h1, .pick h1 {
+  display: inline-block; margin: 0 auto 8px; padding: 8px 46px 14px; color: #fff8ea; font-size: 24px; text-shadow: 0 2px 0 rgba(43, 38, 34, .7);
+  background: url("assets/art/ui_ribbon.webp?v=b1") center / 100% 100% no-repeat;
+}
+.card > h1, .pick h1 { display: table; }
+/* 首頁：頂端資源列 */
+.topbar { display: flex; gap: 8px; justify-content: flex-end; padding: 0 2px; }
+.topbar .res { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px 2px 4px; background: rgba(43, 38, 34, .78); border: 2px solid #1d1915; border-radius: 999px; color: #fff3d6; font-weight: 900; font-size: 15px; }
+.topbar .res.lv { margin-right: auto; padding-left: 2px; }
+.topbar .rico { width: 26px; height: 26px; object-fit: contain; }
+.topbar .avatar { width: 34px; height: 34px; object-fit: cover; object-position: 50% 8%; border-radius: 50%; background: var(--paper); border: 2px solid var(--gold); }
+/* 模式切換：一條木條上兩格 */
+.modeswitch { display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--ink); border-radius: 10px 4px 11px 4px; overflow: hidden; background: #d9cba8; }
+.modeswitch button { font: inherit; font-weight: 900; font-size: 15px; padding: 7px 4px; border: 0; background: none; color: #7a6d58; cursor: pointer; }
+.modeswitch button.on { background: var(--violet); color: #fff8ea; }
+.go.start { display: flex; flex-direction: column; align-items: center; gap: 0; font-size: 28px; letter-spacing: .12em; padding: 10px 18px 12px; margin-top: 10px; }
+.go.start small { font-size: 14px; letter-spacing: .04em; opacity: .9; }
+.subline { margin: 6px 0 2px; font-size: 12px; font-weight: 700; color: #6e6050; }
+/* 首頁：圖示格 */
+.tilegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.tile {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 0;
+  font: inherit; font-weight: 900; font-size: 14px; color: var(--ink); cursor: pointer; border: 0; background: none;
+}
+/* 木格框只包住圖示，字放框下面（框很厚，字放裡面會壓到木頭） */
+.tile .tico { display: block; width: 100%; aspect-ratio: 1 / 1; padding: 21%; box-sizing: border-box; object-fit: contain; background: url("assets/art/ui_slot.webp?v=b1") center / 100% 100% no-repeat; }
+.tile[data-go="hero"] .tico { object-fit: cover; object-position: 50% 6%; }
+.tile small { font-size: 10px; color: #8a7d68; }
+.tile.locked { opacity: .5; filter: grayscale(.8); cursor: default; }
+.tile:active { transform: translateY(2px); }
+.tile .badge { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--accent); border: 2px solid var(--ink); color: #fff; font-style: normal; font-size: 12px; line-height: 16px; }
+.tile .dot { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 50%; background: #4caf50; border: 2px solid var(--ink); }
+.link.backup { display: inline-flex; align-items: center; gap: 4px; color: #6e6050; font-size: 14px; }
+.link.backup .lico { width: 22px; height: 22px; object-fit: contain; }
+/* 小格子也用畫的格框 */
+.stagecell { border: 0; padding: 14% 4%; background: url("assets/art/ui_slot.webp?v=b1") center / 100% 100% no-repeat; }
+.stagecell.done { background-color: transparent; }
+.stagecell.now { box-shadow: none; transform: scale(1.06); filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 2px var(--accent)); }
+/* 三選一：會進化的那張發金光框 */
+.pickcard.evo { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold), 4px 5px 0 var(--ink); }
+.pickcard.evo .pbig { color: #b8321f; }

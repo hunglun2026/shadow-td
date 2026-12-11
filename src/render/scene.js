@@ -1,17 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=783972f6';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=783972f6';
-import { step } from '../core/game.js?v=783972f6';
-import { EL_COLOR } from '../data/spells.js?v=783972f6';
-import { buildTextures } from './textures.js?v=783972f6';
-import { THEMES } from '../data/stages.js?v=783972f6';
-import { Fx } from './fx.js?v=783972f6';
-import { HandUI } from './hand-ui.js?v=783972f6';
-import { QuizUI } from './quiz-ui.js?v=783972f6';
-import { Hud } from './hud.js?v=783972f6';
-import { sfx } from './audio.js?v=783972f6';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=783972f6';
+import { CFG } from '../core/config.js?v=92f4a881';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=92f4a881';
+import { step } from '../core/game.js?v=92f4a881';
+import { EL_COLOR } from '../data/spells.js?v=92f4a881';
+import { buildTextures } from './textures.js?v=92f4a881';
+import { THEMES } from '../data/stages.js?v=92f4a881';
+import { Fx } from './fx.js?v=92f4a881';
+import { HandUI } from './hand-ui.js?v=92f4a881';
+import { QuizUI } from './quiz-ui.js?v=92f4a881';
+import { Hud } from './hud.js?v=92f4a881';
+import { sfx } from './audio.js?v=92f4a881';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=92f4a881';
+import { tierOf } from '../data/buffs.js?v=92f4a881';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -29,7 +30,7 @@ export class BattleScene extends Phaser.Scene {
 
   // 正式美術（手繪墨線風，筆記/美術風格-v2.md）：有的才載入，沒有的由 textures.js 畫佔位圖
   preload() {
-    for (const k of ART) if (k !== 'title' && k !== 'ui_paper') this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+    for (const k of ART) if (k !== 'title' && (!k.startsWith('ui_') || k === 'ui_btn' || k === 'ui_btn2')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
   }
 
   create() {
@@ -60,10 +61,22 @@ export class BattleScene extends Phaser.Scene {
     try { autoOn = localStorage.getItem('shadow-td-autocast') === '1'; } catch (e) { /* 瀏覽器不給存就用預設 */ }
     this.autoBtn = this.add.text(10, 140, '', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, padding: { x: 10, y: 6 } })
       .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true }).setVisible(false);
+    // 美術 v3：按鈕底換成畫的木牌（有圖才換，沒圖維持色塊）
+    const plank = (btn, key) => {
+      if (!this.textures.exists(key)) return null;
+      btn.setBackgroundColor('rgba(0,0,0,0)');
+      return this.add.image(0, 0, key).setOrigin(0, 0).setDepth(59);
+    };
+    this.speedBg = plank(this.speedBtn, 'ui_btn2');
+    this.autoBg = plank(this.autoBtn, 'ui_btn');
+    const fitBg = (bg, btn) => { if (bg) bg.setPosition(btn.x - 4, btn.y - 3).setDisplaySize(btn.width + 8, btn.height + 6).setVisible(btn.visible).setTint(btn === this.autoBtn && !autoOn ? 0x9a9a9a : 0xffffff); };
     const syncAuto = () => {
       this.g.autoCast = autoOn && this.speed > 1;
-      this.autoBtn.setVisible(this.speed > 1).setText(`自動出牌 ${autoOn ? '開' : '關'}`).setBackgroundColor(autoOn ? '#3aa860' : '#8a8a9a');
+      this.autoBtn.setVisible(this.speed > 1).setText(`自動出牌 ${autoOn ? '開' : '關'}`);
+      if (!this.autoBg) this.autoBtn.setBackgroundColor(autoOn ? '#3aa860' : '#8a8a9a');
+      fitBg(this.speedBg, this.speedBtn); fitBg(this.autoBg, this.autoBtn);
     };
+    syncAuto();
     this.autoBtn.on('pointerdown', () => { autoOn = !autoOn; try { localStorage.setItem('shadow-td-autocast', autoOn ? '1' : '0'); } catch (e) { /* 存不了就算了 */ } syncAuto(); });
     this.speedBtn.on('pointerdown', () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.g.speed = this.speed; this.speedBtn.setText(`快轉 x${this.speed}`); syncAuto(); });
   }
@@ -81,6 +94,10 @@ export class BattleScene extends Phaser.Scene {
     this._syncEnemies();
     this._syncZones();
     this.fx.update(dt);
+    if ((this.fpsT = (this.fpsT || 0) + dt) > 1) {         // 每秒看一次幀數：掉到 45 以下就把特效上限降下來，回升再放寬
+      this.fpsT = 0;
+      this.fx.cap = this.game.loop.actualFps < 45 ? 80 : 150;
+    }
     this.hand.sync();
     if (this.quiz) this.quiz.sync();
     this.hud.sync();
@@ -95,12 +112,13 @@ export class BattleScene extends Phaser.Scene {
   _events() {
     const g = this.g, fx = this.fx, now = this.time.now;
     const reacts = {};                                    // 同一幀同名的反應合併顯示，不要字疊字
+    const once = {};                                      // 同一幀同一技能只畫一個大特效（進化後不雜亂、也不卡）
     const hp = { x: HERO_POS.x, y: HERO_POS.y - 30 };
     for (const ev of g.events) {
       switch (ev.type) {
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
-          if (!this._castArt(ev, y, ry)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環
+          if (!this._castArt(ev, y, ry, once)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環
             fx.ring(W / 2, y, 340, EL_COLOR[ev.el], ry);
             fx.burst(W / 2 + (Math.random() - 0.5) * 300, y, EL_COLOR[ev.el], 12);
           }
@@ -117,7 +135,7 @@ export class BattleScene extends Phaser.Scene {
             this.hitstop = Math.max(this.hitstop, 0.04);
             sfx.crit();
           } else {
-            fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 28 : 20);
+            fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 28 : 20, true);   // 一般傷害字：畫面忙時先省
             sfx.hit();
           }
           break;
@@ -131,12 +149,18 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'bolt': {
           const a = ev.sky ? { x: laneX(ev.i1), y: 90 } : P(ev.x1, ev.i1), b = P(ev.x2, ev.i2);
-          fx.bolt(a.x, a.y, b.x, b.y - 20);
+          const n = (once.bolt = (once.bolt || 0) + 1), tier = ev.sk === 'bolt' ? tierOf(ev.lv) : 1;
+          if (n > 5) { fx.hit(b.x, b.y - 20); break; }                                  // 同一幀最多畫 5 道雷，其餘只出打擊星（防卡頓）
+          if (ev.sky && tier === 3 && n === 1 && fx.has('fx_bolt_big')) {                // 進化「雷柱」：第一道換成粗雷柱
+            fx.spr('fx_bolt_big', b.x, (90 + b.y) / 2, { h: b.y - 60, w: 150, dur: 0.32, a1: 0, depth: 24 });
+            fx.boom('thunder', b.x, b.y - 20, 200); this._shake(140, 0.004);
+          } else fx.bolt(a.x, a.y, b.x, b.y - 20, tier === 2 ? 1.4 : 1);
           break;
         }
         case 'arrow': {
           const from = ev.fromId !== undefined ? P(ev.from, ev.fromId) : { x: hp.x, y: hp.y }, b = P(ev.tx, ev.tid);
-          fx.arrow(from.x, from.y, b.x, b.y - 24);
+          if (ev.big) fx.bigArrow(from.x, from.y, b.x, b.y - 24, ev.el);              // 破軍大箭：一支大箭穿過去
+          else fx.arrow(from.x, from.y, b.x, b.y - 24);
           if (ev.fromId === undefined) this.recoilAt = now;  // 主角射的才有後座力
           break;
         }
@@ -208,13 +232,21 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // 施放的手繪特效：技能各有自己的樣子，符咒依元素在三條路上炸開。回傳 false 代表圖還沒載入
-  _castArt(ev, y, ry) {
+  // 技能依等級分三階（data/buffs.js 的 tierOf）：1 一般、2 變大、3 進化換圖；同一幀第二個以後只出小爆炸，不再重畫整套
+  _castArt(ev, y, ry, once = {}) {
     const fx = this.fx, lane = () => LANES[(Math.random() * 3) | 0];
     if (!fx.has('fx_burst_' + ev.el)) return false;
-    const size = Math.min(260, Math.max(120, ry * 2.4));
-    if (ev.skill === 'meteor') { const x = lane(); fx.fall('fx_meteor', x, y, 74, () => { fx.boom('fire', x, y, 150); this._shake(80, 0.002); }); return true; }
-    if (ev.skill === 'ice') { const x = lane(); fx.fall('fx_icicle', x, y, 60, () => fx.boom('water', x, y, size), { dx: 0, dy: -380 }); return true; }
-    if (ev.skill === 'rock') { const x = lane(); fx.fall('fx_boulder', x, y, 80, () => { fx.boom('earth', x, y, size); this._shake(110, 0.003); }, { dx: -60, dy: -400 }); return true; }
+    const size = Math.min(260, Math.max(120, ry * 2.4)), tier = tierOf(ev.lv || 1);
+    const first = !once[ev.skill]; once[ev.skill] = true;
+    const big = (k) => (tier === 3 && fx.has(k + '_big') ? k + '_big' : k);
+    const S = [1, 1.3, 2.2][tier - 1];
+    const FALL = { meteor: ['fx_meteor', 'fire', 74, 150, { dx: 140, dy: -420 }, 80], ice: ['fx_icicle', 'water', 60, size, { dx: 0, dy: -380 }, 0], rock: ['fx_boulder', 'earth', 80, size, { dx: -60, dy: -400 }, 110] }[ev.skill];
+    if (FALL) {
+      const [key, el, w, bw, from, shake] = FALL, x = lane();
+      if (!first) { fx.boom(el, x, y, bw * 0.8, true); return true; }                   // 同一幀的其他顆：只炸開，不再畫掉落物
+      fx.fall(big(key), x, y, w * S, () => { fx.boom(el, x, y, Math.min(420, bw * (tier === 3 ? 1.9 : S))); if (shake || tier === 3) this._shake(shake + 60 * (tier - 1), 0.002 * tier); }, from);
+      return true;
+    }
     if (ev.skill === 'blastArrow') { fx.boom('fire', lane(), y, 130); return true; }
     if (ev.kind === 'heal') { fx.boom('wood', HERO_POS.x, HERO_POS.y - 20, 150); return true; }
     for (const x of LANES) fx.boom(ev.el, x, y, size);                                  // 符咒：橫跨三路一起炸
@@ -290,14 +322,19 @@ export class BattleScene extends Phaser.Scene {
 
   // 地面效果（美術 v2）：三條路各放一張；風是站著的龍捲風，其他是貼地的效果
   _zoneArt(z) {
-    const key = `fx_zone_${z.el}`, y = distY(z.x), ry = Math.max(30, z.r * PX_PER);
+    const y = distY(z.x), ry = Math.max(30, z.r * PX_PER);
+    const tier = z.src && this.g.skills[z.src] ? tierOf(this.g.skills[z.src]) : 1;
+    const evo = { tornado: 'fx_tornado_big', thorn: 'fx_vine_big' }[z.src];
+    const key = tier === 3 && evo && this.textures.exists(evo) ? evo : `fx_zone_${z.el}`;
+    if (this.zoneSprites.size >= 8) return this.add.container(0, 0);   // 防卡頓：同時最多畫 8 個地面效果，其餘不畫（規則照算）
     if (!this.textures.exists(key)) return this.add.image(W / 2, y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126));
     const c = this.add.container(0, 0).setDepth(z.el === 'wind' ? 12 : 5);
-    c.art = true; c.tornado = z.el === 'wind';
+    c.art = true; c.tornado = z.el === 'wind' || key === 'fx_vine_big';      // 站著的（龍捲風、進化巨藤）
+    const tall = [150, 185, 240][tier - 1], flatK = [1, 1.2, 1.2][tier - 1];
     for (const x of LANES) {
       const im = this.add.image(x, c.tornado ? y + 30 : y, key).setOrigin(0.5, c.tornado ? 1 : 0.5);
-      if (c.tornado) { im.base = 150 / im.frame.height; im.setScale(im.base); }
-      else { im.base = 200 / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }
+      if (c.tornado) { im.base = tall / im.frame.height; im.setScale(im.base); }
+      else { im.base = 200 * flatK / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }
       c.add(im);
     }
     return c;

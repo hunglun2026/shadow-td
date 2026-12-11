@@ -1,6 +1,6 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=783972f6';
-import { hitWith, mark } from './reactions.js?v=783972f6';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=92f4a881';
+import { hitWith, mark } from './reactions.js?v=92f4a881';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 
@@ -30,6 +30,16 @@ function shoot(g, t, alive, base) {
   }
 }
 
+// 破軍大箭（連珠箭疊滿 4 層的進化）：一支大箭射穿前面 5 隻怪各 120%；怪不到 5 隻，剩下的力道集中在第一隻（打 Boss 不吃虧）
+const BIG_N = 5, BIG_PCT = 1.2;
+function bigShot(g, alive, base) {
+  const ts = alive.slice(0, BIG_N + g.mods.pierceArrow);
+  const spare = Math.max(0, BIG_N - ts.length);
+  ts.forEach((t, i) => hit(g, t, base * (i < BIG_N ? BIG_PCT : 0.6) + (i === 0 ? base * BIG_PCT * spare : 0)));
+  const last = ts[ts.length - 1];
+  g.events.push({ type: 'arrow', big: true, tx: last.x, tid: last.id, el: g.mods.ench[0] });   // 畫面只畫一支大箭
+}
+
 export function updateHero(g, dt) {
   const h = g.hero, m = g.mods;
   h.cd -= dt;
@@ -40,7 +50,8 @@ export function updateHero(g, dt) {
   h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd) * (1 + m.spd));
   const base = atkOf(g) * g.cfg.HERO.shotPct * m.arrow;
   h.volleys++;
-  for (let k = 0; k <= m.multi; k++) shoot(g, alive[k % alive.length], alive, base);   // 連珠：每次多射 N 支，優先打不同的怪
+  if (m.multi >= 4) bigShot(g, alive, base);
+  else for (let k = 0; k <= m.multi; k++) shoot(g, alive[k % alive.length], alive, base);   // 連珠：每次多射 N 支，優先打不同的怪
   if (m.blast && h.volleys % (m.blast >= 2 ? 3 : 5) === 0) {                             // 爆裂：每幾次射擊，目標爆炸
     const t = alive[0];
     for (const o of enemiesNear(g, t.x, 110)) dealDamage(g, o, base * 1.2);

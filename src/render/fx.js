@@ -13,7 +13,11 @@ export class Fx {
     this.sprs = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 90 });   // 美術 v2 圖片特效（箭、爆炸、流星…）
     this.boltG = scene.add.graphics().setDepth(24);
     this.bolts = [];
+    this.cap = 150;                                    // 同時存在的特效上限；掉幀時 scene 會降到 80（busy 時先省掉不重要的）
   }
+
+  // 畫面太忙：碎粒子、小傷害字、次要爆炸先不畫（暴擊、反應、Boss、大招照畫）
+  busy(level = 0.6) { return this.live.length > this.cap * level; }
 
   _take(group, create) {
     let o = group.getFirstDead(false);
@@ -38,15 +42,16 @@ export class Fx {
     return true;
   }
   // 元素爆發：從小炸開到 size 寬、淡出
-  boom(el, x, y, size = 160) {
+  boom(el, x, y, size = 160, low = false) {
+    if (low && this.busy()) return true;
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
   }
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
   fall(key, x, y, w, then, from = { dx: 140, dy: -420 }) {
     const rot = Math.atan2(-from.dy, -from.dx) - Math.PI / 2;
-    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: 0.32, a1: 1, ease: 'in', rot: key === 'fx_boulder' ? 0 : rot, spin: key === 'fx_boulder' ? 6 : 0, depth: 26, then });
+    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: 0.32, a1: 1, ease: 'in', rot: key.startsWith('fx_boulder') ? 0 : rot, spin: key.startsWith('fx_boulder') ? 6 : 0, depth: 26, then });
   }
-  hit(x, y) { this.spr('fx_hit', x, y, { w: 30, w2: 70, dur: 0.22, a1: 0, rot: Math.random() * 6, depth: 27 }); }
+  hit(x, y) { if (this.busy(0.8)) return; this.spr('fx_hit', x, y, { w: 30, w2: 70, dur: 0.22, a1: 0, rot: Math.random() * 6, depth: 27 }); }
 
   // 橢圓環（直式戰場上，範圍是橫跨三路的一條帶）：rx 橫向半徑、ry 縱向半徑
   ring(x, y, rx, color, ry = rx) {
@@ -56,7 +61,8 @@ export class Fx {
     this.live.push({ o, g: this.rings, t: 0, dur: 0.38, kind: 'ring', s1: rx / 120, s2: ry / 120 });
   }
 
-  text(x, y, str, color = '#ffffff', size = 22) {
+  text(x, y, str, color = '#ffffff', size = 22, low = false) {
+    if (low && this.busy()) return;
     y = Math.max(y, TEXT_TOP);                           // 怪從上方出來，傷害數字會飄進上方資訊列：最高只到這裡
     const o = this._take(this.texts, () => {
       const t = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '900' });
@@ -69,6 +75,13 @@ export class Fx {
     this.live.push({ o, g: this.texts, t: 0, dur: 0.7, kind: 'text', y0: y });
   }
 
+  // 破軍大箭：一支大箭飛過去，到了炸一下（有附魔就是該元素的爆炸）
+  bigArrow(x1, y1, x2, y2, el) {
+    const key = this.has('fx_arrow_big') ? 'fx_arrow_big' : 'fx_arrow';
+    this.spr(key, x1, y1, { x2, y2, w: 150, dur: 0.16, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 16,
+      then: () => (el ? this.boom(el, x2, y2, 110, true) : this.hit(x2, y2)) });
+  }
+
   arrow(x1, y1, x2, y2) {
     if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 64, dur: 0.14, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 15 })) return;   // 手繪木箭
     const o = this._take(this.arrows);
@@ -78,9 +91,9 @@ export class Fx {
   }
 
   // 閃電：從 (x1,y1) 到 (x2,y2) 的鋸齒線，0.18 秒後消失
-  bolt(x1, y1, x2, y2) {
+  bolt(x1, y1, x2, y2, k = 1) {
     const len = Math.hypot(x2 - x1, y2 - y1);
-    if (this.spr('fx_bolt', (x1 + x2) / 2, (y1 + y2) / 2, { w: 46, h: Math.max(60, len), dur: 0.2, a1: 0, rot: Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, depth: 24 })) { this.boom('thunder', x2, y2, 70); return; }
+    if (this.spr('fx_bolt', (x1 + x2) / 2, (y1 + y2) / 2, { w: 46 * k, h: Math.max(60, len), dur: 0.2, a1: 0, rot: Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, depth: 24 })) { this.boom('thunder', x2, y2, 70 * k, true); return; }
     if (this.bolts.length > 24) return;
     const pts = [[x1, y1]];
     for (let i = 1; i < 5; i++) pts.push([x1 + (x2 - x1) * i / 5 + (Math.random() - 0.5) * 36, y1 + (y2 - y1) * i / 5 + (Math.random() - 0.5) * 36]);
@@ -89,6 +102,7 @@ export class Fx {
   }
 
   burst(x, y, color, n = 8) {
+    if (this.busy()) n = Math.min(n, 2);
     for (let i = 0; i < n; i++) {
       const o = this._take(this.dots);
       if (!o) return;
