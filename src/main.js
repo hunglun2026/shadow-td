@@ -1,26 +1,26 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=21dcdf51';
-import { CFG } from './core/config.js?v=21dcdf51';
-import { BattleScene } from './render/scene.js?v=21dcdf51';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=21dcdf51';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=21dcdf51';
-import { renderAccount } from './ui/account.js?v=21dcdf51';
-import { renderLearn } from './ui/learn.js?v=21dcdf51';
-import { renderAchieve } from './ui/achieve.js?v=21dcdf51';
-import { claimable } from './meta/achieve.js?v=21dcdf51';
-import { TOPIC_BY_ID } from './data/topics.js?v=21dcdf51';
-import { renderHome } from './ui/home.js?v=21dcdf51';
-import { renderUpgrade } from './ui/upgrade.js?v=21dcdf51';
-import { renderHero } from './ui/hero.js?v=21dcdf51';
-import { renderRank } from './ui/rank.js?v=21dcdf51';
-import { renderShop } from './ui/shop.js?v=21dcdf51';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=21dcdf51';
-import { renderBackup } from './ui/backup.js?v=21dcdf51';
-import { renderCodex } from './ui/codex.js?v=21dcdf51';
-import { renderStages } from './ui/stages.js?v=21dcdf51';
-import { initAudio } from './render/audio.js?v=21dcdf51';
-import { renderOver } from './ui/over.js?v=21dcdf51';
-import { showPick } from './ui/pick.js?v=21dcdf51';
+import { newGame, runResult, snapshot } from './core/game.js?v=5fa617e0';
+import { CFG } from './core/config.js?v=5fa617e0';
+import { BattleScene } from './render/scene.js?v=5fa617e0';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=5fa617e0';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=5fa617e0';
+import { renderAccount } from './ui/account.js?v=5fa617e0';
+import { renderLearn } from './ui/learn.js?v=5fa617e0';
+import { renderAchieve } from './ui/achieve.js?v=5fa617e0';
+import { claimable } from './meta/achieve.js?v=5fa617e0';
+import { TOPIC_BY_ID } from './data/topics.js?v=5fa617e0';
+import { renderHome } from './ui/home.js?v=5fa617e0';
+import { renderUpgrade } from './ui/upgrade.js?v=5fa617e0';
+import { renderHero } from './ui/hero.js?v=5fa617e0';
+import { renderRank } from './ui/rank.js?v=5fa617e0';
+import { renderShop } from './ui/shop.js?v=5fa617e0';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=5fa617e0';
+import { renderBackup } from './ui/backup.js?v=5fa617e0';
+import { renderCodex } from './ui/codex.js?v=5fa617e0';
+import { renderStages } from './ui/stages.js?v=5fa617e0';
+import { initAudio, music, sfx } from './render/audio.js?v=5fa617e0';
+import { renderOver } from './ui/over.js?v=5fa617e0';
+import { showPick } from './ui/pick.js?v=5fa617e0';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui');
@@ -80,7 +80,7 @@ const ctx = () => ({
   account: loggedIn() ? user() : '',
 });
 
-function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); }
+function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); music.play('bgm_home'); }
 function showStages() {
   stopGame(); ui.classList.add('show');
   renderStages(ui, { profile, stage, fun, onBack: showHome, onPickStage: (n) => { stage = n; showHome(); } });
@@ -145,6 +145,7 @@ function stopGame() {
 function startRun() {
   stopGame();
   claimPending();                                               // 開新局前先領掉還沒補發的暫存，不讓新局蓋掉
+  music.play('bgm_battle');
   ui.classList.remove('show');
   stage = Math.min(stage, nextStage());
   notice = '';
@@ -185,6 +186,7 @@ function startRun() {
 }
 
 document.addEventListener('pointerdown', initAudio);          // 瀏覽器要等第一次點擊才能發聲
+document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#ui button, #pickui button')) sfx.click(); });   // 介面按鈕：木頭輕敲聲
 
 // 上次打到一半就離開：把已經過關的波數獎勵補發
 function claimPending() {
