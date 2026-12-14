@@ -1,13 +1,13 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=e01c17c7';
-import { gate } from './gate.js?v=e01c17c7';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=e01c17c7';
-import { BOOK, BADGE } from '../data/progression.js?v=e01c17c7';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=e01c17c7';
-import { runeSection } from './runes.js?v=e01c17c7';
-import { BUFFS } from '../data/buffs.js?v=e01c17c7';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=e01c17c7';
+import { h, mount } from './dom.js?v=c9f6e0fb';
+import { gate } from './gate.js?v=c9f6e0fb';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=c9f6e0fb';
+import { BOOK, BADGE } from '../data/progression.js?v=c9f6e0fb';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=c9f6e0fb';
+import { runeSection } from './runes.js?v=c9f6e0fb';
+import { BUFFS } from '../data/buffs.js?v=c9f6e0fb';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=c9f6e0fb';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['弓', '甲', '戒', '符'];        // 沒有圖示時用字（手繪墨線風不用 emoji）

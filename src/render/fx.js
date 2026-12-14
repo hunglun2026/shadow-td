@@ -82,8 +82,7 @@ export class Fx {
 
   // 破軍大箭：一支大箭飛過去，到了炸一下（有附魔就是該元素的爆炸）
   bigArrow(x1, y1, x2, y2, el) {
-    const key = this.has('fx_arrow_big') ? 'fx_arrow_big' : 'fx_arrow';
-    this.spr(key, x1, y1, { x2, y2, w: 150, dur: 0.16, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 16,
+    this.spr('fx_arrow_big', x1, y1, { x2, y2, w: 210, dur: 0.16, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 16,
       then: () => (el ? this.boom(el, x2, y2, 110, true) : this.hit(x2, y2)) });
   }
 
@@ -94,16 +93,18 @@ export class Fx {
   }
 
   // 出弓：弓的位置閃一下、往射擊方向噴幾點火花。力度小（一直在射，不能吵）
-  muzzle(x, y) {
+  muzzle(x, y, dx, dy) {
     if (this.busy(0.7)) return;
-    this.spr('fx_hit', x, y, { w: 18, w2: 52, dur: 0.12, a1: 0, rot: Math.random() * 6, depth: 16 });
+    const d = Math.hypot(dx, dy) || 1;                                   // 放在往目標方向的前面一點，不要蓋住主角的臉
+    this.spr('fx_hit', x + (dx / d) * 34, y + (dy / d) * 34, { w: 12, w2: 36, dur: 0.1, a0: 0.8, a1: 0, rot: Math.random() * 6, depth: 16 });
   }
 
   // 箭：速度依距離（近的快到不用等、遠的也不超過 0.13 秒）、飛行時拉長、後面拖一條尾跡、到了才出命中
   arrow(x1, y1, x2, y2) {
     const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.06, Math.min(0.13, dist / 4500));
     if (this.trails.length < 24) this.trails.push({ x1, y1, x2, y2, t: 0, dur, len: Math.min(dist, 90) });
-    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 52, w2: 84, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
+    // 注意：fx_arrow.webp 其實是一團火球爆炸（不是箭），真正的箭圖是 fx_arrow_big，普通箭與大箭都用它，只是大小不同
+    if (this.spr('fx_arrow_big', x1, y1, { x2, y2, w: 70, w2: 104, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);
