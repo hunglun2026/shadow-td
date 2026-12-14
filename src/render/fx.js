@@ -103,8 +103,8 @@ export class Fx {
   arrow(x1, y1, x2, y2) {
     const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.06, Math.min(0.13, dist / 4500));
     if (this.trails.length < 24) this.trails.push({ x1, y1, x2, y2, t: 0, dur, len: Math.min(dist, 90) });
-    // 注意：fx_arrow.webp 其實是一團火球爆炸（不是箭），真正的箭圖是 fx_arrow_big，普通箭與大箭都用它，只是大小不同
-    if (this.spr('fx_arrow_big', x1, y1, { x2, y2, w: 70, w2: 104, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
+    // 普通箭＝樸素木箭 fx_arrow（2026-12-14 重生；舊圖是火球）；破軍大箭才用金箭 fx_arrow_big
+    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 76, w2: 110, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);

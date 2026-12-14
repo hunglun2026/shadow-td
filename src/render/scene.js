@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=a45dc398';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=a45dc398';
-import { step } from '../core/game.js?v=a45dc398';
-import { EL_COLOR } from '../data/spells.js?v=a45dc398';
-import { buildTextures } from './textures.js?v=a45dc398';
-import { THEMES } from '../data/stages.js?v=a45dc398';
-import { Fx } from './fx.js?v=a45dc398';
-import { HandUI } from './hand-ui.js?v=a45dc398';
-import { QuizUI } from './quiz-ui.js?v=a45dc398';
-import { Hud } from './hud.js?v=a45dc398';
-import { sfx, music } from './audio.js?v=a45dc398';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a45dc398';
-import { tierOf } from '../data/buffs.js?v=a45dc398';
+import { CFG } from '../core/config.js?v=7b693830';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=7b693830';
+import { step } from '../core/game.js?v=7b693830';
+import { EL_COLOR } from '../data/spells.js?v=7b693830';
+import { buildTextures } from './textures.js?v=7b693830';
+import { THEMES } from '../data/stages.js?v=7b693830';
+import { Fx } from './fx.js?v=7b693830';
+import { HandUI } from './hand-ui.js?v=7b693830';
+import { QuizUI } from './quiz-ui.js?v=7b693830';
+import { Hud } from './hud.js?v=7b693830';
+import { sfx, music } from './audio.js?v=7b693830';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=7b693830';
+import { tierOf } from '../data/buffs.js?v=7b693830';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -269,14 +269,16 @@ export class BattleScene extends Phaser.Scene {
   // 3. 站著時有呼吸、輕微左右擺；施法往前一頓；受傷往後縮（都以腳底為原點）
   _syncHero() {
     const now = this.time.now, since = (t) => now - (t ?? -1e9);
-    const key = since(this.hurtAt) < 260 ? 'hero_hurt' : since(this.castAt) < 360 ? 'hero_cast' : since(this.recoilAt) < 900 ? 'hero_shoot' : 'hero';
+    // 射箭節奏：剛放箭 0.15 秒是「放箭」格（弓往前彈、手鬆開），接著回「拉弓」格等下一箭，停火 0.9 秒才放下
+    const key = since(this.hurtAt) < 260 ? 'hero_hurt' : since(this.castAt) < 360 ? 'hero_cast' : since(this.recoilAt) < 150 ? 'hero_release' : since(this.recoilAt) < 900 ? 'hero_shoot' : 'hero';
     const use = this.textures.exists(key) ? key : 'hero';
     if (this.hero.texture.key !== use) {
       this.heroGhost.setTexture(this.hero.texture.key).setScale(this.hero.scaleX, this.hero.scaleY).setAlpha(1);
       fitArt(this.hero.setTexture(use), 'hero');
       this.heroSwapAt = now;
+      this.heroFadeMs = use === 'hero_release' || this.heroGhost.texture.key === 'hero_release' ? 45 : 140;   // 放箭那一下要乾脆，不要糊成一團
     }
-    const fade = Math.min(1, since(this.heroSwapAt) / 140);
+    const fade = Math.min(1, since(this.heroSwapAt) / (this.heroFadeMs || 140));
     this.hero.setAlpha(0.35 + 0.65 * fade);
     this.heroGhost.setAlpha(1 - fade).setVisible(fade < 1);
     const b = this.hero.base || 1;
