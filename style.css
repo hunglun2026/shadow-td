@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=58318237") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=09886518") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -370,3 +370,10 @@ p { color: #5a4c3e; }
 .abtext { margin: 4px 0; font-weight: 700; color: var(--ink); line-height: 1.7; }
 .ablist { margin: 4px 0 8px; padding-left: 22px; font-weight: 700; font-size: 15px; line-height: 1.75; color: var(--ink); }
 .ablist li { margin: 4px 0; }
+
+/* 觸控目標至少 44px（商用標準；tools/audit_ui.py 會量）。視覺大小不變的用負邊距補，不撐高版面 */
+.modeswitch button { min-height: 44px; }
+.chip { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.link { min-height: 44px; padding: 10px 14px; box-sizing: border-box; }
+.link.backup { margin-top: 4px; }
+.rkflagbtn { min-width: 44px; min-height: 44px; margin: -8px -4px; }
