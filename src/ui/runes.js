@@ -1,15 +1,17 @@
 // 角色頁的「符石」區塊：四個部位的孔（點孔選位置）＋符石背包（鑲嵌、三顆合成）。規則在 meta/runes.js
-import { h } from './dom.js?v=f292afef';
-import { GEAR_SLOTS } from '../data/gear.js?v=f292afef';
-import { RUNE, RUNE_MERGE, RUNE_MAX, parseRune, runeText } from '../data/runes.js?v=f292afef';
-import { socketRune, unsocketRune, mergeRune } from '../meta/runes.js?v=f292afef';
-import { hasArt, artUrl } from '../data/icons.js?v=f292afef';
+import { h } from './dom.js?v=f1afb61a';
+import { GEAR_SLOTS } from '../data/gear.js?v=f1afb61a';
+import { RUNE, RUNE_MERGE, RUNE_MAX, parseRune, runeText } from '../data/runes.js?v=f1afb61a';
+import { socketRune, unsocketRune, mergeRune, autoSocket } from '../meta/runes.js?v=f1afb61a';
+import { power } from '../meta/profile.js?v=f1afb61a';
+import { hasArt, artUrl } from '../data/icons.js?v=f1afb61a';
 
 const NONE = 255;
 const icon = (el) => (hasArt('el_' + el) ? h('img', { class: 'runeimg', src: artUrl('el_' + el), alt: '' }) : h('b', {}, RUNE[el].name[0]));
 const label = (k) => { const r = parseRune(k); return `${RUNE[r.el].name} Lv${r.lv}`; };
 
 // sel：目前選中的部位（跟上面的裝備格共用）；changed()：存檔並重畫
+let note = '';
 export function runeSection(p, sel, changed, select) {
   const socks = GEAR_SLOTS.map((slotName, s) => {
     const k = p.sock[s], r = parseRune(k), worn = p.gear.eq[s] !== NONE;
@@ -31,6 +33,8 @@ export function runeSection(p, sel, changed, select) {
   return [
     h('h2', {}, '符石（點一個孔，再從背包選符石鑲上去）'),
     h('div', { class: 'socketrow' }, socks),
+    h('button', { class: 'buy', onpointerdown: () => { if (!autoSocket(p, power)) { note = '現在已經是最強的放法了'; } else note = ''; changed(); } }, '一鍵鑲上最強符石'),
+    note ? h('p', { class: 'small' }, note) : null,
     p.sock[sel] ? h('button', { class: 'link', onpointerdown: () => { if (unsocketRune(p, sel)) changed(); } }, `把${GEAR_SLOTS[sel]}的符石拆下來`) : null,
     h('div', { class: 'runebag' }, bag),
     h('p', { class: 'small' }, `三顆同種同級可以合成高一級（最高 Lv${RUNE_MAX}）。鑲在有穿裝備的部位才有效。`),

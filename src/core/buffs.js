@@ -1,9 +1,9 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER } from '../data/buffs.js?v=f292afef';
-import { XP_NEED } from '../data/progression.js?v=f292afef';
-import { CFG } from './config.js?v=f292afef';
-import { drawCard } from './hand.js?v=f292afef';
-import { dealDamage, atkOf } from './damage.js?v=f292afef';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=f1afb61a';
+import { XP_NEED } from '../data/progression.js?v=f1afb61a';
+import { CFG } from './config.js?v=f1afb61a';
+import { drawCard } from './hand.js?v=f1afb61a';
+import { dealDamage, atkOf } from './damage.js?v=f1afb61a';
 
 export function newMods(cfg) {
   return {
@@ -61,13 +61,19 @@ const EFFECT = {
   ice_skill: (g) => { g.skills.ice += 1; },
 };
 
+// 套用某個強化的第 level 層：超過原本上限的層數只給全部傷害加成（見 data/buffs.js）
+function applyLevel(g, id, level) {
+  const b = BUFF_BY_ID[id];
+  if (b && b.full && level > b.full) g.mods.power += EXTRA_POWER; else EFFECT[id](g);
+}
+
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
 // 開局把存檔裡選過的 buff 全部套回來（不認得的 id 跳過，存檔升級時不會壞）
 export function applyStoredBuffs(g, stored = {}) {
   for (const [id, n] of Object.entries(stored)) {
     if (!EFFECT[id]) continue;
-    for (let k = 0; k < n; k++) EFFECT[id](g);
+    for (let k = 0; k < n; k++) applyLevel(g, id, k + 1);
     g.buffs[id] = n;
   }
 }
@@ -113,7 +119,7 @@ export function choosePick(g, i) {
   const id = g.pick.choices[i];
   if (!id) return false;
   g.buffs[id] = (g.buffs[id] || 0) + 1;
-  EFFECT[id](g);
+  applyLevel(g, id, g.buffs[id]);
   g.pick = null;
   g.events.push({ type: 'buff', id, name: BUFF_BY_ID[id].name });
   return true;

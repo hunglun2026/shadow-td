@@ -1,6 +1,6 @@
 // 成就頁：學習、遊戲兩區，每項顯示進度條；達成後按「領取」拿金幣（存檔交給 ctx.onChange）
-import { h, mount } from './dom.js?v=f292afef';
-import { achList, claimAch } from '../meta/achieve.js?v=f292afef';
+import { h, mount } from './dom.js?v=f1afb61a';
+import { achList, claimAch } from '../meta/achieve.js?v=f1afb61a';
 
 export function renderAchieve(root, ctx) {
   const p = ctx.profile;

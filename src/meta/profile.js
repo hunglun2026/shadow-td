@@ -1,12 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=f292afef';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=f292afef';
-import { ELEMENTS } from '../data/spells.js?v=f292afef';
-import { normRunes, runeStats } from './runes.js?v=f292afef';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=f292afef';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=f292afef';
-import { CFG } from '../core/config.js?v=f292afef';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=f1afb61a';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=f1afb61a';
+import { ELEMENTS } from '../data/spells.js?v=f1afb61a';
+import { normRunes, runeStats } from './runes.js?v=f1afb61a';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=f1afb61a';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=f1afb61a';
+import { CFG } from '../core/config.js?v=f1afb61a';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -267,7 +267,9 @@ const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查�
 const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + GEAR.length + GEAR_SLOTS.length;   // v7 的位元組數
 // 備份咒語裡強化的順序：照 BUFFS 的順序（修為另外存）。之後新增強化只能加在 BUFFS 最後面，不然舊咒語會對錯
 const BUF_ORDER = BUFFS.filter((x) => x.max !== Infinity);
-const EXT = 1 + 2 + 3 + 1 + 2 + Math.ceil(BUF_ORDER.length / 2);
+const EXT = 1 + 2 + 3 + 1 + 2 + Math.ceil(BUF_ORDER.length / 2);       // v8 咒語：每個強化半個位元組（最多 15 層）
+const EXT9 = 1 + 2 + 3 + 1 + 2 + BUF_ORDER.length;                       // v9 咒語：每個強化一個位元組（強化上限提高到 99 層）
+const CODE_V = 9;
 
 function crc16(bytes) {
   let c = 0xffff;
@@ -279,7 +281,7 @@ function crc16(bytes) {
 }
 
 export function exportCode(p) {
-  const b = [p.v];
+  const b = [CODE_V];
   for (const k of HERO_KEYS) b.push(p.hero[k]);
   b.push((p.ling >>> 24) & 255, (p.ling >>> 16) & 255, (p.ling >>> 8) & 255, p.ling & 255);
   for (const el of ELEMENTS) b.push((p.shards[el] >> 8) & 255, p.shards[el] & 255);
@@ -292,8 +294,7 @@ export function exportCode(p) {
   b.push((xp >> 16) & 255, (xp >> 8) & 255, xp & 255, Math.min(255, p.picks));
   const cul = Math.min(0xffff, p.buffs.cultivate || 0);
   b.push(cul >> 8, cul & 255);
-  const nib = BUF_ORDER.map((x) => p.buffs[x.id] || 0);
-  for (let k = 0; k < nib.length; k += 2) b.push((nib[k] << 4) | (nib[k + 1] || 0));
+  for (const x of BUF_ORDER) b.push(Math.min(255, p.buffs[x.id] || 0));
   const c = crc16(b);
   b.push(c >> 8, c & 255);
   return encode(b).match(/.{1,4}/g).join('-');
@@ -306,7 +307,8 @@ export function importCode(text) {
   for (const ch of s) bits += ALPHA.indexOf(ch).toString(2).padStart(5, '0');
   const bytes = [];
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  if (bytes.length === BODY + EXT + 2 && bytes[0] === VERSION) return importV8(bytes, bits);
+  if (bytes.length === BODY + EXT9 + 2 && bytes[0] === CODE_V) return importV8(bytes, bits, true);
+  if (bytes.length === BODY + EXT + 2 && bytes[0] === VERSION) return importV8(bytes, bits, false);
   const legacy = bytes.length === BODY;                                                     // v6 舊咒語：少了卷軸與商店兩個欄位（2 個位元組）
   const hasFun = bytes.length === BODY + 3;
   if ((bytes.length !== BODY + 2 && !hasFun && !legacy) || /1/.test(bits.slice(bytes.length * 8))) return null;     // 長度要剛好，補位的位元一定是 0
@@ -338,9 +340,9 @@ function lockStars(p) {
 }
 
 // v8 咒語：前面跟 v7 一樣（以 v7 版號解），後面接永久成長
-function importV8(bytes, bits) {
+function importV8(bytes, bits, wide) {
   if (/1/.test(bits.slice(bytes.length * 8))) return null;
-  const bl = BODY + EXT, body = bytes.slice(0, bl);
+  const bl = BODY + (wide ? EXT9 : EXT), body = bytes.slice(0, bl);
   if (crc16(body) !== ((bytes[bl] << 8) | bytes[bl + 1])) return null;
   const v7 = body.slice(0, BODY);
   v7[0] = 7;
@@ -354,7 +356,7 @@ function importV8(bytes, bits) {
   const cul = (body[i] << 8) | body[i + 1]; i += 2;
   p.buffs = {};
   if (cul) p.buffs.cultivate = cul;
-  BUF_ORDER.forEach((x, k) => { const n = (body[i + (k >> 1)] >> (k % 2 ? 0 : 4)) & 15; if (n) p.buffs[x.id] = n; });
+  BUF_ORDER.forEach((x, k) => { const n = wide ? body[i + k] : (body[i + (k >> 1)] >> (k % 2 ? 0 : 4)) & 15; if (n) p.buffs[x.id] = n; });
   lockStars(p);
   return validate(p) ? p : null;
 }

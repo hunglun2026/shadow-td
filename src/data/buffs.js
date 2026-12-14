@@ -49,6 +49,15 @@ BUFFS.push(
 );
 // 修為：其他強化不夠三個可選時才補進來，沒有上限，讓升級永遠有東西拿（Steve 2026-12-09：所有東西都留著當成長）
 export const FILLER = { id: 'cultivate', name: '修為', short: '全部傷害 +2%', cat: 'def', rarity: 0, max: Infinity, desc: '全部傷害 +2%（其他強化都疊滿才會出現，沒有上限）' };
+// 等級上限都到 99（Steve 2026-12-14）：原本的上限層數 full 維持完整效果（既有玩家強度不變），
+// 超過之後每層改成「全部傷害 +1%」，不然射速、傷害線性疊 99 層會爆掉。只有「一次性解鎖」的（max 1）不動
+export const EXTRA_POWER = 0.01, LEVEL_CAP = 99;
+for (const b of BUFFS) {
+  if (b.max > 1 && b.max !== Infinity) {
+    b.full = b.max; b.max = LEVEL_CAP;
+    b.desc += `（前 ${b.full} 層是上面的效果，之後每層改成全部傷害 +1%，最高 ${LEVEL_CAP} 層）`;
+  }
+}
 BUFFS.push(FILLER);
 // 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
 export const SRC_INFO = {

@@ -1,17 +1,18 @@
 // 角色狀態頁：關卡徽章、4 件裝備（點一格看詳情與強化）、所有屬性數值、技能書等級。
 // 裝備強化像《天堂》：+9 以內安全，之後有機率爆炸、裝備永久消失，賭之前要二次確認。
-import { h, mount } from './dom.js?v=f292afef';
-import { gate } from './gate.js?v=f292afef';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=f292afef';
-import { BOOK, BADGE } from '../data/progression.js?v=f292afef';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=f292afef';
-import { runeSection } from './runes.js?v=f292afef';
-import { BUFFS } from '../data/buffs.js?v=f292afef';
-import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=f292afef';
+import { h, mount } from './dom.js?v=f1afb61a';
+import { gate } from './gate.js?v=f1afb61a';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_MAX_PLUS, SCROLL_BONUS, plusOf, gearEff, gearName, gearTier, successRate, fmtStat } from '../data/gear.js?v=f1afb61a';
+import { BOOK, BADGE } from '../data/progression.js?v=f1afb61a';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=f1afb61a';
+import { runeSection } from './runes.js?v=f1afb61a';
+import { BUFFS } from '../data/buffs.js?v=f1afb61a';
+import { power, derive, gearCost, enhanceGear } from '../meta/profile.js?v=f1afb61a';
 
 const SLOT_COLOR = ['#e05a8a', '#3fb86a', '#d9a52a', '#8a6bd8'];
 const SLOT_ICON = ['弓', '甲', '戒', '符'];        // 沒有圖示時用字（手繪墨線風不用 emoji）
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
+const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '技能傷害' };
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 const num = (v) => String(Math.round(v));
 
@@ -35,9 +36,9 @@ export function renderHero(root, ctx) {
     const plus = plusOf(lv), risky = lv > 0 && plus >= GEAR_SAFE, rate = lv > 0 ? successRate(plus, useScroll && p.scrolls > 0) : 0;
     const body = [];
     if (lv) {
-      body.push(h('div', { class: 'eqnow' }, `現在 ${fmtStat(it, it.per * gearEff(lv))}`, lv < GEAR_MAX ? `　→　強化後 ${fmtStat(it, it.per * gearEff(lv + 1))}` : '　（已是 +99）'));
+      body.push(h('div', { class: 'eqnow' }, `${STAT_NAME[it.stat]}：現在 +${fmtStat(it, it.per * gearEff(lv))}`, lv < GEAR_MAX ? `　→　強化到 ${gearName(lv + 1)} 後 +${fmtStat(it, it.per * gearEff(lv + 1))}` : '　（已是 +99）'));
       if (cost !== null) {
-        body.push(risky ? h('div', { class: 'eqrisk' }, `成功率 ${pct(rate)}　失敗會爆炸，裝備永久消失！`) : h('div', { class: 'eqsafe' }, `安定值以內（到 +${GEAR_SAFE}），一定成功`));
+        body.push(risky ? h('div', { class: 'eqrisk' }, `這次強化成功率 ${pct(rate)}。失敗的話 ${it.name} 會爆炸、永久消失！`) : h('div', { class: 'eqsafe' }, `安定值以內（到 +${GEAR_SAFE}），一定成功`));
         if (risky) body.push(p.scrolls > 0
           ? h('button', { class: `buy ${useScroll ? '' : 'gray'}`, onpointerdown: () => { useScroll = !useScroll; confirming = false; redraw(); } }, useScroll ? `✔ 使用幸運卷軸（成功率 +${Math.round(SCROLL_BONUS * 100)}%，用掉 1 張，失敗還是會爆炸）` : `使用幸運卷軸？（有 ${p.scrolls} 張）`)
           : h('div', { class: 'eqsafe' }, '沒有幸運卷軸（打 Boss 很少掉，商店很貴）'));
@@ -65,7 +66,7 @@ export function renderHero(root, ctx) {
         h('div', { class: 'herosub' }, `已通關第 ${p.cleared} 關　玩過 ${p.runs} 局　答對 ${p.correct} 題`),
         h('div', { class: 'herosub' }, `關卡徽章：攻擊 +${pct(badgeAtk)}　血量 +${pct(badgeHp)}（每通關一關永久增加）`)),
       h('h2', {}, '裝備（點一格看詳情）'), h('div', { class: 'eqrow' }, slots), detail,
-      ...runeSection(p, sel, () => { ctx.onChange(); redraw(); }, (s) => { sel = s; redraw(); }),
+      ...runeSection(p, sel, () => { ctx.onChange(); redraw(); }, (s) => { sel = s; confirming = false; msg = null; redraw(); }),
       h('h2', {}, '角色屬性'), h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
       h('h2', {}, `人物 Lv${p.lv}・永久強化（每局升級選的都會留著）`),
       h('div', { class: 'statgrid' }, BUFFS.filter((b) => p.buffs[b.id]).map((b) => h('div', { class: 'stcell' }, h('span', {}, b.name), h('b', {}, b.max === Infinity ? `+${2 * p.buffs[b.id]}%` : `${p.buffs[b.id]}/${b.max}`)))),
@@ -80,7 +81,7 @@ export function renderHero(root, ctx) {
     if (!r.ok) return redraw();
     ctx.onChange();                                     // 先存檔：爆炸不能靠重新整理反悔
     if (r.result === 'boom') msg = { ok: false, text: `爆炸了！${name} 永遠消失了……` };
-    else { msg = { ok: true, text: `成功！${name} 變成 ${gearName(r.lv)}` }; flash = `戰力 +${power(p) - before}`; setTimeout(() => { flash = ''; redraw(); }, 1400); }
+    else { msg = { ok: true, text: `強化成功：${name} 升到 ${gearName(r.lv)}` }; flash = `戰力 +${power(p) - before}`; setTimeout(() => { flash = ''; redraw(); }, 1400); }
     redraw();
   }
   redraw();

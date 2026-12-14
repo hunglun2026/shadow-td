@@ -1,5 +1,5 @@
 // 符石的存檔操作（純函式，Node 可測）：p.runes { 'fire1': 顆數 }、p.sock [每個部位鑲的符石或 '']
-import { RUNE, RUNE_MAX, RUNE_MERGE, parseRune, runeKey, runeVal } from '../data/runes.js?v=f292afef';
+import { RUNE, RUNE_MAX, RUNE_MERGE, parseRune, runeKey, runeVal } from '../data/runes.js?v=f1afb61a';
 
 const NONE = 255;
 export const normRunes = (p) => {
@@ -36,6 +36,36 @@ export function unsocketRune(p, slot) {
   p.runes[k] = (p.runes[k] || 0) + 1;
   p.sock[slot] = '';
   return true;
+}
+// 一鍵最佳：把所有鑲著的放回背包，列舉所有放法，挑 powerOf（遊戲的戰力）最高的；沒有更好就維持原樣。
+// powerOf 由呼叫端傳入（profile.js 的 power），避免 meta 之間互相 import。回傳 true 代表有改動
+export function autoSocket(p, powerOf) {
+  const slots = [0, 1, 2, 3].filter((s) => p.gear.eq[s] !== NONE);
+  const pool = { ...p.runes };
+  p.sock.forEach((k) => { if (k) pool[k] = (pool[k] || 0) + 1; });
+  const keys = Object.keys(pool).sort();
+  const want = Math.min(slots.length, keys.reduce((a, k) => a + pool[k], 0));
+  const cur = p.sock.slice(), curBag = { ...p.runes };
+  const setSock = (pick) => { p.sock = ['', '', '', '']; slots.forEach((s, i) => { p.sock[s] = pick[i] || ''; }); };
+  const score = (pick) => { setSock(pick); return powerOf(p); };
+  let best = cur.filter((k, s) => k && slots.includes(s)), bestV = score(best);
+  const rec = (i, pick, left) => {
+    if (pick.length === want) { const v = score(pick); if (v > bestV) { bestV = v; best = pick.slice(); } return; }
+    for (let j = i; j < keys.length; j++) {
+      if (left[keys[j]] <= 0) continue;
+      left[keys[j]]--; pick.push(keys[j]); rec(j, pick, left); pick.pop(); left[keys[j]]++;
+    }
+  };
+  rec(0, [], { ...pool });
+  // 盡量不動原本就對的孔：已經鑲著、而且在最佳組合裡的先留在原位，其餘依序補上
+  const left = {}; best.forEach((k) => { left[k] = (left[k] || 0) + 1; });
+  const sock = ['', '', '', ''];
+  slots.forEach((s) => { const k = cur[s]; if (k && left[k] > 0) { sock[s] = k; left[k]--; } });
+  slots.forEach((s) => { if (!sock[s]) { const k = Object.keys(left).find((x) => left[x] > 0); if (k) { sock[s] = k; left[k]--; } } });
+  const bag = { ...pool }; sock.forEach((k) => { if (k) { bag[k]--; if (!bag[k]) delete bag[k]; } });
+  const changed = sock.some((k, s) => k !== cur[s]);
+  p.sock = changed ? sock : cur; p.runes = changed ? bag : curBag;
+  return changed;
 }
 // 合成：三顆同種同級 → 高一級一顆
 export function mergeRune(p, k) {
