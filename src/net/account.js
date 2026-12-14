@@ -1,6 +1,6 @@
 // 帳號網路層：登入狀態、雲端存檔上傳下載、登入時挑進度多的那份。連不上就安靜失敗，不影響遊戲。
 // 後端規則見 functions/_lib/acct.js。沒登入就跟以前一樣只存在這台電腦。
-import { getCid, setCid } from './rank.js?v=530b6c7f';
+import { getCid, setCid } from './rank.js?v=8c731bac';
 
 const TOKEN_KEY = 'shadow-td-token', USER_KEY = 'shadow-td-user', BAK_KEY = 'shadow-td-local-backup';
 const mem = {};
@@ -18,12 +18,15 @@ export const ERR_TEXT = {
 export const user = () => store.get(USER_KEY) || '';
 export const loggedIn = () => !!store.get(TOKEN_KEY);
 
+// 逾時訊號：舊瀏覽器沒有 AbortSignal.timeout 就不設逾時（行為跟以前一樣）
+const timeoutSignal = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+
 async function call(method, action, body) {
   try {
     const headers = { 'Content-Type': 'application/json' };
     const t = store.get(TOKEN_KEY);
     if (t) headers['X-Session-Token'] = t;
-    const r = await fetch('/api/acct/' + action, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: method === 'POST' });
+    const r = await fetch('/api/acct/' + action, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: method === 'POST', signal: timeoutSignal(action === 'register' || action === 'delete' ? 25000 : 15000) });   // 網路掛住最多等這麼久，帳號畫面才不會一直轉圈
     const j = await r.json().catch(() => ({ ok: false, error: 'server' }));
     if (j.error === 'login') { store.set(TOKEN_KEY, null); store.set(USER_KEY, null); }   // 憑證失效就當作登出
     return j;

@@ -1,7 +1,7 @@
 // ai-feel-ignore-start（這個檔的簡體字與髒話是比對用的過濾表，不是顯示給玩家的文字）
 // 綽號規則：前端（輸入時檢查）與排行榜後端（真正把關）共用同一份，純函式不碰畫面。
 // 規則：1~8 個字；擋髒話、諧音、注音拼髒話、簡體字、電話、網址、帳號；只收一般文字與少數符號。
-import { SIMP_ONLY } from './simp.js?v=530b6c7f';
+import { SIMP_ONLY } from './simp.js?v=8c731bac';
 
 export const NAME_MAX = 8;
 
@@ -60,7 +60,7 @@ export function isBadName(s) {
   if (new RegExp('[a-z0-9-]+\\.' + TLD + '(?![a-z])', 'i').test(low)) return true;
   if (/(?:^|[^a-z])(?:line|ig|fb|tg|wechat|微信|賴|加賴)[:：@ ]?\s*[a-z0-9_.-]{4,}/i.test(low) && /\d{3}/.test(low)) return true;   // 社群帳號
   if (/\d{7,}/.test(low.replace(/[\s\-.()_]/g, ''))) return true;                                              // 電話：7 碼以上連續數字（被空白、橫線隔開的也算）
-  const flat = low.replace(/[\s\-.!?~*+&()（）！？～、。，：_♥♡★☆♪]/g, '');
+  const flat = low.normalize('NFD').replace(/\p{M}/gu, '').replace(/[\s\-.!?~*+&()（）！？～、。，：_♥♡★☆♪]/g, '');
   const leet = flat.replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/\$/g, 's').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
   for (const w of BAD_SUBSTR) {
     const x = w.toLowerCase();

@@ -55,7 +55,7 @@ export const EXTRA_POWER = 0.01, LEVEL_CAP = 99;
 for (const b of BUFFS) {
   if (b.max > 1 && b.max !== Infinity) {
     b.full = b.max; b.max = LEVEL_CAP;
-    b.desc += `（前 ${b.full} 層是上面的效果，之後每層改成全部傷害 +1%，最高 ${LEVEL_CAP} 層）`;
+    b.desc += `（第 1 到 ${b.full} 層是上面的效果；第 ${b.full + 1} 層起每層只加全部傷害 +1%，最高 ${LEVEL_CAP} 層）`;
   }
 }
 BUFFS.push(FILLER);

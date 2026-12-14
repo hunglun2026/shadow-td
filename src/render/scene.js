@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=530b6c7f';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=530b6c7f';
-import { step } from '../core/game.js?v=530b6c7f';
-import { EL_COLOR } from '../data/spells.js?v=530b6c7f';
-import { buildTextures } from './textures.js?v=530b6c7f';
-import { THEMES } from '../data/stages.js?v=530b6c7f';
-import { Fx } from './fx.js?v=530b6c7f';
-import { HandUI } from './hand-ui.js?v=530b6c7f';
-import { QuizUI } from './quiz-ui.js?v=530b6c7f';
-import { Hud } from './hud.js?v=530b6c7f';
-import { sfx, music } from './audio.js?v=530b6c7f';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=530b6c7f';
-import { tierOf } from '../data/buffs.js?v=530b6c7f';
+import { CFG } from '../core/config.js?v=8c731bac';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=8c731bac';
+import { step } from '../core/game.js?v=8c731bac';
+import { EL_COLOR } from '../data/spells.js?v=8c731bac';
+import { buildTextures } from './textures.js?v=8c731bac';
+import { THEMES } from '../data/stages.js?v=8c731bac';
+import { Fx } from './fx.js?v=8c731bac';
+import { HandUI } from './hand-ui.js?v=8c731bac';
+import { QuizUI } from './quiz-ui.js?v=8c731bac';
+import { Hud } from './hud.js?v=8c731bac';
+import { sfx, music } from './audio.js?v=8c731bac';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=8c731bac';
+import { tierOf } from '../data/buffs.js?v=8c731bac';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -58,12 +58,12 @@ export class BattleScene extends Phaser.Scene {
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
     this.speed = 1;                                       // 快轉：1 或 2 倍
-    this.speedBtn = this.add.text(10, 98, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, backgroundColor: '#35507a', padding: { x: 10, y: 6 } })
+    this.speedBtn = this.add.text(10, 98, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, backgroundColor: '#35507a', padding: { x: 14, y: 12 } })
       .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true });
     // 快轉時才出現「自動出牌」開關（預設關，記住上次的選擇）
     let autoOn = false;
     try { autoOn = localStorage.getItem('shadow-td-autocast') === '1'; } catch (e) { /* 瀏覽器不給存就用預設 */ }
-    this.autoBtn = this.add.text(10, 140, '', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, padding: { x: 10, y: 6 } })
+    this.autoBtn = this.add.text(10, 158, '', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, padding: { x: 14, y: 12 } })
       .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true }).setVisible(false);
     // 美術 v3：按鈕底換成畫的木牌（有圖才換，沒圖維持色塊）
     const plank = (btn, key) => {
@@ -79,6 +79,8 @@ export class BattleScene extends Phaser.Scene {
       this.autoBtn.setVisible(this.speed > 1).setText(`自動出牌 ${autoOn ? '開' : '關'}`);
       if (!this.autoBg) this.autoBtn.setBackgroundColor(autoOn ? '#3aa860' : '#8a8a9a');
       fitBg(this.speedBg, this.speedBtn); fitBg(this.autoBg, this.autoBtn);
+      // 觸控範圍：畫布縮到手機上很小，按鈕四周多留一圈看不見的可點區域（商用標準 44px；版面擠，只能盡量放大）。文字一變寬度就變，每次同步
+      for (const b of [this.speedBtn, this.autoBtn]) if (b.input) b.input.hitArea.setTo(-10, -12, b.width + 16, b.height + 24);
     };
     syncAuto();
     this.autoBtn.on('pointerdown', () => { autoOn = !autoOn; try { localStorage.setItem('shadow-td-autocast', autoOn ? '1' : '0'); } catch (e) { /* 存不了就算了 */ } syncAuto(); });

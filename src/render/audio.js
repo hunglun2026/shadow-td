@@ -6,7 +6,7 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=530b6c7f';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=8c731bac';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -15,13 +15,19 @@ try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* 沒有儲存�
 const bufs = {};            // 名稱 → [AudioBuffer x3]
 const lastAt = {}, lastV = {};
 let voices = 0;
-const MAX_VOICES = 14;
-const SFX_VOL = 0.9, MUSIC_VOL = 0.42;
+const MAX_VOICES = 10;
+const SFX_VOL = 0.9, MUSIC_VOL = 0.42;            // 滑桿在 100% 時的音量（等於 2026-12-12 的舊音量）
+// 玩家可調的音量（0~1），存在瀏覽器。預設：音樂 40%（Steve 2026-12-14：背景音樂太大聲，比舊的小約 8 dB）、音效 80%
+const LS_M = 'shadow-td-vol-music', LS_S = 'shadow-td-vol-sfx';
+const loadVol = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return v >= 0 && v <= 1 ? v : d; } catch (e) { return d; } };
+let volM = loadVol(LS_M, 0.4), volS = loadVol(LS_S, 0.8);
+const recent = [];                                  // 最近 0.4 秒內播過的音效時間，怪多時用來限制連發
+const LOW = new Set(['hit', 'arrow', 'kill', 'click']);   // 高頻率的小聲音：太密就直接省略（不是大事件）
 
 // 每種音效的音量與最短間隔（毫秒）：常出現的（射箭、打中）小聲、間隔長；大事件（Boss、升級）大聲
 const MIXV = {
-  arrow: [0.28, 90], hit: [0.34, 70], crit: [0.55, 90], kill: [0.42, 60], hurt: [0.6, 150],
-  fire: [0.62, 80], water: [0.62, 80], earth: [0.7, 80], wind: [0.6, 80], thunder: [0.62, 80], wood: [0.58, 80],
+  arrow: [0.28, 140], hit: [0.34, 110], crit: [0.55, 120], kill: [0.42, 100], hurt: [0.6, 150],
+  fire: [0.62, 120], water: [0.62, 120], earth: [0.7, 120], wind: [0.6, 120], thunder: [0.62, 120], wood: [0.58, 120],
   merge: [0.6, 100], react: [0.7, 120], level: [0.75, 300], right: [0.6, 80], wrong: [0.5, 120],
   wave: [0.65, 400], boss: [0.85, 800], heal: [0.55, 200], click: [0.45, 50],
 };
@@ -31,10 +37,12 @@ function build() {
   const comp = ctx.createDynamicsCompressor();               // 很多聲音疊在一起時壓住峰值，不爆音
   comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
   master = ctx.createGain(); master.gain.value = muted ? 0 : 1;
-  sfxBus = ctx.createGain(); sfxBus.gain.value = SFX_VOL;
-  musicBus = ctx.createGain(); musicBus.gain.value = MUSIC_VOL;
+  sfxBus = ctx.createGain(); sfxBus.gain.value = SFX_VOL * volS;
+  musicBus = ctx.createGain(); musicBus.gain.value = MUSIC_VOL * volM;
+  const soft = ctx.createBiquadFilter();                       // 音效輕輕柔化高頻（刺耳的部分），不影響音樂
+  soft.type = 'lowpass'; soft.frequency.value = 9000; soft.Q.value = 0.5;
   duck = ctx.createGain();
-  sfxBus.connect(comp); musicBus.connect(duck).connect(comp); comp.connect(master).connect(ctx.destination);
+  sfxBus.connect(soft).connect(comp); musicBus.connect(duck).connect(comp); comp.connect(master).connect(ctx.destination);
   for (const name of SFX) {                                  // 背景下載解碼，載好的才會響（沒載好就安靜，不退回嗶聲）
     bufs[name] = [];
     for (let v = 0; v < SFX_N; v++) {
@@ -58,11 +66,16 @@ export function setMuted(v) {
   if (el) { if (muted) el.pause(); else el.play().catch(() => {}); }
 }
 
-function play(name, vol = 1) {
+function play(name, vol = 1, force = false) {
   if (!ctx || muted || ctx.state !== 'running') return;
   const [mv, gap] = MIXV[name] || [0.5, 60];
   const now = performance.now();
-  if (now - (lastAt[name] || 0) < gap || voices >= MAX_VOICES) return;
+  while (recent.length && now - recent[0] > 400) recent.shift();
+  if (!force) {
+    if (now - (lastAt[name] || 0) < gap || voices >= MAX_VOICES) return;
+    if (LOW.has(name) && recent.length >= 4) return;            // 0.4 秒內已經響過 4 個，小聲音先不播，不要堆成一團
+  }
+  recent.push(now);
   const list = (bufs[name] || []).filter(Boolean);
   if (!list.length) return;
   let v = (Math.random() * list.length) | 0;
@@ -77,6 +90,17 @@ function play(name, vol = 1) {
   src.onended = () => { voices--; };
   src.start();
 }
+
+// 音量設定（聲音設定頁用）：kind 是 'music' 或 'sfx'，v 是 0~1
+export const getVol = (kind) => (kind === 'music' ? volM : volS);
+export function setVol(kind, v) {
+  v = Math.max(0, Math.min(1, v));
+  try { localStorage.setItem(kind === 'music' ? LS_M : LS_S, String(v)); } catch (e) { /* 沒有儲存空間就這次有效 */ }
+  if (kind === 'music') { volM = v; if (musicBus) musicBus.gain.setTargetAtTime(MUSIC_VOL * v, ctx.currentTime, 0.03); }
+  else { volS = v; if (sfxBus) sfxBus.gain.setTargetAtTime(SFX_VOL * v, ctx.currentTime, 0.03); }
+}
+export const SFX_NAMES = Object.keys(MIXV);
+export function testSfx(name) { initAudio(); play(name, 1, true); }    // 聲音設定頁的「試聽」：忽略最短間隔與連發限制
 
 // 大事件時把音樂壓低一下再回來（ducking）
 function duckMusic(depth = 0.35, hold = 1.2) {

@@ -1,12 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=530b6c7f';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=530b6c7f';
-import { ELEMENTS } from '../data/spells.js?v=530b6c7f';
-import { normRunes, runeStats } from './runes.js?v=530b6c7f';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=530b6c7f';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=530b6c7f';
-import { CFG } from '../core/config.js?v=530b6c7f';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=8c731bac';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=8c731bac';
+import { ELEMENTS } from '../data/spells.js?v=8c731bac';
+import { normRunes, runeStats } from './runes.js?v=8c731bac';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=8c731bac';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=8c731bac';
+import { CFG } from '../core/config.js?v=8c731bac';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -283,9 +283,10 @@ function crc16(bytes) {
 export function exportCode(p) {
   const b = [CODE_V];
   for (const k of HERO_KEYS) b.push(p.hero[k]);
-  b.push((p.ling >>> 24) & 255, (p.ling >>> 16) & 255, (p.ling >>> 8) & 255, p.ling & 255);
-  for (const el of ELEMENTS) b.push((p.shards[el] >> 8) & 255, p.shards[el] & 255);
-  b.push((p.runs >> 8) & 255, p.runs & 255, Math.min(255, p.best), (p.correct >> 8) & 255, p.correct & 255, p.cleared, p.scrolls, p.bought);
+  const ling = Math.min(0xffffffff, Math.floor(p.ling)), u16 = (n) => Math.min(0xffff, n | 0);          // 超過欄位寬度就卡在最大值，不要繞回 0
+  b.push((ling >>> 24) & 255, (ling >>> 16) & 255, (ling >>> 8) & 255, ling & 255);
+  for (const el of ELEMENTS) b.push((u16(p.shards[el]) >> 8) & 255, u16(p.shards[el]) & 255);
+  b.push((u16(p.runs) >> 8) & 255, u16(p.runs) & 255, Math.min(255, p.best), (u16(p.correct) >> 8) & 255, u16(p.correct) & 255, p.cleared, p.scrolls, p.bought);
   b.push(p.book.tornado, p.book.bolt, p.book.ice);
   b.push(...p.gear.lv, ...p.gear.eq);
   // v8：娛樂關卡固定 1 位元組，再接永久成長（等級 2、經驗 3、待選 1、修為 2、其他強化每個半位元組）

@@ -173,6 +173,7 @@ export async function eraseFromBoard(kv, h) {
   if (board.some((x) => x.h === h)) await putJson(kv, 'board', board.filter((x) => x.h !== h));
   const pl = await getJson(kv, 'p:' + h, null);
   if (pl && !pl.ban) await kv.delete('p:' + h);
+  await kv.delete('rp:' + h);                                                  // 被檢舉的紀錄（綽號與檢舉者雜湊）也一併刪，不然隱私說明就不成立
   const rq = await getJson(kv, 'rq', []);
   if (rq.includes(h)) await putJson(kv, 'rq', rq.filter((x) => x !== h));
   return true;

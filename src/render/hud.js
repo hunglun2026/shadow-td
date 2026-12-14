@@ -1,13 +1,13 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=530b6c7f';
-import { CFG } from '../core/config.js?v=530b6c7f';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=530b6c7f';
-import { activateTianshu, canActivate } from '../core/game.js?v=530b6c7f';
-import { xpNeed } from '../core/buffs.js?v=530b6c7f';
-import { isMuted, setMuted, initAudio } from './audio.js?v=530b6c7f';
-import { SkillHud } from './skill-hud.js?v=530b6c7f';
-import { TIANSHU_ICON } from '../data/icons.js?v=530b6c7f';
-import { themeOf } from '../data/stages.js?v=530b6c7f';
+import { SHIFT } from './layout.js?v=8c731bac';
+import { CFG } from '../core/config.js?v=8c731bac';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=8c731bac';
+import { activateTianshu, canActivate } from '../core/game.js?v=8c731bac';
+import { xpNeed } from '../core/buffs.js?v=8c731bac';
+import { isMuted, setMuted, initAudio } from './audio.js?v=8c731bac';
+import { SkillHud } from './skill-hud.js?v=8c731bac';
+import { TIANSHU_ICON } from '../data/icons.js?v=8c731bac';
+import { themeOf } from '../data/stages.js?v=8c731bac';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -20,7 +20,7 @@ export class Hud {
     this.bars = scene.add.graphics().setDepth(49);
     this.hp = T(scene, 360, 850 + SHIFT, 16, '#ffffff');
     this.energy = ELEMENTS.map((el, i) => T(scene, 36 + i * 114, 76, 16, '#ffffff', 0));
-    this.mute = T(scene, 10, 22, 14, '#ffffff', 0).setInteractive({ useHandCursor: true });
+    this.mute = T(scene, 10, 22, 14, '#ffffff', 0).setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Rectangle(-10, -14, 150, 54), hitAreaCallback: Phaser.Geom.Rectangle.Contains });   // 看不見的可點範圍放大（手機上畫布縮小）
     this.mute.on('pointerdown', () => { setMuted(!isMuted()); initAudio(); });
     this.xpTxt = T(scene, 710, 20, 14, '#ffffff', 1);
     this.tsBtns = game.tianshu.map((s, i) => this._makeTs(i));

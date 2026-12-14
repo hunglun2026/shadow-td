@@ -1,5 +1,5 @@
 // 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
-import { nameProblem } from '../core/names.js?v=530b6c7f';
+import { nameProblem } from '../core/names.js?v=8c731bac';
 
 const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
 const mem = {};
@@ -23,9 +23,12 @@ export const myId = () => store.get(PID_KEY) || '';
 // 登入雲端帳號時沿用帳號原本的識別碼，換電腦排行榜還是同一個人
 export function setCid(c) { if (/^[A-Za-z0-9_-]{8,40}$/.test(c || '') && c !== store.get(CID_KEY)) { store.set(CID_KEY, c); store.set(PID_KEY, ''); } }
 
+// 逾時訊號：舊瀏覽器沒有 AbortSignal.timeout 就不設逾時
+const timeoutSignal = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+
 async function post(path, body) {
   try {
-    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+    const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', signal: timeoutSignal(15000) });
     const j = await r.json().catch(() => ({ ok: false, error: 'server' }));
     return j;
   } catch (e) { return { ok: false, error: 'offline' }; }
@@ -41,7 +44,7 @@ export async function submitScore(profile) {
 
 export async function fetchTop() {
   try {
-    const r = await fetch('/api/top', { cache: 'no-store' });
+    const r = await fetch('/api/top', { cache: 'no-store', signal: timeoutSignal(15000) });
     const j = await r.json();
     return j.ok ? j.list : null;
   } catch (e) { return null; }

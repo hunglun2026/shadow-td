@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=3d0c9fd9") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=da0418b4") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -396,3 +396,20 @@ p { color: #5a4c3e; }
   .logo h1 { font-size: 34px; }
   .tilegrid { max-width: 260px; }
 }
+
+/* 聲音設定頁、新玩家的登入入口 */
+.volrow { margin: 10px 0 14px; }
+.volhead { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 17px; color: var(--ink); }
+.volrange { width: 100%; height: 44px; margin: 2px 0; accent-color: #b4522f; }
+.volrow small { color: #6e6050; font-weight: 700; }
+.mutebtn { width: 100%; margin: 4px 0 8px; }
+.sfxgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.sfxgrid .go { margin: 0; min-height: 44px; }
+.loginhint { margin: 2px auto 0; color: #35507a; font-weight: 900; }
+
+/* 新手說明（第一局開頭一次） */
+.howto { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(43, 38, 34, .5); }
+.howcard { max-width: 420px; width: 100%; padding: 18px 20px; background: #fffaf0; border: 4px solid var(--ink); border-radius: 14px 5px 15px 5px; box-shadow: 4px 6px 0 rgba(43, 38, 34, .55); color: var(--ink); }
+.howcard h2 { margin: 0 0 8px; font-size: 24px; }
+.howcard ol { margin: 0 0 12px; padding-left: 22px; font-weight: 700; font-size: 17px; line-height: 1.7; }
+.howcard li { margin: 6px 0; }
