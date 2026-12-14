@@ -3,11 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=7b693830';
-import { power, unlocked } from '../meta/profile.js?v=7b693830';
-import { UNLOCK } from '../data/progression.js?v=7b693830';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=7b693830';
-import { hasArt, artUrl } from '../data/icons.js?v=7b693830';
+import { h, mount } from './dom.js?v=22fb5b15';
+import { power, unlocked } from '../meta/profile.js?v=22fb5b15';
+import { UNLOCK } from '../data/progression.js?v=22fb5b15';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=22fb5b15';
+import { VERSION } from '../version.js?v=22fb5b15';
+import { hasArt, artUrl } from '../data/icons.js?v=22fb5b15';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -62,6 +63,9 @@ export function renderHome(root, ctx) {
       h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`)),
       h('div', { class: 'subline' }, `題目：${ctx.topics}`, ctx.account ? `　帳號 ${ctx.account}` : ''),
       h('div', { class: 'tilegrid' }, tiles),
-      h('button', { class: 'link backup', 'data-go': 'backup', onpointerdown: ctx.onBackup }, ico('ic_backup', 'lico'), '備份或還原進度'))));
+      h('button', { class: 'link backup', 'data-go': 'backup', onpointerdown: ctx.onBackup }, ico('ic_backup', 'lico'), '備份或還原進度'),
+      h('div', { class: 'homefoot' },                                  // 版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）
+        h('button', { class: 'link', 'data-go': 'about', onpointerdown: ctx.onAbout }, '關於與隱私'),
+        h('span', { class: 'ver' }, `v${VERSION}`)))));
   root.classList.add('homebg');
 }

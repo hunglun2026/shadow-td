@@ -1,3 +1,6 @@
+/* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=58318237") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+/* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--sky); overflow: hidden; font-family: "Noto Sans TC", system-ui, sans-serif; touch-action: none; user-select: none; }
@@ -356,3 +359,14 @@ p { color: #5a4c3e; }
 .pickcard.evo .pbig { color: #b8321f; }
 .nickok { margin: 0 0 8px; width: 100%; }
 .nick[readonly] { background: #efe6d2; color: var(--ink); opacity: .85; }
+
+/* 首頁底部：關於與隱私＋版本號；關於頁 */
+.homefoot { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 2px; }
+.homefoot .link { margin: 0; padding: 12px 8px; font-size: 14px; }
+.homefoot .ver { font-size: 13px; font-weight: 700; color: #6e6050; }
+.about { text-align: left; }
+.about h1 { margin: 4px 0 6px; font-size: 26px; }
+.about h2 { margin: 16px 0 6px; font-size: 19px; }
+.abtext { margin: 4px 0; font-weight: 700; color: var(--ink); line-height: 1.7; }
+.ablist { margin: 4px 0 8px; padding-left: 22px; font-weight: 700; font-size: 15px; line-height: 1.75; color: var(--ink); }
+.ablist li { margin: 4px 0; }

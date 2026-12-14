@@ -5,14 +5,14 @@
 //   GET  save                                   → {ok, save:{profile,cid,updated}|null}
 //   POST save     {profile,cid}                 → {ok} 或 {ok:false, error:'stale'}（雲端比較新）
 //   POST reset    {username,rescue,password}    → {ok, token, username}  用救援碼重設密碼
-//   POST delete   {password}                    → {ok}  刪除帳號與雲端存檔（當事人可要求刪除）
+//   POST delete   {password}                    → {ok}  刪除帳號、雲端存檔與排行榜上的綽號（當事人可要求刪除）
 //   POST admin    {key,username,password}       → {ok}  管理員重設密碼（tools/admin_acct.mjs 呼叫）
 // 驗證：header X-Session-Token。錯誤一律 {ok:false, error:代碼}，畫面用代碼換成中文。
 import {
   json, fail, answer, ApiError, readBody, normUser, checkPw, makeSecret, matches, newRescue, normRescue,
   issueSession, requireUser, ipOf, regAllowed, devOk, devUsed, guardKeys, guardOk, guardFail, checkSave,
 } from '../../_lib/acct.js';
-import { sha } from '../../_lib/lb.js';
+import { sha, playerId, eraseFromBoard } from '../../_lib/lb.js';
 
 const POST = {
   async register(request, kv) {
@@ -70,12 +70,14 @@ const POST = {
     return { ok: true, token: await issueSession(kv, userLc, created), username: rec.username };
   },
 
-  async delete(request, kv) {
+  async delete(request, kv, env) {
     const { userLc, rec, token } = await requireUser(request, kv);
     const b = await readBody(request);
     const keys = guardKeys(userLc, ipOf(request));
     if (!(await guardOk(kv, keys))) throw new ApiError('rate', 429);
     if (!(await matches(String(b.password || ''), rec.salt, rec.hash))) { await guardFail(kv, keys); throw new ApiError('wrong', 401); }
+    const save = await kv.get('s:' + userLc, 'json');                  // 先讀存檔：裡面有排行榜用的裝置識別碼
+    if (env.SCORES && save && /^[A-Za-z0-9_-]{8,40}$/.test(save.cid || '')) await eraseFromBoard(env.SCORES, await playerId(save.cid));
     await kv.delete('s:' + userLc);
     await kv.delete('t:' + token);
     await kv.delete('u:' + userLc);

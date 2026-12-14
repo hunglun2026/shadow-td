@@ -165,6 +165,19 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
 
 // ---- 管理（要 ADMIN_KEY）----
 // list：待複查名單；restore：複查後沒問題，放回榜上，並對檢舉者記一次警告（亂檢舉）；delete：確定不當，移出榜並封鎖
+// 玩家刪除帳號時，把他在排行榜上的綽號與成績一併抹掉（隱私：當事人可要求刪除）。
+// 被管理員封鎖（ban）的玩家保留 p:<h> 封鎖紀錄，不讓「刪帳號」變成解封的後門
+export async function eraseFromBoard(kv, h) {
+  if (!PID.test(h)) return false;
+  const board = await getJson(kv, 'board', []);
+  if (board.some((x) => x.h === h)) await putJson(kv, 'board', board.filter((x) => x.h !== h));
+  const pl = await getJson(kv, 'p:' + h, null);
+  if (pl && !pl.ban) await kv.delete('p:' + h);
+  const rq = await getJson(kv, 'rq', []);
+  if (rq.includes(h)) await putJson(kv, 'rq', rq.filter((x) => x !== h));
+  return true;
+}
+
 export async function adminAction(kv, b) {
   if (b.action === 'list') {
     const rq = await getJson(kv, 'rq', []);

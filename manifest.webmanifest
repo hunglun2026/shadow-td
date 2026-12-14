@@ -1,0 +1,30 @@
+{
+  "name": "符咒守護者",
+  "short_name": "符咒守護者",
+  "description": "邊答數學題邊抽符咒，守住村子大門的塔防小遊戲。國小到國中都能玩，手機、電腦直接開，不用下載。",
+  "lang": "zh-Hant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3e6c8",
+  "theme_color": "#3a332b",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
