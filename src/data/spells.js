@@ -5,6 +5,8 @@
 export const ELEMENTS = ['fire', 'water', 'earth', 'wind', 'thunder', 'wood'];
 export const EL_NAME = { fire: '火', water: '水', earth: '土', wind: '風', thunder: '雷', wood: '木' };
 export const EL_COLOR = { fire: 0xff7a45, water: 0x4aa8ff, earth: 0xe0b23a, wind: 0x42c8d8, thunder: 0xd16bff, wood: 0x6fcf4a };
+// 介面標題列用的墨色版（降彩度、偏暗，跟紙張與墨線搭；EL_CSS 是卡牌與戰場用的亮色）
+export const EL_INK = { fire: '#b4522f', water: '#3f6e9c', earth: '#a47a1e', wind: '#3b8386', thunder: '#76559c', wood: '#4d7a37' };
 export const EL_CSS = { fire: '#ff7a45', water: '#4aa8ff', earth: '#d9a52a', wind: '#2fb6c8', thunder: '#b24be8', wood: '#4fb534' };
 export const RARITY_NAME = ['白', '藍', '紫'];
 

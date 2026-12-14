@@ -1,10 +1,10 @@
 // 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花金幣升級，升級有「戰力 +N」回饋。
-import { h, mount } from './dom.js?v=2665a01f';
-import { gate } from './gate.js?v=2665a01f';
-import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=2665a01f';
-import { BUFFS } from '../data/buffs.js?v=2665a01f';
-import { EL_NAME, EL_CSS } from '../data/spells.js?v=2665a01f';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=2665a01f';
+import { h, mount } from './dom.js?v=d45f2ff0';
+import { gate } from './gate.js?v=d45f2ff0';
+import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=d45f2ff0';
+import { BUFFS } from '../data/buffs.js?v=d45f2ff0';
+import { EL_NAME, EL_INK } from '../data/spells.js?v=d45f2ff0';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=d45f2ff0';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
@@ -25,8 +25,8 @@ export function renderUpgrade(root, ctx) {
     const bookCards = Object.keys(BOOK.skills).map((id) => {
       const lv = p.book[id], c = bookCost(p, id), el = BOOK.skills[id];
       const branches = BUFFS.filter((b) => b.skill === id && b.book > 0);
-      return h('div', { class: 'book', style: `border-color:${EL_CSS[el]}` },
-        h('div', { class: 'ctitle', style: `background:${EL_CSS[el]}` }, `${SKILL_NAME[id]}　Lv ${lv}/${BOOK.max}`),
+      return h('div', { class: 'book', style: `border-color:${EL_INK[el]}` },
+        h('div', { class: 'ctitle', style: `background:${EL_INK[el]}` }, `${SKILL_NAME[id]}　Lv ${lv}/${BOOK.max}`),
         h('div', { class: 'snote' }, `技能傷害 +${Math.round(bookDmg(lv) * 100)}%${lv >= 10 && lv < BOOK.max ? `　→　下一級 +${Math.round(bookDmg(lv + 1) * 100)}%` : ''}`),
         branches.map((b) => h('div', { class: lv >= b.book ? 'br on' : 'br' }, `${lv >= b.book ? '✓' : '未學'} Lv${b.book}：${b.name}　${b.desc}`)),
         c === null ? h('span', { class: 'maxed' }, '滿級')

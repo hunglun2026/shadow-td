@@ -1,13 +1,13 @@
 // 卡片圖鑑：元素反應與 18 張牌的說明（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=2665a01f';
-import { ELEMENTS, EL_NAME, EL_CSS, SPELLS, REACTIONS } from '../data/spells.js?v=2665a01f';
-import { hasArt, artUrl } from '../data/icons.js?v=2665a01f';
+import { h, mount } from './dom.js?v=d45f2ff0';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS } from '../data/spells.js?v=d45f2ff0';
+import { hasArt, artUrl } from '../data/icons.js?v=d45f2ff0';
 
 export function renderCodex(root, ctx) {
   const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
     h('b', {}, r.name), h('span', {}, `${r.how} → ${r.effect}`)));
-  const groups = ELEMENTS.map((el) => h('div', { class: 'cgroup', style: `border-color:${EL_CSS[el]}` },
-    h('div', { class: 'ctitle', style: `background:${EL_CSS[el]}` }, hasArt('el_' + el) ? h('img', { class: 'cticon', src: artUrl('el_' + el), alt: '' }) : null, `${EL_NAME[el]}系`),
+  const groups = ELEMENTS.map((el) => h('div', { class: 'cgroup', style: `border-color:${EL_INK[el]}` },
+    h('div', { class: 'ctitle', style: `background:${EL_INK[el]}` }, hasArt('el_' + el) ? h('img', { class: 'cticon', src: artUrl('el_' + el), alt: '' }) : null, `${EL_NAME[el]}系`),
     SPELLS[el].map((s, r) => h('div', { class: 'cardinfo' },
       h('div', { class: 'cname' }, s.name, h('small', {}, `　${['第一種','第二種','第三種'][r]}　${s.role}`)),
       h('div', { class: 'cdesc' }, s.desc),
