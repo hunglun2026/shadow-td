@@ -1,7 +1,7 @@
 // ai-feel-ignore-start（這個檔的簡體字與髒話是比對用的過濾表，不是顯示給玩家的文字）
 // 綽號規則：前端（輸入時檢查）與排行榜後端（真正把關）共用同一份，純函式不碰畫面。
 // 規則：1~8 個字；擋髒話、諧音、注音拼髒話、簡體字、電話、網址、帳號；只收一般文字與少數符號。
-import { SIMP_ONLY } from './simp.js?v=5d2a3d5b';
+import { SIMP_ONLY } from './simp.js?v=530b6c7f';
 
 export const NAME_MAX = 8;
 
@@ -23,7 +23,7 @@ export const BAD_SUBSTR = [
 export const BAD_EXACT = ['rape', 'cock', 'sex', 'dick', 'ass', 'tit', 'tits', 'gay', 'sb', '2b', '幹', '操', '肏', '屄', '逼', '尻', '懶叫', '懶趴', '87', '白癡', '白痴', '幹話'];
 
 // 控制字元、零寬字元、方向控制字元
-const CTRL = /[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g;
+const CTRL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g;   // 全部用 \u 寫出來，不把不可見字元直接放進原始碼（Trojan Source 風險）
 // 允許：字母、數字、組合記號、表情符號、少數符號
 const ALLOWED = /^[\p{L}\p{N}\p{M}\p{Extended_Pictographic}‍️ _\-.!?~*+&()（）！？～、。，：♥♡★☆♪]+$/u;
 const BOPOMOFO = /[㄀-ㄯㆠ-ㆿ]/;                          // 注音符號：拿來拼髒話最方便，整個不收

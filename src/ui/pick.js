@@ -1,8 +1,8 @@
 // 三選一 buff：遊戲暫停，大字標題＋顏色，國小學生一眼看得懂；每局有 1 次免費重抽
-import { h, mount } from './dom.js?v=5d2a3d5b';
-import { BUFF_BY_ID, SKILL_EVO_NAME } from '../data/buffs.js?v=5d2a3d5b';
-import { choosePick, rerollPick } from '../core/game.js?v=5d2a3d5b';
-import { iconOfBuff, hasArt, artUrl } from '../data/icons.js?v=5d2a3d5b';
+import { h, mount } from './dom.js?v=530b6c7f';
+import { BUFF_BY_ID, SKILL_EVO_NAME } from '../data/buffs.js?v=530b6c7f';
+import { choosePick, rerollPick } from '../core/game.js?v=530b6c7f';
+import { iconOfBuff, hasArt, artUrl } from '../data/icons.js?v=530b6c7f';
 
 const CAT_NAME = { fire: '火箭', water: '水箭', earth: '土', wind: '風', thunder: '雷箭', wood: '木箭', arrow: '箭術', def: '生存', quiz: '答題', hero: '主角' };
 const RARITY_TAG = ['', '稀有', '傳說'];
