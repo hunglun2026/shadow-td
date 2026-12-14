@@ -88,7 +88,7 @@ export class Fx {
 
   // 命中：閃光＋幾點火花（箭真的飛到才出，不是射出就出）
   impact(x, y) {
-    this.hit(x, y);
+    if (!this.busy(0.8)) this.spr('fx_hit', x, y, { w: 12, w2: 34, dur: 0.13, a0: 0.85, a1: 0, rot: Math.random() * 6, depth: 27 });   // 小閃光；大星星留給暴擊（fx.hit）
     this.burst(x, y, 0xffe9a8, 4);
   }
 
