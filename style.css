@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=09886518") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=3d0c9fd9") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -361,7 +361,7 @@ p { color: #5a4c3e; }
 .nick[readonly] { background: #efe6d2; color: var(--ink); opacity: .85; }
 
 /* 首頁底部：關於與隱私＋版本號；關於頁 */
-.homefoot { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 2px; }
+.homefoot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 10px; margin-top: 0; }
 .homefoot .link { margin: 0; padding: 12px 8px; font-size: 14px; }
 .homefoot .ver { font-size: 13px; font-weight: 700; color: #6e6050; }
 .about { text-align: left; }
@@ -375,5 +375,24 @@ p { color: #5a4c3e; }
 .modeswitch button { min-height: 44px; }
 .chip { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .link { min-height: 44px; padding: 10px 14px; box-sizing: border-box; }
-.link.backup { margin-top: 4px; }
+.link.backup, .homefoot .link { margin: 0; }
 .rkflagbtn { min-width: 44px; min-height: 44px; margin: -8px -4px; }
+
+/* 矮螢幕（360x640、375x667 這類小手機）：首頁整個放進一屏，底部的版本號與「關於與隱私」不用捲就看得到 */
+@media (max-height: 800px) {
+  .home { padding-top: max(8px, env(safe-area-inset-top)); }
+  .logo { padding-top: 0; }
+  .logo h1 { font-size: 38px; -webkit-text-stroke: 5px var(--ink); }
+  .logo .tagline { margin-top: 2px; font-size: 14px; padding: 2px 10px; }
+  .homepanel { padding: 8px 12px; }
+  .nick { padding: 5px; margin-bottom: 4px; }
+  .homepanel .go.start { margin-top: 6px; padding: 7px 14px 8px; font-size: 24px; }
+  .tilegrid { max-width: 290px; margin: 4px auto 0; gap: 4px; }
+  .tile { font-size: 13px; }
+  .subline { margin: 3px 0 0; }
+}
+@media (max-height: 700px) {
+  .topbar .res { font-size: 14px; }
+  .logo h1 { font-size: 34px; }
+  .tilegrid { max-width: 260px; }
+}

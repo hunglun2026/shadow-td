@@ -1,7 +1,7 @@
 // 卡片圖鑑：元素反應與 18 張牌的說明（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=c8f4b1f6';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS } from '../data/spells.js?v=c8f4b1f6';
-import { hasArt, artUrl } from '../data/icons.js?v=c8f4b1f6';
+import { h, mount } from './dom.js?v=052f0f41';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS } from '../data/spells.js?v=052f0f41';
+import { hasArt, artUrl } from '../data/icons.js?v=052f0f41';
 
 export function renderCodex(root, ctx) {
   const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
