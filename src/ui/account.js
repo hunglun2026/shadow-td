@@ -1,7 +1,7 @@
 // 帳號畫面（一步一頁）：建立帳號 → 抄救援碼；登入；忘記密碼用救援碼重設；已登入可同步、登出、刪除帳號。
 // 網路與存檔同步在 net/account.js；登入成功後由 main.js 的 onLoggedIn 挑進度多的那份。
-import { h, mount } from './dom.js?v=41b0a2d6';
-import * as acct from '../net/account.js?v=41b0a2d6';
+import { h, mount } from './dom.js?v=2665a01f';
+import * as acct from '../net/account.js?v=2665a01f';
 
 const field = (ph, type = 'text') => h('input', { class: 'nick', placeholder: ph, type, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
 const errText = (r) => acct.ERR_TEXT[r.error] || '出了點問題，等一下再試';
@@ -36,7 +36,7 @@ export function renderAccount(root, ctx) {
 
   function register() {
     const u = field('帳號（英文字母或數字，3～16 個字）'), p = field('密碼（至少 4 個字）', 'password'), p2 = field('再打一次密碼', 'password');
-    form('建立新帳號', '不用填真名或 email。帳號建好後不能改名。', [u, p, p2], '建立帳號', async (user, pw, pw2) => {
+    form('建立新帳號', '不用填真名或 email。帳號建好後不能改名，而且每台電腦最多建 2 個帳號。', [u, p, p2], '建立帳號', async (user, pw, pw2) => {
       if (pw !== pw2) return { ok: false, error: 'pw_twice' };
       const r = await acct.register(user, pw);
       if (r.ok) rescue(r.rescue);

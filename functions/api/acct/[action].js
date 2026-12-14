@@ -10,7 +10,7 @@
 // 驗證：header X-Session-Token。錯誤一律 {ok:false, error:代碼}，畫面用代碼換成中文。
 import {
   json, fail, answer, ApiError, readBody, normUser, checkPw, makeSecret, matches, newRescue, normRescue,
-  issueSession, requireUser, ipOf, regAllowed, guardKeys, guardOk, guardFail, checkSave,
+  issueSession, requireUser, ipOf, regAllowed, devOk, devUsed, guardKeys, guardOk, guardFail, checkSave,
 } from '../../_lib/acct.js';
 import { sha } from '../../_lib/lb.js';
 
@@ -19,11 +19,15 @@ const POST = {
     const b = await readBody(request);
     const user = normUser(b.username), pw = checkPw(b.password), userLc = user.toLowerCase();
     if (await kv.get('u:' + userLc)) throw new ApiError('taken', 409);
+    const cid = String(b.cid || '');
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(cid)) throw new ApiError('format', 400);
+    if (!(await devOk(kv, cid))) throw new ApiError('dev_limit', 403);
     if (!(await regAllowed(kv, ipOf(request)))) throw new ApiError('rate', 429);
     const rescue = newRescue();
     const p = await makeSecret(pw), r = await makeSecret(normRescue(rescue));
     const rec = { username: user, salt: p.salt, hash: p.hash, rsalt: r.salt, rhash: r.hash, created: Date.now() };
     await kv.put('u:' + userLc, JSON.stringify(rec));
+    await devUsed(kv, cid);
     return { ok: true, token: await issueSession(kv, userLc, rec.created), username: user, rescue };
   },
 

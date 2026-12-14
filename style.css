@@ -354,3 +354,5 @@ p { color: #5a4c3e; }
 /* 三選一：會進化的那張發金光框 */
 .pickcard.evo { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold), 4px 5px 0 var(--ink); }
 .pickcard.evo .pbig { color: #b8321f; }
+.nickok { margin: 0 0 8px; width: 100%; }
+.nick[readonly] { background: #efe6d2; color: var(--ink); opacity: .85; }

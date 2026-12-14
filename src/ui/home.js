@@ -3,11 +3,11 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=41b0a2d6';
-import { power, unlocked } from '../meta/profile.js?v=41b0a2d6';
-import { UNLOCK } from '../data/progression.js?v=41b0a2d6';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=41b0a2d6';
-import { hasArt, artUrl } from '../data/icons.js?v=41b0a2d6';
+import { h, mount } from './dom.js?v=2665a01f';
+import { power, unlocked } from '../meta/profile.js?v=2665a01f';
+import { UNLOCK } from '../data/progression.js?v=2665a01f';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=2665a01f';
+import { hasArt, artUrl } from '../data/icons.js?v=2665a01f';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -23,15 +23,19 @@ function tile(p, key, icon, label, onOpen, { gateKey, badge, dot } = {}) {
 export function renderHome(root, ctx) {
   const p = ctx.profile;
   const first = p.runs === 0;
-  const nameInput = h('input', { class: 'nick', maxlength: String(NAME_MAX), placeholder: '取一個遊戲綽號', value: p.name || '', autocomplete: 'off' });
+  // 綽號建好就不能改（Steve 2026-12-14：避免讓人以為可以一直換、一直建）：沒綽號時要按兩次「確定」才存，存了欄位變唯讀
+  const locked = !!p.name;
+  const nameInput = h('input', { class: 'nick', maxlength: String(NAME_MAX), placeholder: '取一個遊戲綽號（確定後不能改）', value: p.name || '', autocomplete: 'off', readOnly: locked });
   const hint = h('div', { class: 'namehint' }, '');
-  const check = () => {                                      // 綽號不合格就不存，並告訴他為什麼
-    const v = nameInput.value.trim(), why = v ? nameProblem(v) : '';
+  let armed = false;
+  const okBtn = locked ? null : h('button', { class: 'go sm nickok', onpointerdown: () => {
+    const v = nameInput.value.trim(), why = v ? nameProblem(v) : '請先打綽號';
     hint.textContent = why; hint.style.display = why ? 'block' : 'none';
-    if (!why) ctx.onName(v);
-    return !why;
-  };
-  nameInput.addEventListener('change', check);
+    if (why) { armed = false; okBtn.textContent = '確定綽號'; return; }
+    if (!armed) { armed = true; okBtn.textContent = `再按一次：「${v}」確定後不能改`; return; }
+    ctx.onName(v);
+  } }, '確定綽號');
+  nameInput.addEventListener('input', () => { armed = false; if (okBtn) okBtn.textContent = '確定綽號'; });
   const tiles = [
     first ? null : tile(p, 'stages', 'ic_map', '選關', ctx.onStages),
     first ? null : tile(p, 'hero', 'hero', '角色', ctx.onHero, { gateKey: 'hero' }),
@@ -50,12 +54,12 @@ export function renderHome(root, ctx) {
     h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目抽符咒，守住村子的大門')),
     h('div', { class: 'card homepanel' },
       ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
-      first ? null : nameInput, first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）
+      first ? null : nameInput, first ? null : okBtn, first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）
       h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式'),
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂')),
       ctx.fun ? h('div', { class: 'modehint' }, '不用答題，系統自動補給；關卡進度另外算，不上排行榜') : null,
-      h('button', { class: 'go start', onpointerdown: () => { check(); ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`)),
+      h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`)),
       h('div', { class: 'subline' }, `題目：${ctx.topics}`, ctx.account ? `　帳號 ${ctx.account}` : ''),
       h('div', { class: 'tilegrid' }, tiles),
       h('button', { class: 'link backup', 'data-go': 'backup', onpointerdown: ctx.onBackup }, ico('ic_backup', 'lico'), '備份或還原進度'))));

@@ -1,6 +1,6 @@
 // 帳號網路層：登入狀態、雲端存檔上傳下載、登入時挑進度多的那份。連不上就安靜失敗，不影響遊戲。
 // 後端規則見 functions/_lib/acct.js。沒登入就跟以前一樣只存在這台電腦。
-import { getCid, setCid } from './rank.js?v=41b0a2d6';
+import { getCid, setCid } from './rank.js?v=2665a01f';
 
 const TOKEN_KEY = 'shadow-td-token', USER_KEY = 'shadow-td-user', BAK_KEY = 'shadow-td-local-backup';
 const mem = {};
@@ -10,7 +10,7 @@ const store = {
 };
 
 export const ERR_TEXT = {
-  user_format: '帳號要 3～16 個英文字母、數字或底線', pw_format: '密碼至少 4 個字', taken: '這個帳號已經有人用了，換一個',
+  user_format: '帳號要 3～16 個英文字母、數字或底線', pw_format: '密碼至少 4 個字', taken: '這個帳號已經有人用了，換一個', dev_limit: '這台電腦最多只能建 2 個帳號，請用已經建好的帳號登入',
   wrong: '帳號或密碼不對', rate: '試太多次了，等 10 分鐘再試', offline: '連不上網路，等一下再試', login: '登入過期了，請重新登入',
   pw_twice: '兩次密碼不一樣', too_big: '存檔太大，傳不上去', save_format: '存檔格式不對', server: '伺服器忙不過來，等一下再試', format: '資料格式不對',
 };
@@ -35,7 +35,7 @@ function remember(r) {
   return r;
 }
 
-export const register = async (username, password) => remember(await call('POST', 'register', { username, password }));
+export const register = async (username, password) => remember(await call('POST', 'register', { username, password, cid: getCid() }));
 export const login = async (username, password) => remember(await call('POST', 'login', { username, password }));
 export const resetWithRescue = async (username, rescue, password) => remember(await call('POST', 'reset', { username, rescue, password }));
 export async function logout() {

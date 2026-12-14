@@ -87,6 +87,10 @@ export async function requireUser(request, kv) {
 export const ipOf = (request) => request.headers.get('CF-Connecting-IP') || 'unknown';
 const count = async (kv, k) => parseInt(await kv.get(k), 10) || 0;
 const hit = async (kv, k, ttl) => kv.put(k, String((await count(kv, k)) + 1), { expirationTtl: Math.max(60, ttl) });
+// 每台裝置（cid）最多建 2 個帳號：計數永久保留，刪帳號不會多出名額。清瀏覽器資料可以繞過，這裡擋的是「小朋友一直建」，不是防駭
+export const DEV_MAX = 2;
+export const devOk = async (kv, cid) => (await count(kv, 'dev:' + cid)) < DEV_MAX;
+export const devUsed = async (kv, cid) => kv.put('dev:' + cid, String((await count(kv, 'dev:' + cid)) + 1));
 export async function regAllowed(kv, ip) {
   const k = 'rl:reg:' + ip;
   if (await count(kv, k) >= RL.regMax) return false;
