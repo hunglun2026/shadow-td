@@ -1,25 +1,25 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=f1afb61a';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=f1afb61a';
-import { step } from '../core/game.js?v=f1afb61a';
-import { EL_COLOR } from '../data/spells.js?v=f1afb61a';
-import { buildTextures } from './textures.js?v=f1afb61a';
-import { THEMES } from '../data/stages.js?v=f1afb61a';
-import { Fx } from './fx.js?v=f1afb61a';
-import { HandUI } from './hand-ui.js?v=f1afb61a';
-import { QuizUI } from './quiz-ui.js?v=f1afb61a';
-import { Hud } from './hud.js?v=f1afb61a';
-import { sfx, music } from './audio.js?v=f1afb61a';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=f1afb61a';
-import { tierOf } from '../data/buffs.js?v=f1afb61a';
+import { CFG } from '../core/config.js?v=e01c17c7';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=e01c17c7';
+import { step } from '../core/game.js?v=e01c17c7';
+import { EL_COLOR } from '../data/spells.js?v=e01c17c7';
+import { buildTextures } from './textures.js?v=e01c17c7';
+import { THEMES } from '../data/stages.js?v=e01c17c7';
+import { Fx } from './fx.js?v=e01c17c7';
+import { HandUI } from './hand-ui.js?v=e01c17c7';
+import { QuizUI } from './quiz-ui.js?v=e01c17c7';
+import { Hud } from './hud.js?v=e01c17c7';
+import { sfx, music } from './audio.js?v=e01c17c7';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=e01c17c7';
+import { tierOf } from '../data/buffs.js?v=e01c17c7';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 正式美術是 2 倍解析度：縮到 ART_H 指定的顯示高度；佔位圖照原尺寸
 const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
 // 打擊感（game-feel 技能：壓扁回彈）。每幀用「距離事件多久」算出大小，時間到一定回到原本大小（不累積）
-const SQUASH_MS = 120, RECOIL_MS = 110;
+const SQUASH_MS = 120, RECOIL_MS = 140, AIM_MS = 360;
 const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 
@@ -165,7 +165,11 @@ export class BattleScene extends Phaser.Scene {
           const from = ev.fromId !== undefined ? P(ev.from, ev.fromId) : { x: hp.x, y: hp.y }, b = P(ev.tx, ev.tid);
           if (ev.big) fx.bigArrow(from.x, from.y, b.x, b.y - 24, ev.el);              // 破軍大箭：一支大箭穿過去
           else fx.arrow(from.x, from.y, b.x, b.y - 24);
-          if (ev.fromId === undefined) { this.recoilAt = now; sfx.shoot(); }  // 主角射的才有後座力與弓弦聲
+          if (ev.fromId === undefined) {                                        // 主角射的才有後座力、出弓火花與弓弦聲
+            this.recoilAt = now; sfx.shoot();
+            this.aimLean = Math.max(-1, Math.min(1, (b.x - hp.x) / 300)); this.aimAt = now;   // 身體往目標那一路微傾
+            fx.muzzle(hp.x + 10, hp.y - 14);
+          }
           break;
         }
         case 'pierce': { const b = P(ev.tx, ev.tid); fx.arrow(hp.x, hp.y, b.x, b.y - 24); break; }
@@ -279,11 +283,12 @@ export class BattleScene extends Phaser.Scene {
     const idle = use === 'hero';
     const breath = Math.sin(now / 520) * (idle ? 0.018 : 0.008);
     const rk = squash(since(this.recoilAt) / RECOIL_MS), hk = squash(since(this.hurtAt) / SQUASH_MS);
+    const lean = (this.aimLean || 0) * Math.max(0, 1 - since(this.aimAt) / AIM_MS);   // 剛射完往目標傾，慢慢回正
     const ck = squash(Math.min(1, since(this.castAt) / 220));                     // 施法：往前一頓
     const sway = idle ? Math.sin(now / 900) * 0.02 : 0;                            // 站著輕微左右擺（弧度）
-    this.hero.setScale(b * (1 + 0.04 * rk + 0.12 * hk + 0.05 * ck), b * (1 + breath - 0.06 * rk - 0.1 * hk - 0.04 * ck))
-      .setRotation(sway - 0.05 * hk)
-      .setPosition(HERO_POS.x - 3 * hk, this.heroFeet + 3 * rk - 6 * ck);
+    this.hero.setScale(b * (1 + 0.07 * rk + 0.12 * hk + 0.05 * ck), b * (1 + breath - 0.1 * rk - 0.1 * hk - 0.04 * ck))
+      .setRotation(sway - 0.05 * hk + 0.1 * lean)
+      .setPosition(HERO_POS.x - 3 * hk - 3 * rk * lean, this.heroFeet + 5 * rk - 6 * ck);
     this.heroGhost.setPosition(this.hero.x, this.hero.y).setRotation(this.hero.rotation);
   }
 
@@ -309,7 +314,8 @@ export class BattleScene extends Phaser.Scene {
       else if (!held && e.x <= e.stop && this.textures.exists(base + '_attack') && e.atkT > e.def.atkEvery - 0.3) key = base + '_attack';
       if (s.texture.key !== key) fitArt(s.setTexture(key), base);
       const hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS);
-      s.setScale((s.base || 1) * (1 + 0.16 * hk), (s.base || 1) * (1 - 0.14 * hk));
+      s.setScale((s.base || 1) * (1 + 0.26 * hk), (s.base || 1) * (1 - 0.22 * hk));
+      s.y -= 8 * hk;                                                                 // 被打往後頓一下（沿路往上）
       const top = s.y - s.displayHeight - 8;
       if (e.hp < e.maxHp) {
         const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;

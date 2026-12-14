@@ -12,6 +12,8 @@ export class Fx {
     this.dots = scene.add.group({ defaultKey: 'dot', maxSize: 120 });
     this.sprs = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 90 });   // 美術 v2 圖片特效（箭、爆炸、流星…）
     this.boltG = scene.add.graphics().setDepth(24);
+    this.trailG = scene.add.graphics().setDepth(14);          // 箭的拖尾（一張畫布每幀重畫，不另外建物件）
+    this.trails = [];
     this.bolts = [];
     this.cap = 150;
     this.nText = 0;                                    // 畫面上的飄字數：文字每次換內容都要重畫一張圖，最吃效能，所以單獨限量                                    // 同時存在的特效上限；掉幀時 scene 會降到 80（busy 時先省掉不重要的）
@@ -85,8 +87,23 @@ export class Fx {
       then: () => (el ? this.boom(el, x2, y2, 110, true) : this.hit(x2, y2)) });
   }
 
+  // 命中：閃光＋幾點火花（箭真的飛到才出，不是射出就出）
+  impact(x, y) {
+    this.hit(x, y);
+    this.burst(x, y, 0xffe9a8, 4);
+  }
+
+  // 出弓：弓的位置閃一下、往射擊方向噴幾點火花。力度小（一直在射，不能吵）
+  muzzle(x, y) {
+    if (this.busy(0.7)) return;
+    this.spr('fx_hit', x, y, { w: 18, w2: 52, dur: 0.12, a1: 0, rot: Math.random() * 6, depth: 16 });
+  }
+
+  // 箭：速度依距離（近的快到不用等、遠的也不超過 0.13 秒）、飛行時拉長、後面拖一條尾跡、到了才出命中
   arrow(x1, y1, x2, y2) {
-    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 64, dur: 0.14, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 15 })) return;   // 手繪木箭
+    const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.06, Math.min(0.13, dist / 4500));
+    if (this.trails.length < 24) this.trails.push({ x1, y1, x2, y2, t: 0, dur, len: Math.min(dist, 90) });
+    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 52, w2: 84, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);
@@ -115,7 +132,27 @@ export class Fx {
     }
   }
 
+  _drawTrails(dt) {
+    const g = this.trailG;
+    g.clear();
+    for (let i = this.trails.length - 1; i >= 0; i--) {
+      const r = this.trails[i];
+      r.t += dt;
+      if (r.t >= r.dur + 0.1) { this.trails.splice(i, 1); continue; }
+      const k = Math.min(1, r.t / r.dur), dx = r.x2 - r.x1, dy = r.y2 - r.y1, d = Math.hypot(dx, dy) || 1;
+      const hx = r.x1 + dx * k, hy = r.y1 + dy * k;                     // 箭頭位置
+      const back = Math.min(r.len, d * k + (r.t > r.dur ? 0 : 0));      // 尾巴最長 r.len，剛出手時還沒那麼長
+      const fade = r.t > r.dur ? Math.max(0, 1 - (r.t - r.dur) / 0.1) : 1;   // 到了之後尾巴 0.1 秒淡掉
+      const ux = dx / d, uy = dy / d, n = 6;
+      for (let s = 0; s < n; s++) {                                      // 分段畫，越靠箭頭越亮越粗
+        const a0 = s / n, a1 = (s + 1) / n, w = 1 + 4 * a1, al = 0.55 * a1 * fade;
+        g.lineStyle(w, 0xffe08a, al).beginPath().moveTo(hx - ux * back * (1 - a0), hy - uy * back * (1 - a0)).lineTo(hx - ux * back * (1 - a1), hy - uy * back * (1 - a1)).strokePath();
+      }
+    }
+  }
+
   update(dt) {
+    this._drawTrails(dt);
     this.boltG.clear();
     for (let i = this.bolts.length - 1; i >= 0; i--) {
       const b = this.bolts[i];

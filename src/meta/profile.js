@@ -1,12 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=f1afb61a';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=f1afb61a';
-import { ELEMENTS } from '../data/spells.js?v=f1afb61a';
-import { normRunes, runeStats } from './runes.js?v=f1afb61a';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=f1afb61a';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=f1afb61a';
-import { CFG } from '../core/config.js?v=f1afb61a';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=e01c17c7';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=e01c17c7';
+import { ELEMENTS } from '../data/spells.js?v=e01c17c7';
+import { normRunes, runeStats } from './runes.js?v=e01c17c7';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=e01c17c7';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=e01c17c7';
+import { CFG } from '../core/config.js?v=e01c17c7';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
