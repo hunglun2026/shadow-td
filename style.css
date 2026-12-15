@@ -193,7 +193,7 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
   --gold: #e3a72f; --violet: #35507a; --jade: #3c7d55;
   --hand: 16px 5px 18px 6px / 6px 18px 5px 16px;
 }
-html, body { background: #3a332b; }
+html, body { background: linear-gradient(#bcdcec 0 50%, #f2e8d0 50% 100%); }   /* 戰場上緣是天空、下緣是紙張，露出的邊要接得起來，不要深色黑邊 */
 .screen { background: rgba(43, 38, 34, .5); }
 .screen.homebg { background: #6f8b5c url("assets/art/title.webp?v=a1") center / cover no-repeat; align-items: stretch; padding: 0; }
 .card {
