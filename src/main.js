@@ -1,29 +1,29 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=d264026e';
-import { CFG } from './core/config.js?v=d264026e';
-import { BattleScene } from './render/scene.js?v=d264026e';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=d264026e';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=d264026e';
-import { renderAccount } from './ui/account.js?v=d264026e';
-import { renderLearn } from './ui/learn.js?v=d264026e';
-import { renderAchieve } from './ui/achieve.js?v=d264026e';
-import { claimable } from './meta/achieve.js?v=d264026e';
-import { TOPIC_BY_ID } from './data/topics.js?v=d264026e';
-import { renderHome } from './ui/home.js?v=d264026e';
-import { renderUpgrade } from './ui/upgrade.js?v=d264026e';
-import { renderHero } from './ui/hero.js?v=d264026e';
-import { renderRank } from './ui/rank.js?v=d264026e';
-import { renderShop } from './ui/shop.js?v=d264026e';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=d264026e';
-import { renderBackup } from './ui/backup.js?v=d264026e';
-import { renderCodex } from './ui/codex.js?v=d264026e';
-import { renderAbout } from './ui/about.js?v=d264026e';
-import { renderSound } from './ui/sound.js?v=d264026e';
-import { showHowto } from './ui/howto.js?v=d264026e';
-import { renderStages } from './ui/stages.js?v=d264026e';
-import { initAudio, music, sfx } from './render/audio.js?v=d264026e';
-import { renderOver } from './ui/over.js?v=d264026e';
-import { showPick } from './ui/pick.js?v=d264026e';
+import { newGame, runResult, snapshot } from './core/game.js?v=931c8900';
+import { CFG } from './core/config.js?v=931c8900';
+import { BattleScene } from './render/scene.js?v=931c8900';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=931c8900';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=931c8900';
+import { renderAccount } from './ui/account.js?v=931c8900';
+import { renderLearn } from './ui/learn.js?v=931c8900';
+import { renderAchieve } from './ui/achieve.js?v=931c8900';
+import { claimable } from './meta/achieve.js?v=931c8900';
+import { TOPIC_BY_ID } from './data/topics.js?v=931c8900';
+import { renderHome } from './ui/home.js?v=931c8900';
+import { renderUpgrade } from './ui/upgrade.js?v=931c8900';
+import { renderHero } from './ui/hero.js?v=931c8900';
+import { renderRank } from './ui/rank.js?v=931c8900';
+import { renderShop } from './ui/shop.js?v=931c8900';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=931c8900';
+import { renderBackup } from './ui/backup.js?v=931c8900';
+import { renderCodex } from './ui/codex.js?v=931c8900';
+import { renderAbout } from './ui/about.js?v=931c8900';
+import { renderSound } from './ui/sound.js?v=931c8900';
+import { showHowto } from './ui/howto.js?v=931c8900';
+import { renderStages } from './ui/stages.js?v=931c8900';
+import { initAudio, music, sfx } from './render/audio.js?v=931c8900';
+import { renderOver } from './ui/over.js?v=931c8900';
+import { showPick } from './ui/pick.js?v=931c8900';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -170,6 +170,7 @@ function startRun() {
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   liveGame = g;
   loadingEl.classList.add('show');
+  const fill = $('ldfill'); fill.style.width = '0%';
   const hideLoading = () => loadingEl.classList.remove('show');
   setTimeout(hideLoading, 8000);                              // 保險：載入出問題也不要一直蓋住
   liveTimer = setInterval(savePending, 3000);
@@ -185,6 +186,7 @@ function startRun() {
   if (/[?&]debug/.test(location.search)) window.__phaser = phaser;   // 測試量幀數與特效數用
   phaser.scene.add('battle', BattleScene, true, {
     game: g,
+    onProgress: (v) => { fill.style.width = Math.round(v * 100) + '%'; fill.parentNode.setAttribute('aria-valuenow', Math.round(v * 100)); },
     onReady: hideLoading,                                        // 戰場第一幀畫好才拿掉「準備中」
     onWave: savePending,                                         // 每過一波暫存
     onLoot: savePending,                                         // 撿到符片、裝備、卷軸、打倒 Boss 當下暫存
