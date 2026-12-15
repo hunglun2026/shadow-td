@@ -1,8 +1,8 @@
 // 商店：目前只賣幸運卷軸，故意很貴（固定價），是少數能直接買到的路（另一條是打 Boss 掉）。
-import { h, mount } from './dom.js?v=f6045570';
-import { SCROLL } from '../data/progression.js?v=f6045570';
-import { SCROLL_BONUS } from '../data/gear.js?v=f6045570';
-import { scrollCost, buyScroll } from '../meta/profile.js?v=f6045570';
+import { h, mount } from './dom.js?v=c56e5031';
+import { SCROLL } from '../data/progression.js?v=c56e5031';
+import { SCROLL_BONUS } from '../data/gear.js?v=c56e5031';
+import { scrollCost, buyScroll } from '../meta/profile.js?v=c56e5031';
 
 export function renderShop(root, ctx) {
   const p = ctx.profile;

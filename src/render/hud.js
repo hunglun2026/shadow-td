@@ -1,13 +1,13 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=f6045570';
-import { CFG } from '../core/config.js?v=f6045570';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=f6045570';
-import { activateTianshu, canActivate } from '../core/game.js?v=f6045570';
-import { xpNeed } from '../core/buffs.js?v=f6045570';
-import { isMuted, setMuted, initAudio } from './audio.js?v=f6045570';
-import { SkillHud } from './skill-hud.js?v=f6045570';
-import { TIANSHU_ICON } from '../data/icons.js?v=f6045570';
-import { themeOf } from '../data/stages.js?v=f6045570';
+import { SHIFT } from './layout.js?v=c56e5031';
+import { CFG } from '../core/config.js?v=c56e5031';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=c56e5031';
+import { activateTianshu, canActivate } from '../core/game.js?v=c56e5031';
+import { xpNeed } from '../core/buffs.js?v=c56e5031';
+import { isMuted, setMuted, initAudio } from './audio.js?v=c56e5031';
+import { SkillHud } from './skill-hud.js?v=c56e5031';
+import { TIANSHU_ICON } from '../data/icons.js?v=c56e5031';
+import { themeOf } from '../data/stages.js?v=c56e5031';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -16,13 +16,13 @@ const T = (s, x, y, size, color, o = 0.5) =>
 export class Hud {
   constructor(scene, game) {
     this.scene = scene; this.g = game;
-    this.wave = T(scene, 360, 22, 26, '#ffffff');
+    this.wave = T(scene, 360, 24, 34, '#ffffff');       // 畫布 720 寬，手機上縮成約 54%：字至少要 22 才看得清
     this.bars = scene.add.graphics().setDepth(49);
-    this.hp = T(scene, 360, 850 + SHIFT, 16, '#ffffff');
-    this.energy = ELEMENTS.map((el, i) => T(scene, 36 + i * 114, 76, 16, '#ffffff', 0));
-    this.mute = T(scene, 10, 22, 14, '#ffffff', 0).setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Rectangle(-10, -14, 150, 54), hitAreaCallback: Phaser.Geom.Rectangle.Contains });   // 看不見的可點範圍放大（手機上畫布縮小）
+    this.hp = T(scene, 360, 850 + SHIFT, 22, '#ffffff');
+    this.energy = ELEMENTS.map((el, i) => T(scene, 30 + i * 118, 74, 24, '#ffffff', 0));
+    this.mute = T(scene, 10, 24, 22, '#ffffff', 0).setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Rectangle(-10, -14, 150, 54), hitAreaCallback: Phaser.Geom.Rectangle.Contains });   // 看不見的可點範圍放大（手機上畫布縮小）
     this.mute.on('pointerdown', () => { setMuted(!isMuted()); initAudio(); });
-    this.xpTxt = T(scene, 710, 20, 14, '#ffffff', 1);
+    this.xpTxt = T(scene, 710, 24, 22, '#ffffff', 1);
     this.tsBtns = game.tianshu.map((s, i) => this._makeTs(i));
     this.skillHud = new SkillHud(scene);
   }
@@ -34,8 +34,8 @@ export class Hud {
     const icon = TIANSHU_ICON[this.g.tianshu[i].def.id], art = s.textures.exists(icon);
     if (art) s.add.image(x - 36, y, icon).setDisplaySize(36, 36).setDepth(46);      // 美術 v2 天書圖示（左邊），字往右移
     const tx = art ? x + 14 : x;
-    const t = s.add.text(tx, y - 9, '', { fontFamily: FONT, fontSize: '18px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
-    const u = s.add.text(tx, y + 13, '', { fontFamily: FONT, fontSize: '12px', fontStyle: '700', color: "#f3ead3" }).setOrigin(0.5).setDepth(46);
+    const t = s.add.text(tx, y - 11, '', { fontFamily: FONT, fontSize: '22px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
+    const u = s.add.text(tx, y + 14, '', { fontFamily: FONT, fontSize: '17px', fontStyle: '700', color: "#f3ead3" }).setOrigin(0.5).setDepth(46);
     r.on('pointerdown', () => activateTianshu(this.g, i));
     return { r, t, u };
   }
@@ -47,12 +47,12 @@ export class Hud {
     b.clear();
     // 波次倒數條
     const wk = Math.max(0, Math.min(1, g.waveT / c.WAVE_LEN));
-    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(230, 42, 260, 12, 6).fillStyle(0xffd23f, 1).fillRoundedRect(230, 42, 260 * wk, 12, 6);
+    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(230, 48, 260, 14, 7).fillStyle(0xffd23f, 1).fillRoundedRect(230, 48, 260 * wk, 14, 7);
     // 局內經驗（答對累積，滿了三選一強化）
     const need = xpNeed(g.lv, g.cfg.XP_Q), xk = Math.min(1, g.xp / need);
-    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(500, 36, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 36, 210 * xk, 12, 6);
-    this.xpTxt.setText(`等級 ${g.lv}　經驗 ${Math.floor(g.xp)}/${need}`);
-    this.mute.setText(isMuted() ? '聲音：關' : '聲音：開');
+    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(500, 42, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 42, 210 * xk, 12, 6);
+    this.xpTxt.setText(`Lv${g.lv}  ${Math.floor(g.xp)}/${need}`);
+    this.mute.setText(isMuted() ? '聲音關' : '聲音開');
     // 主角血量與護盾（城牆上）
     const hk = Math.max(0, g.hero.hp / g.hero.max);
     b.fillStyle(0x2b2622, 0.6).fillRoundedRect(270, 826 + SHIFT, 180, 14, 7).fillStyle(hk > 0.4 ? 0x66e08a : 0xff6b6b, 1).fillRoundedRect(270, 826 + SHIFT, 180 * hk, 14, 7);

@@ -430,3 +430,8 @@ p { color: #5a4c3e; }
 .uptop > .go { flex: 0 0 auto; text-align: center; }
 .uptop > .go + .go { flex: 1 1 0; min-width: 0; }
 .uptop .upstat { flex: 1 1 40%; justify-content: flex-start; }
+
+/* 按鈕按下去有回饋；選中的分頁（學習設定／紀錄）原本是白字配木牌看不見，改成墨色字加紅色底線 */
+.go, .link, .stagecell, .buy { transition: transform .06s ease-out, filter .06s; }
+.go:active:not(:disabled), .stagecell:active, .buy:active:not(:disabled) { transform: translateY(3px) scale(.985); filter: brightness(.94); }
+.go.on { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 4px; text-underline-offset: 7px; }

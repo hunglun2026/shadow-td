@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=f6045570';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=f6045570';
-import { step } from '../core/game.js?v=f6045570';
-import { EL_COLOR } from '../data/spells.js?v=f6045570';
-import { buildTextures } from './textures.js?v=f6045570';
-import { THEMES } from '../data/stages.js?v=f6045570';
-import { Fx } from './fx.js?v=f6045570';
-import { HandUI } from './hand-ui.js?v=f6045570';
-import { QuizUI } from './quiz-ui.js?v=f6045570';
-import { Hud } from './hud.js?v=f6045570';
-import { sfx, music } from './audio.js?v=f6045570';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=f6045570';
-import { tierOf } from '../data/buffs.js?v=f6045570';
+import { CFG } from '../core/config.js?v=c56e5031';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=c56e5031';
+import { step } from '../core/game.js?v=c56e5031';
+import { EL_COLOR } from '../data/spells.js?v=c56e5031';
+import { buildTextures } from './textures.js?v=c56e5031';
+import { THEMES } from '../data/stages.js?v=c56e5031';
+import { Fx } from './fx.js?v=c56e5031';
+import { HandUI } from './hand-ui.js?v=c56e5031';
+import { QuizUI } from './quiz-ui.js?v=c56e5031';
+import { Hud } from './hud.js?v=c56e5031';
+import { sfx, music } from './audio.js?v=c56e5031';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=c56e5031';
+import { tierOf } from '../data/buffs.js?v=c56e5031';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -148,7 +148,7 @@ export class BattleScene extends Phaser.Scene {
             this.hitstop = Math.max(this.hitstop, 0.04);
             sfx.crit();
           } else {
-            fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 28 : 20, true);   // 一般傷害字：畫面忙時先省
+            fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 29 : 26, true);   // 一般傷害字：畫面忙時先省
             sfx.hit();
           }
           break;
