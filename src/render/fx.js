@@ -66,7 +66,7 @@ export class Fx {
 
   text(x, y, str, color = '#ffffff', size = 22, low = false) {
     if (low && this.busy()) return;
-    if (size < 30 && this.nText >= (low ? 8 : 16)) return;   // 30 以上是波次、反應、合成這類重要提示，照出；一般傷害字最多 8 個、全部最多 16 個（後期一出手就是一整排，疊在一起也看不清）
+    if (size < 30 && this.nText >= (low ? 4 : 7)) return;   // 30 以上是波次、反應、合成這類重要提示，照出；一般傷害字最多 4 個、全部最多 7 個（後期一出手就是一整排，疊在一起也看不清）
     y = Math.max(y, TEXT_TOP);                           // 怪從上方出來，傷害數字會飄進上方資訊列：最高只到這裡
     const o = this._take(this.texts, () => {
       const t = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '900' });
