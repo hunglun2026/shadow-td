@@ -413,3 +413,7 @@ p { color: #5a4c3e; }
 .howcard h2 { margin: 0 0 8px; font-size: 24px; }
 .howcard ol { margin: 0 0 12px; padding-left: 22px; font-weight: 700; font-size: 17px; line-height: 1.7; }
 .howcard li { margin: 6px 0; }
+
+/* 開局載入戰場美術時蓋住畫布，不要露出畫布底色（以前是一整片藍色，閃約半秒） */
+#loading { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; background: linear-gradient(#bcdcec, #f2e8d0); color: var(--ink); font-size: 26px; font-weight: 900; letter-spacing: 4px; }
+#loading.show { display: flex; }

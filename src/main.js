@@ -1,32 +1,32 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=ff969682';
-import { CFG } from './core/config.js?v=ff969682';
-import { BattleScene } from './render/scene.js?v=ff969682';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=ff969682';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=ff969682';
-import { renderAccount } from './ui/account.js?v=ff969682';
-import { renderLearn } from './ui/learn.js?v=ff969682';
-import { renderAchieve } from './ui/achieve.js?v=ff969682';
-import { claimable } from './meta/achieve.js?v=ff969682';
-import { TOPIC_BY_ID } from './data/topics.js?v=ff969682';
-import { renderHome } from './ui/home.js?v=ff969682';
-import { renderUpgrade } from './ui/upgrade.js?v=ff969682';
-import { renderHero } from './ui/hero.js?v=ff969682';
-import { renderRank } from './ui/rank.js?v=ff969682';
-import { renderShop } from './ui/shop.js?v=ff969682';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=ff969682';
-import { renderBackup } from './ui/backup.js?v=ff969682';
-import { renderCodex } from './ui/codex.js?v=ff969682';
-import { renderAbout } from './ui/about.js?v=ff969682';
-import { renderSound } from './ui/sound.js?v=ff969682';
-import { showHowto } from './ui/howto.js?v=ff969682';
-import { renderStages } from './ui/stages.js?v=ff969682';
-import { initAudio, music, sfx } from './render/audio.js?v=ff969682';
-import { renderOver } from './ui/over.js?v=ff969682';
-import { showPick } from './ui/pick.js?v=ff969682';
+import { newGame, runResult, snapshot } from './core/game.js?v=d264026e';
+import { CFG } from './core/config.js?v=d264026e';
+import { BattleScene } from './render/scene.js?v=d264026e';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=d264026e';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=d264026e';
+import { renderAccount } from './ui/account.js?v=d264026e';
+import { renderLearn } from './ui/learn.js?v=d264026e';
+import { renderAchieve } from './ui/achieve.js?v=d264026e';
+import { claimable } from './meta/achieve.js?v=d264026e';
+import { TOPIC_BY_ID } from './data/topics.js?v=d264026e';
+import { renderHome } from './ui/home.js?v=d264026e';
+import { renderUpgrade } from './ui/upgrade.js?v=d264026e';
+import { renderHero } from './ui/hero.js?v=d264026e';
+import { renderRank } from './ui/rank.js?v=d264026e';
+import { renderShop } from './ui/shop.js?v=d264026e';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=d264026e';
+import { renderBackup } from './ui/backup.js?v=d264026e';
+import { renderCodex } from './ui/codex.js?v=d264026e';
+import { renderAbout } from './ui/about.js?v=d264026e';
+import { renderSound } from './ui/sound.js?v=d264026e';
+import { showHowto } from './ui/howto.js?v=d264026e';
+import { renderStages } from './ui/stages.js?v=d264026e';
+import { initAudio, music, sfx } from './render/audio.js?v=d264026e';
+import { renderOver } from './ui/over.js?v=d264026e';
+import { showPick } from './ui/pick.js?v=d264026e';
 
 const $ = (id) => document.getElementById(id);
-const ui = $('ui'), pickUi = $('pickui');
+const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
 let phaser = null;
 
 // localStorage 在無痕或被擋時會丟錯，退回記憶體（關掉分頁就沒了，但至少不會壞）
@@ -154,6 +154,7 @@ function stopGame() {
   liveGame = null;
   clearInterval(liveTimer);
   if (phaser) { phaser.destroy(true); phaser = null; }
+  loadingEl.classList.remove('show');
   pickUi.classList.remove('show');
 }
 
@@ -168,6 +169,9 @@ function startRun() {
   const g = newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   liveGame = g;
+  loadingEl.classList.add('show');
+  const hideLoading = () => loadingEl.classList.remove('show');
+  setTimeout(hideLoading, 8000);                              // 保險：載入出問題也不要一直蓋住
   liveTimer = setInterval(savePending, 3000);
   if (profile.runs === 0 && storage.getItem('shadow-td-howto') !== '1') showHowto(() => storage.setItem('shadow-td-howto', '1'));   // 第一局開頭講一次怎麼玩
   phaser = new Phaser.Game({
@@ -181,6 +185,7 @@ function startRun() {
   if (/[?&]debug/.test(location.search)) window.__phaser = phaser;   // 測試量幀數與特效數用
   phaser.scene.add('battle', BattleScene, true, {
     game: g,
+    onReady: hideLoading,                                        // 戰場第一幀畫好才拿掉「準備中」
     onWave: savePending,                                         // 每過一波暫存
     onLoot: savePending,                                         // 撿到符片、裝備、卷軸、打倒 Boss 當下暫存
     onPick: (game, done) => showPick(pickUi, game, done),
