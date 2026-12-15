@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=674440ff") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=d8fdcdfd") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -476,3 +476,14 @@ p { color: #5a4c3e; }
 
 /* 戰場外的邊（電腦寬螢幕兩側、手機上下）：這關背景的模糊放大版 */
 #game::before { content: ""; position: fixed; inset: -30px; background: var(--sidebg, linear-gradient(#bcdcec, #f2e8d0)) center / cover; filter: blur(14px) saturate(.9) brightness(.92); z-index: -1; }
+
+/* 怪物圖鑑 */
+.tabs { display: flex; gap: 10px; margin: 8px 0 4px; } .tabs .go { flex: 1; }
+.monlist { display: grid; gap: 10px; margin-bottom: 10px; }
+.mon { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding: 8px 10px; background: rgba(255, 250, 238, .8); border: 2px solid var(--ink); border-radius: 12px 4px 13px 4px; }
+.monimg { width: 84px; height: 84px; object-fit: contain; }
+.mon.lock .monimg { filter: brightness(0) opacity(.28); }
+.montext b { display: block; color: var(--ink); font-size: 18px; } .montext small { color: #7a6a58; font-weight: 700; font-size: 13px; }
+.montrait { font-weight: 700; font-size: 15px; color: #4a3e34; margin-top: 2px; }
+.montip { font-weight: 800; font-size: 14px; color: #2f6f46; margin-top: 3px; }
+@media (min-width: 900px) { .monlist { grid-template-columns: repeat(2, 1fr); } }

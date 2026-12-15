@@ -1,9 +1,27 @@
 // 卡片圖鑑：元素反應與 18 張牌的說明（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=916e67d5';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=916e67d5';
-import { hasArt, artUrl } from '../data/icons.js?v=916e67d5';
+import { h, mount } from './dom.js?v=9343514b';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=9343514b';
+import { hasArt, artUrl } from '../data/icons.js?v=9343514b';
+import { ENEMIES } from '../data/enemies.js?v=9343514b';
+import { BESTIARY } from '../data/bestiary.js?v=9343514b';
 
-export function renderCodex(root, ctx) {
+// 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
+function monsterTab(ctx) {
+  const reached = (ctx.profile.cleared || 0) + 1;
+  const open = BESTIARY.filter((m) => reached >= m.from).length;
+  const rows = BESTIARY.map((m) => {
+    const ok = reached >= m.from, def = ENEMIES[m.type], key = 'e_' + m.type;
+    return h('div', { class: 'mon' + (ok ? '' : ' lock') },
+      hasArt(key) ? h('img', { class: 'monimg', src: artUrl(key), alt: '' }) : h('b', { class: 'monimg none' }, ''),
+      h('div', { class: 'montext' },
+        h('b', {}, ok ? def.name : '？？？', h('small', {}, `　第 ${m.from} 關起出現`)),
+        ok ? h('div', { class: 'montrait' }, m.trait) : h('div', { class: 'montrait' }, `打到第 ${m.from} 關就會認識牠`),
+        ok ? h('div', { class: 'montip' }, '怎麼打：' + m.tip) : null));
+  });
+  return [h('h2', {}, `怪物圖鑑　已認識 ${open} / ${BESTIARY.length}`), h('div', { class: 'monlist' }, rows)];
+}
+
+export function renderCodex(root, ctx, tab = 'cards') {
   const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
     h('b', {}, r.name), h('span', {}, `${r.how} → ${r.effect}`)));
   const groups = ELEMENTS.map((el) => h('div', { class: 'cgroup', style: `border-color:${EL_INK[el]}` },
@@ -14,10 +32,13 @@ export function renderCodex(root, ctx) {
       h('div', { class: 'chint' }, s.hint)))));
   mount(root, h('div', { class: 'card wide codex' },
     h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '卡片圖鑑'), h('span', {})),
-    h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
+    h('div', { class: 'tabs' },
+      h('button', { class: 'go alt sm' + (tab === 'cards' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'cards') }, '符咒牌'),
+      h('button', { class: 'go alt sm' + (tab === 'mon' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'mon') }, '怪物')),
+    ...(tab === 'mon' ? monsterTab(ctx) : [h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
     h('div', { class: 'reacts' }, reactions),
     h('p', { class: 'tip' }, '狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。'),
     h('h2', {}, '六種元素 x 每種 3 張牌'),
     h('div', { class: 'cols6' }, groups),
-    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌滿了之後答對題目，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')));
+    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌滿了之後答對題目，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));
 }
