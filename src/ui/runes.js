@@ -1,10 +1,10 @@
 // 角色頁的「符石」區塊：四個部位的孔（點孔選位置）＋符石背包（鑲嵌、三顆合成）。規則在 meta/runes.js
-import { h } from './dom.js?v=c56e5031';
-import { GEAR_SLOTS } from '../data/gear.js?v=c56e5031';
-import { RUNE, RUNE_MERGE, RUNE_MAX, parseRune, runeText } from '../data/runes.js?v=c56e5031';
-import { socketRune, unsocketRune, mergeRune, autoSocket } from '../meta/runes.js?v=c56e5031';
-import { power } from '../meta/profile.js?v=c56e5031';
-import { hasArt, artUrl } from '../data/icons.js?v=c56e5031';
+import { h } from './dom.js?v=388559b3';
+import { GEAR_SLOTS } from '../data/gear.js?v=388559b3';
+import { RUNE, RUNE_MERGE, RUNE_MAX, parseRune, runeText } from '../data/runes.js?v=388559b3';
+import { socketRune, unsocketRune, mergeRune, autoSocket } from '../meta/runes.js?v=388559b3';
+import { power } from '../meta/profile.js?v=388559b3';
+import { hasArt, artUrl } from '../data/icons.js?v=388559b3';
 
 const NONE = 255;
 const icon = (el) => (hasArt('el_' + el) ? h('img', { class: 'runeimg', src: artUrl('el_' + el), alt: '' }) : h('b', {}, RUNE[el].name[0]));

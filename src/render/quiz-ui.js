@@ -1,8 +1,11 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=c56e5031';
+import { answerQuiz } from '../core/game.js?v=388559b3';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
+const BASE = 0xf3ead3;
+// 選項底圖是木牌（ui_btn2，用上色表示答對答錯）；沒有圖就退回色塊
+const paint = (r, c) => (r.setTint ? (c ? r.setTint(c) : r.clearTint()) : r.setFillStyle(c || BASE));
 // 題型變多以後題目長短不一（分數、方程式）：從預設字級往下縮，直到放得進 maxW
 function fit(t, str, maxW, base, min) {
   t.setText(str);
@@ -18,14 +21,16 @@ export class QuizUI {
       .fillStyle(0xf6eedb, 1).fillRoundedRect(6, Y0, 708, 120, 10).lineStyle(3, 0x2b2622, 1).strokeRoundedRect(6, Y0, 708, 120, 10);
     this.glow = scene.add.graphics().setDepth(39);
     this.bar = scene.add.graphics().setDepth(42);
-    this.title = scene.add.text(360, Y0 + 14, '', { fontFamily: FONT, fontSize: '15px', fontStyle: '900', color: '#35507a' }).setOrigin(0.5).setDepth(41);
-    this.full = scene.add.text(700, Y0 + 98, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '700', color: '#6e6050' }).setOrigin(1, 0.5).setDepth(41);
+    this.title = scene.add.text(360, Y0 + 15, '', { fontFamily: FONT, fontSize: '22px', fontStyle: '900', color: '#35507a' }).setOrigin(0.5).setDepth(41);
+    this.full = scene.add.text(700, Y0 + 98, '', { fontFamily: FONT, fontSize: '19px', fontStyle: '700', color: '#6e6050' }).setOrigin(1, 0.5).setDepth(41);
     this.stem = scene.add.text(130, Y0 + 66, '', { fontFamily: FONT, fontSize: '38px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(41);
     this.btns = [];
     for (let i = 0; i < 3; i++) {
-      const r = scene.add.rectangle(BX[i], Y0 + 66, 136, 64, 0xf3ead3).setStrokeStyle(3, 0x2b2622).setDepth(41).setInteractive({ useHandCursor: true });
-      const t = scene.add.text(BX[i], Y0 + 66, '', { fontFamily: FONT, fontSize: '30px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(42);
+      const art = scene.textures.exists('ui_btn2');
+      const r = (art ? scene.add.image(BX[i], Y0 + 70, 'ui_btn2').setDisplaySize(142, 72) : scene.add.rectangle(BX[i], Y0 + 70, 136, 64, BASE).setStrokeStyle(3, 0x2b2622)).setDepth(41).setInteractive({ useHandCursor: true });
+      const t = scene.add.text(BX[i], Y0 + 70, '', { fontFamily: FONT, fontSize: '30px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(42);
       r.on('pointerup', (p) => { if (Math.hypot(p.x - p.downX, p.y - p.downY) < 20) this._pick(i, r); });   // 滑過不算作答
+      r._sx = r.scaleX; r._sy = r.scaleY;
       this.btns.push({ r, t });
     }
   }
@@ -33,8 +38,14 @@ export class QuizUI {
   _pick(i, rect) {
     const ok = answerQuiz(this.g, i);
     if (ok === null) return;
-    rect.setFillStyle(ok ? 0x9be8a0 : 0xffa0a0);
-    this.scene.time.delayedCall(220, () => rect.setFillStyle(0xf3ead3));
+    paint(rect, ok ? 0x9be8a0 : 0xffa0a0);
+    this.scene.time.delayedCall(220, () => { if (!this.btns[i].rev) paint(rect, 0); });
+    const b = this.btns[i];
+    if (ok) {                                                                // 答對彈一下（用絕對縮放值，連續答題也不會越彈越大）
+      this.scene.tweens.killTweensOf([rect, b.t]); rect.setScale(rect._sx, rect._sy); b.t.setScale(1);
+      this.scene.tweens.add({ targets: rect, scaleX: rect._sx * 1.12, scaleY: rect._sy * 1.12, duration: 90, yoyo: true });
+      this.scene.tweens.add({ targets: b.t, scale: 1.18, duration: 90, yoyo: true });
+    }
     const s = this.g.quiz.streak;
     this.fx.text(360, Y0 - 16, ok ? (s >= 2 ? `答對！連擊 ${s}` : '答對！') : '再想想', ok ? '#9be8a0' : '#ffb0b0', 26);
   }
@@ -50,8 +61,8 @@ export class QuizUI {
     const locked = g.t < q.lockUntil;
     this.btns.forEach((b, i) => {
       b.r.setAlpha(locked ? 0.4 : 1);
-      const show = locked && q.retry && i === q.cur.ans;                           // 答錯後亮出正解
-      b.r.setStrokeStyle(show ? 6 : 3, show ? 0x3c7d55 : 0x2b2622);
+      const show = locked && q.retry && i === q.cur.ans;                           // 答錯後亮出正解（綠色）
+      if (show) { b.r.setAlpha(1); paint(b.r, 0x7fdc94); b.rev = true; } else if (b.rev) { paint(b.r, 0); b.rev = false; }
     });
     const over = g.t < g.overUntil && g.overFree;
     this.title.setText(over ? '超載！下一張牌免費 +2 階' : locked ? '看看正確答案，再答一次' : q.retry ? '同一題，再試一次' : `連擊 ${q.streak}　（連對 5 題超載）`);
