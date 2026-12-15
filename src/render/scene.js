@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=fb13c47f';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=fb13c47f';
-import { step } from '../core/game.js?v=fb13c47f';
-import { EL_COLOR } from '../data/spells.js?v=fb13c47f';
-import { buildTextures } from './textures.js?v=fb13c47f';
-import { THEMES } from '../data/stages.js?v=fb13c47f';
-import { Fx } from './fx.js?v=fb13c47f';
-import { HandUI } from './hand-ui.js?v=fb13c47f';
-import { QuizUI } from './quiz-ui.js?v=fb13c47f';
-import { Hud } from './hud.js?v=fb13c47f';
-import { sfx, music } from './audio.js?v=fb13c47f';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=fb13c47f';
-import { tierOf } from '../data/buffs.js?v=fb13c47f';
+import { CFG } from '../core/config.js?v=880b67fe';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=880b67fe';
+import { step } from '../core/game.js?v=880b67fe';
+import { EL_COLOR } from '../data/spells.js?v=880b67fe';
+import { buildTextures } from './textures.js?v=880b67fe';
+import { THEMES } from '../data/stages.js?v=880b67fe';
+import { Fx } from './fx.js?v=880b67fe';
+import { HandUI } from './hand-ui.js?v=880b67fe';
+import { QuizUI } from './quiz-ui.js?v=880b67fe';
+import { Hud } from './hud.js?v=880b67fe';
+import { sfx, music } from './audio.js?v=880b67fe';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=880b67fe';
+import { tierOf } from '../data/buffs.js?v=880b67fe';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -76,8 +76,9 @@ export class BattleScene extends Phaser.Scene {
     this.autoBg = plank(this.autoBtn, 'ui_btn');
     const fitBg = (bg, btn) => { if (bg) bg.setPosition(btn.x - 4, btn.y - 3).setDisplaySize(btn.width + 8, btn.height + 6).setVisible(btn.visible).setTint(btn === this.autoBtn && !autoOn ? 0x9a9a9a : 0xffffff); };
     const syncAuto = () => {
-      this.g.autoCast = autoOn && this.speed > 1;
-      this.autoBtn.setVisible(this.speed > 1).setText(`自動出牌 ${autoOn ? '開' : '關'}`);
+      const showAuto = this.speed > 1 || this.g.cfg.FUN;          // 娛樂模式一倍速也能開自動出牌
+      this.g.autoCast = autoOn && showAuto;
+      this.autoBtn.setVisible(showAuto).setText(`自動出牌 ${autoOn ? '開' : '關'}`);
       if (!this.autoBg) this.autoBtn.setBackgroundColor(autoOn ? '#3aa860' : '#8a8a9a');
       fitBg(this.speedBg, this.speedBtn); fitBg(this.autoBg, this.autoBtn);
       // 觸控範圍：畫布縮到手機上很小，按鈕四周多留一圈看不見的可點區域（商用標準 44px；版面擠，只能盡量放大）。文字一變寬度就變，每次同步

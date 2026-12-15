@@ -1,31 +1,31 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=fb13c47f';
-import { CFG } from './core/config.js?v=fb13c47f';
-import { BattleScene } from './render/scene.js?v=fb13c47f';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=fb13c47f';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=fb13c47f';
-import { renderAccount } from './ui/account.js?v=fb13c47f';
-import { renderLearn } from './ui/learn.js?v=fb13c47f';
-import { renderAchieve } from './ui/achieve.js?v=fb13c47f';
-import { claimable } from './meta/achieve.js?v=fb13c47f';
-import { TOPIC_BY_ID } from './data/topics.js?v=fb13c47f';
-import { renderHome } from './ui/home.js?v=fb13c47f';
-import { renderUpgrade } from './ui/upgrade.js?v=fb13c47f';
-import { renderHero } from './ui/hero.js?v=fb13c47f';
-import { renderRank } from './ui/rank.js?v=fb13c47f';
-import { renderShop } from './ui/shop.js?v=fb13c47f';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=fb13c47f';
-import { renderBackup } from './ui/backup.js?v=fb13c47f';
-import { renderCodex } from './ui/codex.js?v=fb13c47f';
-import { renderAbout } from './ui/about.js?v=fb13c47f';
-import { renderSound } from './ui/sound.js?v=fb13c47f';
-import { showHowto } from './ui/howto.js?v=fb13c47f';
-import { renderStages } from './ui/stages.js?v=fb13c47f';
-import { initAudio, music, sfx } from './render/audio.js?v=fb13c47f';
-import { renderOver } from './ui/over.js?v=fb13c47f';
-import { showPick } from './ui/pick.js?v=fb13c47f';
-import { artUrl, hasArt } from './data/icons.js?v=fb13c47f';
-import { THEMES } from './data/stages.js?v=fb13c47f';
+import { newGame, runResult, snapshot } from './core/game.js?v=880b67fe';
+import { CFG } from './core/config.js?v=880b67fe';
+import { BattleScene } from './render/scene.js?v=880b67fe';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=880b67fe';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=880b67fe';
+import { renderAccount } from './ui/account.js?v=880b67fe';
+import { renderLearn } from './ui/learn.js?v=880b67fe';
+import { renderAchieve } from './ui/achieve.js?v=880b67fe';
+import { claimable } from './meta/achieve.js?v=880b67fe';
+import { TOPIC_BY_ID } from './data/topics.js?v=880b67fe';
+import { renderHome } from './ui/home.js?v=880b67fe';
+import { renderUpgrade } from './ui/upgrade.js?v=880b67fe';
+import { renderHero } from './ui/hero.js?v=880b67fe';
+import { renderRank } from './ui/rank.js?v=880b67fe';
+import { renderShop } from './ui/shop.js?v=880b67fe';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=880b67fe';
+import { renderBackup } from './ui/backup.js?v=880b67fe';
+import { renderCodex } from './ui/codex.js?v=880b67fe';
+import { renderAbout } from './ui/about.js?v=880b67fe';
+import { renderSound } from './ui/sound.js?v=880b67fe';
+import { showHowto } from './ui/howto.js?v=880b67fe';
+import { renderStages } from './ui/stages.js?v=880b67fe';
+import { initAudio, music, sfx } from './render/audio.js?v=880b67fe';
+import { renderOver } from './ui/over.js?v=880b67fe';
+import { showPick } from './ui/pick.js?v=880b67fe';
+import { artUrl, hasArt } from './data/icons.js?v=880b67fe';
+import { THEMES } from './data/stages.js?v=880b67fe';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -178,7 +178,7 @@ function startRun() {
   const hideLoading = () => loadingEl.classList.remove('show');
   setTimeout(hideLoading, 8000);                              // 保險：載入出問題也不要一直蓋住
   liveTimer = setInterval(savePending, 3000);
-  if (profile.runs === 0 && storage.getItem('shadow-td-howto') !== '1') showHowto(() => storage.setItem('shadow-td-howto', '1'));   // 第一局開頭講一次怎麼玩
+  if (profile.runs === 0 && storage.getItem('shadow-td-howto') !== '1') showHowto(() => storage.setItem('shadow-td-howto', '1'), fun);   // 第一局開頭講一次怎麼玩
   phaser = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },

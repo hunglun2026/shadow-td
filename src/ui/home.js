@@ -3,12 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=fb13c47f';
-import { power, unlocked } from '../meta/profile.js?v=fb13c47f';
-import { UNLOCK } from '../data/progression.js?v=fb13c47f';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=fb13c47f';
-import { VERSION } from '../version.js?v=fb13c47f';
-import { hasArt, artUrl } from '../data/icons.js?v=fb13c47f';
+import { h, mount } from './dom.js?v=880b67fe';
+import { power, unlocked } from '../meta/profile.js?v=880b67fe';
+import { UNLOCK } from '../data/progression.js?v=880b67fe';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=880b67fe';
+import { VERSION } from '../version.js?v=880b67fe';
+import { hasArt, artUrl } from '../data/icons.js?v=880b67fe';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -59,9 +59,9 @@ export function renderHome(root, ctx) {
       h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式'),
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂')),
-      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，系統自動補給；關卡進度另外算，不上排行榜') : null,
+      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒定時自動補給（進度另算，不上排行榜）') : null,
       h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`)),
-      h('div', { class: 'subline' }, `題目：${ctx.topics}`, ctx.account ? `　帳號 ${ctx.account}` : ''),
+      h('div', { class: 'subline' }, ctx.fun ? '專心放符咒、守城門' : `題目：${ctx.topics}`, ctx.account ? `　帳號 ${ctx.account}` : ''),
       first && !ctx.account ? h('button', { class: 'link loginhint', 'data-go': 'login', onpointerdown: ctx.onAccount }, '已經有帳號？按這裡登入') : null,   // 新玩家畫面沒有圖示格，要有一行明顯的登入入口
       h('div', { class: 'tilegrid' }, tiles),
       h('div', { class: 'homefoot' },                                  // 備份、關於、版本號併成一列；版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）

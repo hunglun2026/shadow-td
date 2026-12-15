@@ -1,13 +1,14 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS } from './layout.js?v=fb13c47f';
-import { CFG } from '../core/config.js?v=fb13c47f';
-import { castAuto } from '../core/game.js?v=fb13c47f';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=fb13c47f';
-import { W } from './layout.js?v=fb13c47f';
+import { HERO_POS } from './layout.js?v=880b67fe';
+import { CFG } from '../core/config.js?v=880b67fe';
+import { castAuto } from '../core/game.js?v=880b67fe';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=880b67fe';
+import { W } from './layout.js?v=880b67fe';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];
 const SOLO_Y = 1142;
+const pop = (age) => (age >= 260 ? 1 : 1 + 0.28 * Math.sin((1 - age / 260) * Math.PI / 2) * (age < 90 ? age / 90 : 1));   // 新牌 0.26 秒內先脹大再回到原大小
 
 export class HandUI {
   constructor(scene, game, fx) {
@@ -79,8 +80,9 @@ export class HandUI {
       const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
       const x = W / 2 + (col - (inRow - 1) / 2) * cellW;
       const pressed = this.down && this.down.id === c.id;
-      s.box.setVisible(true).setDepth(40 + i).setPosition(x, (solo ? SOLO_Y : ROW_Y[row]) + (pressed ? 6 : 0)).setScale(pressed ? scale * 0.94 : scale);
+      s.box.setVisible(true).setDepth(40 + i).setPosition(x, (solo ? SOLO_Y : ROW_Y[row]) + (pressed ? 6 : 0)).setScale((pressed ? scale * 0.94 : scale) * pop(this.scene.time.now - (s.bornAt ?? -1e9)));
       if (s.cardId !== c.id || s.lvShown !== c.lv) {
+        if (s.cardId !== c.id) s.bornAt = this.scene.time.now;      // 新牌：彈出一下
         s.cardId = c.id; s.lvShown = c.lv;
         const tier = lvTier(c.lv);
         s.bg.setTexture(`card_${c.el}_${tier}`);
