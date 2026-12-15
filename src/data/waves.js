@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=66a881c9';
+import { CFG } from '../core/config.js?v=2ad3f724';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -48,6 +48,14 @@ export function waveSpec(n, rng, stage = 1) {
   if (stage >= 15 && n >= 3 && n % 2 === 1) add('shielder', 1 + Math.min(Math.floor((stage - 15) / 15), 3));      // 第 15 關起：護盾蟲
   if (stage >= 20 && n >= 4 && n % 3 === 1) add('ghost', 1 + Math.min(Math.floor((stage - 20) / 20), 3));          // 第 20 關起：隱形怪
   if (stage >= 25 && n >= 3 && n % 2 === 0) add('archer', 1 + Math.min(Math.floor((stage - 25) / 20), 3));        // 第 25 關起：遠程怪
+  // 前幾波也要有個性的怪（2026-12-16 Steve：角色變強後，每關前幾波有跟沒有一樣）：進度往前的關卡，第 1、2 波就帶出硬的或特別的怪
+  if (n <= 2) {
+    if (stage >= 3 && n === 2) add('turtle', 1, 3, 8);
+    if (stage >= 6 && n === 1) add('runner', 3 + Math.min(Math.floor(stage / 10), 4), 1, 8);
+    if (stage >= 8 && n === 2) add('splitter', 1 + Math.min(Math.floor(stage / 20), 3), 2, 9);
+    if (stage >= 10) add('big', n === 1 ? 1 : 2, 2, 9);
+    if (stage >= 18 && n === 2) add('shielder', 1 + Math.min(Math.floor((stage - 18) / 20), 2), 3, 10);
+  }
   if (n === 7) add('cat', 1, 2, 3);
   if (n === 4 && stage >= 2) add('cat', 1, 2, 4);        // 第 2 關起，第 4 波多一隻中型 Boss
   list.sort((a, b) => a.at - b.at);

@@ -1,5 +1,6 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=66a881c9';
+import { answerQuiz } from '../core/game.js?v=2ad3f724';
+import { TOPIC_BY_ID } from '../data/topics.js?v=2ad3f724';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
@@ -83,7 +84,7 @@ export class QuizUI {
       if (show) { b.r.setAlpha(1); paint(b.r, 0x7fdc94); b.rev = true; } else if (b.rev) { paint(b.r, 0); b.rev = false; }
     });
     const over = g.t < g.overUntil && g.overFree;
-    this.title.setText(over ? '超載！下一張牌免費 +2 階' : locked ? '看看正確答案，再答一次' : q.retry ? '同一題，再試一次' : `連擊 ${q.streak}　（連對 5 題超載）`);
+    this.title.setText(over ? '超載！下一張牌免費 +2 階' : locked ? (TOPIC_BY_ID[q.cur.topic] && TOPIC_BY_ID[q.cur.topic].hint ? '提示：' + TOPIC_BY_ID[q.cur.topic].hint : '看看正確答案，再答一次') : q.retry ? '同一題，再試一次' : `連擊 ${q.streak}　（連對 5 題超載）`);
     this.title.setColor(over ? '#ff7a45' : '#35507a');
     // 補牌倒數條（面板底部）；手牌滿了就顯示提示
     const handFull = g.hand.length >= g.mods.handCap;

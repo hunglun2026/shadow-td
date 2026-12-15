@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=66a881c9';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=66a881c9';
-import { step } from '../core/game.js?v=66a881c9';
-import { EL_COLOR } from '../data/spells.js?v=66a881c9';
-import { buildTextures } from './textures.js?v=66a881c9';
-import { THEMES } from '../data/stages.js?v=66a881c9';
-import { Fx } from './fx.js?v=66a881c9';
-import { HandUI } from './hand-ui.js?v=66a881c9';
-import { QuizUI } from './quiz-ui.js?v=66a881c9';
-import { Hud } from './hud.js?v=66a881c9';
-import { sfx, music } from './audio.js?v=66a881c9';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=66a881c9';
-import { tierOf } from '../data/buffs.js?v=66a881c9';
+import { CFG } from '../core/config.js?v=2ad3f724';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=2ad3f724';
+import { step } from '../core/game.js?v=2ad3f724';
+import { EL_COLOR } from '../data/spells.js?v=2ad3f724';
+import { buildTextures } from './textures.js?v=2ad3f724';
+import { THEMES } from '../data/stages.js?v=2ad3f724';
+import { Fx } from './fx.js?v=2ad3f724';
+import { HandUI } from './hand-ui.js?v=2ad3f724';
+import { QuizUI } from './quiz-ui.js?v=2ad3f724';
+import { Hud } from './hud.js?v=2ad3f724';
+import { sfx, music } from './audio.js?v=2ad3f724';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=2ad3f724';
+import { tierOf } from '../data/buffs.js?v=2ad3f724';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -136,7 +136,7 @@ export class BattleScene extends Phaser.Scene {
             fx.ring(W / 2, y, 340, EL_COLOR[ev.el], ry);
             fx.burst(W / 2 + (Math.random() - 0.5) * 300, y, EL_COLOR[ev.el], 12);
           }
-          if (!ev.arrowBlast) { sfx.cast(ev.el); this.castAt = now; }     // 主角丟符咒的動作
+          if (!ev.arrowBlast) { sfx.cast(ev.el); this.castAt = now; if ((ev.lv || 1) >= 3) this.bigCastAt = now; }   // 3 階以上的符咒：雙手大招姿勢     // 主角丟符咒的動作
           break;
         }
         case 'dmg': {
@@ -186,7 +186,7 @@ export class BattleScene extends Phaser.Scene {
         case 'kill': {
           const q = P(ev.x, ev.id);
           fx.burst(q.x, q.y - 20, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 6);
-          if (ev.boss) { this.hitstop = Math.max(this.hitstop, 0.12); this._shake(300, 0.008); sfx.boss(); } else sfx.kill();
+          if (ev.boss) { this.hitstop = Math.max(this.hitstop, 0.12); this._shake(300, 0.008); sfx.boss(); this.cheerAt = now; } else sfx.kill();
           break;
         }
         case 'hero_hit':
@@ -208,7 +208,7 @@ export class BattleScene extends Phaser.Scene {
           if (this.onLoot && (ev.kind === 'shard' || ev.kind === 'scroll' || ev.kind === 'gear' || ev.kind === 'rune')) this.onLoot(g);   // 帶得走的東西當下暫存
           break;
         }
-        case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); break;
+        case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
         case 'upgrade': fx.text(360, HERO_POS.y - 75, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
         case 'wave': this._banner(ev.n); sfx.wave(); music.play(ev.n % 5 === 0 && ev.n >= 10 ? 'bgm_boss' : 'bgm_battle'); if (this.onWave) this.onWave(g); break;   // 大 Boss 波換 Boss 曲
         case 'sword': {
@@ -280,7 +280,9 @@ export class BattleScene extends Phaser.Scene {
   _syncHero() {
     const now = this.time.now, since = (t) => now - (t ?? -1e9);
     // 射箭節奏：剛放箭 0.15 秒是「放箭」格（弓往前彈、手鬆開），接著回「拉弓」格等下一箭，停火 0.9 秒才放下
-    const key = since(this.hurtAt) < 260 ? 'hero_hurt' : since(this.castAt) < 360 ? 'hero_cast' : since(this.recoilAt) < 150 ? 'hero_release' : since(this.recoilAt) < 900 ? 'hero_shoot' : 'hero';
+    // 姿勢優先順序：受傷 > 勝利歡呼（打倒 Boss、升級；通關後也一直歡呼）> 雙手大招 > 丟符咒 > 放箭 > 拉弓 > 搭箭待命 > 待機（兩種站姿每 1.4 秒換腳）
+    const win = this.g.over && this.g.won, idleKey = Math.floor(now / 1400) % 2 ? 'hero_idle2' : 'hero';
+    const key = since(this.hurtAt) < 260 ? 'hero_hurt' : (win || since(this.cheerAt) < 900) ? 'hero_cheer' : since(this.bigCastAt) < 520 ? 'hero_cast2' : since(this.castAt) < 360 ? 'hero_cast' : since(this.recoilAt) < 150 ? 'hero_release' : since(this.recoilAt) < 900 ? 'hero_shoot' : since(this.recoilAt) < 1500 ? 'hero_draw' : idleKey;
     const use = this.textures.exists(key) ? key : 'hero';
     if (this.hero.texture.key !== use) {
       this.heroGhost.setTexture(this.hero.texture.key).setScale(this.hero.scaleX, this.hero.scaleY).setAlpha(1);
@@ -292,7 +294,8 @@ export class BattleScene extends Phaser.Scene {
     this.hero.setAlpha(0.35 + 0.65 * fade);
     this.heroGhost.setAlpha(1 - fade).setVisible(fade < 1);
     const b = this.hero.base || 1;
-    const idle = use === 'hero';
+    const idle = use === 'hero' || use === 'hero_idle2';
+    const hop = (win || since(this.cheerAt) < 900) ? Math.abs(Math.sin(now / 130)) * 14 : 0;      // 歡呼時上下蹦
     const breath = Math.sin(now / 520) * (idle ? 0.018 : 0.008);
     const rk = squash(since(this.recoilAt) / RECOIL_MS), hk = squash(since(this.hurtAt) / SQUASH_MS);
     const lean = (this.aimLean || 0) * Math.max(0, 1 - since(this.aimAt) / AIM_MS);   // 剛射完往目標傾，慢慢回正
@@ -300,7 +303,7 @@ export class BattleScene extends Phaser.Scene {
     const sway = idle ? Math.sin(now / 900) * 0.02 : 0;                            // 站著輕微左右擺（弧度）
     this.hero.setScale(b * (1 + 0.07 * rk + 0.12 * hk + 0.05 * ck), b * (1 + breath - 0.1 * rk - 0.1 * hk - 0.04 * ck))
       .setRotation(sway - 0.05 * hk + 0.1 * lean)
-      .setPosition(HERO_POS.x - 3 * hk - 3 * rk * lean, this.heroFeet + 5 * rk - 6 * ck);
+      .setPosition(HERO_POS.x - 3 * hk - 3 * rk * lean, this.heroFeet + 5 * rk - 6 * ck - hop);
     this.heroGhost.setPosition(this.hero.x, this.hero.y).setRotation(this.hero.rotation);
   }
 
