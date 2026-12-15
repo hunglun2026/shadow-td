@@ -1,11 +1,30 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=893c3e21';
-import { RUNE } from '../data/runes.js?v=893c3e21';
-import { gate } from './gate.js?v=893c3e21';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=893c3e21';
-import { GEAR, gearName } from '../data/gear.js?v=893c3e21';
-import { CFG } from '../core/config.js?v=893c3e21';
-import { SRC_INFO } from '../data/buffs.js?v=893c3e21';
+import { h, mount } from './dom.js?v=4e505a86';
+import { RUNE } from '../data/runes.js?v=4e505a86';
+import { gate } from './gate.js?v=4e505a86';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=4e505a86';
+import { GEAR, gearName } from '../data/gear.js?v=4e505a86';
+import { CFG } from '../core/config.js?v=4e505a86';
+import { SRC_INFO } from '../data/buffs.js?v=4e505a86';
+import { hasArt, artUrl } from '../data/icons.js?v=4e505a86';
+
+// 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
+function countUp(el, to, ms = 900) {
+  if (!el) return;
+  const t0 = performance.now();
+  const f = (now) => {
+    if (!el.isConnected) return;
+    const k = Math.min(1, (now - t0) / ms);
+    el.textContent = String(Math.round(to * (1 - (1 - k) * (1 - k))));
+    if (k < 1) requestAnimationFrame(f);
+  };
+  requestAnimationFrame(f);
+}
+function confetti(root) {
+  const box = h('div', { class: 'confetti' }, Array.from({ length: 28 }, (_, i) => h('i', { style: `left:${(i * 37) % 100}%;background:${['#ffd23f', '#e0483a', '#4aa8ff', '#6fcf4a', '#d16bff'][i % 5]};animation-delay:${(i % 7) * 0.08}s;animation-duration:${1.2 + (i % 5) * 0.14}s` })));
+  root.appendChild(box);
+  setTimeout(() => box.remove(), 1900);
+}
 
 // 各來源傷害：橫條長度＝占總傷害的比例，右邊是總傷害與每秒傷害
 function statRows(stats, secs) {
@@ -37,11 +56,11 @@ export function renderOver(root, ctx) {
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
     g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
-    g.won ? h('div', { class: 'overstars' }, '★'.repeat(sum.stars) + '☆'.repeat(3 - sum.stars)) : null,
+    g.won ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
     h('div', { class: 'rewards' },
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
       g.won && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
-      h('div', { class: 'big' }, `金幣 +${sum.ling}`),
+      h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '金幣 +', h('span', { id: 'goldnum' }, '0')),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
       studyLine(g, sum.study),
@@ -56,4 +75,6 @@ export function renderOver(root, ctx) {
     g.won && g.stage < CFG.MAX_STAGE ? h('button', { class: 'go', onpointerdown: ctx.onNext }, `挑戰第 ${g.stage + 1} 關`) : null,
     h('button', { class: 'go alt', onpointerdown: ctx.onAgain }, g.won ? '再打這一關' : '再玩一次'),
     h('button', { class: 'link', onpointerdown: ctx.onHome }, '回首頁')));
+  countUp(document.getElementById('goldnum'), sum.ling);
+  if (g.won) confetti(root);
 }

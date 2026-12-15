@@ -28,7 +28,7 @@ export const CFG = {
   EARLY_EASE: undefined, // 新手期血量折扣（不填就用 data/waves.js 的 EARLY_EASE）
   XP_Q: 0.3,              // 升級經驗的二次項，見 data/progression.js 的 XP_NEED
   STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
-  ENEMY_HP_MUL: 2.5, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕
+  ENEMY_HP_MUL: 2.0, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度）
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
   QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
