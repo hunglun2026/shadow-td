@@ -6,7 +6,7 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=5cd61c7e';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=66a881c9';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -151,3 +151,14 @@ export const music = {
     if (!muted) next.play().catch(() => { /* 還沒點過畫面：initAudio 時再放 */ cur = ''; el = null; });
   },
 };
+
+// 鎖屏、切分頁、接電話回來：手機會把 AudioContext 停住（iOS 的狀態叫 interrupted）、音樂也會被暫停。
+// 回到畫面時恢復；等下一次點擊也試一次（瀏覽器有時要使用者手勢才肯放）。沒實機測過，只能確認邏輯與沒有 JS 錯誤。
+function revive() {
+  if (!ctx) return;
+  if (ctx.state !== 'running') ctx.resume().catch(() => { /* 等下次點擊 */ });
+  if (el && el.paused && !muted) el.play().catch(() => { /* 等下次點擊 */ });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revive(); });
+window.addEventListener('pageshow', revive);
+document.addEventListener('pointerdown', revive, { passive: true });
