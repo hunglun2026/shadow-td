@@ -1,5 +1,5 @@
 // 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
-import { nameProblem } from '../core/names.js?v=00fd9dc9';
+import { nameProblem } from '../core/names.js?v=916e67d5';
 
 const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
 const mem = {};
@@ -36,6 +36,7 @@ async function post(path, body) {
 
 // 送成績：沒有綽號或綽號不合格就不送（回傳 skipped）
 export async function submitScore(profile) {
+  if (/[?&]debug/.test(location.search)) return { ok: false, skipped: true };   // 自動測試（網址帶 debug）不送成績，不然測試的假名字會上正式排行榜
   if (!profile.name || nameProblem(profile.name) || profile.cleared < 1) return { ok: false, skipped: true };
   const r = await post('/api/score', { cid: getCid(), name: profile.name, cleared: profile.cleared });
   if (r.ok && r.id) store.set(PID_KEY, r.id);

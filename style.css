@@ -473,3 +473,6 @@ p { color: #5a4c3e; }
   .pickcard .pdesc { grid-area: desc; font-size: 13px; text-align: left; }
   .plimit { display: none; }
 }
+
+/* 戰場外的邊（電腦寬螢幕兩側、手機上下）：這關背景的模糊放大版 */
+#game::before { content: ""; position: fixed; inset: -30px; background: var(--sidebg, linear-gradient(#bcdcec, #f2e8d0)) center / cover; filter: blur(14px) saturate(.9) brightness(.92); z-index: -1; }

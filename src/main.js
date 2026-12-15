@@ -1,29 +1,31 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=00fd9dc9';
-import { CFG } from './core/config.js?v=00fd9dc9';
-import { BattleScene } from './render/scene.js?v=00fd9dc9';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=00fd9dc9';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=00fd9dc9';
-import { renderAccount } from './ui/account.js?v=00fd9dc9';
-import { renderLearn } from './ui/learn.js?v=00fd9dc9';
-import { renderAchieve } from './ui/achieve.js?v=00fd9dc9';
-import { claimable } from './meta/achieve.js?v=00fd9dc9';
-import { TOPIC_BY_ID } from './data/topics.js?v=00fd9dc9';
-import { renderHome } from './ui/home.js?v=00fd9dc9';
-import { renderUpgrade } from './ui/upgrade.js?v=00fd9dc9';
-import { renderHero } from './ui/hero.js?v=00fd9dc9';
-import { renderRank } from './ui/rank.js?v=00fd9dc9';
-import { renderShop } from './ui/shop.js?v=00fd9dc9';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=00fd9dc9';
-import { renderBackup } from './ui/backup.js?v=00fd9dc9';
-import { renderCodex } from './ui/codex.js?v=00fd9dc9';
-import { renderAbout } from './ui/about.js?v=00fd9dc9';
-import { renderSound } from './ui/sound.js?v=00fd9dc9';
-import { showHowto } from './ui/howto.js?v=00fd9dc9';
-import { renderStages } from './ui/stages.js?v=00fd9dc9';
-import { initAudio, music, sfx } from './render/audio.js?v=00fd9dc9';
-import { renderOver } from './ui/over.js?v=00fd9dc9';
-import { showPick } from './ui/pick.js?v=00fd9dc9';
+import { newGame, runResult, snapshot } from './core/game.js?v=916e67d5';
+import { CFG } from './core/config.js?v=916e67d5';
+import { BattleScene } from './render/scene.js?v=916e67d5';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=916e67d5';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=916e67d5';
+import { renderAccount } from './ui/account.js?v=916e67d5';
+import { renderLearn } from './ui/learn.js?v=916e67d5';
+import { renderAchieve } from './ui/achieve.js?v=916e67d5';
+import { claimable } from './meta/achieve.js?v=916e67d5';
+import { TOPIC_BY_ID } from './data/topics.js?v=916e67d5';
+import { renderHome } from './ui/home.js?v=916e67d5';
+import { renderUpgrade } from './ui/upgrade.js?v=916e67d5';
+import { renderHero } from './ui/hero.js?v=916e67d5';
+import { renderRank } from './ui/rank.js?v=916e67d5';
+import { renderShop } from './ui/shop.js?v=916e67d5';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=916e67d5';
+import { renderBackup } from './ui/backup.js?v=916e67d5';
+import { renderCodex } from './ui/codex.js?v=916e67d5';
+import { renderAbout } from './ui/about.js?v=916e67d5';
+import { renderSound } from './ui/sound.js?v=916e67d5';
+import { showHowto } from './ui/howto.js?v=916e67d5';
+import { renderStages } from './ui/stages.js?v=916e67d5';
+import { initAudio, music, sfx } from './render/audio.js?v=916e67d5';
+import { renderOver } from './ui/over.js?v=916e67d5';
+import { showPick } from './ui/pick.js?v=916e67d5';
+import { artUrl, hasArt } from './data/icons.js?v=916e67d5';
+import { THEMES } from './data/stages.js?v=916e67d5';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -168,6 +170,8 @@ function startRun() {
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 學習紀錄的「每天練習量」用學生電腦的日期
   const g = newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
+  const bgKey = `bg_${(g.stage - 1) % THEMES.length}`;                          // 畫面兩側與上下露出的邊：用這關背景的模糊放大版，像畫面延伸出去
+  if (hasArt(bgKey)) document.documentElement.style.setProperty('--sidebg', `url("${artUrl(bgKey)}")`);
   liveGame = g;
   loadingEl.classList.add('show');
   const fill = $('ldfill'); fill.style.width = '0%';
