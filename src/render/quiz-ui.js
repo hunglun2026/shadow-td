@@ -1,9 +1,11 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=ab28a410';
+import { answerQuiz } from '../core/game.js?v=d741fb86';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
 const BASE = 0xf3ead3;
+const BXL = [125, 360, 595];                  // 長題目版型：題目獨佔一行，三個選項改寬版排在下面
+const LONG_LEN = 11;                          // 題目超過幾個字就用長題目版型
 // 選項底圖是木牌（ui_btn2，用上色表示答對答錯）；沒有圖就退回色塊
 const paint = (r, c) => (r.setTint ? (c ? r.setTint(c) : r.clearTint()) : r.setFillStyle(c || BASE));
 // 題型變多以後題目長短不一（分數、方程式）：從預設字級往下縮，直到放得進 maxW
@@ -33,6 +35,19 @@ export class QuizUI {
       r._sx = r.scaleX; r._sy = r.scaleY;
       this.btns.push({ r, t });
     }
+    this.long = false;
+  }
+
+  // 換版型：短題目（九九乘法這類）題目在左、選項在右；長題目（方程式、應用題）題目一整行、選項在下面
+  _layout(long) {
+    this.long = long;
+    this.stem.setPosition(long ? 360 : 130, Y0 + (long ? 44 : 66));
+    this.btns.forEach((b, i) => {
+      const x = long ? BXL[i] : BX[i], y = Y0 + (long ? 88 : 70);
+      b.r.setPosition(x, y); b.t.setPosition(x, y);
+      if (b.r.setDisplaySize) b.r.setDisplaySize(long ? 200 : 142, long ? 58 : 72); else b.r.setSize(long ? 190 : 136, long ? 54 : 64);
+      b.r._sx = b.r.scaleX; b.r._sy = b.r.scaleY;
+    });
   }
 
   _pick(i, rect) {
@@ -55,8 +70,11 @@ export class QuizUI {
     const key = q.cur.stem + q.correct + q.wrong + q.cur.options.join(',');
     if (this.shownKey !== key) {
       this.shownKey = key;
-      fit(this.stem.setAlign('center'), q.cur.stem.replace('，', '\n'), 250, 38, 18);   // 方程式在逗號換行
-      q.cur.options.forEach((v, i) => fit(this.btns[i].t, String(v), 126, 30, 16));
+      const long = q.cur.stem.length > LONG_LEN;
+      if (long !== this.long) this._layout(long);
+      if (long) { fit(this.stem.setAlign('center'), q.cur.stem, 680, 34, 20); if (this.stem.width > 680) fit(this.stem, q.cur.stem.replace('，', '\n'), 680, 28, 20); }   // 一行放不下才在逗號換行
+      else fit(this.stem.setAlign('center'), q.cur.stem, 250, 38, 18);
+      q.cur.options.forEach((v, i) => fit(this.btns[i].t, String(v), long ? 176 : 126, 30, 16));
     }
     const locked = g.t < q.lockUntil;
     this.btns.forEach((b, i) => {
