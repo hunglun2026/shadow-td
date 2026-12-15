@@ -1,10 +1,11 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=388559b3';
-import { isDisabled } from './damage.js?v=388559b3';
-import { onKill } from './drops.js?v=388559b3';
+import { ENEMIES } from '../data/enemies.js?v=893c3e21';
+import { isDisabled } from './damage.js?v=893c3e21';
+import { onKill } from './drops.js?v=893c3e21';
 
-export function spawnEnemy(g, type, hpMul, atX) {
+export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
+  if (swarm) hpMul /= g.cfg.SWARM * g.cfg.SWARM_WEAK;                       // 群聚小怪：數量多、每隻弱
   const id = g.nextId++;
   const c = g.cfg;
   const big = def.size > 40;
@@ -15,7 +16,7 @@ export function spawnEnemy(g, type, hpMul, atX) {
     y: def.flying ? g.rng.range(300, 360) : c.GROUND_Y,
     stop: def.range ? c.HERO_X + def.range + (id % 5) * 18 : def.flying ? c.HERO_X + 70 : c.STOP_X + (id % 8) * (big ? 22 : 14),
     sh: def.armor ? def.armor * def.hp * hpMul * c.ENEMY_HP_MUL : 0, cloaked: false,
-    stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
+    swarm, stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
     st: { wet: 0, burn: 0, poison: 0 },      // 元素狀態（到期時間），給元素反應用
   });
 }
@@ -99,7 +100,7 @@ export function updateEnemies(g, dt) {
     }
     if (e.def.bomb) {                                      // 自爆蟲：到位就爆，不佔攻擊名額
       e.dead = true;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul);
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? 1 / (c.SWARM * c.SWARM_WEAK) : 1));
       g.events.push({ type: 'boom', x: e.x, id: e.id });
       continue;
     }
@@ -107,7 +108,7 @@ export function updateEnemies(g, dt) {
     e.atkT -= dt;
     if (e.atkT <= 0) {
       e.atkT = e.def.atkEvery;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1));
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? 1 / (c.SWARM * c.SWARM_WEAK) : 1) * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1));
     }
   }
 }

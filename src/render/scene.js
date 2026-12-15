@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=388559b3';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=388559b3';
-import { step } from '../core/game.js?v=388559b3';
-import { EL_COLOR } from '../data/spells.js?v=388559b3';
-import { buildTextures } from './textures.js?v=388559b3';
-import { THEMES } from '../data/stages.js?v=388559b3';
-import { Fx } from './fx.js?v=388559b3';
-import { HandUI } from './hand-ui.js?v=388559b3';
-import { QuizUI } from './quiz-ui.js?v=388559b3';
-import { Hud } from './hud.js?v=388559b3';
-import { sfx, music } from './audio.js?v=388559b3';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=388559b3';
-import { tierOf } from '../data/buffs.js?v=388559b3';
+import { CFG } from '../core/config.js?v=893c3e21';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=893c3e21';
+import { step } from '../core/game.js?v=893c3e21';
+import { EL_COLOR } from '../data/spells.js?v=893c3e21';
+import { buildTextures } from './textures.js?v=893c3e21';
+import { THEMES } from '../data/stages.js?v=893c3e21';
+import { Fx } from './fx.js?v=893c3e21';
+import { HandUI } from './hand-ui.js?v=893c3e21';
+import { QuizUI } from './quiz-ui.js?v=893c3e21';
+import { Hud } from './hud.js?v=893c3e21';
+import { sfx, music } from './audio.js?v=893c3e21';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=893c3e21';
+import { tierOf } from '../data/buffs.js?v=893c3e21';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -161,7 +161,7 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'bolt': {
-          const a = ev.sky ? { x: laneX(ev.i1), y: 90 } : P(ev.x1, ev.i1), b = P(ev.x2, ev.i2);
+          const b = P(ev.x2, ev.i2), a = ev.sky ? { x: b.x + (Math.random() - 0.5) * 50, y: 90 } : P(ev.x1, ev.i1);
           const n = (once.bolt = (once.bolt || 0) + 1), tier = ev.sk === 'bolt' ? tierOf(ev.lv) : 1;
           if (n > 5) { fx.hit(b.x, b.y - 20); break; }                                  // 同一幀最多畫 5 道雷，其餘只出打擊星（防卡頓）
           if (ev.sky && tier === 3 && n === 1 && fx.has('fx_bolt_big')) {                // 進化「雷柱」：第一道換成粗雷柱
@@ -215,7 +215,7 @@ export class BattleScene extends Phaser.Scene {
           if (!fx.spr('fx_sword', q.x, q.y + 160, { y2: q.y - 30, w: 54, dur: 0.18, a1: 1, ease: 'lin', depth: 26, then: () => fx.hit(q.x, q.y - 30) })) fx.burst(q.x, q.y - 20, 0xffe36b, 8);
           break;
         }
-        case 'quake': this._shake(180, 0.004); for (const x of LANES) fx.boom('earth', x, HERO_POS.y - 160, 170); break;
+        case 'quake': this._shake(180, 0.004); for (const x of BOOM_X) fx.boom('earth', x, HERO_POS.y - 160, 170); break;
         case 'boom': { const q = P(ev.x, ev.id); fx.boom('fire', q.x, q.y - 20, 190); this._shake(120, 0.004); break; }
         case 'quiz': if (!g.cfg.FUN) ev.ok ? sfx.right() : sfx.wrong(); break;
         case 'overdrive': fx.text(360, 360, `超載！${ev.lv} 階牌＋免費 +2 階`, '#ffc23a', 34); sfx.level(); break;
@@ -251,7 +251,7 @@ export class BattleScene extends Phaser.Scene {
   // 施放的手繪特效：技能各有自己的樣子，符咒依元素在三條路上炸開。回傳 false 代表圖還沒載入
   // 技能依等級分三階（data/buffs.js 的 tierOf）：1 一般、2 變大、3 進化換圖；同一幀第二個以後只出小爆炸，不再重畫整套
   _castArt(ev, y, ry, once = {}) {
-    const fx = this.fx, lane = () => LANES[(Math.random() * 3) | 0];
+    const fx = this.fx, lane = () => 90 + Math.random() * 540;
     if (!fx.has('fx_burst_' + ev.el)) return false;
     const size = Math.min(260, Math.max(120, ry * 2.4)), tier = tierOf(ev.lv || 1);
     const first = !once[ev.skill]; once[ev.skill] = true;
@@ -266,7 +266,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (ev.skill === 'blastArrow') { fx.boom('fire', lane(), y, 130); return true; }
     if (ev.kind === 'heal') { fx.boom('wood', HERO_POS.x, HERO_POS.y - 20, 150); return true; }
-    for (const x of LANES) fx.boom(ev.el, x, y, size);                                  // 符咒：橫跨三路一起炸
+    for (const x of BOOM_X) fx.boom(ev.el, x, y, size);                                 // 符咒：橫跨整片場地一起炸
     return true;
   }
 
