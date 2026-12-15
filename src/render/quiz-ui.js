@@ -1,5 +1,5 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=d741fb86';
+import { answerQuiz } from '../core/game.js?v=fb13c47f';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];
@@ -24,7 +24,7 @@ export class QuizUI {
     this.glow = scene.add.graphics().setDepth(39);
     this.bar = scene.add.graphics().setDepth(42);
     this.title = scene.add.text(360, Y0 + 15, '', { fontFamily: FONT, fontSize: '22px', fontStyle: '900', color: '#35507a' }).setOrigin(0.5).setDepth(41);
-    this.full = scene.add.text(700, Y0 + 98, '', { fontFamily: FONT, fontSize: '19px', fontStyle: '700', color: '#6e6050' }).setOrigin(1, 0.5).setDepth(41);
+    this.full = scene.add.text(706, Y0 + 15, '', { fontFamily: FONT, fontSize: '17px', fontStyle: '700', color: '#a0651a' }).setOrigin(1, 0.5).setDepth(41);
     this.stem = scene.add.text(130, Y0 + 66, '', { fontFamily: FONT, fontSize: '38px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(41);
     this.btns = [];
     for (let i = 0; i < 3; i++) {
@@ -41,11 +41,11 @@ export class QuizUI {
   // 換版型：短題目（九九乘法這類）題目在左、選項在右；長題目（方程式、應用題）題目一整行、選項在下面
   _layout(long) {
     this.long = long;
-    this.stem.setPosition(long ? 360 : 130, Y0 + (long ? 44 : 66));
+    this.stem.setPosition(long ? 360 : 130, Y0 + (long ? 41 : 66));
     this.btns.forEach((b, i) => {
-      const x = long ? BXL[i] : BX[i], y = Y0 + (long ? 88 : 70);
+      const x = long ? BXL[i] : BX[i], y = Y0 + (long ? 85 : 70);
       b.r.setPosition(x, y); b.t.setPosition(x, y);
-      if (b.r.setDisplaySize) b.r.setDisplaySize(long ? 200 : 142, long ? 58 : 72); else b.r.setSize(long ? 190 : 136, long ? 54 : 64);
+      if (b.r.setDisplaySize) b.r.setDisplaySize(long ? 200 : 142, long ? 48 : 72); else b.r.setSize(long ? 190 : 136, long ? 44 : 64);
       b.r._sx = b.r.scaleX; b.r._sy = b.r.scaleY;
     });
   }
@@ -72,7 +72,7 @@ export class QuizUI {
       this.shownKey = key;
       const long = q.cur.stem.length > LONG_LEN;
       if (long !== this.long) this._layout(long);
-      if (long) { fit(this.stem.setAlign('center'), q.cur.stem, 680, 34, 20); if (this.stem.width > 680) fit(this.stem, q.cur.stem.replace('，', '\n'), 680, 28, 20); }   // 一行放不下才在逗號換行
+      if (long) { fit(this.stem.setAlign('center'), q.cur.stem, 680, 32, 20); if (this.stem.width > 680) fit(this.stem, q.cur.stem.replace('，', '\n'), 680, 28, 20); }   // 一行放不下才在逗號換行
       else fit(this.stem.setAlign('center'), q.cur.stem, 250, 38, 18);
       q.cur.options.forEach((v, i) => fit(this.btns[i].t, String(v), long ? 176 : 126, 30, 16));
     }
@@ -88,8 +88,8 @@ export class QuizUI {
     // 補牌倒數條（面板底部）；手牌滿了就顯示提示
     const handFull = g.hand.length >= g.mods.handCap;
     const dk = handFull ? 1 : 1 - Math.max(0, g.drawT) / g.mods.drawEvery;
-    this.bar.clear().fillStyle(0xddd3bd, 1).fillRoundedRect(20, Y0 + 106, 680, 6, 3).fillStyle(handFull ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(20, Y0 + 106, 680 * dk, 6, 3);
-    this.full.setText(handFull ? '手牌滿了：答對會讓牌升階' : '');
+    this.bar.clear().fillStyle(0xddd3bd, 1).fillRoundedRect(20, Y0 + 111, 680, 5, 3).fillStyle(handFull ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(20, Y0 + 111, 680 * dk, 5, 3);
+    this.full.setText(handFull ? '手牌滿了，答對升階' : '');
     this.glow.clear();
     if (over) this.glow.lineStyle(10, 0xffc23a, 0.9).strokeRoundedRect(4, 1000, 712, 272, 16);   // 手牌區金框
   }

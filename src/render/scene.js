@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=d741fb86';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=d741fb86';
-import { step } from '../core/game.js?v=d741fb86';
-import { EL_COLOR } from '../data/spells.js?v=d741fb86';
-import { buildTextures } from './textures.js?v=d741fb86';
-import { THEMES } from '../data/stages.js?v=d741fb86';
-import { Fx } from './fx.js?v=d741fb86';
-import { HandUI } from './hand-ui.js?v=d741fb86';
-import { QuizUI } from './quiz-ui.js?v=d741fb86';
-import { Hud } from './hud.js?v=d741fb86';
-import { sfx, music } from './audio.js?v=d741fb86';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=d741fb86';
-import { tierOf } from '../data/buffs.js?v=d741fb86';
+import { CFG } from '../core/config.js?v=fb13c47f';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=fb13c47f';
+import { step } from '../core/game.js?v=fb13c47f';
+import { EL_COLOR } from '../data/spells.js?v=fb13c47f';
+import { buildTextures } from './textures.js?v=fb13c47f';
+import { THEMES } from '../data/stages.js?v=fb13c47f';
+import { Fx } from './fx.js?v=fb13c47f';
+import { HandUI } from './hand-ui.js?v=fb13c47f';
+import { QuizUI } from './quiz-ui.js?v=fb13c47f';
+import { Hud } from './hud.js?v=fb13c47f';
+import { sfx, music } from './audio.js?v=fb13c47f';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=fb13c47f';
+import { tierOf } from '../data/buffs.js?v=fb13c47f';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
