@@ -1,9 +1,9 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=335f252e';
-import { XP_NEED } from '../data/progression.js?v=335f252e';
-import { CFG } from './config.js?v=335f252e';
-import { drawCard } from './hand.js?v=335f252e';
-import { dealDamage, atkOf } from './damage.js?v=335f252e';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=f6045570';
+import { XP_NEED } from '../data/progression.js?v=f6045570';
+import { CFG } from './config.js?v=f6045570';
+import { drawCard } from './hand.js?v=f6045570';
+import { dealDamage, atkOf } from './damage.js?v=f6045570';
 
 export function newMods(cfg) {
   return {
