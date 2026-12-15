@@ -1,13 +1,13 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=880b67fe';
-import { CFG } from '../core/config.js?v=880b67fe';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=880b67fe';
-import { activateTianshu, canActivate } from '../core/game.js?v=880b67fe';
-import { xpNeed } from '../core/buffs.js?v=880b67fe';
-import { isMuted, setMuted, initAudio } from './audio.js?v=880b67fe';
-import { SkillHud } from './skill-hud.js?v=880b67fe';
-import { TIANSHU_ICON } from '../data/icons.js?v=880b67fe';
-import { themeOf } from '../data/stages.js?v=880b67fe';
+import { SHIFT } from './layout.js?v=5cd61c7e';
+import { CFG } from '../core/config.js?v=5cd61c7e';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=5cd61c7e';
+import { activateTianshu, canActivate } from '../core/game.js?v=5cd61c7e';
+import { xpNeed } from '../core/buffs.js?v=5cd61c7e';
+import { isMuted, setMuted, initAudio } from './audio.js?v=5cd61c7e';
+import { SkillHud } from './skill-hud.js?v=5cd61c7e';
+import { TIANSHU_ICON } from '../data/icons.js?v=5cd61c7e';
+import { themeOf } from '../data/stages.js?v=5cd61c7e';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -44,10 +44,10 @@ export class Hud {
   supply(b) {
     const g = this.g;
     if (!g.cfg.FUN) { if (this.sup) this.sup.setVisible(false); return; }
-    if (!this.sup) this.sup = this.scene.add.text(360, 1017, '', { fontFamily: FONT, fontSize: '20px', fontStyle: '900', color: '#2b2622' }).setOrigin(0.5).setDepth(50);
+    if (!this.sup) this.sup = this.scene.add.text(360, 1017, '', { fontFamily: FONT, fontSize: '16px', fontStyle: '900', color: '#2b2622', stroke: '#ffffff', strokeThickness: 3 }).setOrigin(0.5).setDepth(51);
     const full = g.hand.length >= g.mods.handCap, k = full ? 1 : 1 - Math.max(0, g.autoT) / g.cfg.FUN_EVERY;
-    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(150, 1001, 420, 10, 5).fillStyle(full ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(150, 1001, 420 * k, 10, 5);
-    this.sup.setVisible(true).setText(full ? '手牌滿了，再來的牌會讓牌升階' : '下一張符咒').setPosition(360, 1024);
+    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(130, 996, 460, 22, 11).fillStyle(full ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(130, 996, 460 * k, 22, 11);
+    this.sup.setVisible(true).setText(full ? '手牌滿了，再來的牌會讓牌升階' : '下一張符咒').setPosition(360, 1007);
   }
 
   sync() {

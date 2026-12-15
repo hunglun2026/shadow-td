@@ -1,13 +1,14 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS } from './layout.js?v=880b67fe';
-import { CFG } from '../core/config.js?v=880b67fe';
-import { castAuto } from '../core/game.js?v=880b67fe';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=880b67fe';
-import { W } from './layout.js?v=880b67fe';
+import { HERO_POS } from './layout.js?v=5cd61c7e';
+import { CFG } from '../core/config.js?v=5cd61c7e';
+import { castAuto } from '../core/game.js?v=5cd61c7e';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=5cd61c7e';
+import { W } from './layout.js?v=5cd61c7e';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];
 const SOLO_Y = 1142;
+const FUN_DY = 26;                          // 娛樂模式手牌下移，空出一列放「下一張符咒」倒數條
 const pop = (age) => (age >= 260 ? 1 : 1 + 0.28 * Math.sin((1 - age / 260) * Math.PI / 2) * (age < 90 ? age / 90 : 1));   // 新牌 0.26 秒內先脹大再回到原大小
 
 export class HandUI {
@@ -80,7 +81,7 @@ export class HandUI {
       const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
       const x = W / 2 + (col - (inRow - 1) / 2) * cellW;
       const pressed = this.down && this.down.id === c.id;
-      s.box.setVisible(true).setDepth(40 + i).setPosition(x, (solo ? SOLO_Y : ROW_Y[row]) + (pressed ? 6 : 0)).setScale((pressed ? scale * 0.94 : scale) * pop(this.scene.time.now - (s.bornAt ?? -1e9)));
+      s.box.setVisible(true).setDepth(40 + i).setPosition(x, (solo ? SOLO_Y : ROW_Y[row]) + (this.g.cfg.FUN ? FUN_DY : 0) + (pressed ? 6 : 0)).setScale((pressed ? scale * 0.94 : scale) * pop(this.scene.time.now - (s.bornAt ?? -1e9)));
       if (s.cardId !== c.id || s.lvShown !== c.lv) {
         if (s.cardId !== c.id) s.bornAt = this.scene.time.now;      // 新牌：彈出一下
         s.cardId = c.id; s.lvShown = c.lv;
