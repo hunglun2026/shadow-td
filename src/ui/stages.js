@@ -1,6 +1,6 @@
 // 選關頁：一頁 20 關。打過的可以重打，下一關顯示上次最遠打到第幾波，之後的鎖住。
-import { h, mount } from './dom.js?v=931c8900';
-import { CFG } from '../core/config.js?v=931c8900';
+import { h, mount } from './dom.js?v=9a8a5641';
+import { CFG } from '../core/config.js?v=9a8a5641';
 
 const PER = 20;
 
@@ -22,10 +22,10 @@ export function renderStages(root, ctx) {
     mount(root, h('div', { class: 'card' },
       h('h2', {}, `選擇關卡（${fun ? '完全娛樂' : '答題'}模式）`),
       h('div', { class: 'stagegrid' }, cells),
-      h('div', { class: 'statrow' },
-        h('button', { class: 'link', disabled: page === 0, onclick: () => turn(-1) }, '◀ 前 20 關'),
+      h('div', { class: 'pager' },
+        h('button', { class: 'go alt sm', disabled: page === 0, onclick: () => turn(-1) }, '◀ 前 20 關'),
         h('span', {}, `${page + 1} / ${pages}`),
-        h('button', { class: 'link', disabled: page >= pages - 1, onclick: () => turn(1) }, '後 20 關 ▶')),
+        h('button', { class: 'go alt sm', disabled: page >= pages - 1, onclick: () => turn(1) }, '後 20 關 ▶')),
       h('button', { class: 'go alt', onclick: ctx.onBack }, '返回')));
   };
   draw();

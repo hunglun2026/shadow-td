@@ -193,7 +193,7 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
   --gold: #e3a72f; --violet: #35507a; --jade: #3c7d55;
   --hand: 16px 5px 18px 6px / 6px 18px 5px 16px;
 }
-html, body { background: linear-gradient(#bcdcec 0 50%, #f2e8d0 50% 100%); }   /* 戰場上緣是天空、下緣是紙張，露出的邊要接得起來，不要深色黑邊 */
+html, body { background: linear-gradient(#bcdcec, #f2e8d0); }   /* 戰場上緣是天空、下緣是紙張，露出的邊要接得起來，不要深色黑邊 */
 .screen { background: rgba(43, 38, 34, .5); }
 .screen.homebg { background: #6f8b5c url("assets/art/title.webp?v=a1") center / cover no-repeat; align-items: stretch; padding: 0; }
 .card {
@@ -420,3 +420,12 @@ p { color: #5a4c3e; }
 #loading.show { display: flex; }
 .ldbar { width: min(70vw, 320px); height: 18px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); overflow: hidden; }
 .ldbar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 8px; transition: width .12s linear; }
+
+/* 選關換頁：前、頁碼、後排成一列；修煉頁頂列放不下就換行，不要把按鈕擠成一個字 */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
+.pager .go { flex: 1; margin: 0; padding: 10px 6px; font-size: 16px; white-space: nowrap; }
+.pager .go:disabled { opacity: .35; cursor: default; }
+.pager span { flex: none; font-weight: 900; color: var(--ink); font-size: 16px; padding: 0 4px; }
+.uptop { flex-wrap: wrap; row-gap: 10px; }
+.uptop > .go { flex: 1 1 auto; text-align: center; }
+.uptop .upstat { flex: 1 1 40%; justify-content: flex-start; }
