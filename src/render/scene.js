@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=8c731bac';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=8c731bac';
-import { step } from '../core/game.js?v=8c731bac';
-import { EL_COLOR } from '../data/spells.js?v=8c731bac';
-import { buildTextures } from './textures.js?v=8c731bac';
-import { THEMES } from '../data/stages.js?v=8c731bac';
-import { Fx } from './fx.js?v=8c731bac';
-import { HandUI } from './hand-ui.js?v=8c731bac';
-import { QuizUI } from './quiz-ui.js?v=8c731bac';
-import { Hud } from './hud.js?v=8c731bac';
-import { sfx, music } from './audio.js?v=8c731bac';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=8c731bac';
-import { tierOf } from '../data/buffs.js?v=8c731bac';
+import { CFG } from '../core/config.js?v=aeccf2ee';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=aeccf2ee';
+import { step } from '../core/game.js?v=aeccf2ee';
+import { EL_COLOR } from '../data/spells.js?v=aeccf2ee';
+import { buildTextures } from './textures.js?v=aeccf2ee';
+import { THEMES } from '../data/stages.js?v=aeccf2ee';
+import { Fx } from './fx.js?v=aeccf2ee';
+import { HandUI } from './hand-ui.js?v=aeccf2ee';
+import { QuizUI } from './quiz-ui.js?v=aeccf2ee';
+import { Hud } from './hud.js?v=aeccf2ee';
+import { sfx, music } from './audio.js?v=aeccf2ee';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=aeccf2ee';
+import { tierOf } from '../data/buffs.js?v=aeccf2ee';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -91,7 +91,12 @@ export class BattleScene extends Phaser.Scene {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
     if (this.hitstop > 0) this.hitstop -= dt;             // 停頓：規則暫停，畫面與特效照常
     else this.acc += dt * this.speed;
-    while (this.acc >= CFG.STEP && !g.over && !g.pick) { step(g, CFG.STEP); this.acc -= CFG.STEP; }
+    while (this.acc >= CFG.STEP && !g.over && !g.pick) {
+      for (const e of g.enemies) e.px = e.x;              // 記下這一步之前的位置，畫面在「上一步→這一步」之間補間
+      step(g, CFG.STEP); this.acc -= CFG.STEP;
+    }
+    // 補間比例：規則固定每 1/60 秒一步，螢幕幀率不一定整除（60Hz 時間間隔不均、90／120Hz），不補間怪會一頓一頓
+    this.alpha = g.over || g.pick ? 1 : Math.min(1, this.acc / CFG.STEP);
     if (g.pick) this.acc = 0;                             // 三選一時遊戲暫停，時間不累積
     else if (!g.over && g.pendingPicks > 0) step(g, 0);   // 有待選的升級：開啟選擇
     if (g.pick && !this.picking) { this.picking = true; this.onPick(g, () => { this.picking = false; }); }
@@ -302,8 +307,9 @@ export class BattleScene extends Phaser.Scene {
     for (const e of g.enemies) {
       seen.add(e.id);
       const s = this._spriteFor(e);
-      const q = P(e.x, e.id);
-      const bob = e.def.flying ? Math.sin(g.t * 9 + e.id) * 5 : Math.abs(Math.sin(g.t * 7 + e.id)) * -4;
+      const a = this.alpha ?? 1, ex = e.px === undefined ? e.x : e.px + (e.x - e.px) * a;   // 新生的怪還沒有上一步位置
+      const q = P(ex, e.id), gt = g.t - (1 - a) * CFG.STEP;
+      const bob = e.def.flying ? Math.sin(gt * 9 + e.id) * 5 : Math.abs(Math.sin(gt * 7 + e.id)) * -4;
       s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(11 + q.y / 1000);
       if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xffffff);            // 被打閃白
       else if (e.freeze > g.t) s.setTint(0x9fd8ff);

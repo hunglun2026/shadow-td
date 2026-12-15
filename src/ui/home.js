@@ -3,12 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=8c731bac';
-import { power, unlocked } from '../meta/profile.js?v=8c731bac';
-import { UNLOCK } from '../data/progression.js?v=8c731bac';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=8c731bac';
-import { VERSION } from '../version.js?v=8c731bac';
-import { hasArt, artUrl } from '../data/icons.js?v=8c731bac';
+import { h, mount } from './dom.js?v=aeccf2ee';
+import { power, unlocked } from '../meta/profile.js?v=aeccf2ee';
+import { UNLOCK } from '../data/progression.js?v=aeccf2ee';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=aeccf2ee';
+import { VERSION } from '../version.js?v=aeccf2ee';
+import { hasArt, artUrl } from '../data/icons.js?v=aeccf2ee';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
