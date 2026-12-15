@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=aeccf2ee';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=aeccf2ee';
-import { step } from '../core/game.js?v=aeccf2ee';
-import { EL_COLOR } from '../data/spells.js?v=aeccf2ee';
-import { buildTextures } from './textures.js?v=aeccf2ee';
-import { THEMES } from '../data/stages.js?v=aeccf2ee';
-import { Fx } from './fx.js?v=aeccf2ee';
-import { HandUI } from './hand-ui.js?v=aeccf2ee';
-import { QuizUI } from './quiz-ui.js?v=aeccf2ee';
-import { Hud } from './hud.js?v=aeccf2ee';
-import { sfx, music } from './audio.js?v=aeccf2ee';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=aeccf2ee';
-import { tierOf } from '../data/buffs.js?v=aeccf2ee';
+import { CFG } from '../core/config.js?v=bd72f699';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES } from './layout.js?v=bd72f699';
+import { step } from '../core/game.js?v=bd72f699';
+import { EL_COLOR } from '../data/spells.js?v=bd72f699';
+import { buildTextures } from './textures.js?v=bd72f699';
+import { THEMES } from '../data/stages.js?v=bd72f699';
+import { Fx } from './fx.js?v=bd72f699';
+import { HandUI } from './hand-ui.js?v=bd72f699';
+import { QuizUI } from './quiz-ui.js?v=bd72f699';
+import { Hud } from './hud.js?v=bd72f699';
+import { sfx, music } from './audio.js?v=bd72f699';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=bd72f699';
+import { tierOf } from '../data/buffs.js?v=bd72f699';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -311,11 +311,12 @@ export class BattleScene extends Phaser.Scene {
       const q = P(ex, e.id), gt = g.t - (1 - a) * CFG.STEP;
       const bob = e.def.flying ? Math.sin(gt * 9 + e.id) * 5 : Math.abs(Math.sin(gt * 7 + e.id)) * -4;
       s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(11 + q.y / 1000);
-      if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xffffff);            // 被打閃白
+      if ((this.flash.get(e.id) || 0) > now) s.setTint(0xff9090);                // 被打變紅（全白會變成一團看不出是什麼的色塊）
       else if (e.freeze > g.t) s.setTint(0x9fd8ff);
       else if (e.stun > g.t) s.setTint(0xffe36b);
       else s.clearTint();
-      s.setAlpha(e.cloaked ? 0.22 : 1);                                              // 隱形中變很淡
+      const fade = Math.max(0, Math.min(1, (s.y - 135) / 55));                       // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
+      s.setAlpha((e.cloaked ? 0.22 : 1) * fade);                                     // 隱形中變很淡
       // 動作（美術 v2）：走路時站姿／走路兩格輪流，到位攻擊時剛出手 0.3 秒換攻擊格；被控住就停在原姿勢
       const base = TYPE_TEX[e.type];
       let key = base;
@@ -327,6 +328,7 @@ export class BattleScene extends Phaser.Scene {
       s.setScale((s.base || 1) * (1 + 0.26 * hk), (s.base || 1) * (1 - 0.22 * hk));
       s.y -= 8 * hk;                                                                 // 被打往後頓一下（沿路往上）
       const top = s.y - s.displayHeight - 8;
+      if (fade < 0.6) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
       if (e.hp < e.maxHp) {
         const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;
         hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * k, 6);

@@ -1,12 +1,13 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS } from './layout.js?v=aeccf2ee';
-import { CFG } from '../core/config.js?v=aeccf2ee';
-import { castAuto } from '../core/game.js?v=aeccf2ee';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=aeccf2ee';
-import { W } from './layout.js?v=aeccf2ee';
+import { HERO_POS } from './layout.js?v=bd72f699';
+import { CFG } from '../core/config.js?v=bd72f699';
+import { castAuto } from '../core/game.js?v=bd72f699';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=bd72f699';
+import { W } from './layout.js?v=bd72f699';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];
+const SOLO_Y = 1142;
 
 export class HandUI {
   constructor(scene, game, fx) {
@@ -70,14 +71,15 @@ export class HandUI {
   sync() {
     const hand = this.g.hand, n = hand.length;
     this._drawInfo();
-    const cols = n <= 8 ? 4 : 6, cellW = n <= 8 ? 176 : 118, scale = n <= 8 ? 1.1 : 0.98;
+    const solo = n <= 4;                                  // 4 張以內只有一排：放大並放在手牌區正中間，不要上面擠、下面空一大塊
+    const cols = n <= 8 ? 4 : 6, cellW = solo ? 184 : n <= 8 ? 176 : 118, scale = solo ? 1.4 : n <= 8 ? 1.1 : 0.98;
     for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i], c = hand[i];
       if (!c) { s.box.setVisible(false); s.cardId = -1; continue; }
       const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
       const x = W / 2 + (col - (inRow - 1) / 2) * cellW;
       const pressed = this.down && this.down.id === c.id;
-      s.box.setVisible(true).setDepth(40 + i).setPosition(x, ROW_Y[row] + (pressed ? 6 : 0)).setScale(pressed ? scale * 0.94 : scale);
+      s.box.setVisible(true).setDepth(40 + i).setPosition(x, (solo ? SOLO_Y : ROW_Y[row]) + (pressed ? 6 : 0)).setScale(pressed ? scale * 0.94 : scale);
       if (s.cardId !== c.id || s.lvShown !== c.lv) {
         s.cardId = c.id; s.lvShown = c.lv;
         const tier = lvTier(c.lv);
