@@ -75,6 +75,58 @@ export const TOPICS = [
     const x = R(rng, 1, 12), a = R(rng, 2, 9), b = R(rng, 1, 20), c = a * x + b;
     return { s: `${a}x + ${b} = ${c}，x = ?`, a: x, w: [x + 1, x - 1, (c + b) / a, c - b].filter((v) => Number.isInteger(v) && v >= 0), k: `${a}x+${b}=${c}` };   // 移項忘了變號
   } },
+  // 國二到高一（2026-12-15 補）。題目一律「算得出整數或簡單分數」，錯答是常見的算錯方式
+  { id: 'sq', name: '平方根', grade: '國二', gen(rng) {
+    const n = R(rng, 2, 20), p = n * n;
+    return { s: `√${p} = ?`, a: n, w: [n + 1, n - 1, p % 2 === 0 ? p / 2 : n + 2, n * 2], k: `sqrt${p}` };   // 錯答：差 1、除以 2、乘 2
+  } },
+  { id: 'pyth', name: '畢氏定理', grade: '國二', gen(rng) {
+    const [a, b, c] = rng.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [9, 12, 15], [7, 24, 25], [12, 16, 20], [20, 21, 29], [15, 20, 25], [9, 40, 41]]);
+    if (rng.next() < 0.5) return { s: `直角三角形兩股長 ${a}、${b}，斜邊長 = ?`, a: c, w: [a + b, c + 1, c - 1, b - a], k: `py${a},${b}` };   // 錯答：兩股相加
+    return { s: `直角三角形斜邊長 ${c}、一股長 ${a}，另一股長 = ?`, a: b, w: [c - a, b + 1, b - 1, c + a], k: `pyc${c},${a}` };
+  } },
+  { id: 'poly', name: '乘法公式展開', grade: '國二', gen(rng) {
+    const a = R(rng, 1, 9), b = R(rng, 1, 9);
+    return { s: `(x + ${a})(x + ${b}) = x² + □x + ${a * b}，□ = ?`, a: a + b, w: [a * b, a + b + 1, a + b - 1, Math.abs(a - b) || 11], k: `poly${a},${b}` };   // 錯答：把兩數相乘
+  } },
+  { id: 'exp', name: '次方與指數', grade: '國二', gen(rng) {
+    if (rng.next() < 0.5) {
+      const b = rng.pick([2, 3, 4, 5]), n = R(rng, 2, b === 2 ? 7 : 4), v = b ** n;
+      return { s: `${b}^${n} = ?`, a: v, w: [b * n, v + b, v - b, b ** (n - 1)], k: `pow${b}^${n}` };         // 錯答：把次方當成乘法
+    }
+    const b = rng.pick([2, 3, 5, 10]), m = R(rng, 2, 6), n = R(rng, 2, 6);
+    return { s: `${b}^${m} × ${b}^${n} = ${b}^?`, a: m + n, w: [m * n, m + n + 1, m + n - 1, Math.abs(m - n) || 9], k: `exp${b},${m},${n}` };   // 同底相乘指數相加
+  } },
+  { id: 'quad', name: '一元二次方程式', grade: '國三', gen(rng) {
+    const r1 = R(rng, 1, 8), r2 = R(rng, r1 + 1, 9), S = r1 + r2, P = r1 * r2;
+    return { s: `x² − ${S}x + ${P} = 0，較大的根 = ?`, a: r2, w: [r1, S, r2 + 1, P], k: `quad${r1},${r2}` };
+  } },
+  { id: 'prob', name: '機率', grade: '國三', gen(rng) {
+    const fr = (n, d) => { const g = ((x, y) => { while (y) [x, y] = [y, x % y]; return x; })(n, d); return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`; };
+    let num, s, k;
+    if (rng.next() < 0.5) { const t = R(rng, 1, 4); num = 6 - t; s = `擲一顆公正的骰子，點數大於 ${t} 的機率 = ?`; k = `big${t}`; }
+    else { const m = rng.pick([2, 3, 6]); num = Math.floor(6 / m); s = `擲一顆公正的骰子，點數是 ${m} 的倍數的機率 = ?`; k = `mul${m}`; }
+    const a = fr(num, 6), w = [fr(6 - num, 6), fr(Math.min(5, num + 1), 6), fr(Math.max(1, num - 1), 6), '1/2', '1/3'].filter((v) => v !== a);
+    return { s, a, w, k };                                                                                // 錯答：算成相反事件、差一個點數
+  } },
+  { id: 'log', name: '對數', grade: '高一', gen(rng) {
+    const b = rng.pick([2, 3, 5, 10]), e = R(rng, 1, b === 10 ? 4 : b === 2 ? 6 : 3), v = b ** e;
+    return { s: `以 ${b} 為底，${v} 的對數 = ?`, a: e, w: [e + 1, e + 2, e - 1, b, v / b, e * 2].filter((x) => x > 0 && x !== e), k: `log${b},${e}` };
+  } },
+  { id: 'trig', name: '特殊角三角函數', grade: '高一', gen(rng) {
+    const T = [['sin 30°', '1/2'], ['cos 60°', '1/2'], ['sin 60°', '√3/2'], ['cos 30°', '√3/2'], ['sin 45°', '√2/2'], ['cos 45°', '√2/2'], ['tan 45°', '1'], ['sin 90°', '1'], ['cos 0°', '1'], ['cos 90°', '0'], ['sin 0°', '0']];
+    const [q, a] = rng.pick(T), all = ['0', '1/2', '√2/2', '√3/2', '1'];
+    return { s: `${q} = ?`, a, w: all.filter((v) => v !== a), k: `trig${q}` };
+  } },
+  { id: 'seq', name: '等差數列', grade: '高一', gen(rng) {
+    const a1 = R(rng, 1, 9), d = R(rng, 2, 7), n = R(rng, 8, 15), v = a1 + (n - 1) * d;
+    return { s: `等差數列 ${a1}, ${a1 + d}, ${a1 + 2 * d}, ${a1 + 3 * d}, …，第 ${n} 項 = ?`, a: v, w: [v + d, v - d, a1 + n * d, n * d], k: `seq${a1},${d},${n}` };   // 錯答：項數少算或多算 1
+  } },
+  { id: 'comb', name: '排列組合', grade: '高一', gen(rng) {
+    const n = R(rng, 4, 9), r = R(rng, 2, 3), P = n * (n - 1) * (r === 3 ? n - 2 : 1), C = P / (r === 3 ? 6 : 2);
+    if (rng.next() < 0.6) return { s: `${n} 個人選 ${r} 個當代表，有幾種選法？`, a: C, w: [P, C + n, C - 1, n * r], k: `C${n},${r}` };     // 錯答：把順序也算進去
+    return { s: `${n} 人中選 ${r} 人排成一列，有幾種排法？`, a: P, w: [C, P + n, P - 1, n * r], k: `P${n},${r}` };
+  } },
 ];
 
 function mulFact(a, b) {
@@ -91,5 +143,8 @@ export const GRADES = [
   ['五年級', ['dec', 'frac', 'mix']],
   ['六年級', ['mix', 'frac', 'dec', 'neg']],
   ['國中', ['neg', 'eq1', 'mix']],
+  ['國二', ['sq', 'pyth', 'poly', 'exp']],
+  ['國三', ['quad', 'prob', 'poly', 'pyth']],
+  ['高一', ['log', 'trig', 'seq', 'comb']],
 ];
 export const DEFAULT_PICK = ['mul99'];

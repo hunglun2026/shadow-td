@@ -1,9 +1,9 @@
-// 卡片圖鑑：元素反應與 18 張牌的說明（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=9343514b';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=9343514b';
-import { hasArt, artUrl } from '../data/icons.js?v=9343514b';
-import { ENEMIES } from '../data/enemies.js?v=9343514b';
-import { BESTIARY } from '../data/bestiary.js?v=9343514b';
+// 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
+import { h, mount } from './dom.js?v=ab28a410';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=ab28a410';
+import { hasArt, artUrl } from '../data/icons.js?v=ab28a410';
+import { ENEMIES } from '../data/enemies.js?v=ab28a410';
+import { BESTIARY } from '../data/bestiary.js?v=ab28a410';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -31,7 +31,7 @@ export function renderCodex(root, ctx, tab = 'cards') {
       h('div', { class: 'cdesc' }, s.desc),
       h('div', { class: 'chint' }, s.hint)))));
   mount(root, h('div', { class: 'card wide codex' },
-    h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '卡片圖鑑'), h('span', {})),
+    h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '圖鑑'), h('span', {})),
     h('div', { class: 'tabs' },
       h('button', { class: 'go alt sm' + (tab === 'cards' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'cards') }, '符咒牌'),
       h('button', { class: 'go alt sm' + (tab === 'mon' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'mon') }, '怪物')),
