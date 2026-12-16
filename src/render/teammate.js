@@ -1,6 +1,6 @@
 // 隊友的畫面（魔法師、召喚師）。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/team.js；這裡只讀 g.team 與事件（orb、summon_call）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=67d0e113';
+import { HERO_POS } from './layout.js?v=0d938a31';
 
 const FONT = '"Noto Sans TC", sans-serif';
 
@@ -20,7 +20,7 @@ export const MATES = {
 const feetY = (scene) => scene.heroFeet ?? HERO_POS.y + 56;          // 腳底：直接用弓箭手的腳底線（娛樂模式戰場下移，不能在載入時算死）
 // 巡邏範圍：魔法師在左半、召喚師在右半，會朝目標那一側移動；主角跑過來時讓開
 const PATROL = { mage: [70, 270], summoner: [450, 650] };
-const RUN_SPEED = 240;
+const RUN_SPEED = 210;                                              // 最高時速（像素／秒）；起步與到站都用平滑加減速，不是等速硬停
 
 export class TeamMates {
   constructor(scene, game) {
@@ -31,7 +31,7 @@ export class TeamMates {
       if (!m || !scene.textures.exists(`${m.prefix}_stand`)) continue;      // 圖還沒載入就不畫（舊版相容）
       const img = scene.add.image(m.x, feetY(scene), `${m.prefix}_stand`).setOrigin(0.5, 1).setDepth(10.05);
       img.setScale(m.h / img.frame.height);
-      this.list.push({ id, m, img, x: m.x, goal: m.x, goalAt: -1e9, dir: 0, castAt: -1e9, hurtAt: -1e9, cheerAt: -1e9, key: 'stand', base: m.h / img.frame.height });
+      this.list.push({ id, m, img, x: m.x, goal: m.x, goalAt: -1e9, dir: 0, vx: 0, face: 1, castAt: -1e9, hurtAt: -1e9, cheerAt: -1e9, key: 'stand', base: m.h / img.frame.height });
     }
   }
 
@@ -50,7 +50,8 @@ export class TeamMates {
     const t = this.list.find((r) => r.id === id);
     if (!t) return;
     const [lo, hi] = PATROL[id];
-    t.goal = Math.max(lo, Math.min(hi, t.m.x + (tx - t.m.x) * 0.45)); t.goalAt = now;
+    const g = Math.max(lo, Math.min(hi, t.m.x + (tx - t.m.x) * 0.45));
+    t.goal += (g - t.goal) * 0.5; t.goalAt = now;                       // 目標位置慢慢靠過去，不會因為怪換邊就整個人折返
   }
   // 法杖頂端（法球出手點）與目前站位
   muzzle(id) { const t = this.list.find((r) => r.id === id); return { x: (t ? t.x : MATES[id].x) + 18, y: feetY(this.scene) - 104 }; }
@@ -81,16 +82,21 @@ export class TeamMates {
     for (const t of this.list) {
       let goal = now - t.goalAt < 2500 ? t.goal : t.m.x;
       if (Math.abs(goal - heroX) < 80) goal = heroX + (t.m.x < heroX ? -80 : 80);       // 主角跑到身邊就讓開，不重疊
-      const gap = goal - t.x, moving = Math.abs(gap) > 4 && !paused && !win;
-      if (moving) { t.dir = Math.sign(gap); t.x += t.dir * Math.min(Math.abs(gap), RUN_SPEED * dt); } else t.dir = 0;
+      // 平滑跑位：想要的速度跟距離成正比（越近越慢，自然煞車），實際速度再慢慢追上想要的（起步有加速）
+      const want = paused || win ? 0 : Math.max(-RUN_SPEED, Math.min(RUN_SPEED, (goal - t.x) * 3.2));
+      t.vx += (want - t.vx) * Math.min(1, dt * 7);
+      if (Math.abs(t.vx) < 4 && Math.abs(goal - t.x) < 3) t.vx = 0;
+      t.x += t.vx * dt;
+      const moving = Math.abs(t.vx) > 22, sp = Math.min(1, Math.abs(t.vx) / RUN_SPEED);
+      t.dir = moving ? Math.sign(t.vx) : 0;
       const k = this._frame(t, now, win);
       if (k !== t.key) { t.key = k; t.img.setTexture(`${t.m.prefix}_${k}`); t.base = t.m.h / t.img.frame.height; }
       const breath = Math.sin(now / 560 + t.id.length) * 0.014;
       const castK = Math.max(0, 1 - (now - t.castAt) / 220);                 // 出手瞬間往前一頓
       const hop = (win || now - t.cheerAt < 1000) ? Math.abs(Math.sin(now / 140)) * 12 : 0;
-      const step = moving ? Math.abs(Math.sin(now / 90)) * 7 : 0;                  // 跑的時候一步一彈、身體往前傾
+      const step = Math.abs(Math.sin(now / 105)) * 8 * sp;                       // 跑的時候一步一彈（越快彈越大），身體隨速度前傾
       t.img.setScale(t.base * (1 + 0.04 * castK), t.base * (1 + breath - 0.05 * castK))
-        .setRotation(t.dir * 0.1)
+        .setRotation(t.vx / RUN_SPEED * 0.12)
         .setPosition(t.x + Math.sin(now / 700 + t.id.length) * 1.5, feetY(this.scene) - hop - step);
     }
   }

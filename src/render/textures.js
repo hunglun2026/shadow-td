@@ -1,7 +1,7 @@
 // 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
-import { SHIFT } from './layout.js?v=67d0e113';
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=67d0e113';
-import { THEMES } from '../data/stages.js?v=67d0e113';
+import { SHIFT } from './layout.js?v=0d938a31';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=0d938a31';
+import { THEMES } from '../data/stages.js?v=0d938a31';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 
@@ -149,6 +149,11 @@ export function buildTextures(scene) {
   // ---- 特效用的基本形 ----
   bake(scene, 'ring', 256, 256, (g) => { g.lineStyle(10, 0xffffff, 1).strokeCircle(128, 128, 120); });
   bake(scene, 'disc', 256, 256, (g) => { g.fillStyle(0xffffff, 1).fillCircle(128, 128, 126); });
+  if (!scene.textures.exists('glow')) {                  // 柔光團：中心亮、邊緣淡出（疊加混合用，做發光、閃光、尾焰）
+    const c = scene.textures.createCanvas('glow', 128, 128), x = c.getContext(), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128); c.refresh();
+  }
   bake(scene, 'dot', 14, 14, (g) => { g.fillStyle(0xffffff, 1).fillCircle(7, 7, 7); });
   bake(scene, 'arrow', 38, 8, (g) => {
     g.fillStyle(0x8a5a2b, 1).fillRect(0, 3, 30, 2).fillStyle(0xdddddd, 1).fillTriangle(38, 4, 28, 0, 28, 8);

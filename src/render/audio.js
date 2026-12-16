@@ -6,7 +6,7 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=67d0e113';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=0d938a31';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -14,7 +14,7 @@ let muted = false;
 try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* 沒有儲存空間就預設有聲 */ }
 const bufs = {};            // 名稱 → [AudioBuffer x3]
 const lastAt = {}, lastV = {};
-let voices = 0;
+const voiceEnds = [];                              // 每個正在播的聲音「最晚該結束的時間」；用時間判斷，不靠 onended（鎖屏或停住時它不會觸發，計數會卡死、之後整個靜音）
 const MAX_VOICES = 10;
 const SFX_VOL = 0.9, MUSIC_VOL = 0.42;            // 滑桿在 100% 時的音量（等於 2026-12-12 的舊音量）
 // 玩家可調的音量（0~1），存在瀏覽器。預設：音樂 40%（Steve 2026-12-14：背景音樂太大聲，比舊的小約 8 dB）、音效 80%
@@ -67,12 +67,14 @@ export function setMuted(v) {
 }
 
 function play(name, vol = 1, force = false, rate = 1) {          // rate：額外的音高倍率（連擊遞增、依材質調整）
-  if (!ctx || muted || ctx.state !== 'running') return;
+  if (!ctx || muted) return;
+  if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }      // 被系統停住（鎖屏、切分頁回來）就順手叫醒，下一聲就會響
   const [mv, gap] = MIXV[name] || [0.5, 60];
   const now = performance.now();
   while (recent.length && now - recent[0] > 400) recent.shift();
   if (!force) {
-    if (now - (lastAt[name] || 0) < gap || voices >= MAX_VOICES) return;
+    while (voiceEnds.length && voiceEnds[0] < now) voiceEnds.shift();
+    if (now - (lastAt[name] || 0) < gap || voiceEnds.length >= MAX_VOICES) return;
     if (LOW.has(name) && recent.length >= 4) return;            // 0.4 秒內已經響過 4 個，小聲音先不播，不要堆成一團
   }
   recent.push(now);
@@ -86,8 +88,7 @@ function play(name, vol = 1, force = false, rate = 1) {          // rate：額�
   src.playbackRate.value = rate * (1 + (Math.random() - 0.5) * 0.08);   // 音高隨機 ±4%，再乘上呼叫端給的倍率
   g.gain.value = mv * vol;
   src.connect(g).connect(sfxBus);
-  voices++;
-  src.onended = () => { voices--; };
+  voiceEnds.push(now + (list[v].duration / src.playbackRate.value) * 1000 + 200); voiceEnds.sort((a, b) => a - b);
   src.start();
 }
 
