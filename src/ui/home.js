@@ -3,12 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=14a2a073';
-import { power, unlocked } from '../meta/profile.js?v=14a2a073';
-import { UNLOCK } from '../data/progression.js?v=14a2a073';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=14a2a073';
-import { VERSION } from '../version.js?v=14a2a073';
-import { hasArt, artUrl } from '../data/icons.js?v=14a2a073';
+import { h, mount } from './dom.js?v=5170e5b9';
+import { power, unlocked } from '../meta/profile.js?v=5170e5b9';
+import { UNLOCK } from '../data/progression.js?v=5170e5b9';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=5170e5b9';
+import { VERSION } from '../version.js?v=5170e5b9';
+import { hasArt, artUrl } from '../data/icons.js?v=5170e5b9';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -38,18 +38,18 @@ export function renderHome(root, ctx) {
   } }, '確定綽號');
   nameInput.addEventListener('input', () => { armed = false; if (okBtn) okBtn.textContent = '確定綽號'; });
   const tiles = [
-    first ? null : tile(p, 'stages', 'ic_map', '選關', ctx.onStages),
-    first ? null : tile(p, 'hero', 'hero', '角色', ctx.onHero, { gateKey: 'hero' }),
-    first ? null : tile(p, 'upgrade', 'grp_cult', '修煉', ctx.onUpgrade),
-    tile(p, 'learn', 'grp_quiz', '學習', ctx.onLearn),
-    tile(p, 'codex', 'ic_codex', '圖鑑', ctx.onCodex),
-    first ? null : tile(p, 'achieve', 'ic_medal', '成就', ctx.onAchieve, { badge: ctx.achReady }),
-    first ? null : tile(p, 'rank', 'ic_trophy', '排行', ctx.onRank, { gateKey: 'rank' }),
-    tile(p, 'account', 'ic_key', ctx.account ? '帳號' : '登入', ctx.onAccount, { dot: !!ctx.account }),     // 沒登入時直接寫「登入」，換新裝置的人才找得到
+    first ? null : tile(p, 'stages', 'ic3_map', '選關', ctx.onStages),
+    first ? null : tile(p, 'hero', 'hero_face', '角色', ctx.onHero, { gateKey: 'hero' }),
+    first ? null : tile(p, 'upgrade', 'ic3_train', '修煉', ctx.onUpgrade),
+    tile(p, 'learn', 'ic3_learn', '學習', ctx.onLearn),
+    tile(p, 'codex', 'ic3_codex', '圖鑑', ctx.onCodex),
+    first ? null : tile(p, 'achieve', 'ic3_medal', '成就', ctx.onAchieve, { badge: ctx.achReady }),
+    first ? null : tile(p, 'rank', 'ic3_rank', '排行', ctx.onRank, { gateKey: 'rank' }),
+    tile(p, 'account', 'ic3_key', ctx.account ? '帳號' : '登入', ctx.onAccount, { dot: !!ctx.account }),     // 沒登入時直接寫「登入」，換新裝置的人才找得到
   ];
   mount(root, h('div', { class: 'home' },
     first ? h('div') : h('div', { class: 'topbar' },
-      h('span', { class: 'res lv' }, ico('hero', 'avatar'), h('b', {}, `Lv${p.lv}`)),
+      h('span', { class: 'res lv' }, ico('hero_face', 'avatar'), h('b', {}, `Lv${p.lv}`)),
       h('span', { class: 'res' }, ico('ic_power', 'rico'), h('b', {}, String(power(p)))),
       h('span', { class: 'res' }, ico('ic_coin', 'rico'), h('b', {}, String(p.ling)))),
     h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目抽符咒，守住村子的大門')),

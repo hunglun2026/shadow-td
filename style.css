@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=598ec7b9") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=f3eb904f") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -341,8 +341,8 @@ p { color: #5a4c3e; }
   font: inherit; font-weight: 900; font-size: 14px; color: var(--ink); cursor: pointer; border: 0; background: none;
 }
 /* 木格框只包住圖示，字放框下面（框很厚，字放裡面會壓到木頭） */
-.tile .tico { display: block; width: 100%; aspect-ratio: 1 / 1; padding: 21%; box-sizing: border-box; object-fit: contain; background: url("assets/art/ui_slot.webp?v=b1") center / 100% 100% no-repeat; }
-.tile[data-go="hero"] .tico { object-fit: cover; object-position: 50% 6%; }
+.tile .tico { display: block; width: 100%; aspect-ratio: 1 / 1; padding: 9%; box-sizing: border-box; object-fit: contain; background: url("assets/art/ui_slot.webp?v=b1") center / 100% 100% no-repeat; }
+.tile[data-go="hero"] .tico { padding: 8%; object-fit: contain; }          /* 頭像已經裁成半身方圖，不用再裁 */
 .tile small { font-size: 10px; color: #8a7d68; }
 .tile.locked { opacity: .5; filter: grayscale(.8); cursor: default; }
 .tile:active { transform: translateY(2px); }

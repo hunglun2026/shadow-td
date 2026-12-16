@@ -1,7 +1,7 @@
 // 帳號畫面（一步一頁）：建立帳號 → 抄救援碼；登入；忘記密碼用救援碼重設；已登入可同步、登出、刪除帳號。
 // 網路與存檔同步在 net/account.js；登入成功後由 main.js 的 onLoggedIn 挑進度多的那份。
-import { h, mount } from './dom.js?v=14a2a073';
-import * as acct from '../net/account.js?v=14a2a073';
+import { h, mount } from './dom.js?v=5170e5b9';
+import * as acct from '../net/account.js?v=5170e5b9';
 
 const field = (ph, type = 'text') => h('input', { class: 'nick', placeholder: ph, type, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
 const errText = (r) => acct.ERR_TEXT[r.error] || '出了點問題，等一下再試';
