@@ -1,29 +1,29 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=59d1f54e';
-import { makeRng } from './rng.js?v=59d1f54e';
-import { ELEMENTS } from '../data/spells.js?v=59d1f54e';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=59d1f54e';
-import { newProfile, derive } from '../meta/profile.js?v=59d1f54e';
-import { drawCard } from './hand.js?v=59d1f54e';
-import { updateZones, updateSummons } from './cast.js?v=59d1f54e';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=59d1f54e';
-import { updateHero } from './hero.js?v=59d1f54e';
-import { updateTeam } from './team.js?v=59d1f54e';
-import { UNLOCK } from '../data/progression.js?v=59d1f54e';
-import { modifiersOf } from '../data/modifiers.js?v=59d1f54e';
-import { newTianshu, updateTianshu } from './tianshu.js?v=59d1f54e';
-import { newQuiz, answerQuiz } from './quiz.js?v=59d1f54e';
-import { updateSkills } from './skills.js?v=59d1f54e';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=59d1f54e';
-import { newLog } from '../meta/learn.js?v=59d1f54e';
-import { autoCastStep } from './autocast.js?v=59d1f54e';
-import { GEAR } from '../data/gear.js?v=59d1f54e';
-import { ENEMIES } from '../data/enemies.js?v=59d1f54e';
+import { CFG } from './config.js?v=710c0ede';
+import { makeRng } from './rng.js?v=710c0ede';
+import { ELEMENTS } from '../data/spells.js?v=710c0ede';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=710c0ede';
+import { newProfile, derive } from '../meta/profile.js?v=710c0ede';
+import { drawCard } from './hand.js?v=710c0ede';
+import { updateZones, updateSummons } from './cast.js?v=710c0ede';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=710c0ede';
+import { updateHero } from './hero.js?v=710c0ede';
+import { updateTeam } from './team.js?v=710c0ede';
+import { UNLOCK } from '../data/progression.js?v=710c0ede';
+import { modifiersOf } from '../data/modifiers.js?v=710c0ede';
+import { newTianshu, updateTianshu } from './tianshu.js?v=710c0ede';
+import { newQuiz, answerQuiz } from './quiz.js?v=710c0ede';
+import { updateSkills } from './skills.js?v=710c0ede';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=710c0ede';
+import { newLog } from '../meta/learn.js?v=710c0ede';
+import { autoCastStep } from './autocast.js?v=710c0ede';
+import { GEAR } from '../data/gear.js?v=710c0ede';
+import { ENEMIES } from '../data/enemies.js?v=710c0ede';
 
-export { castFromHand, castAuto } from './cast.js?v=59d1f54e';
-export { activateTianshu, canActivate } from './tianshu.js?v=59d1f54e';
-export { answerQuiz } from './quiz.js?v=59d1f54e';
-export { choosePick, rerollPick } from './buffs.js?v=59d1f54e';
+export { castFromHand, castAuto } from './cast.js?v=710c0ede';
+export { activateTianshu, canActivate } from './tianshu.js?v=710c0ede';
+export { answerQuiz } from './quiz.js?v=710c0ede';
+export { choosePick, rerollPick } from './buffs.js?v=710c0ede';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -75,7 +75,8 @@ export function snapshot(g, gear = [...g.run.gear]) {
 // 這局結束時要交給結算的數字
 export function runResult(g) {
   const gear = [...g.run.gear];
-  if (g.won) gear.push(g.rng.int(GEAR.length), g.rng.int(GEAR.length));  // 通關寶箱：2 件
+  if (g.cfg.DAILY) { /* 每日挑戰：不送通關寶箱裝備（每日獎勵另外發） */ }
+  else if (g.won) gear.push(g.rng.int(GEAR.length), g.rng.int(GEAR.length));  // 通關寶箱：2 件
   else if (g.wave >= 8) gear.push(g.rng.int(GEAR.length));                // 沒通關但撐到第 8 波，額外送一件
   return { ...snapshot(g, gear), stats: { ...g.stats }, time: g.t };
 }

@@ -1,12 +1,12 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=59d1f54e';
-import { RUNE } from '../data/runes.js?v=59d1f54e';
-import { gate } from './gate.js?v=59d1f54e';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=59d1f54e';
-import { GEAR, gearName } from '../data/gear.js?v=59d1f54e';
-import { CFG } from '../core/config.js?v=59d1f54e';
-import { SRC_INFO } from '../data/buffs.js?v=59d1f54e';
-import { hasArt, artUrl } from '../data/icons.js?v=59d1f54e';
+import { h, mount } from './dom.js?v=710c0ede';
+import { RUNE } from '../data/runes.js?v=710c0ede';
+import { gate } from './gate.js?v=710c0ede';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=710c0ede';
+import { GEAR, gearName } from '../data/gear.js?v=710c0ede';
+import { CFG } from '../core/config.js?v=710c0ede';
+import { SRC_INFO } from '../data/buffs.js?v=710c0ede';
+import { hasArt, artUrl } from '../data/icons.js?v=710c0ede';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -55,11 +55,11 @@ export function renderOver(root, ctx) {
     `獲得　${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 金幣` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.cfg.DAILY ? (g.won ? '每日挑戰通關！' : `每日挑戰：撐到第 ${g.wave} 波`) : g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
-    g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
-    g.won ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
+    g.won && g.cfg.DAILY ? h('div', { class: 'newbest' }, '今日挑戰完成') : g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
+    g.won && !g.cfg.DAILY ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
     h('div', { class: 'rewards' },
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
-      g.won && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
+      g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '金幣 +', h('span', { id: 'goldnum' }, '0')),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
       h('div', { class: 'small' }, shardTxt),
