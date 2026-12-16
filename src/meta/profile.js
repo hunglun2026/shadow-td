@@ -1,16 +1,19 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=5170e5b9';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=5170e5b9';
-import { ELEMENTS } from '../data/spells.js?v=5170e5b9';
-import { normRunes, runeStats } from './runes.js?v=5170e5b9';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=5170e5b9';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=5170e5b9';
-import { CFG } from '../core/config.js?v=5170e5b9';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=18b48754';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=18b48754';
+import { ELEMENTS } from '../data/spells.js?v=18b48754';
+import { normRunes, runeStats } from './runes.js?v=18b48754';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=18b48754';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=18b48754';
+import { CFG } from '../core/config.js?v=18b48754';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
 export const NONE = 255;                            // 該部位沒穿裝備
+
+export const NAME_CHANGES = 3;                  // 綽號總共可以設定幾次（含第一次，Steve 2026-12-17：可以改三次）
+export const renamesLeft = (p) => Math.max(0, NAME_CHANGES - (p.renames | 0));
 
 export function newProfile() {
   const shards = {};
@@ -18,7 +21,7 @@ export function newProfile() {
   const hero = {};
   for (const k of HERO_KEYS) hero[k] = 0;
   return {
-    v: VERSION, name: '', ling: 0, shards, hero, book: { tornado: 0, bolt: 0, ice: 0 },
+    v: VERSION, name: '', renames: 0, ling: 0, shards, hero, book: { tornado: 0, bolt: 0, ice: 0 },
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
     stars: {}, funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
@@ -219,6 +222,7 @@ export function parseProfile(obj) {
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
     p.ach = p.ach && typeof p.ach === 'object' ? p.ach : {}; p.bosses = p.bosses | 0; p.bestStreak = p.bestStreak | 0; p.fixed = p.fixed | 0;   // 舊存檔沒有成就欄位
     normRunes(p);                                                                                              // 舊存檔沒有符石
+    p.renames = Math.max(0, Math.min(NAME_CHANGES, p.renames | 0)) || (p.name ? 1 : 0);                        // 舊存檔沒有改名次數：已經有綽號的算用掉 1 次
     return p;
   } catch (e) { return null; }
 }

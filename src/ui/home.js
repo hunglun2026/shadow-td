@@ -3,12 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=5170e5b9';
-import { power, unlocked } from '../meta/profile.js?v=5170e5b9';
-import { UNLOCK } from '../data/progression.js?v=5170e5b9';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=5170e5b9';
-import { VERSION } from '../version.js?v=5170e5b9';
-import { hasArt, artUrl } from '../data/icons.js?v=5170e5b9';
+import { h, mount } from './dom.js?v=18b48754';
+import { power, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=18b48754';
+import { UNLOCK } from '../data/progression.js?v=18b48754';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=18b48754';
+import { VERSION } from '../version.js?v=18b48754';
+import { hasArt, artUrl } from '../data/icons.js?v=18b48754';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -24,19 +24,24 @@ function tile(p, key, icon, label, onOpen, { gateKey, badge, dot } = {}) {
 export function renderHome(root, ctx) {
   const p = ctx.profile;
   const first = p.runs === 0;
-  // 綽號建好就不能改（Steve 2026-12-14：避免讓人以為可以一直換、一直建）：沒綽號時要按兩次「確定」才存，存了欄位變唯讀
-  const locked = !!p.name;
-  const nameInput = h('input', { class: 'nick', maxlength: String(NAME_MAX), placeholder: '取一個遊戲綽號（確定後不能改）', value: p.name || '', autocomplete: 'off', readOnly: locked });
+  // 綽號最多可以設定 3 次（含第一次，Steve 2026-12-17）：平常唯讀，按「修改綽號」才能編輯；每次都要按兩次確認才存，次數用完就鎖死
+  const left = renamesLeft(p);
+  let editing = !p.name;                                              // 還沒取過綽號就直接可以打
+  const nameInput = h('input', { class: 'nick', maxlength: String(NAME_MAX), placeholder: '取一個遊戲綽號', value: p.name || '', autocomplete: 'off', readonly: editing ? null : 'readonly', 'aria-label': '遊戲綽號' });
   const hint = h('div', { class: 'namehint' }, '');
   let armed = false;
-  const okBtn = locked ? null : h('button', { class: 'go sm nickok', onpointerdown: () => {
+  const unlock = () => { editing = true; nameInput.removeAttribute('readonly'); nameInput.focus(); nameInput.select(); editBtn.style.display = 'none'; okBtn.style.display = ''; };
+  const editBtn = (p.name && left > 0) ? h('button', { class: 'go sm nickok', onpointerdown: unlock }, `修改綽號（還能改 ${left} 次）`) : null;
+  const okBtn = (!p.name || left > 0) ? h('button', { class: 'go sm nickok', style: p.name ? 'display:none' : '', onpointerdown: () => {
     const v = nameInput.value.trim(), why = v ? nameProblem(v) : '請先打綽號';
     hint.textContent = why; hint.style.display = why ? 'block' : 'none';
     if (why) { armed = false; okBtn.textContent = '確定綽號'; return; }
-    if (!armed) { armed = true; okBtn.textContent = `再按一次：「${v}」確定後不能改`; return; }
+    if (v === p.name) { hint.textContent = '跟現在的綽號一樣'; hint.style.display = 'block'; return; }
+    if (!armed) { armed = true; okBtn.textContent = `再按一次：改成「${v}」（之後只剩 ${Math.max(0, left - 1)} 次可改）`; return; }
     ctx.onName(v);
-  } }, '確定綽號');
+  } }, '確定綽號') : null;
   nameInput.addEventListener('input', () => { armed = false; if (okBtn) okBtn.textContent = '確定綽號'; });
+  if (p.name && left === 0) hint.textContent = `綽號已經改了 ${NAME_CHANGES} 次，不能再改`, hint.style.display = 'block';
   const tiles = [
     first ? null : tile(p, 'stages', 'ic3_map', '選關', ctx.onStages),
     first ? null : tile(p, 'hero', 'hero_face', '角色', ctx.onHero, { gateKey: 'hero' }),
@@ -55,7 +60,7 @@ export function renderHome(root, ctx) {
     h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目抽符咒，守住村子的大門')),
     h('div', { class: 'card homepanel' },
       ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
-      first ? null : nameInput, first ? null : okBtn, first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）
+      first ? null : nameInput, first ? null : editBtn, first ? null : okBtn, first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）
       h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式'),
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂')),

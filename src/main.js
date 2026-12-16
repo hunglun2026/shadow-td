@@ -1,31 +1,31 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=5170e5b9';
-import { CFG } from './core/config.js?v=5170e5b9';
-import { BattleScene } from './render/scene.js?v=5170e5b9';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=5170e5b9';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=5170e5b9';
-import { renderAccount } from './ui/account.js?v=5170e5b9';
-import { renderLearn } from './ui/learn.js?v=5170e5b9';
-import { renderAchieve } from './ui/achieve.js?v=5170e5b9';
-import { claimable } from './meta/achieve.js?v=5170e5b9';
-import { TOPIC_BY_ID } from './data/topics.js?v=5170e5b9';
-import { renderHome } from './ui/home.js?v=5170e5b9';
-import { renderUpgrade } from './ui/upgrade.js?v=5170e5b9';
-import { renderHero } from './ui/hero.js?v=5170e5b9';
-import { renderRank } from './ui/rank.js?v=5170e5b9';
-import { renderShop } from './ui/shop.js?v=5170e5b9';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=5170e5b9';
-import { renderBackup } from './ui/backup.js?v=5170e5b9';
-import { renderCodex } from './ui/codex.js?v=5170e5b9';
-import { renderAbout } from './ui/about.js?v=5170e5b9';
-import { renderSound } from './ui/sound.js?v=5170e5b9';
-import { showHowto } from './ui/howto.js?v=5170e5b9';
-import { renderStages } from './ui/stages.js?v=5170e5b9';
-import { initAudio, music, sfx } from './render/audio.js?v=5170e5b9';
-import { renderOver } from './ui/over.js?v=5170e5b9';
-import { showPick } from './ui/pick.js?v=5170e5b9';
-import { artUrl, hasArt } from './data/icons.js?v=5170e5b9';
-import { THEMES } from './data/stages.js?v=5170e5b9';
+import { newGame, runResult, snapshot } from './core/game.js?v=18b48754';
+import { CFG } from './core/config.js?v=18b48754';
+import { BattleScene } from './render/scene.js?v=18b48754';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=18b48754';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=18b48754';
+import { renderAccount } from './ui/account.js?v=18b48754';
+import { renderLearn } from './ui/learn.js?v=18b48754';
+import { renderAchieve } from './ui/achieve.js?v=18b48754';
+import { claimable } from './meta/achieve.js?v=18b48754';
+import { TOPIC_BY_ID } from './data/topics.js?v=18b48754';
+import { renderHome } from './ui/home.js?v=18b48754';
+import { renderUpgrade } from './ui/upgrade.js?v=18b48754';
+import { renderHero } from './ui/hero.js?v=18b48754';
+import { renderRank } from './ui/rank.js?v=18b48754';
+import { renderShop } from './ui/shop.js?v=18b48754';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=18b48754';
+import { renderBackup } from './ui/backup.js?v=18b48754';
+import { renderCodex } from './ui/codex.js?v=18b48754';
+import { renderAbout } from './ui/about.js?v=18b48754';
+import { renderSound } from './ui/sound.js?v=18b48754';
+import { showHowto } from './ui/howto.js?v=18b48754';
+import { renderStages } from './ui/stages.js?v=18b48754';
+import { initAudio, music, sfx } from './render/audio.js?v=18b48754';
+import { renderOver } from './ui/over.js?v=18b48754';
+import { showPick } from './ui/pick.js?v=18b48754';
+import { artUrl, hasArt } from './data/icons.js?v=18b48754';
+import { THEMES } from './data/stages.js?v=18b48754';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -70,7 +70,7 @@ const ctx = () => ({
   profile, stage, fun, notice,
   onStages: showStages,
   onMode: (v) => { fun = v; storage.setItem(MODE_KEY, v ? '1' : '0'); stage = nextStage(); showHome(); },
-  onName: (n) => { profile.name = n; save(); showHome(); },
+  onName: (n) => { if (n !== profile.name) { profile.name = n; profile.renames = (profile.renames | 0) + 1; } save(); showHome(); },
   onStart: startRun,
   onUpgrade: showUpgrade,
   onHero: showHero,
