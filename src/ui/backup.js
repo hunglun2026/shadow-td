@@ -1,7 +1,7 @@
 // 備份咒語：顯示目前進度的短碼，或貼上舊碼還原（換電腦、被清掉時用）
-import { h, mount } from './dom.js?v=d7927a05';
-import { exportCode, importCode } from '../meta/profile.js?v=d7927a05';
-import { lockAch } from '../meta/achieve.js?v=d7927a05';
+import { h, mount } from './dom.js?v=c00cc4ca';
+import { exportCode, importCode } from '../meta/profile.js?v=c00cc4ca';
+import { lockAch } from '../meta/achieve.js?v=c00cc4ca';
 
 export function renderBackup(root, ctx) {
   const code = exportCode(ctx.profile);
