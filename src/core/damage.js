@@ -6,7 +6,7 @@ export const atkOf = (g) => g.hero.atk * g.atkMul;
 export const isDisabled = (g, e) => e.stun > g.t || e.freeze > g.t || e.stagger > g.t;
 
 export function dealDamage(g, e, amount) {
-  if (e.dead) return;
+  if (e.dead || e.x > g.cfg.ENTER_X) return;                              // 還在出生區：不受傷
   let mul = 1;
   if (e.def.shield) mul = e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
   const cc = g.meta.crit + g.mods.crit;                                  // 暴擊：箭與符咒都會（局外加鷹眼 buff）
@@ -38,7 +38,7 @@ export function dealDamage(g, e, amount) {
 export function enemiesNear(g, x, radius) {
   const out = [];
   for (const e of g.enemies) {
-    if (e.dead) continue;
+    if (e.dead || e.x > g.cfg.ENTER_X) continue;
     const r = e.def.flying ? radius * 0.8 : radius;
     if (Math.abs(e.x - x) <= r) out.push(e);
   }

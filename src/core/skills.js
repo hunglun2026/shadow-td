@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=b2368c61';
-import { hitWith } from './reactions.js?v=b2368c61';
-import { bookDmg } from '../data/progression.js?v=b2368c61';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=75d51c7c';
+import { hitWith } from './reactions.js?v=75d51c7c';
+import { bookDmg } from '../data/progression.js?v=75d51c7c';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + bookDmg(g.meta.book[id] || 0) + g.meta.skillDmg;
@@ -22,7 +22,7 @@ export const SKILLS = {
     }
   } },
   bolt: { name: '落雷', every: 5, run(g, lv) {               // 從天上劈下幾道雷，隨機劈中場上的怪
-    const alive = g.enemies.filter((e) => !e.dead);
+    const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
     const n = 2 + lv + (g.opts.b_more ? 3 : 0);
     for (let i = 0; i < n && alive.length; i++) {
       const e = alive.splice(g.rng.int(alive.length), 1)[0];
@@ -60,7 +60,7 @@ export const SKILLS = {
   meteor: { name: '流星火雨', every: 9, run(g, lv) {        // 幾顆火球砸在隨機怪身上，小範圍爆炸
     const n = 2 + Math.ceil(lv / 2) + (g.opts.m_more ? 2 : 0);
     for (let i = 0; i < n; i++) {
-      const alive = g.enemies.filter((e) => !e.dead);
+      const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
       if (!alive.length) break;
       const t = alive[g.rng.int(alive.length)];
       for (const e of enemiesNear(g, t.x, 90)) hitWith(g, e, 'fire', (1.1 + 0.25 * lv) * atkOf(g) * bookMul(g, 'meteor'));
@@ -95,7 +95,7 @@ export const SKILLS = {
 function densest(g, ok = () => true) {
   let best = null, bestN = -1;
   for (const e of g.enemies) {
-    if (e.dead || !ok(e)) continue;
+    if (e.dead || e.x > g.cfg.ENTER_X || !ok(e)) continue;
     const n = enemiesNear(g, e.x, 120).length;
     if (n > bestN) { best = e; bestN = n; }
   }

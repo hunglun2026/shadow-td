@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=b2368c61';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=b2368c61';
-import { step } from '../core/game.js?v=b2368c61';
-import { EL_COLOR } from '../data/spells.js?v=b2368c61';
-import { buildTextures } from './textures.js?v=b2368c61';
-import { THEMES } from '../data/stages.js?v=b2368c61';
-import { Fx } from './fx.js?v=b2368c61';
-import { HandUI } from './hand-ui.js?v=b2368c61';
-import { QuizUI } from './quiz-ui.js?v=b2368c61';
-import { Hud } from './hud.js?v=b2368c61';
-import { sfx, music } from './audio.js?v=b2368c61';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=b2368c61';
-import { tierOf } from '../data/buffs.js?v=b2368c61';
+import { CFG } from '../core/config.js?v=75d51c7c';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=75d51c7c';
+import { step } from '../core/game.js?v=75d51c7c';
+import { EL_COLOR } from '../data/spells.js?v=75d51c7c';
+import { buildTextures } from './textures.js?v=75d51c7c';
+import { THEMES } from '../data/stages.js?v=75d51c7c';
+import { Fx } from './fx.js?v=75d51c7c';
+import { HandUI } from './hand-ui.js?v=75d51c7c';
+import { QuizUI } from './quiz-ui.js?v=75d51c7c';
+import { Hud } from './hud.js?v=75d51c7c';
+import { sfx, music } from './audio.js?v=75d51c7c';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=75d51c7c';
+import { tierOf } from '../data/buffs.js?v=75d51c7c';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -162,7 +162,7 @@ export class BattleScene extends Phaser.Scene {
     const g = this.g, fx = this.fx, now = this.time.now;
     const reacts = {};                                    // 同一幀同名的反應合併顯示，不要字疊字
     const once = {};                                      // 同一幀同一技能只畫一個大特效（進化後不雜亂、也不卡）
-    const hp = { x: HERO_POS.x, y: HERO_POS.y - 30 };
+    const hp = { x: this.heroX ?? HERO_POS.x, y: HERO_POS.y - 30 };      // 主角會沿城牆跑位，箭與特效從他當下的位置出
     for (const ev of g.events) {
       switch (ev.type) {
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
@@ -212,6 +212,7 @@ export class BattleScene extends Phaser.Scene {
           else fx.arrow(from.x, from.y, b.x, b.y - 24);
           if (ev.fromId === undefined) {                                        // 主角射的才有後座力、出弓火花與弓弦聲
             this.recoilAt = now; sfx.shoot();
+            this.heroGoal = Math.max(150, Math.min(570, 360 + (b.x - 360) * 0.75)); this.goalAt = now;      // 往目標那一側跑過去
             this.aimLean = Math.max(-1, Math.min(1, (b.x - hp.x) / 300)); this.aimAt = now;   // 身體往目標那一路微傾
             fx.muzzle(hp.x, hp.y - 20, b.x - hp.x, b.y - hp.y);
           }
@@ -313,10 +314,16 @@ export class BattleScene extends Phaser.Scene {
   // 2. 換姿勢時上一張淡出、新的淡入（0.14 秒），不硬切
   // 3. 站著時有呼吸、輕微左右擺；施法往前一頓；受傷往後縮（都以腳底為原點）
   _syncHero() {
-    const now = this.time.now, since = (t) => now - (t ?? -1e9);
+    const now = this.time.now, since = (t) => now - (t ?? -1e9), dt = Math.min(0.1, this.game.loop.delta / 1000);
+    // 跑位：射箭時沿城牆往目標那一側滑，停火 2.5 秒回中間。跑的時候兩張站姿快速交替、身體前傾、一步一彈
+    if (this.heroX === undefined) this.heroX = HERO_POS.x;
+    const goal = since(this.goalAt) < 2500 && this.heroGoal !== undefined ? this.heroGoal : HERO_POS.x, gap = goal - this.heroX;
+    const moving = Math.abs(gap) > 5 && !this.paused && !this.g.over;
+    if (moving) this.heroX += Math.sign(gap) * Math.min(Math.abs(gap), (Math.abs(gap) > 40 ? 330 : 200) * dt);
+    const runK = moving ? Math.sign(gap) : 0;
     // 射箭節奏：剛放箭 0.15 秒是「放箭」格（弓往前彈、手鬆開），接著回「拉弓」格等下一箭，停火 0.9 秒才放下
     // 姿勢優先順序：受傷 > 勝利歡呼（打倒 Boss、升級；通關後也一直歡呼）> 雙手大招 > 丟符咒 > 放箭 > 拉弓 > 搭箭待命 > 待機（兩種站姿每 1.4 秒換腳）
-    const win = this.g.over && this.g.won, idleKey = Math.floor(now / 1400) % 2 ? 'hero_idle2' : 'hero';
+    const win = this.g.over && this.g.won, idleKey = Math.floor(now / (moving ? 110 : 1400)) % 2 ? 'hero_idle2' : 'hero';
     const key = since(this.hurtAt) < 260 ? 'hero_hurt' : (win || since(this.cheerAt) < 900) ? 'hero_cheer' : since(this.bigCastAt) < 520 ? 'hero_cast2' : since(this.castAt) < 360 ? 'hero_cast' : since(this.recoilAt) < 150 ? 'hero_release' : since(this.recoilAt) < 900 ? 'hero_shoot' : since(this.recoilAt) < 1500 ? 'hero_draw' : idleKey;
     const use = this.textures.exists(key) ? key : 'hero';
     if (this.hero.texture.key !== use) {
@@ -330,15 +337,15 @@ export class BattleScene extends Phaser.Scene {
     this.heroGhost.setAlpha(1 - fade).setVisible(fade < 1);
     const b = this.hero.base || 1;
     const idle = use === 'hero' || use === 'hero_idle2';
-    const hop = (win || since(this.cheerAt) < 900) ? Math.abs(Math.sin(now / 130)) * 14 : 0;      // 歡呼時上下蹦
+    const hop = (win || since(this.cheerAt) < 900) ? Math.abs(Math.sin(now / 130)) * 14 : (moving ? Math.abs(Math.sin(now / 95)) * 9 : 0);      // 歡呼時上下蹦
     const breath = Math.sin(now / 520) * (idle ? 0.018 : 0.008);
     const rk = squash(since(this.recoilAt) / RECOIL_MS), hk = squash(since(this.hurtAt) / SQUASH_MS);
     const lean = (this.aimLean || 0) * Math.max(0, 1 - since(this.aimAt) / AIM_MS);   // 剛射完往目標傾，慢慢回正
     const ck = squash(Math.min(1, since(this.castAt) / 220));                     // 施法：往前一頓
     const sway = idle ? Math.sin(now / 900) * 0.02 : 0;                            // 站著輕微左右擺（弧度）
     this.hero.setScale(b * (1 + 0.07 * rk + 0.12 * hk + 0.05 * ck), b * (1 + breath - 0.1 * rk - 0.1 * hk - 0.04 * ck))
-      .setRotation(sway + Math.sin(now / 410) * (idle ? 0.015 : 0.007) - 0.05 * hk + 0.1 * lean)
-      .setPosition(HERO_POS.x - 3 * hk - 3 * rk * lean + Math.sin(now / 640) * (idle ? 3 : 1.2),         // 重心左右輕晃
+      .setRotation(sway + Math.sin(now / 410) * (idle ? 0.015 : 0.007) - 0.05 * hk + 0.1 * lean + runK * 0.13)
+      .setPosition(this.heroX - 3 * hk - 3 * rk * lean + Math.sin(now / 640) * (idle ? 3 : 1.2),         // 重心左右輕晃
         this.heroFeet + 5 * rk - 6 * ck - hop - Math.abs(Math.sin(now / 330)) * (idle ? 2.5 : 1));     // 腳尖踮一下的小彈跳
     this.heroGhost.setPosition(this.hero.x, this.hero.y).setRotation(this.hero.rotation);
   }

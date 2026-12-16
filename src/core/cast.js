@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=b2368c61';
-import { aimX } from './aim.js?v=b2368c61';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=b2368c61';
-import { hitWith, mark } from './reactions.js?v=b2368c61';
+import { spellOf, LV_MUL } from '../data/spells.js?v=75d51c7c';
+import { aimX } from './aim.js?v=75d51c7c';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=75d51c7c';
+import { hitWith, mark } from './reactions.js?v=75d51c7c';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -62,7 +62,7 @@ function applyChain(g, spell, el, x, pw) {
 // 雷霆：從天上落下幾道閃電，隨機劈場上的怪
 function applyStrike(g, spell, el, pw) {
   const atk = atkOf(g);
-  const alive = g.enemies.filter((e) => !e.dead);
+  const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
   for (let i = 0; i < spell.strike.n && alive.length; i++) {
     const e = alive.splice(g.rng.int(alive.length), 1)[0];
     hitWith(g, e, el, spell.pct * atk * pw.mul);

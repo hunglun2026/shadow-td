@@ -1,11 +1,11 @@
 // 天書技能：符能夠了按一下啟動，之後自動循環施放（原版：「天書激活後會自動循環釋放」）
-import { dealDamage, gainEnergy, atkOf } from './damage.js?v=b2368c61';
+import { dealDamage, gainEnergy, atkOf } from './damage.js?v=75d51c7c';
 
 export const TIANSHU = [
   {
     id: 'sword', name: '飛劍', req: { fire: 2 }, every: 9,
     run(g) {                                   // 隨機 4 隻怪各吃 150%
-      const alive = g.enemies.filter((e) => !e.dead);
+      const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
       for (let i = 0; i < 4 && alive.length; i++) {
         const e = g.rng.pick(alive);
         dealDamage(g, e, 1.5 * atkOf(g));
