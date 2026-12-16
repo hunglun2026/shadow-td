@@ -1,12 +1,12 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=267d73ae';
-import { RUNE } from '../data/runes.js?v=267d73ae';
-import { gate } from './gate.js?v=267d73ae';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=267d73ae';
-import { GEAR, gearName } from '../data/gear.js?v=267d73ae';
-import { CFG } from '../core/config.js?v=267d73ae';
-import { SRC_INFO } from '../data/buffs.js?v=267d73ae';
-import { hasArt, artUrl } from '../data/icons.js?v=267d73ae';
+import { h, mount } from './dom.js?v=59d1f54e';
+import { RUNE } from '../data/runes.js?v=59d1f54e';
+import { gate } from './gate.js?v=59d1f54e';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=59d1f54e';
+import { GEAR, gearName } from '../data/gear.js?v=59d1f54e';
+import { CFG } from '../core/config.js?v=59d1f54e';
+import { SRC_INFO } from '../data/buffs.js?v=59d1f54e';
+import { hasArt, artUrl } from '../data/icons.js?v=59d1f54e';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {

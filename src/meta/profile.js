@@ -1,13 +1,13 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=267d73ae';
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=267d73ae';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=267d73ae';
-import { ELEMENTS } from '../data/spells.js?v=267d73ae';
-import { normRunes, runeStats } from './runes.js?v=267d73ae';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=267d73ae';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=267d73ae';
-import { CFG } from '../core/config.js?v=267d73ae';
+import { normDaily } from './daily.js?v=59d1f54e';
+import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=59d1f54e';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=59d1f54e';
+import { ELEMENTS } from '../data/spells.js?v=59d1f54e';
+import { normRunes, runeStats } from './runes.js?v=59d1f54e';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=59d1f54e';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=59d1f54e';
+import { CFG } from '../core/config.js?v=59d1f54e';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -172,12 +172,13 @@ export function settleRun(p, run) {
     boss: run.boss.mini * REWARD.mini + run.boss.big * REWARD.big,
     quiz: Math.min(REWARD.correctCap, run.correct * REWARD.perCorrect),
   };
-  parts.clear = run.won ? REWARD.clear * run.stage : 0;                   // 通關獎勵，關卡越後面越多
+  const dly = !!run.daily;                                                // 每日挑戰：只領每日獎勵，不動主線進度、不給通關獎勵與星級寶箱（不然天天重玩就是無限金幣）
+  parts.clear = run.won && !dly ? REWARD.clear * run.stage : 0;           // 通關獎勵，關卡越後面越多
   const base = parts.waves + parts.boss + parts.quiz + parts.clear;
   const ling = Math.round(base * (1 + derive(p).lingPct));
   p.ling += ling;
   let stars = 0, chest = 0;
-  if (run.won) {
+  if (run.won && !dly) {
     const sk = (run.fun ? 'f' : 'n') + run.stage, had = p.stars[sk] || 0;
     stars = starsFor(run.hp || 0);
     for (let s = Math.max(2, had + 1); s <= stars; s++) chest += STAR.chest[s](run.stage);
@@ -200,10 +201,10 @@ export function settleRun(p, run) {
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
   const key = run.fun ? 'funCleared' : 'cleared';          // 兩種模式的關卡進度分開（排行榜只看答題模式）
-  const newStage = !!run.won && run.stage > p[key];
-  if (run.won) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
+  const newStage = !dly && !!run.won && run.stage > p[key];
+  if (run.won && !dly) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
   const wk = (run.fun ? 'f' : 'n') + run.stage;
-  if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave);
+  if (!dly) { if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave); }
   return { runes: [...(run.runes || [])], study, stars, chest, ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
