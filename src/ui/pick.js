@@ -1,8 +1,9 @@
 // 三選一 buff：遊戲暫停，大字標題＋顏色，國小學生一眼看得懂；每局有 1 次免費重抽
-import { h, mount } from './dom.js?v=69976310';
-import { BUFF_BY_ID, SKILL_EVO_NAME } from '../data/buffs.js?v=69976310';
-import { choosePick, rerollPick } from '../core/game.js?v=69976310';
-import { iconOfBuff, hasArt, artUrl } from '../data/icons.js?v=69976310';
+import { h, mount } from './dom.js?v=d6f72a57';
+import { BUFF_BY_ID, SKILL_EVO_NAME } from '../data/buffs.js?v=d6f72a57';
+import { choosePick, rerollPick } from '../core/game.js?v=d6f72a57';
+import { iconOfBuff, hasArt, artUrl } from '../data/icons.js?v=d6f72a57';
+import { OVERLOAD, tagsOf, TAG_NAME } from '../data/overloads.js?v=d6f72a57';
 
 const CAT_NAME = { fire: '火箭', water: '水箭', earth: '土', wind: '風', thunder: '雷箭', wood: '木箭', arrow: '箭術', def: '生存', quiz: '答題', hero: '主角' };
 const RARITY_TAG = ['', '稀有', '傳說'];
@@ -19,7 +20,9 @@ export function showPick(root, g, onDone) {
         h('div', { class: 'pbig' }, evoNow ? `進化！${evoName}` : b.short),
         h('div', { class: 'pname' }, b.name, have ? h('small', {}, `　已有 ${have} 層`) : null),
         h('div', { class: 'pdesc' }, desc.main),
-        desc.extra ? h('div', { class: 'plimit' }, desc.extra) : null);
+        desc.extra ? h('div', { class: 'plimit' }, desc.extra) : null,
+        OVERLOAD[id] ? h('div', { class: 'pover' }, h('b', {}, `本局超載：${OVERLOAD[id].name}`), h('span', {}, OVERLOAD[id].desc)) : null,       // 只這一局生效，出關歸零
+        tagsOf(id).length ? h('div', { class: 'ptagrow' }, tagsOf(id).map((x) => TAG_NAME[x]).join('　')) : null);
     });
     mount(root, h('div', { class: 'card pick' },
       h('h1', {}, '選一個強化'),

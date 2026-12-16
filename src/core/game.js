@@ -1,29 +1,29 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=69976310';
-import { makeRng } from './rng.js?v=69976310';
-import { ELEMENTS } from '../data/spells.js?v=69976310';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=69976310';
-import { newProfile, derive } from '../meta/profile.js?v=69976310';
-import { drawCard } from './hand.js?v=69976310';
-import { updateZones, updateSummons } from './cast.js?v=69976310';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=69976310';
-import { updateHero } from './hero.js?v=69976310';
-import { updateTeam } from './team.js?v=69976310';
-import { UNLOCK } from '../data/progression.js?v=69976310';
-import { modifiersOf } from '../data/modifiers.js?v=69976310';
-import { newTianshu, updateTianshu } from './tianshu.js?v=69976310';
-import { newQuiz, answerQuiz } from './quiz.js?v=69976310';
-import { updateSkills } from './skills.js?v=69976310';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=69976310';
-import { newLog } from '../meta/learn.js?v=69976310';
-import { autoCastStep } from './autocast.js?v=69976310';
-import { GEAR } from '../data/gear.js?v=69976310';
-import { ENEMIES } from '../data/enemies.js?v=69976310';
+import { CFG } from './config.js?v=d6f72a57';
+import { makeRng } from './rng.js?v=d6f72a57';
+import { ELEMENTS } from '../data/spells.js?v=d6f72a57';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=d6f72a57';
+import { newProfile, derive } from '../meta/profile.js?v=d6f72a57';
+import { drawCard } from './hand.js?v=d6f72a57';
+import { updateZones, updateSummons } from './cast.js?v=d6f72a57';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=d6f72a57';
+import { updateHero } from './hero.js?v=d6f72a57';
+import { updateTeam } from './team.js?v=d6f72a57';
+import { UNLOCK } from '../data/progression.js?v=d6f72a57';
+import { modifiersOf } from '../data/modifiers.js?v=d6f72a57';
+import { newTianshu, updateTianshu } from './tianshu.js?v=d6f72a57';
+import { newQuiz, answerQuiz } from './quiz.js?v=d6f72a57';
+import { updateSkills } from './skills.js?v=d6f72a57';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=d6f72a57';
+import { newLog } from '../meta/learn.js?v=d6f72a57';
+import { autoCastStep } from './autocast.js?v=d6f72a57';
+import { GEAR } from '../data/gear.js?v=d6f72a57';
+import { ENEMIES } from '../data/enemies.js?v=d6f72a57';
 
-export { castFromHand, castAuto } from './cast.js?v=69976310';
-export { activateTianshu, canActivate } from './tianshu.js?v=69976310';
-export { answerQuiz } from './quiz.js?v=69976310';
-export { choosePick, rerollPick } from './buffs.js?v=69976310';
+export { castFromHand, castAuto } from './cast.js?v=d6f72a57';
+export { activateTianshu, canActivate } from './tianshu.js?v=d6f72a57';
+export { answerQuiz } from './quiz.js?v=d6f72a57';
+export { choosePick, rerollPick } from './buffs.js?v=d6f72a57';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -46,6 +46,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   const prog = Math.max(prof.cleared | 0, prof.funCleared | 0);
   g.team = cfg.TEAM || ['archer', ...(prog >= UNLOCK.mage ? ['mage'] : []), ...(prog >= UNLOCK.summoner ? ['summoner'] : [])];
   g.mageT = 1.2; g.summonT = 3;
+  g.ovl = {}; g.ovlPicked = {}; g.runPicks = 0; g.ovKills = 0; g.ovHasteUntil = 0;      // 本局超載：只在這一局生效
   g.quiz = newQuiz(rng, prof.learn || null);
   g.learnLog = newLog();                                                  // 這局的答題紀錄，結算時併進存檔的 learn
   const md = modifiersOf(g.stage);                                          // 天象詞綴（第 21 關起）；cfg.ENV／cfg.AFFIX 可強制指定（測試用）
@@ -97,6 +98,7 @@ function startWave(g) {
   const h = g.hero;
   if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復
   if (g.wave % 3 === 0 && g.meta.shield) h.shield = Math.min(h.max * 0.75, h.shield + g.meta.shield);   // 護心鏡
+  if (g.ovl.wave_shield && g.wave > 1) h.hp = Math.min(h.max, h.hp + h.max * 0.1);                       // 超載「重整旗鼓」
   if (g.mods.waveShield) h.shield = Math.min(h.max * 0.75, h.shield + g.mods.waveShield);               // 金鐘護體
   g.events.push({ type: 'wave', n: g.wave });
 }

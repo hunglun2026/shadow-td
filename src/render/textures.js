@@ -1,7 +1,7 @@
 // 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
-import { SHIFT } from './layout.js?v=69976310';
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=69976310';
-import { THEMES } from '../data/stages.js?v=69976310';
+import { SHIFT } from './layout.js?v=d6f72a57';
+import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=d6f72a57';
+import { THEMES } from '../data/stages.js?v=d6f72a57';
 
 const css = (n) => n;   // 顏色一律用 0xRRGGBB 數字
 

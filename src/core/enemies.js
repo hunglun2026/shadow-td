@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=69976310';
-import { isDisabled, enemiesNear } from './damage.js?v=69976310';
-import { onKill } from './drops.js?v=69976310';
+import { ENEMIES } from '../data/enemies.js?v=d6f72a57';
+import { isDisabled, enemiesNear, dealDamage } from './damage.js?v=d6f72a57';
+import { onKill } from './drops.js?v=d6f72a57';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -35,6 +35,10 @@ export function hurtHero(g, dmg) {
   }
   g.hero.hp -= dmg;
   g.events.push({ type: 'hero_hit', v: dmg });
+  if (g.ovl.iron_wall && g.rng.chance(0.2)) {                                // 超載「反震」：反擊最近的怪
+    const t = g.enemies.filter((x) => !x.dead).sort((a, b) => a.x - b.x)[0];
+    if (t) { const s = g.src; g.src = 'bolt'; dealDamage(g, t, g.hero.atk * 1.5); g.src = s; g.events.push({ type: 'bolt', x1: t.x, i1: t.id, sky: true, x2: t.x, i2: t.id }); }
+  }
   if (g.hero.hp <= 0) {
     g.hero.hp = 0;
     g.over = true;

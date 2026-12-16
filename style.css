@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=126522f5") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=3674e7af") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -487,3 +487,9 @@ p { color: #5a4c3e; }
 .montrait { font-weight: 700; font-size: 15px; color: #4a3e34; margin-top: 2px; }
 .montip { font-weight: 800; font-size: 14px; color: #2f6f46; margin-top: 3px; }
 @media (min-width: 900px) { .monlist { grid-template-columns: repeat(2, 1fr); } }
+
+/* 三選一的「本局超載」與流派標籤（2026-12-17）：永久收益在上，這一局才有的規則另用金色底色分開 */
+.pickcard .pover { margin-top: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 213, 90, .28); border: 1.5px dashed #b8860b; font-size: 13px; line-height: 1.35; text-align: left; }
+.pickcard .pover b { display: block; color: #8a5a00; font-size: 13px; }
+.pickcard .ptagrow { margin-top: 4px; font-size: 11px; color: #7a6a52; }
+@media (max-width: 700px) { .pickcard .pover { font-size: 12px; padding: 3px 6px; } .pickcard .ptagrow { display: none; } }

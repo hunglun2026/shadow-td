@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=69976310';
-import { hitWith } from './reactions.js?v=69976310';
-import { bookDmg } from '../data/progression.js?v=69976310';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=d6f72a57';
+import { hitWith } from './reactions.js?v=d6f72a57';
+import { bookDmg } from '../data/progression.js?v=d6f72a57';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + bookDmg(g.meta.book[id] || 0) + g.meta.skillDmg;
@@ -16,14 +16,14 @@ export const SKILLS = {
       g.events.push({ type: 'cast', el: 'wind', sp: 0, stage: 1, x, radius: r, kind: 'zone', arrowBlast: true, skill: 'tornado' });
     };
     spawn(t.x);
-    if (g.opts.t_long) {                                   // 雙龍捲：第二個放在離第一個夠遠、怪最多的地方
+    if (g.opts.t_long || g.ovl.tornado_skill) {            // 雙龍捲（分支，或本局超載「雙生龍捲」）：第二個放在離第一個夠遠、怪最多的地方
       const t2 = densest(g, (e) => Math.abs(e.x - t.x) > r);
       spawn(t2 ? t2.x : t.x + r);
     }
   } },
   bolt: { name: '落雷', every: 5, run(g, lv) {               // 從天上劈下幾道雷，隨機劈中場上的怪
     const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
-    const n = 2 + lv + (g.opts.b_more ? 3 : 0);
+    const n = 2 + lv + (g.opts.b_more ? 3 : 0) + (g.ovl.bolt_skill ? 2 : 0);              // 超載「連環雷」+2 道
     for (let i = 0; i < n && alive.length; i++) {
       const e = alive.splice(g.rng.int(alive.length), 1)[0];
       const dmg = (1.4 + 0.3 * lv) * atkOf(g) * bookMul(g, 'bolt') * (g.opts.b_para ? 1.25 : 1);
@@ -41,7 +41,7 @@ export const SKILLS = {
   ice: { name: '冰柱', every: 8, run(g, lv) {                // 在怪群上砸下冰柱：傷害並凍住範圍內的怪
     const t = densest(g);
     if (!t) return;
-    const r = 120 * (g.opts.i_wide ? 1.5 : 1);
+    const r = 120 * (g.opts.i_wide ? 1.5 : 1) * (g.ovl.ice_skill ? 1.5 : 1);                 // 超載「冰封大地」
     for (const e of enemiesNear(g, t.x, r)) {
       const frozen = e.freeze > g.t;
       const dmg = (1.6 + 0.4 * lv) * atkOf(g) * bookMul(g, 'ice');
@@ -58,7 +58,7 @@ export const SKILLS = {
     }
   } },
   meteor: { name: '流星火雨', every: 9, run(g, lv) {        // 幾顆火球砸在隨機怪身上，小範圍爆炸
-    const n = 2 + Math.ceil(lv / 2) + (g.opts.m_more ? 2 : 0);
+    const n = 2 + Math.ceil(lv / 2) + (g.opts.m_more ? 2 : 0) + (g.ovl.meteor_skill ? 2 : 0);   // 超載「隕石雨」+2 顆
     for (let i = 0; i < n; i++) {
       const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
       if (!alive.length) break;
@@ -72,7 +72,7 @@ export const SKILLS = {
     let near = null;
     for (const e of g.enemies) if (!e.dead && (!near || e.x < near.x)) near = e;
     if (!near) return;
-    const r = 140 * (g.opts.h_wide ? 1.5 : 1), dur = 4 + lv * 0.5;
+    const r = 140 * (g.opts.h_wide ? 1.5 : 1) * (g.ovl.thorn_skill ? 1.4 : 1), dur = (4 + lv * 0.5) * (g.ovl.thorn_skill ? 1.5 : 1);   // 超載「荊棘蔓延」
     g.zones.push({ x: near.x, r, until: g.t + dur, dps: (0.9 + 0.3 * lv) * bookMul(g, 'thorn'), slow: 0.55, pull: 0, tick: 0.5, el: 'wood', dur, mul: 1, mark: { poison: 3 }, stun: 0, src: 'thorn' });
     if (g.opts.h_heal) g.hero.hp = Math.min(g.hero.max, g.hero.hp + 6 + 2 * lv);
     g.events.push({ type: 'cast', el: 'wood', sp: 0, stage: 1, x: near.x, radius: r, kind: 'zone', arrowBlast: true, skill: 'thorn' });
@@ -108,7 +108,7 @@ export function updateSkills(g, dt) {
     const s = SKILLS[id];
     g.skillT[id] = (g.skillT[id] ?? s.every * 0.4) - dt;
     if (g.skillT[id] > 0) continue;
-    g.skillT[id] = s.every * Math.max(0.4, 1 - 0.08 * (lv - 1) - g.meta.cdr);      // 等級與疾符讓冷卻變短
+    g.skillT[id] = s.every * Math.max(0.4, 1 - 0.08 * (lv - 1) - g.meta.cdr) * (id === 'rock' && g.ovl.rock_skill ? 0.6 : 1);   // 超載「連環巨岩」冷卻 -40%      // 等級與疾符讓冷卻變短
     g.src = id;
     const n0 = g.events.length;
     s.run(g, lv);

@@ -1,6 +1,6 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=69976310';
-import { hitWith, mark } from './reactions.js?v=69976310';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=d6f72a57';
+import { hitWith, mark } from './reactions.js?v=d6f72a57';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 
@@ -46,10 +46,11 @@ export function updateHero(g, dt) {
   if (h.cd > 0) return;
   const alive = g.enemies.filter((e) => !e.dead && !e.cloaked && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => a.x - b.x);
   if (!alive.length) return;
-  const haste = g.t < g.hasteUntil ? 1 + m.haste : 1;
+  const haste = (g.t < g.hasteUntil ? 1 + m.haste : 1) * (g.t < g.ovHasteUntil ? 1.5 : 1);                 // 超載「疾風連射」
   h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd) * (1 + m.spd));
-  const base = atkOf(g) * g.cfg.HERO.shotPct * m.arrow;
   h.volleys++;
+  const base = atkOf(g) * g.cfg.HERO.shotPct * m.arrow * (g.ovl.arrow_up && h.volleys % 5 === 0 ? 3 : 1);   // 超載「重箭」
+  if (g.ovl.multi_shot && g.rng.chance(0.2)) for (let k = 0; k < 3; k++) shoot(g, alive[(k + 1) % alive.length], alive, base);   // 超載「箭雨」
   if (m.multi >= 4) bigShot(g, alive, base);
   else for (let k = 0; k <= m.multi; k++) shoot(g, alive[k % alive.length], alive, base);   // 連珠：每次多射 N 支，優先打不同的怪
   if (m.blast && h.volleys % (m.blast >= 2 ? 3 : 5) === 0) {                             // 爆裂：每幾次射擊，目標爆炸

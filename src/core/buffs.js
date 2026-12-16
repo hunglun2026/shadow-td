@@ -1,9 +1,10 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=69976310';
-import { XP_NEED } from '../data/progression.js?v=69976310';
-import { CFG } from './config.js?v=69976310';
-import { drawCard } from './hand.js?v=69976310';
-import { dealDamage, atkOf } from './damage.js?v=69976310';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=d6f72a57';
+import { XP_NEED } from '../data/progression.js?v=d6f72a57';
+import { CFG } from './config.js?v=d6f72a57';
+import { drawCard } from './hand.js?v=d6f72a57';
+import { dealDamage, atkOf } from './damage.js?v=d6f72a57';
+import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=d6f72a57';
 
 export function newMods(cfg) {
   return {
@@ -90,15 +91,30 @@ export function addXp(g, n = 1) {
 
 function rollChoices(g) {
   // 分支要先學會該技能、且技能書等級夠才出現；已學會的技能不再出現「學習」，只會出現升級用的同名選項
-  const pool = BUFFS.filter((b) => b !== FILLER && (g.buffs[b.id] || 0) < b.max
+  let pool = BUFFS.filter((b) => b !== FILLER && (g.buffs[b.id] || 0) < b.max
     && (!b.skill || b.book === 0 || (g.skills[b.skill] > 0 && (g.meta.book[b.skill] || 0) >= b.book)));
   const out = [];
   if (pool.length < 3) out.push(FILLER.id);                    // 快疊滿了：補一個「修為」
+  // 本局第一次三選一：從不同流派各抽一張「定調牌」，讓玩家一開始就選一種玩法（2026-12-17 耐玩度討論）
+  if (!g.runPicks && pool.length >= 3) {
+    const families = Object.keys(DEFINING).sort(() => g.rng.next() - 0.5);
+    for (const f of families) {
+      if (out.length >= 3) break;
+      const cand = DEFINING[f].filter((id) => pool.some((b) => b.id === id) && !out.includes(id));
+      if (cand.length) out.push(cand[g.rng.int(cand.length)]);
+    }
+    pool = pool.filter((b) => !out.includes(b.id));
+  }
+  // 之後：本局已經選了哪些流派，同流派的牌更容易出現（權重 x3）；永久疊的 buff 不算，只看這一局選的
+  const lean = {};
+  for (const id of Object.keys(g.ovlPicked || {})) for (const t of tagsOf(id)) lean[t] = (lean[t] || 0) + 1;
+  const top = Object.keys(lean).sort((x, y) => lean[y] - lean[x])[0];
+  const wt = (b) => RARITY_WEIGHT[b.rarity] * (top && tagsOf(b.id).includes(top) ? 3 : 1);
   while (out.length < 3 && pool.length) {
-    let total = pool.reduce((a, b) => a + RARITY_WEIGHT[b.rarity], 0);
+    let total = pool.reduce((a, b) => a + wt(b), 0);
     let x = g.rng.next() * total;
     let idx = 0;
-    for (; idx < pool.length; idx++) { x -= RARITY_WEIGHT[pool[idx].rarity]; if (x <= 0) break; }
+    for (; idx < pool.length; idx++) { x -= wt(pool[idx]); if (x <= 0) break; }
     out.push(pool.splice(Math.min(idx, pool.length - 1), 1)[0].id);
   }
   return out;
@@ -120,6 +136,13 @@ export function choosePick(g, i) {
   if (!id) return false;
   g.buffs[id] = (g.buffs[id] || 0) + 1;
   applyLevel(g, id, g.buffs[id]);
+  g.runPicks = (g.runPicks || 0) + 1;                      // 本局已經選了幾次（第一次是定調）
+  g.ovlPicked[id] = (g.ovlPicked[id] || 0) + 1;            // 本局選過哪些（算流派傾向用）
+  if (OVERLOAD[id]) {                                      // 本局超載：只這一局，不進存檔
+    g.ovl[id] = true;
+    if (id === 'hp_up') g.hero.shield = Math.min(g.hero.max * 0.75, g.hero.shield + 40);
+    g.events.push({ type: 'overload', id, name: OVERLOAD[id].name });
+  }
   g.pick = null;
   g.events.push({ type: 'buff', id, name: BUFF_BY_ID[id].name });
   return true;
