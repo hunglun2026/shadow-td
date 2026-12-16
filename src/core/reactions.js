@@ -1,7 +1,7 @@
 // 元素反應：怪身上有狀態（濕、燃燒、中毒、被凍）時，被特定元素打到會觸發額外效果。
 // 設計原則（研究整理）：反應一定要有新機制、效果要可控、不能無限連鎖。
 // 所以每個反應都「消耗」狀態，連鎖的追加傷害不會再觸發反應。
-import { dealDamage, enemiesNear } from './damage.js?v=6b5e8218';
+import { dealDamage, enemiesNear } from './damage.js?v=69976310';
 
 const DEFAULT_SECS = { wet: 6, burn: 3, poison: 5 };
 
@@ -35,6 +35,8 @@ function nearestOthers(g, e, range, n) {
 // 用元素 el 打怪 e，amount 是原本的傷害；回傳是否有觸發反應
 export function hitWith(g, e, el, amount) {
   let mul = 1;
+  const r0 = g.reactions;
+  if (g.env === 'storm' && el === 'thunder') amount *= 1.35;                // 雷暴之夜：雷傷 +35%
   const frozen = e.freeze > g.t;
   let after = null;
   if (el === 'fire') {
@@ -61,6 +63,7 @@ export function hitWith(g, e, el, amount) {
       if (has(g, e, 'poison')) mark(g, o, 'poison', Math.max(1, e.st.poison - g.t));
     }
   }
+  if (g.env === 'overload' && g.reactions > r0) mul *= 1.4;                  // 元素過載：反應傷害 +40%
   dealDamage(g, e, amount * mul);
   if (after) after();
 }

@@ -1,20 +1,20 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=6b5e8218';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=6b5e8218';
-import { step } from '../core/game.js?v=6b5e8218';
-import { EL_COLOR } from '../data/spells.js?v=6b5e8218';
-import { buildTextures } from './textures.js?v=6b5e8218';
-import { THEMES } from '../data/stages.js?v=6b5e8218';
-import { Fx } from './fx.js?v=6b5e8218';
-import { HandUI } from './hand-ui.js?v=6b5e8218';
-import { QuizUI } from './quiz-ui.js?v=6b5e8218';
-import { Hud } from './hud.js?v=6b5e8218';
-import { sfx, music } from './audio.js?v=6b5e8218';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=6b5e8218';
-import { tierOf } from '../data/buffs.js?v=6b5e8218';
-import { TeamMates, MATES } from './teammate.js?v=6b5e8218';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=6b5e8218';
+import { CFG } from '../core/config.js?v=69976310';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=69976310';
+import { step } from '../core/game.js?v=69976310';
+import { EL_COLOR } from '../data/spells.js?v=69976310';
+import { buildTextures } from './textures.js?v=69976310';
+import { THEMES } from '../data/stages.js?v=69976310';
+import { Fx } from './fx.js?v=69976310';
+import { HandUI } from './hand-ui.js?v=69976310';
+import { QuizUI } from './quiz-ui.js?v=69976310';
+import { Hud } from './hud.js?v=69976310';
+import { sfx, music } from './audio.js?v=69976310';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=69976310';
+import { tierOf } from '../data/buffs.js?v=69976310';
+import { TeamMates, MATES } from './teammate.js?v=69976310';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=69976310';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -290,6 +290,16 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
         case 'upgrade': fx.text(360, HERO_POS.y - 75, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
+        case 'modifiers': {                              // 第 21 關起的天象詞綴：進關時在畫面上方顯示兩行，停久一點讓人看得到
+          const f = this.fx;
+          const show = () => {
+            f.text(360, 250, `天象　${ev.env}`, '#ffe08a', 32);
+            this.time.delayedCall(150, () => f.text(360, 292, `${ev.envShort}`, '#ffffff', 24));
+            this.time.delayedCall(700, () => { f.text(360, 250, `詞綴　${ev.affix}`, '#ff9a9a', 32); f.text(360, 292, `${ev.affixShort}`, '#ffffff', 24); });
+          };
+          this.time.delayedCall(900, show);
+          break;
+        }
         case 'wave': this._banner(ev.n); sfx.wave(); music.play(ev.n % 5 === 0 && ev.n >= 10 ? 'bgm_boss' : 'bgm_battle'); if (this.onWave) this.onWave(g); break;   // 大 Boss 波換 Boss 曲
         case 'sword': {
           const q = P(ev.x, ev.id);

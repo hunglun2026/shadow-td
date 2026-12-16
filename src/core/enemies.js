@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=6b5e8218';
-import { isDisabled } from './damage.js?v=6b5e8218';
-import { onKill } from './drops.js?v=6b5e8218';
+import { ENEMIES } from '../data/enemies.js?v=69976310';
+import { isDisabled, enemiesNear } from './damage.js?v=69976310';
+import { onKill } from './drops.js?v=69976310';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -97,7 +97,8 @@ export function updateEnemies(g, dt) {
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (e.x > e.stop) {
-      e.x -= e.def.speed * e.slow * dt * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
+      const spd = (g.env === 'wind' ? 1.1 : 1) * (g.affix === 'berserk' && e.hp < e.maxHp * 0.3 ? 1.4 : 1);   // 疾風補給：怪 +10% 速；狂暴：殘血 +40% 速
+      e.x -= e.def.speed * e.slow * dt * spd * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
       if (e.def.flying) e.y += (c.HERO_Y + 30 - e.y) * Math.min(1, dt * 1.2);
       continue;
     }
@@ -121,6 +122,9 @@ export function sweepDead(g) {
   for (const e of g.enemies) {
     if (!e.dead) continue;
     if (e.def.split && !e.def.bomb) for (let i = 0; i < e.def.split; i++) spawnEnemy(g, 'beetle', g.hpMul, e.x + (i ? 24 : -24));   // 分裂
+    if (g.affix === 'deathshield' && !e.def.bomb) {                                    // 亡語護盾：死亡時給附近 3 隻怪各自 10% 血量的護盾
+      for (const o of enemiesNear(g, e.x, 160).filter((x) => x !== e).slice(0, 3)) o.sh += o.maxHp * 0.1;
+    }
     if (!e.def.bomb) onKill(g, e);                                                // 自爆蟲自己炸死，不算被打倒（不掉東西）
   }
   g.enemies = g.enemies.filter((e) => !e.dead);

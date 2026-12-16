@@ -23,6 +23,7 @@ export function dealDamage(g, e, amount) {
       if (d <= 0) return;
     }
   }
+  if (g.env === 'overload' && g.src === 'arrow') d *= 0.8;                  // 元素過載：箭的普通傷害 -20%
   if (e.rs > 0 && e.rsHit !== g.t) d *= g.cfg.SHIELD.cut;                 // 元素護盾：沒觸發反應的傷害只剩一小部分
   const dealt = Math.max(0, Math.min(d, e.hp));                          // 傷害統計不算超出血量的部分
   g.stats[g.src] = (g.stats[g.src] || 0) + dealt;
