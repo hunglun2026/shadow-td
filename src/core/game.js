@@ -1,29 +1,29 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=710c0ede';
-import { makeRng } from './rng.js?v=710c0ede';
-import { ELEMENTS } from '../data/spells.js?v=710c0ede';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=710c0ede';
-import { newProfile, derive } from '../meta/profile.js?v=710c0ede';
-import { drawCard } from './hand.js?v=710c0ede';
-import { updateZones, updateSummons } from './cast.js?v=710c0ede';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=710c0ede';
-import { updateHero } from './hero.js?v=710c0ede';
-import { updateTeam } from './team.js?v=710c0ede';
-import { UNLOCK } from '../data/progression.js?v=710c0ede';
-import { modifiersOf } from '../data/modifiers.js?v=710c0ede';
-import { newTianshu, updateTianshu } from './tianshu.js?v=710c0ede';
-import { newQuiz, answerQuiz } from './quiz.js?v=710c0ede';
-import { updateSkills } from './skills.js?v=710c0ede';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=710c0ede';
-import { newLog } from '../meta/learn.js?v=710c0ede';
-import { autoCastStep } from './autocast.js?v=710c0ede';
-import { GEAR } from '../data/gear.js?v=710c0ede';
-import { ENEMIES } from '../data/enemies.js?v=710c0ede';
+import { CFG } from './config.js?v=c0d3d345';
+import { makeRng } from './rng.js?v=c0d3d345';
+import { ELEMENTS } from '../data/spells.js?v=c0d3d345';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=c0d3d345';
+import { newProfile, derive } from '../meta/profile.js?v=c0d3d345';
+import { drawCard } from './hand.js?v=c0d3d345';
+import { updateZones, updateSummons } from './cast.js?v=c0d3d345';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=c0d3d345';
+import { updateHero } from './hero.js?v=c0d3d345';
+import { updateTeam } from './team.js?v=c0d3d345';
+import { UNLOCK } from '../data/progression.js?v=c0d3d345';
+import { modifiersOf } from '../data/modifiers.js?v=c0d3d345';
+import { newTianshu, updateTianshu } from './tianshu.js?v=c0d3d345';
+import { newQuiz, answerQuiz } from './quiz.js?v=c0d3d345';
+import { updateSkills } from './skills.js?v=c0d3d345';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=c0d3d345';
+import { newLog } from '../meta/learn.js?v=c0d3d345';
+import { autoCastStep } from './autocast.js?v=c0d3d345';
+import { GEAR } from '../data/gear.js?v=c0d3d345';
+import { ENEMIES } from '../data/enemies.js?v=c0d3d345';
 
-export { castFromHand, castAuto } from './cast.js?v=710c0ede';
-export { activateTianshu, canActivate } from './tianshu.js?v=710c0ede';
-export { answerQuiz } from './quiz.js?v=710c0ede';
-export { choosePick, rerollPick } from './buffs.js?v=710c0ede';
+export { castFromHand, castAuto } from './cast.js?v=c0d3d345';
+export { activateTianshu, canActivate } from './tianshu.js?v=c0d3d345';
+export { answerQuiz } from './quiz.js?v=c0d3d345';
+export { choosePick, rerollPick } from './buffs.js?v=c0d3d345';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {

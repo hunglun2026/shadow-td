@@ -1,6 +1,6 @@
 // 隊友的畫面（魔法師、召喚師）。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/team.js；這裡只讀 g.team 與事件（orb、summon_call）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=710c0ede';
+import { HERO_POS } from './layout.js?v=c0d3d345';
 
 const FONT = '"Noto Sans TC", sans-serif';
 
@@ -17,7 +17,10 @@ export const MATES = {
     cast: [['cast1', 160], ['cast2', 260], ['cast3', 260]],
   },
 };
-const FEET = HERO_POS.y + 56;                                       // 腳底：與弓箭手同一條線
+const feetY = () => HERO_POS.y + 56;                                 // 腳底：與弓箭手同一條線。娛樂模式戰場下移，所以每次現算，不能在載入時算死
+// 巡邏範圍：魔法師在左半、召喚師在右半，會朝目標那一側移動；主角跑過來時讓開
+const PATROL = { mage: [70, 270], summoner: [450, 650] };
+const RUN_SPEED = 240;
 
 export class TeamMates {
   constructor(scene, game) {
@@ -26,9 +29,9 @@ export class TeamMates {
     for (const id of game.team) {
       const m = MATES[id];
       if (!m || !scene.textures.exists(`${m.prefix}_stand`)) continue;      // 圖還沒載入就不畫（舊版相容）
-      const img = scene.add.image(m.x, FEET + (this.shift ?? 0), `${m.prefix}_stand`).setOrigin(0.5, 1).setDepth(10.05);
+      const img = scene.add.image(m.x, feetY(), `${m.prefix}_stand`).setOrigin(0.5, 1).setDepth(10.05);
       img.setScale(m.h / img.frame.height);
-      this.list.push({ id, m, img, castAt: -1e9, hurtAt: -1e9, cheerAt: -1e9, key: 'stand', base: m.h / img.frame.height });
+      this.list.push({ id, m, img, x: m.x, goal: m.x, goalAt: -1e9, dir: 0, castAt: -1e9, hurtAt: -1e9, cheerAt: -1e9, key: 'stand', base: m.h / img.frame.height });
     }
   }
 
@@ -41,6 +44,16 @@ export class TeamMates {
       else if (ev.type === 'cheer') t.cheerAt = now;
     }
   }
+
+  // 目標在螢幕 x：隊友朝那一側靠過去（走三分之二的距離），停火 2.5 秒回原位
+  aim(id, tx, now) {
+    const t = this.list.find((r) => r.id === id);
+    if (!t) return;
+    const [lo, hi] = PATROL[id];
+    t.goal = Math.max(lo, Math.min(hi, t.m.x + (tx - t.m.x) * 0.45)); t.goalAt = now;
+  }
+  // 法杖頂端（法球出手點）與目前站位
+  muzzle(id) { const t = this.list.find((r) => r.id === id); return { x: (t ? t.x : MATES[id].x) + 18, y: HERO_POS.y - 48 }; }
 
   hurt(at) { for (const t of this.list) if (at > t.hurtAt) t.hurtAt = at; }     // 主角受傷時全隊跟著縮一下
   cheer(at) { for (const t of this.list) if (at > t.cheerAt) t.cheerAt = at; }
@@ -63,16 +76,22 @@ export class TeamMates {
     return 'stand';
   }
 
-  sync(now, shiftY = 0) {
+  sync(now, dt = 0.016, heroX = HERO_POS.x, paused = false) {
     const win = this.g.over && this.g.won;
     for (const t of this.list) {
+      let goal = now - t.goalAt < 2500 ? t.goal : t.m.x;
+      if (Math.abs(goal - heroX) < 80) goal = heroX + (t.m.x < heroX ? -80 : 80);       // 主角跑到身邊就讓開，不重疊
+      const gap = goal - t.x, moving = Math.abs(gap) > 4 && !paused && !win;
+      if (moving) { t.dir = Math.sign(gap); t.x += t.dir * Math.min(Math.abs(gap), RUN_SPEED * dt); } else t.dir = 0;
       const k = this._frame(t, now, win);
       if (k !== t.key) { t.key = k; t.img.setTexture(`${t.m.prefix}_${k}`); t.base = t.m.h / t.img.frame.height; }
       const breath = Math.sin(now / 560 + t.id.length) * 0.014;
       const castK = Math.max(0, 1 - (now - t.castAt) / 220);                 // 出手瞬間往前一頓
       const hop = (win || now - t.cheerAt < 1000) ? Math.abs(Math.sin(now / 140)) * 12 : 0;
+      const step = moving ? Math.abs(Math.sin(now / 90)) * 7 : 0;                  // 跑的時候一步一彈、身體往前傾
       t.img.setScale(t.base * (1 + 0.04 * castK), t.base * (1 + breath - 0.05 * castK))
-        .setPosition(t.m.x + Math.sin(now / 700 + t.id.length) * 1.5, FEET + shiftY - hop);
+        .setRotation(t.dir * 0.1)
+        .setPosition(t.x + Math.sin(now / 700 + t.id.length) * 1.5, feetY() - hop - step);
     }
   }
 }

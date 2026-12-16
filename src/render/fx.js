@@ -1,7 +1,13 @@
-import { ART_ADD } from '../../assets/art/list.js?v=710c0ede';
+import { ART_ADD } from '../../assets/art/list.js?v=c0d3d345';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
+// 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
+// scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
+export const arrowSec = (dist) => Math.max(0.2, Math.min(0.48, dist / 1300));      // 約每秒 1300 像素，近的 0.2 秒、遠的接近半秒
+export const orbSec = (dist) => Math.max(0.34, Math.min(0.75, dist / 650));        // 法球比箭慢，看得到它飄過去
+export const BIG_ARROW_SEC = 0.32;
+export const FALL_SEC = 0.6;                                                        // 流星、冰柱、巨岩從天上落下
 const TEXT_TOP = 190;                                  // 上方資訊列（技能列底在 y=134）＋飄字往上 38px 的空間
 
 export class Fx {
@@ -57,7 +63,7 @@ export class Fx {
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
   fall(key, x, y, w, then, from = { dx: 140, dy: -420 }) {
     const rot = Math.atan2(-from.dy, -from.dx) - Math.PI / 2;
-    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: 0.32, a1: 1, ease: 'in', rot: key.startsWith('fx_boulder') ? 0 : rot, spin: key.startsWith('fx_boulder') ? 6 : 0, depth: 26, then });
+    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: FALL_SEC, a1: 1, ease: 'in', rot: key.startsWith('fx_boulder') ? 0 : rot, spin: key.startsWith('fx_boulder') ? 6 : 0, depth: 26, then });
   }
   hit(x, y) { if (this.busy(0.8)) return; this.spr('fx_hit', x, y, { w: 30, w2: 70, dur: 0.22, a1: 0, rot: Math.random() * 6, depth: 27 }); }
 
@@ -87,7 +93,7 @@ export class Fx {
 
   // 破軍大箭：一支大箭飛過去，到了炸一下（有附魔就是該元素的爆炸）
   bigArrow(x1, y1, x2, y2, el) {
-    this.spr('fx_arrow_big', x1, y1, { x2, y2, w: 210, dur: 0.16, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 16,
+    this.spr('fx_arrow_big', x1, y1, { x2, y2, w: 210, dur: BIG_ARROW_SEC, a1: 1, ease: 'lin', rot: Math.atan2(y2 - y1, x2 - x1), depth: 16,
       then: () => (el ? this.boom(el, x2, y2, 110, true) : this.hit(x2, y2)) });
   }
 
@@ -106,10 +112,10 @@ export class Fx {
 
   // 箭：速度依距離（近的快到不用等、遠的也不超過 0.13 秒）、飛行時拉長、後面拖一條尾跡、到了才出命中
   arrow(x1, y1, x2, y2, hero = false) {          // hero：主角射的箭畫大一些、拖尾亮一些，連珠時才分得出一支一支
-    const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.06, Math.min(0.13, dist / 4500));
+    const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = arrowSec(dist);
     if (this.trails.length < 24) this.trails.push({ x1, y1, x2, y2, t: 0, dur, len: Math.min(dist, 90) });
     // 普通箭＝樸素木箭 fx_arrow（2026-12-14 重生；舊圖是火球）；破軍大箭才用金箭 fx_arrow_big
-    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: hero ? 104 : 76, w2: hero ? 150 : 110, dur: hero ? dur * 1.5 : dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
+    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: hero ? 104 : 76, w2: hero ? 150 : 110, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);
@@ -118,7 +124,7 @@ export class Fx {
 
   // 魔法師的元素法球：用該元素爆炸的第一階段圖當彈體，飛過去、沿途縮成一點，落地炸出完整的元素爆發
   orb(x1, y1, x2, y2, el) {
-    const dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.16, Math.min(0.38, dist / 1500));
+    const dist = Math.hypot(x2 - x1, y2 - y1), dur = orbSec(dist);
     const key = this.has(`fx_burst_${el}_a`) ? `fx_burst_${el}_a` : `fx_burst_${el}`;
     this.spr(key, x1, y1, { x2, y2, w: 58, w2: 44, dur, a0: 1, a1: 1, ease: 'in', spin: 5, depth: 25,
       then: () => this.boom(el, x2, y2, 150, true) });
