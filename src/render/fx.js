@@ -1,5 +1,7 @@
+import { ART_ADD } from '../../assets/art/list.js?v=71767e8e';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
+const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 const TEXT_TOP = 190;                                  // 上方資訊列（技能列底在 y=134）＋飄字往上 38px 的空間
 
 export class Fx {
@@ -37,16 +39,19 @@ export class Fx {
     if (!this.has(key)) return false;
     const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
     if (!img) return false;
-    img.setTexture(key).setPosition(x, y).setAlpha(o.a0 ?? 1).setRotation(o.rot || 0).setDepth(o.depth ?? 22).setFlipX(!!o.flip).clearTint();
+    img.setTexture(key).setPosition(x, y).setAlpha(o.a0 ?? 1).setRotation(o.rot || 0).setDepth(o.depth ?? 22).setFlipX(!!o.flip).clearTint()
+      .setBlendMode((o.add ?? ADD_SET.has(key)) ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL);      // add：火焰、閃電、爆炸用疊加發光
     const fw = img.frame.width, fh = img.frame.height;
     const sy = o.h ? o.h / fh : null;
     this.live.push({ o: img, g: this.sprs, t: 0, dur: o.dur ?? 0.4, kind: 'spr', x, y, x2: o.x2 ?? x, y2: o.y2 ?? y,
-      s0: (o.w ?? fw) / fw, s1: (o.w2 ?? o.w ?? fw) / fw, sy, a0: o.a0 ?? 1, a1: o.a1 ?? 0, rot: o.rot || 0, spin: o.spin || 0, ease: o.ease || 'out', then: o.then });
+      s0: (o.w ?? fw) / fw, s1: (o.w2 ?? o.w ?? fw) / fw, sy, a0: o.a0 ?? 1, a1: o.a1 ?? 0, rot: o.rot || 0, spin: o.spin || 0, ease: o.ease || 'out', then: o.then, seq: o.seq || null });   // seq：依時間換的階段圖（點火→高峰→消散）
     return true;
   }
   // 元素爆發：從小炸開到 size 寬、淡出
   boom(el, x, y, size = 160, low = false) {
     if (low && this.busy()) return true;
+    const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
+    if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.5, w2: size * 1.15, dur: 0.5, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, add: true, seq });   // 真實感爆炸：三階段圖＋疊加發光
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
   }
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
@@ -178,6 +183,7 @@ export class Fx {
       else if (f.kind === 'spr') {
         const e = f.ease === 'in' ? k * k : f.ease === 'lin' ? k : 1 - (1 - k) * (1 - k);
         const sc = f.s0 + (f.s1 - f.s0) * e;
+        if (f.seq) { const kk = f.seq[Math.min(f.seq.length - 1, Math.floor(k * f.seq.length))]; if (o.texture.key !== kk) o.setTexture(kk); }
         o.setPosition(f.x + (f.x2 - f.x) * e, f.y + (f.y2 - f.y) * e).setScale(sc, f.sy ?? sc).setRotation(f.rot + f.spin * f.t);
         o.setAlpha(f.a0 + (f.a1 - f.a0) * (f.a1 < f.a0 ? Math.max(0, (k - 0.35) / 0.65) : k));   // 淡出從 35% 才開始，前段看得清楚
         if (k >= 1 && f.then) { const fn = f.then; f.then = null; fn(); }
