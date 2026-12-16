@@ -1,13 +1,13 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=0d938a31';
-import { CFG } from '../core/config.js?v=0d938a31';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=0d938a31';
-import { activateTianshu, canActivate } from '../core/game.js?v=0d938a31';
-import { xpNeed } from '../core/buffs.js?v=0d938a31';
-import { isMuted, setMuted, initAudio } from './audio.js?v=0d938a31';
-import { SkillHud } from './skill-hud.js?v=0d938a31';
-import { TIANSHU_ICON } from '../data/icons.js?v=0d938a31';
-import { themeOf } from '../data/stages.js?v=0d938a31';
+import { SHIFT } from './layout.js?v=a49f9c87';
+import { CFG } from '../core/config.js?v=a49f9c87';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=a49f9c87';
+import { activateTianshu, canActivate } from '../core/game.js?v=a49f9c87';
+import { xpNeed } from '../core/buffs.js?v=a49f9c87';
+import { isMuted, setMuted, initAudio } from './audio.js?v=a49f9c87';
+import { SkillHud } from './skill-hud.js?v=a49f9c87';
+import { TIANSHU_ICON } from '../data/icons.js?v=a49f9c87';
+import { themeOf } from '../data/stages.js?v=a49f9c87';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>

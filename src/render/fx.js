@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=0d938a31';
+import { ART_ADD } from '../../assets/art/list.js?v=a49f9c87';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
@@ -57,6 +57,15 @@ export class Fx {
     return true;
   }
   // 元素爆發：從小炸開到 size 寬、淡出
+  // 技能動畫（每個技能 15 格，build_art 產生 fxs_<技能>_01~15）：從頭播到尾，格子本身已含淡出，所以不再整體淡出。
+  // anchor：'c' 以圖中心對準 (x,y)；'b' 以接近圖底（落點）對準，閃電這種從上往下的用。回傳 false＝圖還沒載入，呼叫端退回舊做法
+  has15(skill) { return this.has(`fxs_${skill}_15`); }
+  seq(skill, x, y, size, dur = 0.85, o = {}) {
+    if (!this.has15(skill)) return false;
+    const keys = Array.from({ length: 15 }, (_, i) => `fxs_${skill}_${String(i + 1).padStart(2, '0')}`);
+    const cy = o.anchor === 'b' ? y - size * 0.4 : o.anchor === 'g' ? y - size * 0.15 : y;      // g：落點在圖的中下方（爆炸、碎裂類）
+    return this.spr(keys[0], x, cy, { w: size, w2: size * (o.grow ?? 1.08), dur, a0: 1, a1: 1, seq: keys, depth: o.depth ?? 23, rot: o.rot || 0, flip: o.flip, then: o.then });
+  }
   // 柔光閃一下：疊加混合的光團，從小擴大、淡出（爆炸中心、落點、出手點用）
   glow(x, y, size, color, dur = 0.3, a0 = 0.9, depth = 22) {
     return this.spr('glow', x, y, { w: size * 0.4, w2: size, dur, a0, a1: 0, tint: color, add: true, depth });

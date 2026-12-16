@@ -1,20 +1,20 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=0d938a31';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=0d938a31';
-import { step } from '../core/game.js?v=0d938a31';
-import { EL_COLOR } from '../data/spells.js?v=0d938a31';
-import { buildTextures } from './textures.js?v=0d938a31';
-import { THEMES } from '../data/stages.js?v=0d938a31';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=0d938a31';
-import { HandUI } from './hand-ui.js?v=0d938a31';
-import { QuizUI } from './quiz-ui.js?v=0d938a31';
-import { Hud } from './hud.js?v=0d938a31';
-import { sfx, music } from './audio.js?v=0d938a31';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=0d938a31';
-import { tierOf } from '../data/buffs.js?v=0d938a31';
-import { TeamMates } from './teammate.js?v=0d938a31';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=0d938a31';
+import { CFG } from '../core/config.js?v=a49f9c87';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=a49f9c87';
+import { step } from '../core/game.js?v=a49f9c87';
+import { EL_COLOR } from '../data/spells.js?v=a49f9c87';
+import { buildTextures } from './textures.js?v=a49f9c87';
+import { THEMES } from '../data/stages.js?v=a49f9c87';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=a49f9c87';
+import { HandUI } from './hand-ui.js?v=a49f9c87';
+import { QuizUI } from './quiz-ui.js?v=a49f9c87';
+import { Hud } from './hud.js?v=a49f9c87';
+import { sfx, music } from './audio.js?v=a49f9c87';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a49f9c87';
+import { tierOf } from '../data/buffs.js?v=a49f9c87';
+import { TeamMates } from './teammate.js?v=a49f9c87';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a49f9c87';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -265,7 +265,8 @@ export class BattleScene extends Phaser.Scene {
           if (ev.sky && tier === 3 && n === 1 && fx.has('fx_bolt_big')) {                // 進化「雷柱」：第一道換成粗雷柱
             fx.spr('fx_bolt_big', b.x, (90 + b.y) / 2, { h: b.y - 60, w: 150, dur: 0.32, a1: 0, depth: 24 });
             fx.boom('thunder', b.x, b.y - 20, 200); this._shake(140, 0.004);
-          } else fx.bolt(a.x, a.y, b.x, b.y - 20, tier === 2 ? 1.4 : 1);
+          } else if (ev.sky && fx.has15('bolt')) fx.seq('bolt', b.x, b.y - 10, Math.max(300, (b.y - 90) * 1.2) * (tier === 2 ? 1.25 : 1), 0.8, { anchor: 'b', depth: 24 });   // 15 格落雷動畫
+          else fx.bolt(a.x, a.y, b.x, b.y - 20, tier === 2 ? 1.4 : 1);
           break;
         }
         case 'arrow': {
@@ -380,7 +381,8 @@ export class BattleScene extends Phaser.Scene {
     if (FALL) {
       const [key, el, w, bw, from, shake] = FALL, x = lane();
       if (!first) { fx.boom(el, x, y, bw * 0.8, true); return true; }                   // 同一幀的其他顆：只炸開，不再畫掉落物
-      fx.fall(big(key), x, y, w * S, () => { fx.boom(el, x, y, Math.min(420, bw * (tier === 3 ? 1.9 : S))); if (shake || tier === 3) this._shake(shake + 60 * (tier - 1), 0.002 * tier); }, from);
+      const sz = Math.min(520, bw * (tier === 3 ? 2.6 : 1.5 + 0.5 * (tier - 1)) * 1.7);
+      fx.fall(big(key), x, y, w * S, () => { if (!fx.seq(ev.skill, x, y, sz, ev.skill === 'rock' ? 1.0 : 0.9, { anchor: 'g' })) fx.boom(el, x, y, Math.min(420, bw * (tier === 3 ? 1.9 : S))); if (shake || tier === 3) this._shake(shake + 60 * (tier - 1), 0.002 * tier); }, from);
       return true;
     }
     if (ev.skill === 'blastArrow') { fx.boom('fire', lane(), y, 130); return true; }
@@ -510,6 +512,18 @@ export class BattleScene extends Phaser.Scene {
     this._syncSet(g.zones, this.zoneSprites, (z) => this._zoneArt(z), (z, s) => {
       if (!s.art) { s.setAlpha(0.18 + 0.1 * Math.sin(g.t * 6)); return; }
       const t = g.t, fade = Math.min(1, (z.until - t) / 0.6);                        // 快結束時淡出
+      if (s.seqSk) {                                                                 // 15 格動畫：龍捲風 14 格／秒循環；荊棘 1 秒長出（1~8）、中間搖擺（8~10）、最後 1 秒枯萎（11~15）
+        const age = (z.dur || 4) - (z.until - t), left = z.until - t;
+        let n;
+        if (s.seqSk === 'tornado') n = 1 + (Math.floor(t * 14 + z.x) % 15 + 15) % 15;
+        else if (left < 1) n = 11 + Math.min(4, Math.floor((1 - left) * 5));
+        else if (age < 1) n = 1 + Math.min(7, Math.floor(age * 8));
+        else n = 8 + Math.floor(t * 3) % 3;
+        const k = `fxs_${s.seqSk}_${String(n).padStart(2, '0')}`;
+        s.list.forEach((im) => { if (im.texture.key !== k) im.setTexture(k); });
+        s.setAlpha(Math.min(1, fade + 0.15));
+        return;
+      }
       s.list.forEach((im, i) => {
         if (s.tornado) im.setRotation(Math.sin(t * 7 + i) * 0.12).setScale(im.base * (1 + 0.05 * Math.sin(t * 11 + i)));
         else im.setScale(im.base * (1 + 0.04 * Math.sin(t * 4 + i)), im.baseY * (1 + 0.04 * Math.sin(t * 4 + i)));
@@ -525,15 +539,16 @@ export class BattleScene extends Phaser.Scene {
   _zoneArt(z) {
     const y = distY(z.x), ry = Math.max(30, z.r * PX_PER);
     const tier = z.src && this.g.skills[z.src] ? tierOf(this.g.skills[z.src]) : 1;
+    const sk = { tornado: 'tornado', thorn: 'thorn' }[z.src], seqOn = !!sk && this.textures.exists(`fxs_${sk}_15`);      // 15 格動畫：龍捲風循環、荊棘長出→搖擺→枯萎
     const evo = { tornado: 'fx_tornado_big', thorn: 'fx_vine_big' }[z.src];
-    const key = tier === 3 && evo && this.textures.exists(evo) ? evo : `fx_zone_${z.el}`;
+    const key = seqOn ? `fxs_${sk}_01` : tier === 3 && evo && this.textures.exists(evo) ? evo : `fx_zone_${z.el}`;
     if (this.zoneSprites.size >= 8) return this.add.container(0, 0);   // 防卡頓：同時最多畫 8 個地面效果，其餘不畫（規則照算）
     if (!this.textures.exists(key)) return this.add.image(W / 2, y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126));
     const c = this.add.container(0, 0).setDepth(z.el === 'wind' ? 12 : 5);
-    c.art = true; c.tornado = z.el === 'wind' || key === 'fx_vine_big';      // 站著的（龍捲風、進化巨藤）
-    const tall = [150, 185, 240][tier - 1], flatK = [1, 1.2, 1.2][tier - 1];
+    c.art = true; c.tornado = seqOn || z.el === 'wind' || key === 'fx_vine_big'; c.seqSk = seqOn ? sk : null;      // 站著的（龍捲風、進化巨藤）
+    const tall = [150, 185, 240][tier - 1] * (seqOn ? (sk === 'tornado' ? 1.9 : 1.7) : 1), flatK = [1, 1.2, 1.2][tier - 1];
     for (const x of LANES) {
-      const im = this.add.image(x, c.tornado ? Math.max(y + 30, 300) : y, key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
+      const im = this.add.image(x, (c.tornado ? Math.max(y + 30, 300) : y) + (seqOn ? tall * 0.08 : 0), key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
       if (c.tornado) { im.base = tall / im.frame.height; im.setScale(im.base); }
       else { im.base = 200 * flatK / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }
       c.add(im);
