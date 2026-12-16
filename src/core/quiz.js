@@ -1,12 +1,12 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=8a57e358';
-import { drawCard, upgradeCard } from './hand.js?v=8a57e358';
-import { gainEnergy } from './damage.js?v=8a57e358';
-import { addXp, onCorrect } from './buffs.js?v=8a57e358';
-import { XP_QUIZ } from '../data/progression.js?v=8a57e358';
-import { addCard } from './hand.js?v=8a57e358';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=8a57e358';
+import { ELEMENTS } from '../data/spells.js?v=d7927a05';
+import { drawCard, upgradeCard } from './hand.js?v=d7927a05';
+import { gainEnergy } from './damage.js?v=d7927a05';
+import { addXp, onCorrect } from './buffs.js?v=d7927a05';
+import { XP_QUIZ } from '../data/progression.js?v=d7927a05';
+import { addCard } from './hand.js?v=d7927a05';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=d7927a05';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
