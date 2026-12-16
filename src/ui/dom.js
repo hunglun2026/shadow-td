@@ -16,10 +16,12 @@ export function h(tag, attrs = {}, ...kids) {
 
 // 同一頁重畫（按了升級、切分頁）：保留捲動位置，不要每按一次就跳回最上面。key 是頁面名，換頁時從頭
 export function remount(root, key, ...nodes) {
-  const y = root.dataset.pg === key ? root.scrollTop : 0;
+  const same = root.dataset.pg === key, card = root.firstElementChild;
+  const ys = same ? [root.scrollTop, card ? card.scrollTop : 0] : [0, 0];         // 真正在捲的是卡片本身（.card 自己 overflow），外層也一併記
   mount(root, ...nodes);
   root.dataset.pg = key;
-  root.scrollTop = y;
+  root.scrollTop = ys[0];
+  if (root.firstElementChild) root.firstElementChild.scrollTop = ys[1];
 }
 
 export function mount(root, ...nodes) {
