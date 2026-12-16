@@ -1,9 +1,9 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=a49f9c87';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=a49f9c87';
-import { hasArt, artUrl } from '../data/icons.js?v=a49f9c87';
-import { ENEMIES } from '../data/enemies.js?v=a49f9c87';
-import { BESTIARY } from '../data/bestiary.js?v=a49f9c87';
+import { h, mount } from './dom.js?v=bbf99b7d';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=bbf99b7d';
+import { hasArt, artUrl } from '../data/icons.js?v=bbf99b7d';
+import { ENEMIES } from '../data/enemies.js?v=bbf99b7d';
+import { BESTIARY } from '../data/bestiary.js?v=bbf99b7d';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
