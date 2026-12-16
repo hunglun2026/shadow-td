@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=7a2d4c06';
-import { isDisabled } from './damage.js?v=7a2d4c06';
-import { onKill } from './drops.js?v=7a2d4c06';
+import { ENEMIES } from '../data/enemies.js?v=6b5e8218';
+import { isDisabled } from './damage.js?v=6b5e8218';
+import { onKill } from './drops.js?v=6b5e8218';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -9,7 +9,7 @@ export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const id = g.nextId++;
   const c = g.cfg;
   const big = def.size > 40;
-  g.enemies.push({
+  const e = {
     id, type, def,
     hp: def.hp * hpMul * c.ENEMY_HP_MUL, maxHp: def.hp * hpMul * c.ENEMY_HP_MUL,
     x: atX ?? c.SPAWN_X + g.rng.range(0, 60),
@@ -18,7 +18,10 @@ export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
     sh: def.armor ? def.armor * def.hp * hpMul * c.ENEMY_HP_MUL : 0, cloaked: false,
     swarm, stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
     st: { wet: 0, burn: 0, poison: 0 },      // 元素狀態（到期時間），給元素反應用
-  });
+    rs: 0, rsEl: null, rsHit: -1,            // 元素護盾層數、顏色、最近一次被反應打穿的時間（同一步內的傷害不打折）
+  };
+  g.enemies.push(e);
+  return e;
 }
 
 export function hurtHero(g, dmg) {

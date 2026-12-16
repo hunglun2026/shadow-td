@@ -1,28 +1,28 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=7a2d4c06';
-import { makeRng } from './rng.js?v=7a2d4c06';
-import { ELEMENTS } from '../data/spells.js?v=7a2d4c06';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=7a2d4c06';
-import { newProfile, derive } from '../meta/profile.js?v=7a2d4c06';
-import { drawCard } from './hand.js?v=7a2d4c06';
-import { updateZones, updateSummons } from './cast.js?v=7a2d4c06';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=7a2d4c06';
-import { updateHero } from './hero.js?v=7a2d4c06';
-import { updateTeam } from './team.js?v=7a2d4c06';
-import { UNLOCK } from '../data/progression.js?v=7a2d4c06';
-import { newTianshu, updateTianshu } from './tianshu.js?v=7a2d4c06';
-import { newQuiz, answerQuiz } from './quiz.js?v=7a2d4c06';
-import { updateSkills } from './skills.js?v=7a2d4c06';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=7a2d4c06';
-import { newLog } from '../meta/learn.js?v=7a2d4c06';
-import { autoCastStep } from './autocast.js?v=7a2d4c06';
-import { GEAR } from '../data/gear.js?v=7a2d4c06';
-import { ENEMIES } from '../data/enemies.js?v=7a2d4c06';
+import { CFG } from './config.js?v=6b5e8218';
+import { makeRng } from './rng.js?v=6b5e8218';
+import { ELEMENTS } from '../data/spells.js?v=6b5e8218';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=6b5e8218';
+import { newProfile, derive } from '../meta/profile.js?v=6b5e8218';
+import { drawCard } from './hand.js?v=6b5e8218';
+import { updateZones, updateSummons } from './cast.js?v=6b5e8218';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=6b5e8218';
+import { updateHero } from './hero.js?v=6b5e8218';
+import { updateTeam } from './team.js?v=6b5e8218';
+import { UNLOCK } from '../data/progression.js?v=6b5e8218';
+import { newTianshu, updateTianshu } from './tianshu.js?v=6b5e8218';
+import { newQuiz, answerQuiz } from './quiz.js?v=6b5e8218';
+import { updateSkills } from './skills.js?v=6b5e8218';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=6b5e8218';
+import { newLog } from '../meta/learn.js?v=6b5e8218';
+import { autoCastStep } from './autocast.js?v=6b5e8218';
+import { GEAR } from '../data/gear.js?v=6b5e8218';
+import { ENEMIES } from '../data/enemies.js?v=6b5e8218';
 
-export { castFromHand, castAuto } from './cast.js?v=7a2d4c06';
-export { activateTianshu, canActivate } from './tianshu.js?v=7a2d4c06';
-export { answerQuiz } from './quiz.js?v=7a2d4c06';
-export { choosePick, rerollPick } from './buffs.js?v=7a2d4c06';
+export { castFromHand, castAuto } from './cast.js?v=6b5e8218';
+export { activateTianshu, canActivate } from './tianshu.js?v=6b5e8218';
+export { answerQuiz } from './quiz.js?v=6b5e8218';
+export { choosePick, rerollPick } from './buffs.js?v=6b5e8218';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -93,10 +93,21 @@ function startWave(g) {
   g.events.push({ type: 'wave', n: g.wave });
 }
 
+// 元素護盾：第 SHIELD.from 關起，第 5 波的大甲蟲與 Boss 波的 Boss 帶護盾（只有反應能快速破）
+function applyShield(g, e) {
+  const S = g.cfg.SHIELD;
+  if (!S || g.stage < S.from) return;
+  let n = 0;
+  if (e.def.boss && g.wave >= g.cfg.STAGE_WAVES) n = g.stage >= S.lateStage ? S.bossLate : S.boss;
+  else if (e.type === 'big' && g.wave === 5) n = S.elite;
+  if (n) { e.rs = n; e.rsEl = ELEMENTS[g.rng.int(ELEMENTS.length)]; }
+}
+
 function spawnDue(g) {
   while (g.spawnI < g.spawns.length && g.spawns[g.spawnI].at <= g.waveClock) {
     const sp = g.spawns[g.spawnI++], type = sp.type;
-    spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (type === 'summoner' && g.stage >= 40 ? g.cfg.BOSS_SCALE.pair : 1) : g.hpMul, undefined, sp.swarm);   // 第 40 關起召喚領主 2 隻，各自血量打折
+    const en = spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (type === 'summoner' && g.stage >= 40 ? g.cfg.BOSS_SCALE.pair : 1) : g.hpMul, undefined, sp.swarm);   // 第 40 關起召喚領主 2 隻，各自血量打折
+    applyShield(g, en);
   }
 }
 

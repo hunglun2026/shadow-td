@@ -1,9 +1,9 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS } from './layout.js?v=7a2d4c06';
-import { CFG } from '../core/config.js?v=7a2d4c06';
-import { castAuto } from '../core/game.js?v=7a2d4c06';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=7a2d4c06';
-import { W } from './layout.js?v=7a2d4c06';
+import { HERO_POS } from './layout.js?v=6b5e8218';
+import { CFG } from '../core/config.js?v=6b5e8218';
+import { castAuto } from '../core/game.js?v=6b5e8218';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=6b5e8218';
+import { W } from './layout.js?v=6b5e8218';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];

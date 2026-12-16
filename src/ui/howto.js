@@ -1,7 +1,7 @@
 // 新手說明：第一次玩（還沒打完任何一局）的開局顯示一次。內容要跟實際操作一致：
 //   答對題目抽牌（core/quiz.js）、點一下牌施放與按住顯示說明（render/hand-ui.js）、連對 5 題超載（core/quiz.js overdrive）。
 // 網址帶 ?debug 時不顯示（自動測試要點畫面，不能被擋住）。
-import { h } from './dom.js?v=7a2d4c06';
+import { h } from './dom.js?v=6b5e8218';
 
 export function showHowto(onClose, fun = false) {
   if (/[?&]debug/.test(location.search)) return;

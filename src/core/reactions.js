@@ -1,7 +1,7 @@
 // 元素反應：怪身上有狀態（濕、燃燒、中毒、被凍）時，被特定元素打到會觸發額外效果。
 // 設計原則（研究整理）：反應一定要有新機制、效果要可控、不能無限連鎖。
 // 所以每個反應都「消耗」狀態，連鎖的追加傷害不會再觸發反應。
-import { dealDamage, enemiesNear } from './damage.js?v=7a2d4c06';
+import { dealDamage, enemiesNear } from './damage.js?v=6b5e8218';
 
 const DEFAULT_SECS = { wet: 6, burn: 3, poison: 5 };
 
@@ -13,6 +13,18 @@ const has = (g, e, k) => e.st[k] > g.t;
 function say(g, e, name) {
   g.events.push({ type: 'react', name, x: e.x, id: e.id });
   g.reactions++;
+  if (e.rs > 0) breakShield(g, e);
+}
+
+// 反應打穿元素護盾：每次 1 層；破完暈眩（Boss 不暈）並吃最大血量的爆傷
+function breakShield(g, e) {
+  const S = g.cfg.SHIELD;
+  e.rs--; e.rsHit = g.t;
+  g.events.push({ type: 'shield_hit', x: e.x, id: e.id, left: e.rs });
+  if (e.rs > 0) return;
+  g.events.push({ type: 'shield_break', el: e.rsEl, x: e.x, id: e.id });
+  if (!e.def.boss) e.stun = Math.max(e.stun, g.t + S.stun);
+  dealDamage(g, e, e.maxHp * S.bonusPct);
 }
 
 function nearestOthers(g, e, range, n) {

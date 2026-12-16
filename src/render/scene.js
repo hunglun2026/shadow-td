@@ -1,20 +1,20 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=7a2d4c06';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=7a2d4c06';
-import { step } from '../core/game.js?v=7a2d4c06';
-import { EL_COLOR } from '../data/spells.js?v=7a2d4c06';
-import { buildTextures } from './textures.js?v=7a2d4c06';
-import { THEMES } from '../data/stages.js?v=7a2d4c06';
-import { Fx } from './fx.js?v=7a2d4c06';
-import { HandUI } from './hand-ui.js?v=7a2d4c06';
-import { QuizUI } from './quiz-ui.js?v=7a2d4c06';
-import { Hud } from './hud.js?v=7a2d4c06';
-import { sfx, music } from './audio.js?v=7a2d4c06';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=7a2d4c06';
-import { tierOf } from '../data/buffs.js?v=7a2d4c06';
-import { TeamMates, MATES } from './teammate.js?v=7a2d4c06';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=7a2d4c06';
+import { CFG } from '../core/config.js?v=6b5e8218';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=6b5e8218';
+import { step } from '../core/game.js?v=6b5e8218';
+import { EL_COLOR } from '../data/spells.js?v=6b5e8218';
+import { buildTextures } from './textures.js?v=6b5e8218';
+import { THEMES } from '../data/stages.js?v=6b5e8218';
+import { Fx } from './fx.js?v=6b5e8218';
+import { HandUI } from './hand-ui.js?v=6b5e8218';
+import { QuizUI } from './quiz-ui.js?v=6b5e8218';
+import { Hud } from './hud.js?v=6b5e8218';
+import { sfx, music } from './audio.js?v=6b5e8218';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=6b5e8218';
+import { tierOf } from '../data/buffs.js?v=6b5e8218';
+import { TeamMates, MATES } from './teammate.js?v=6b5e8218';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=6b5e8218';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -192,6 +192,14 @@ export class BattleScene extends Phaser.Scene {
           fx.boom('wood', q.x, q.y + 6, 190 + 26 * (ev.n || 1));
           fx.text(q.x, q.y - 70, '召喚！', '#9be8a0', 24);
           sfx.cast('wood');
+          break;
+        }
+        case 'shield_hit': { const q = P(ev.x, ev.id); fx.text(q.x, q.y - 100, `護盾 ${ev.left}`, '#cfeaff', 24); sfx.hit('boss'); break; }
+        case 'shield_break': {                           // 破盾：元素爆開、大字、震一下
+          const q = P(ev.x, ev.id);
+          fx.boom(ev.el || 'wind', q.x, q.y - 30, 230);
+          fx.text(q.x, q.y - 110, '破盾！', '#ffd23f', 34);
+          this.hitstop = Math.max(this.hitstop, 0.06); this._shake(160, 0.005); sfx.crit();
           break;
         }
         case 'summon_hit': { const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
@@ -438,6 +446,12 @@ export class BattleScene extends Phaser.Scene {
       s.y += 9 * atk;                                                                // 攻擊時往前（往下）撲一下
       const top = s.y - s.displayHeight - 8;
       if (fade < 0.6 || (e.swarm && g.enemies.length > 24)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
+      if (e.rs > 0) {                                                              // 元素護盾：元素色的光環＋層數小圓點，Boss 與大怪一眼看得出「要用反應打」
+        const c = EL_COLOR[e.rsEl] ?? 0xffffff, rad = Math.max(30, s.displayWidth * 0.55), cy = s.y - s.displayHeight * 0.5;
+        const pulse = 0.55 + 0.25 * Math.sin(now / 160 + e.id);
+        hp.lineStyle(5, c, pulse).strokeCircle(q.x, cy, rad).lineStyle(2, 0xffffff, pulse * 0.8).strokeCircle(q.x, cy, rad - 4);
+        for (let i = 0; i < e.rs; i++) hp.fillStyle(c, 1).fillCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6);
+      }
       if (e.hp < e.maxHp) {
         const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;
         hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * k, 6);
