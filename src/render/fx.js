@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=18b48754';
+import { ART_ADD } from '../../assets/art/list.js?v=7a2d4c06';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
@@ -114,6 +114,15 @@ export class Fx {
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);
     this.live.push({ o, g: this.arrows, t: 0, dur: 0.14, kind: 'arrow', x1, y1, x2, y2 });
+  }
+
+  // 魔法師的元素法球：用該元素爆炸的第一階段圖當彈體，飛過去、沿途縮成一點，落地炸出完整的元素爆發
+  orb(x1, y1, x2, y2, el) {
+    const dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.16, Math.min(0.38, dist / 1500));
+    const key = this.has(`fx_burst_${el}_a`) ? `fx_burst_${el}_a` : `fx_burst_${el}`;
+    this.spr(key, x1, y1, { x2, y2, w: 58, w2: 44, dur, a0: 1, a1: 1, ease: 'in', spin: 5, depth: 25,
+      then: () => this.boom(el, x2, y2, 150, true) });
+    if (!this.busy(0.7)) this.spr(key, x1, y1, { x2: x1 + (x2 - x1) * 0.5, y2: y1 + (y2 - y1) * 0.5, w: 30, w2: 12, dur: dur * 0.7, a0: 0.6, a1: 0, ease: 'in', depth: 24 });   // 尾巴
   }
 
   // 閃電：從 (x1,y1) 到 (x2,y2) 的鋸齒線，0.18 秒後消失

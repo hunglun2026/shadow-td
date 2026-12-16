@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=18b48754';
-import { isDisabled } from './damage.js?v=18b48754';
-import { onKill } from './drops.js?v=18b48754';
+import { ENEMIES } from '../data/enemies.js?v=7a2d4c06';
+import { isDisabled } from './damage.js?v=7a2d4c06';
+import { onKill } from './drops.js?v=7a2d4c06';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -90,7 +90,7 @@ export function updateEnemies(g, dt) {
   updateHealers(g, dt);
   updateSpecials(g, dt);
   let attacking = 0;
-  const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g);
+  const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g) * c.TEAM_DMG ** ((g.team ? g.team.length : 1) - 1);   // 隊伍越多人，怪越兇
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (e.x > e.stop) {

@@ -1,19 +1,20 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=18b48754';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=18b48754';
-import { step } from '../core/game.js?v=18b48754';
-import { EL_COLOR } from '../data/spells.js?v=18b48754';
-import { buildTextures } from './textures.js?v=18b48754';
-import { THEMES } from '../data/stages.js?v=18b48754';
-import { Fx } from './fx.js?v=18b48754';
-import { HandUI } from './hand-ui.js?v=18b48754';
-import { QuizUI } from './quiz-ui.js?v=18b48754';
-import { Hud } from './hud.js?v=18b48754';
-import { sfx, music } from './audio.js?v=18b48754';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=18b48754';
-import { tierOf } from '../data/buffs.js?v=18b48754';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=18b48754';
+import { CFG } from '../core/config.js?v=7a2d4c06';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=7a2d4c06';
+import { step } from '../core/game.js?v=7a2d4c06';
+import { EL_COLOR } from '../data/spells.js?v=7a2d4c06';
+import { buildTextures } from './textures.js?v=7a2d4c06';
+import { THEMES } from '../data/stages.js?v=7a2d4c06';
+import { Fx } from './fx.js?v=7a2d4c06';
+import { HandUI } from './hand-ui.js?v=7a2d4c06';
+import { QuizUI } from './quiz-ui.js?v=7a2d4c06';
+import { Hud } from './hud.js?v=7a2d4c06';
+import { sfx, music } from './audio.js?v=7a2d4c06';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=7a2d4c06';
+import { tierOf } from '../data/buffs.js?v=7a2d4c06';
+import { TeamMates, MATES } from './teammate.js?v=7a2d4c06';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=7a2d4c06';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -44,6 +45,7 @@ export class BattleScene extends Phaser.Scene {
     this.heroGhost = this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10).setAlpha(0);
     this.hero = fitArt(this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10.1), 'hero');
     this.heroSwapAt = -1e9;
+    this.mates = new TeamMates(this, this.g);                // 魔法師、召喚師（沒解鎖就是空的）
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
     this.quiz = this.g.cfg.FUN ? null : new QuizUI(this, this.g, this.fx);   // 娛樂模式沒有答題面板
@@ -149,6 +151,8 @@ export class BattleScene extends Phaser.Scene {
       this.fx.cap = this.game.loop.actualFps < 45 ? 80 : 150;
     }
     this.hand.sync();
+    this.mates.sync(this.time.now, 0);
+    this.mates.hurt(this.hurtAt); this.mates.cheer(this.cheerAt);
     if (this.quiz) this.quiz.sync();
     this.hud.sync();
     if (g.over && !this.overSent) { this.overSent = true; this.onOver(g); }
@@ -175,7 +179,22 @@ export class BattleScene extends Phaser.Scene {
     const once = {};                                      // 同一幀同一技能只畫一個大特效（進化後不雜亂、也不卡）
     const hp = { x: this.heroX ?? HERO_POS.x, y: HERO_POS.y - 30 };      // 主角會沿城牆跑位，箭與特效從他當下的位置出
     for (const ev of g.events) {
+      this.mates.onEvent(ev, now);
       switch (ev.type) {
+        case 'orb': {                                     // 魔法師的元素法球：從法杖水晶飛向目標，命中炸出該元素的爆發
+          const b = P(ev.tx, ev.tid), from = { x: MATES.mage.x + 18, y: HERO_POS.y - 52 };
+          fx.orb(from.x, from.y, b.x, b.y - 24, ev.el);
+          sfx.cast(ev.el);
+          break;
+        }
+        case 'summon_call': {                             // 召喚師：在目標前方展開召喚陣，召喚獸從陣裡出現
+          const q = P(ev.x, ev.id);
+          fx.boom('wood', q.x, q.y + 6, 190 + 26 * (ev.n || 1));
+          fx.text(q.x, q.y - 70, '召喚！', '#9be8a0', 24);
+          sfx.cast('wood');
+          break;
+        }
+        case 'summon_hit': { const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
           if (!this._castArt(ev, y, ry, once)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環

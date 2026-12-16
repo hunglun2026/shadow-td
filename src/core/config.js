@@ -30,6 +30,7 @@ export const CFG = {
   EARLY_EASE: undefined, // 新手期血量折扣（不填就用 data/waves.js 的 EARLY_EASE）
   XP_Q: 0.3,              // 升級經驗的二次項，見 data/progression.js 的 XP_NEED
   STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
+  TEAM_DMG: 1.4,        // 每多一位隊友，怪打主角的傷害乘這個倍率的（人數-1）次方：魔法師、召喚師加入後輸出大增，怪要跟著變兇才不會變無聊（用 tools/team_cal.mjs 量）
   ENEMY_HP_MUL: 2.0, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度）
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
