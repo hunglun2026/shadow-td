@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=c00cc4ca';
+import { ART_ADD } from '../../assets/art/list.js?v=14a2a073';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
@@ -51,7 +51,7 @@ export class Fx {
   boom(el, x, y, size = 160, low = false) {
     if (low && this.busy()) return true;
     const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
-    if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.5, w2: size * 1.15, dur: 0.5, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, add: true, seq });   // 真實感爆炸：三階段圖＋疊加發光
+    if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.7, w2: size * 1.55, dur: 0.55, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, seq });   // 真實感爆炸：三階段圖＋疊加發光
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
   }
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
@@ -105,11 +105,11 @@ export class Fx {
   }
 
   // 箭：速度依距離（近的快到不用等、遠的也不超過 0.13 秒）、飛行時拉長、後面拖一條尾跡、到了才出命中
-  arrow(x1, y1, x2, y2) {
+  arrow(x1, y1, x2, y2, hero = false) {          // hero：主角射的箭畫大一些、拖尾亮一些，連珠時才分得出一支一支
     const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = Math.max(0.06, Math.min(0.13, dist / 4500));
     if (this.trails.length < 24) this.trails.push({ x1, y1, x2, y2, t: 0, dur, len: Math.min(dist, 90) });
     // 普通箭＝樸素木箭 fx_arrow（2026-12-14 重生；舊圖是火球）；破軍大箭才用金箭 fx_arrow_big
-    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: 76, w2: 110, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
+    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: hero ? 104 : 76, w2: hero ? 150 : 110, dur: hero ? dur * 1.5 : dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);

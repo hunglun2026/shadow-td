@@ -1,19 +1,19 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=c00cc4ca';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=c00cc4ca';
-import { step } from '../core/game.js?v=c00cc4ca';
-import { EL_COLOR } from '../data/spells.js?v=c00cc4ca';
-import { buildTextures } from './textures.js?v=c00cc4ca';
-import { THEMES } from '../data/stages.js?v=c00cc4ca';
-import { Fx } from './fx.js?v=c00cc4ca';
-import { HandUI } from './hand-ui.js?v=c00cc4ca';
-import { QuizUI } from './quiz-ui.js?v=c00cc4ca';
-import { Hud } from './hud.js?v=c00cc4ca';
-import { sfx, music } from './audio.js?v=c00cc4ca';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=c00cc4ca';
-import { tierOf } from '../data/buffs.js?v=c00cc4ca';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=c00cc4ca';
+import { CFG } from '../core/config.js?v=14a2a073';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=14a2a073';
+import { step } from '../core/game.js?v=14a2a073';
+import { EL_COLOR } from '../data/spells.js?v=14a2a073';
+import { buildTextures } from './textures.js?v=14a2a073';
+import { THEMES } from '../data/stages.js?v=14a2a073';
+import { Fx } from './fx.js?v=14a2a073';
+import { HandUI } from './hand-ui.js?v=14a2a073';
+import { QuizUI } from './quiz-ui.js?v=14a2a073';
+import { Hud } from './hud.js?v=14a2a073';
+import { sfx, music } from './audio.js?v=14a2a073';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=14a2a073';
+import { tierOf } from '../data/buffs.js?v=14a2a073';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=14a2a073';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -40,7 +40,7 @@ export class BattleScene extends Phaser.Scene {
     buildTextures(this);
     this.add.image(0, 0, `bg_${((this.g.stage || 1) - 1) % THEMES.length}`).setOrigin(0).setDepth(0);
     // 主角以腳底為原點（壓扁、呼吸時腳不會浮起來）；ghost 是換姿勢時淡出的上一張，讓姿勢交叉淡化不硬切
-    this.heroFeet = HERO_POS.y + 70;                       // 腳底：站姿高 140 的一半。所有主角格共用同一張畫布（腳貼底邊），換格不會跳位
+    this.heroFeet = HERO_POS.y + 56;                       // 腳底：站姿高 140 的一半。所有主角格共用同一張畫布（腳貼底邊），換格不會跳位
     this.heroGhost = this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10).setAlpha(0);
     this.hero = fitArt(this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10.1), 'hero');
     this.heroSwapAt = -1e9;
@@ -154,6 +154,16 @@ export class BattleScene extends Phaser.Scene {
     if (g.over && !this.overSent) { this.overSent = true; this.onOver(g); }
   }
 
+  // 命中聲的材質：Boss 厚重、幽靈與分裂蟲輕脆、其餘（甲殼、岩龜、盾蟲）悶
+  _matOf(id) {
+    const e = this.g.enemies.find((x) => x.id === id);
+    if (!e) return 'shell';
+    if (e.def.boss) return 'boss';
+    if (e.type === 'ghost') return 'ghost';
+    if (e.type === 'splitter' || e.type === 'healer' || e.type === 'crow') return 'soft';
+    return 'shell';
+  }
+
   _shake(ms, power) {
     const cam = this.cameras.main;
     if (!cam.shakeEffect.isRunning) cam.shake(ms, power);
@@ -186,7 +196,7 @@ export class BattleScene extends Phaser.Scene {
             sfx.crit();
           } else {
             fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 29 : 26, true);   // 一般傷害字：畫面忙時先省
-            sfx.hit();
+            sfx.hit(this._matOf(ev.id));
           }
           break;
         }
@@ -210,9 +220,15 @@ export class BattleScene extends Phaser.Scene {
         case 'arrow': {
           const from = ev.fromId !== undefined ? P(ev.from, ev.fromId) : { x: hp.x, y: hp.y }, b = P(ev.tx, ev.tid);
           if (ev.big) fx.bigArrow(from.x, from.y, b.x, b.y - 24, ev.el);              // 破軍大箭：一支大箭穿過去
-          else fx.arrow(from.x, from.y, b.x, b.y - 24);
+          else if (ev.fromId === undefined) {                                          // 主角連珠：同一幀的 N 支箭依序錯開 60 毫秒、出手點橫向攤開，才看得出是好幾支
+            const n = (this._volley = (this.now0 === now ? (this._volley || 0) + 1 : 1)); this.now0 = now;
+            const ox = (n - 1) % 2 ? 14 * Math.ceil((n - 1) / 2) : -14 * Math.ceil((n - 1) / 2);   // 0、+14、-14、+28、-28…
+            const d = (n - 1) * 60;
+            if (d) this.time.delayedCall(d, () => { if (!this.g.over) fx.arrow(from.x + ox, from.y, b.x, b.y - 24, true); });
+            else fx.arrow(from.x, from.y, b.x, b.y - 24, true);
+          } else fx.arrow(from.x, from.y, b.x, b.y - 24);
           if (ev.fromId === undefined) {                                        // 主角射的才有後座力、出弓火花與弓弦聲
-            this.recoilAt = now; sfx.shoot();
+            this.recoilAt = now; sfx.shoot(this._volley || 1);
             this.heroGoal = Math.max(130, Math.min(590, 360 + (b.x - 360) * 1.15)); this.goalAt = now;      // 往目標那一側跑過去
             this.aimLean = Math.max(-1, Math.min(1, (b.x - hp.x) / 300)); this.aimAt = now;   // 身體往目標那一路微傾
             fx.muzzle(hp.x, hp.y - 20, b.x - hp.x, b.y - hp.y);
