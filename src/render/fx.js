@@ -1,12 +1,12 @@
-import { ART_ADD } from '../../assets/art/list.js?v=c0d3d345';
+import { ART_ADD } from '../../assets/art/list.js?v=2137ed2c';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
-export const arrowSec = (dist) => Math.max(0.2, Math.min(0.48, dist / 1300));      // 約每秒 1300 像素，近的 0.2 秒、遠的接近半秒
-export const orbSec = (dist) => Math.max(0.34, Math.min(0.75, dist / 650));        // 法球比箭慢，看得到它飄過去
-export const BIG_ARROW_SEC = 0.32;
+export const arrowSec = (dist) => Math.max(0.3, Math.min(0.6, dist / 900));        // 約每秒 900 像素，近的 0.3 秒、遠的 0.6 秒（實測近距離多半在 200 像素內）
+export const orbSec = (dist) => Math.max(0.45, Math.min(0.9, dist / 500));        // 法球比箭慢，看得到它飄過去
+export const BIG_ARROW_SEC = 0.4;
 export const FALL_SEC = 0.6;                                                        // 流星、冰柱、巨岩從天上落下
 const TEXT_TOP = 190;                                  // 上方資訊列（技能列底在 y=134）＋飄字往上 38px 的空間
 

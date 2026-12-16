@@ -1,10 +1,10 @@
 // 修煉頁：人物 8 項屬性、3 本技能書（裝備在角色狀態頁 hero.js）。花金幣升級，升級有「戰力 +N」回饋。
-import { h, mount, remount } from './dom.js?v=c0d3d345';
-import { gate } from './gate.js?v=c0d3d345';
-import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=c0d3d345';
-import { BUFFS } from '../data/buffs.js?v=c0d3d345';
-import { EL_NAME, EL_INK } from '../data/spells.js?v=c0d3d345';
-import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=c0d3d345';
+import { h, mount, remount } from './dom.js?v=2137ed2c';
+import { gate } from './gate.js?v=2137ed2c';
+import { HERO_UP, BOOK, bookDmg, SHARD_EXCHANGE, heroVal } from '../data/progression.js?v=2137ed2c';
+import { BUFFS } from '../data/buffs.js?v=2137ed2c';
+import { EL_NAME, EL_INK } from '../data/spells.js?v=2137ed2c';
+import { power, heroCost, upgradeHero, bookCost, canBook, upgradeBook, totalShards, exchangeShards } from '../meta/profile.js?v=2137ed2c';
 
 const fmt = (u, v) => (u.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
