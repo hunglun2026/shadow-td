@@ -1,7 +1,7 @@
 // 關於與隱私：遊戲收集什麼、不收集什麼、怎麼刪除，以及美術音樂音效字型的來源與授權。
 // 這裡寫的每一句都要跟程式實際做的一樣：改了後端存什麼、留多久，要回來改這頁（對照 functions/_lib/acct.js、lb.js）。
-import { h, mount } from './dom.js?v=71767e8e';
-import { VERSION } from '../version.js?v=71767e8e';
+import { h, mount } from './dom.js?v=c8931d96';
+import { VERSION } from '../version.js?v=c8931d96';
 
 const P = (t) => h('p', { class: 'abtext' }, t);
 const LI = (...kids) => h('li', {}, ...kids);
