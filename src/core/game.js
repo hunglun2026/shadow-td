@@ -1,26 +1,26 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=2ad3f724';
-import { makeRng } from './rng.js?v=2ad3f724';
-import { ELEMENTS } from '../data/spells.js?v=2ad3f724';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=2ad3f724';
-import { newProfile, derive } from '../meta/profile.js?v=2ad3f724';
-import { drawCard } from './hand.js?v=2ad3f724';
-import { updateZones, updateSummons } from './cast.js?v=2ad3f724';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=2ad3f724';
-import { updateHero } from './hero.js?v=2ad3f724';
-import { newTianshu, updateTianshu } from './tianshu.js?v=2ad3f724';
-import { newQuiz, answerQuiz } from './quiz.js?v=2ad3f724';
-import { updateSkills } from './skills.js?v=2ad3f724';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=2ad3f724';
-import { newLog } from '../meta/learn.js?v=2ad3f724';
-import { autoCastStep } from './autocast.js?v=2ad3f724';
-import { GEAR } from '../data/gear.js?v=2ad3f724';
-import { ENEMIES } from '../data/enemies.js?v=2ad3f724';
+import { CFG } from './config.js?v=b2368c61';
+import { makeRng } from './rng.js?v=b2368c61';
+import { ELEMENTS } from '../data/spells.js?v=b2368c61';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=b2368c61';
+import { newProfile, derive } from '../meta/profile.js?v=b2368c61';
+import { drawCard } from './hand.js?v=b2368c61';
+import { updateZones, updateSummons } from './cast.js?v=b2368c61';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=b2368c61';
+import { updateHero } from './hero.js?v=b2368c61';
+import { newTianshu, updateTianshu } from './tianshu.js?v=b2368c61';
+import { newQuiz, answerQuiz } from './quiz.js?v=b2368c61';
+import { updateSkills } from './skills.js?v=b2368c61';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=b2368c61';
+import { newLog } from '../meta/learn.js?v=b2368c61';
+import { autoCastStep } from './autocast.js?v=b2368c61';
+import { GEAR } from '../data/gear.js?v=b2368c61';
+import { ENEMIES } from '../data/enemies.js?v=b2368c61';
 
-export { castFromHand, castAuto } from './cast.js?v=2ad3f724';
-export { activateTianshu, canActivate } from './tianshu.js?v=2ad3f724';
-export { answerQuiz } from './quiz.js?v=2ad3f724';
-export { choosePick, rerollPick } from './buffs.js?v=2ad3f724';
+export { castFromHand, castAuto } from './cast.js?v=b2368c61';
+export { activateTianshu, canActivate } from './tianshu.js?v=b2368c61';
+export { answerQuiz } from './quiz.js?v=b2368c61';
+export { choosePick, rerollPick } from './buffs.js?v=b2368c61';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -75,6 +75,10 @@ function startWave(g) {
   g.waveClock = 0;
   g.spawnI = 0;
   g.hpMul = g.cfg.HP_BASE * hpMulOf(g.wave, g.cfg.HP_GROW, g.stage, g.cfg.STAGE_GROW, [g.cfg.STAGE_TAIL_K, g.cfg.STAGE_TAIL_Q, g.cfg.EARLY_EASE, g.cfg.STAGE_BUMP]);
+  if (g.cfg.FUN) {                                                       // 娛樂模式：成長是永久累積的，怪血量跟著戰力走，前幾波才不會無感
+    const c = g.cfg, ref = c.FUN_ATK_REF * (1 + c.FUN_ATK_PER * (g.stage - 1));
+    g.hpMul *= Math.max(1, g.hero.atk / ref) ** c.FUN_POW_Q;
+  }
   g.spawns = waveSpec(g.wave, g.rng, g.stage);
   const h = g.hero;
   if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復

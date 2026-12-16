@@ -1,18 +1,18 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=2ad3f724';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=2ad3f724';
-import { step } from '../core/game.js?v=2ad3f724';
-import { EL_COLOR } from '../data/spells.js?v=2ad3f724';
-import { buildTextures } from './textures.js?v=2ad3f724';
-import { THEMES } from '../data/stages.js?v=2ad3f724';
-import { Fx } from './fx.js?v=2ad3f724';
-import { HandUI } from './hand-ui.js?v=2ad3f724';
-import { QuizUI } from './quiz-ui.js?v=2ad3f724';
-import { Hud } from './hud.js?v=2ad3f724';
-import { sfx, music } from './audio.js?v=2ad3f724';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=2ad3f724';
-import { tierOf } from '../data/buffs.js?v=2ad3f724';
+import { CFG } from '../core/config.js?v=b2368c61';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=b2368c61';
+import { step } from '../core/game.js?v=b2368c61';
+import { EL_COLOR } from '../data/spells.js?v=b2368c61';
+import { buildTextures } from './textures.js?v=b2368c61';
+import { THEMES } from '../data/stages.js?v=b2368c61';
+import { Fx } from './fx.js?v=b2368c61';
+import { HandUI } from './hand-ui.js?v=b2368c61';
+import { QuizUI } from './quiz-ui.js?v=b2368c61';
+import { Hud } from './hud.js?v=b2368c61';
+import { sfx, music } from './audio.js?v=b2368c61';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=b2368c61';
+import { tierOf } from '../data/buffs.js?v=b2368c61';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -26,7 +26,7 @@ const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 export class BattleScene extends Phaser.Scene {
   constructor() { super('battle'); }
 
-  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.onWave = data.onWave; this.onLoot = data.onLoot; this.onReady = data.onReady; this.onProgress = data.onProgress; this.picking = false; }
+  init(data) { this.g = data.game; this.onOver = data.onOver; this.onPick = data.onPick; this.onWave = data.onWave; this.onLoot = data.onLoot; this.onReady = data.onReady; this.onProgress = data.onProgress; this.onLeave = data.onLeave; this.picking = false; this.paused = false; }
 
   // 正式美術（手繪墨線風，筆記/美術風格-v2.md）：有的才載入，沒有的由 textures.js 畫佔位圖
   preload() {
@@ -87,13 +87,48 @@ export class BattleScene extends Phaser.Scene {
     syncAuto();
     this.autoBtn.on('pointerdown', () => { autoOn = !autoOn; try { localStorage.setItem('shadow-td-autocast', autoOn ? '1' : '0'); } catch (e) { /* 存不了就算了 */ } syncAuto(); });
     this.speedBtn.on('pointerdown', () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.g.speed = this.speed; this.speedBtn.setText(`快轉 x${this.speed}`); syncAuto(); });
+    this._makePause();
+  }
+
+  // 暫停與離開（右側，跟左邊快轉鈕對稱）。暫停時規則不推進；離開要先確認，已拿到的獎勵會保留（main.js 的 onLeave）
+  _makePause() {
+    const font = '"Noto Sans TC", sans-serif';
+    const btn = (label, y, color) => {
+      const t = this.add.text(0, y, label, { fontFamily: font, fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, backgroundColor: color, padding: { x: 14, y: 12 } })
+        .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true });
+      t.setX(710 - t.width); t.input.hitArea.setTo(-10, -12, t.width + 16, t.height + 24);
+      return t;
+    };
+    this.pauseBtn = btn('暫停', 98, '#35507a');
+    this.leaveBtn = btn('離開', 158, '#8a4a3a');
+    const mask = this.add.rectangle(360, 640, 720, 1280, 0x000000, 0.6).setDepth(200).setInteractive();   // 擋住底下所有操作
+    const title = this.add.text(360, 470, '', { fontFamily: font, fontSize: '40px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 6 }).setOrigin(0.5).setDepth(201);
+    const sub = this.add.text(360, 540, '', { fontFamily: font, fontSize: '22px', fontStyle: '700', color: '#f3ead3', stroke: '#2b2622', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(201);
+    const big = (y, color) => this.add.text(360, y, '', { fontFamily: font, fontSize: '30px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 5, backgroundColor: color, padding: { x: 40, y: 18 } })
+      .setOrigin(0.5).setDepth(201).setInteractive({ useHandCursor: true });
+    const resume = big(650, '#3aa860'), quit = big(750, '#8a4a3a');
+    const parts = [mask, title, sub, resume, quit];
+    const show = (on, ask) => {
+      this.paused = on;
+      parts.forEach((p) => p.setVisible(on));
+      if (!on) return;
+      title.setText(ask ? '離開這一局？' : '遊戲暫停');
+      sub.setText(ask ? '已經拿到的獎勵和經驗都會保留' : '時間停住了，慢慢來');
+      resume.setText(ask ? '繼續戰鬥' : '繼續');
+      quit.setText(ask ? '確定離開' : '離開本局');
+    };
+    show(false);
+    this.pauseBtn.on('pointerdown', () => show(true, false));
+    this.leaveBtn.on('pointerdown', () => show(true, true));
+    resume.on('pointerdown', () => show(false));
+    quit.on('pointerdown', () => { if (this.g.over || this.overSent) return; this.overSent = true; show(false); this.onLeave(); });
   }
 
   update(_, deltaMs) {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
     if (this.onReady) { const f = this.onReady; this.onReady = null; requestAnimationFrame(() => requestAnimationFrame(f)); }   // 第一幀畫出來後再通知
     if (this.hitstop > 0) this.hitstop -= dt;             // 停頓：規則暫停，畫面與特效照常
-    else this.acc += dt * this.speed;
+    else if (!this.paused) this.acc += dt * this.speed;
     while (this.acc >= CFG.STEP && !g.over && !g.pick) {
       for (const e of g.enemies) e.px = e.x;              // 記下這一步之前的位置，畫面在「上一步→這一步」之間補間
       step(g, CFG.STEP); this.acc -= CFG.STEP;
@@ -302,8 +337,9 @@ export class BattleScene extends Phaser.Scene {
     const ck = squash(Math.min(1, since(this.castAt) / 220));                     // 施法：往前一頓
     const sway = idle ? Math.sin(now / 900) * 0.02 : 0;                            // 站著輕微左右擺（弧度）
     this.hero.setScale(b * (1 + 0.07 * rk + 0.12 * hk + 0.05 * ck), b * (1 + breath - 0.1 * rk - 0.1 * hk - 0.04 * ck))
-      .setRotation(sway - 0.05 * hk + 0.1 * lean)
-      .setPosition(HERO_POS.x - 3 * hk - 3 * rk * lean, this.heroFeet + 5 * rk - 6 * ck - hop);
+      .setRotation(sway + Math.sin(now / 410) * (idle ? 0.015 : 0.007) - 0.05 * hk + 0.1 * lean)
+      .setPosition(HERO_POS.x - 3 * hk - 3 * rk * lean + Math.sin(now / 640) * (idle ? 3 : 1.2),         // 重心左右輕晃
+        this.heroFeet + 5 * rk - 6 * ck - hop - Math.abs(Math.sin(now / 330)) * (idle ? 2.5 : 1));     // 腳尖踮一下的小彈跳
     this.heroGhost.setPosition(this.hero.x, this.hero.y).setRotation(this.hero.rotation);
   }
 
@@ -331,8 +367,12 @@ export class BattleScene extends Phaser.Scene {
       else if (!held && e.x <= e.stop && this.textures.exists(base + '_attack') && e.atkT > e.def.atkEvery - 0.3) key = base + '_attack';
       if (s.texture.key !== key) fitArt(s.setTexture(key), base);
       const hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS);
-      s.setScale((s.base || 1) * (1 + 0.26 * hk), (s.base || 1) * (1 - 0.22 * hk));
+      const walking = !held && e.x > e.stop, ph = gt * 7 + e.id, atk = !held && e.x <= e.stop ? Math.max(0, Math.min(1, (e.atkT - (e.def.atkEvery - 0.3)) / 0.3)) : 0;   // 剛出手 0.3 秒內由 1 降到 0
+      const st = walking ? Math.sin(ph * 2) * 0.05 : Math.sin(gt * 2.4 + e.id) * 0.018;           // 走路每一步壓縮再伸展；停下來時輕輕呼吸
+      s.setScale((s.base || 1) * (1 + 0.26 * hk - st * 0.6), (s.base || 1) * (1 - 0.22 * hk + st));
+      s.setRotation(walking ? Math.sin(ph) * 0.07 : 0.03 * Math.sin(gt * 3 + e.id) - 0.08 * atk); // 走路左右搖擺；出手前身體前傾
       s.y -= 8 * hk;                                                                 // 被打往後頓一下（沿路往上）
+      s.y += 9 * atk;                                                                // 攻擊時往前（往下）撲一下
       const top = s.y - s.displayHeight - 8;
       if (fade < 0.6 || (e.swarm && g.enemies.length > 24)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
       if (e.hp < e.maxHp) {

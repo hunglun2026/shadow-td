@@ -3,12 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=2ad3f724';
-import { power, unlocked } from '../meta/profile.js?v=2ad3f724';
-import { UNLOCK } from '../data/progression.js?v=2ad3f724';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=2ad3f724';
-import { VERSION } from '../version.js?v=2ad3f724';
-import { hasArt, artUrl } from '../data/icons.js?v=2ad3f724';
+import { h, mount } from './dom.js?v=b2368c61';
+import { power, unlocked } from '../meta/profile.js?v=b2368c61';
+import { UNLOCK } from '../data/progression.js?v=b2368c61';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=b2368c61';
+import { VERSION } from '../version.js?v=b2368c61';
+import { hasArt, artUrl } from '../data/icons.js?v=b2368c61';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -64,8 +64,7 @@ export function renderHome(root, ctx) {
       h('div', { class: 'subline' }, ctx.fun ? '專心放符咒、守城門' : `題目：${ctx.topics}`, ctx.account ? `　帳號 ${ctx.account}` : ''),
       first && !ctx.account ? h('button', { class: 'link loginhint', 'data-go': 'login', onpointerdown: ctx.onAccount }, '已經有帳號？按這裡登入') : null,   // 新玩家畫面沒有圖示格，要有一行明顯的登入入口
       h('div', { class: 'tilegrid' }, tiles),
-      h('div', { class: 'homefoot' },                                  // 備份、關於、版本號併成一列；版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）
-        h('button', { class: 'link backup', 'data-go': 'backup', onpointerdown: ctx.onBackup }, ico('ic_backup', 'lico'), '備份或還原進度'),
+      h('div', { class: 'homefoot' },                                  // 聲音、關於、版本號併成一列；版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）。備份入口已拿掉（Steve 2026-12-16：以登入帳號為主）
         h('button', { class: 'link', 'data-go': 'sound', onpointerdown: ctx.onSound }, '聲音'),
         h('button', { class: 'link', 'data-go': 'about', onpointerdown: ctx.onAbout }, '關於與隱私'),
         h('span', { class: 'ver' }, `v${VERSION}`)))));

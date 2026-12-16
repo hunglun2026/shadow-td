@@ -36,5 +36,6 @@ export const CFG = {
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
   FUN_EVERY: 4,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
+  FUN_ATK_REF: 100, FUN_ATK_PER: 0.05, FUN_POW_Q: 0.6,   // 娛樂模式依戰力加難（Steve 2026-12-16：成長累積後怪太弱）：怪血量 x (主角攻擊 / (REF x (1 + PER x 關卡)))^Q，只增不減
   STEP: 1 / 60,
 };

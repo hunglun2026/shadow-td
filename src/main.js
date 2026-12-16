@@ -1,31 +1,31 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=2ad3f724';
-import { CFG } from './core/config.js?v=2ad3f724';
-import { BattleScene } from './render/scene.js?v=2ad3f724';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=2ad3f724';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=2ad3f724';
-import { renderAccount } from './ui/account.js?v=2ad3f724';
-import { renderLearn } from './ui/learn.js?v=2ad3f724';
-import { renderAchieve } from './ui/achieve.js?v=2ad3f724';
-import { claimable } from './meta/achieve.js?v=2ad3f724';
-import { TOPIC_BY_ID } from './data/topics.js?v=2ad3f724';
-import { renderHome } from './ui/home.js?v=2ad3f724';
-import { renderUpgrade } from './ui/upgrade.js?v=2ad3f724';
-import { renderHero } from './ui/hero.js?v=2ad3f724';
-import { renderRank } from './ui/rank.js?v=2ad3f724';
-import { renderShop } from './ui/shop.js?v=2ad3f724';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=2ad3f724';
-import { renderBackup } from './ui/backup.js?v=2ad3f724';
-import { renderCodex } from './ui/codex.js?v=2ad3f724';
-import { renderAbout } from './ui/about.js?v=2ad3f724';
-import { renderSound } from './ui/sound.js?v=2ad3f724';
-import { showHowto } from './ui/howto.js?v=2ad3f724';
-import { renderStages } from './ui/stages.js?v=2ad3f724';
-import { initAudio, music, sfx } from './render/audio.js?v=2ad3f724';
-import { renderOver } from './ui/over.js?v=2ad3f724';
-import { showPick } from './ui/pick.js?v=2ad3f724';
-import { artUrl, hasArt } from './data/icons.js?v=2ad3f724';
-import { THEMES } from './data/stages.js?v=2ad3f724';
+import { newGame, runResult, snapshot } from './core/game.js?v=b2368c61';
+import { CFG } from './core/config.js?v=b2368c61';
+import { BattleScene } from './render/scene.js?v=b2368c61';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=b2368c61';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=b2368c61';
+import { renderAccount } from './ui/account.js?v=b2368c61';
+import { renderLearn } from './ui/learn.js?v=b2368c61';
+import { renderAchieve } from './ui/achieve.js?v=b2368c61';
+import { claimable } from './meta/achieve.js?v=b2368c61';
+import { TOPIC_BY_ID } from './data/topics.js?v=b2368c61';
+import { renderHome } from './ui/home.js?v=b2368c61';
+import { renderUpgrade } from './ui/upgrade.js?v=b2368c61';
+import { renderHero } from './ui/hero.js?v=b2368c61';
+import { renderRank } from './ui/rank.js?v=b2368c61';
+import { renderShop } from './ui/shop.js?v=b2368c61';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=b2368c61';
+import { renderBackup } from './ui/backup.js?v=b2368c61';
+import { renderCodex } from './ui/codex.js?v=b2368c61';
+import { renderAbout } from './ui/about.js?v=b2368c61';
+import { renderSound } from './ui/sound.js?v=b2368c61';
+import { showHowto } from './ui/howto.js?v=b2368c61';
+import { renderStages } from './ui/stages.js?v=b2368c61';
+import { initAudio, music, sfx } from './render/audio.js?v=b2368c61';
+import { renderOver } from './ui/over.js?v=b2368c61';
+import { showPick } from './ui/pick.js?v=b2368c61';
+import { artUrl, hasArt } from './data/icons.js?v=b2368c61';
+import { THEMES } from './data/stages.js?v=b2368c61';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -195,6 +195,7 @@ function startRun() {
     onWave: savePending,                                         // 每過一波暫存
     onLoot: savePending,                                         // 撿到符片、裝備、卷軸、打倒 Boss 當下暫存
     onPick: (game, done) => showPick(pickUi, game, done),
+    onLeave: () => { stopGame(); claimPending(); showHome(); },     // 中途離開：暫存的獎勵立刻結算，回首頁會顯示補發了什麼
     onOver: (game) => {
       liveGame = null;
       clearInterval(liveTimer);
@@ -235,7 +236,7 @@ function claimPending() {
 
 async function boot() {
   claimPending();
-  if (storageBroken) notice = notice || '這個瀏覽器無法存檔（可能是無痕模式），關掉分頁進度就會消失。請登入帳號，或到「備份或還原進度」抄下備份咒語。';
+  if (storageBroken) notice = notice || '這個瀏覽器無法存檔（可能是無痕模式），關掉分頁進度就會消失。請登入帳號，進度才會存在雲端。';
   stage = nextStage();
   const wait = new Promise((r) => setTimeout(r, 2500));
   // 有登入：跟字型一起等雲端同步（最多 3 秒；比較慢就在背景同步完，下一個畫面就會用新進度）
