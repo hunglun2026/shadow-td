@@ -1,7 +1,7 @@
 // 成就頁：學習、遊戲兩區，每項顯示進度條；達成後按「領取」拿金幣（存檔交給 ctx.onChange）
-import { h, mount } from './dom.js?v=b5ec2a04';
-import { achList, claimAch } from '../meta/achieve.js?v=b5ec2a04';
-import { hasArt, artUrl } from '../data/icons.js?v=b5ec2a04';
+import { h, mount, remount } from './dom.js?v=7974536c';
+import { achList, claimAch } from '../meta/achieve.js?v=7974536c';
+import { hasArt, artUrl } from '../data/icons.js?v=7974536c';
 
 const CAT_ICON = { learn: 'ic_codex', play: 'ic_power' };   // 學習用書、守護用弓箭圖示；未達成灰色、可領取發光、已領取加勾
 
@@ -19,7 +19,7 @@ export function renderAchieve(root, ctx) {
           : h('span', { class: 'achgold' }, `金幣 ${a.gold}`));
     const sec = (cat, title) => [h('h2', {}, title), h('div', { class: 'achlist' }, list.filter((a) => a.cat === cat).map(row))];
     const got = list.filter((a) => a.claimed).length;
-    mount(root, h('div', { class: 'card wide' },
+    remount(root, 'achieve', h('div', { class: 'card wide' },
       h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('span', {}, `成就 ${got} / ${list.length}`), h('span', {}, `金幣 ${p.ling}`))),
       msg ? h('div', { class: 'eqwin' }, msg) : null,

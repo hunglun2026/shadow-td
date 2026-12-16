@@ -21,7 +21,7 @@ export const CFG = {
   MAX_STAGE: 200,       // 最後一關，通關這一關就是全破
   STAGE_WAVES: 10,      // 一關幾波：前 9 波一般波，最後一波是 Boss 波（Boss 打倒就通關）
   BOSS_SCALE: { general: 1, summoner: 2.5, warlord: 0.6, pair: 0.7 },   // pair：第 40 關起召喚領主變 2 隻時各自再乘   // 三種 Boss 各自再乘的血量（換 Boss 的關卡難度才不會突然掉下來或跳上去）
-  BOSS_HP_MUL: 0.3,     // 守衛將軍的血量再乘多少（他是 Boss 波的牆）
+  BOSS_HP_MUL: 0.24,    // 守衛將軍的血量再乘多少（他是 Boss 波的牆；2026-12-17 Steve：Boss 關過不了，0.3→0.24）
   STAGE_DMG: 0.012,      // 每多一關，怪打主角的傷害多幾（0.02 = 每關 +2%）
   ENRAGE_AT: 100,       // Boss 波打超過幾秒怪開始狂暴，傷害逐步變高（不讓一關拖半小時）
   ENRAGE_EVERY: 20,     // 狂暴後每過幾秒傷害再 +100%

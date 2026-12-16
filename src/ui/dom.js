@@ -14,7 +14,16 @@ export function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
+// 同一頁重畫（按了升級、切分頁）：保留捲動位置，不要每按一次就跳回最上面。key 是頁面名，換頁時從頭
+export function remount(root, key, ...nodes) {
+  const y = root.dataset.pg === key ? root.scrollTop : 0;
+  mount(root, ...nodes);
+  root.dataset.pg = key;
+  root.scrollTop = y;
+}
+
 export function mount(root, ...nodes) {
+  delete root.dataset.pg;                               // 換頁：下一次 remount 從頭開始
   root.classList.remove('homebg');                      // 只有歡迎畫面要主視覺背景，換頁就拿掉（home.js 會再加回去）
   root.replaceChildren(...nodes);
 }

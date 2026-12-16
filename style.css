@@ -428,8 +428,8 @@ p { color: #5a4c3e; }
 .pager span { flex: none; font-weight: 900; color: var(--ink); font-size: 16px; padding: 0 4px; }
 .uptop { flex-wrap: wrap; row-gap: 10px; }
 .uptop > .go { flex: 0 0 auto; text-align: center; }
-.uptop > .go + .go { flex: 1 1 0; min-width: 0; }
-.uptop .upstat { flex: 1 1 40%; justify-content: flex-start; }
+.uptop > .go + .go { flex: 0 0 auto; }                 /* 角色狀態與裝備鈕保持原寬，不被擠壓蓋到旁邊的戰力數字 */
+.uptop .upstat { flex: 1 1 auto; min-width: max-content; justify-content: flex-start; }
 
 /* 按鈕按下去有回饋；選中的分頁（學習設定／紀錄）原本是白字配木牌看不見，改成墨色字加紅色底線 */
 .go, .link, .stagecell, .buy { transition: transform .06s ease-out, filter .06s; }
