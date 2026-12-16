@@ -3,12 +3,12 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=1565dfd8';
-import { power, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=1565dfd8';
-import { UNLOCK } from '../data/progression.js?v=1565dfd8';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=1565dfd8';
-import { VERSION } from '../version.js?v=1565dfd8';
-import { hasArt, artUrl } from '../data/icons.js?v=1565dfd8';
+import { h, mount } from './dom.js?v=267d73ae';
+import { power, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=267d73ae';
+import { UNLOCK } from '../data/progression.js?v=267d73ae';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=267d73ae';
+import { VERSION } from '../version.js?v=267d73ae';
+import { hasArt, artUrl } from '../data/icons.js?v=267d73ae';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -66,6 +66,9 @@ export function renderHome(root, ctx) {
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂')),
       ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒定時自動補給（進度另算，不上排行榜）') : null,
       h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`)),
+      first || !ctx.daily ? null : h('button', { class: 'go alt dailybtn' + (ctx.daily.done ? ' done' : ''), 'data-go': 'daily', onpointerdown: () => ctx.onDaily() },
+        h('b', {}, ctx.daily.done ? '每日挑戰（今天已領獎，可再玩）' : '每日挑戰'),
+        h('small', {}, `今日規則：${ctx.daily.rule.name}　${ctx.daily.rule.desc}　（本週 ${ctx.daily.days}/3 天）`)),
       h('div', { class: 'subline' }, ctx.fun ? '專心放符咒、守城門' : `題目：${ctx.topics}`, ctx.account ? `　帳號 ${ctx.account}` : ''),
       first && !ctx.account ? h('button', { class: 'link loginhint', 'data-go': 'login', onpointerdown: ctx.onAccount }, '已經有帳號？按這裡登入') : null,   // 新玩家畫面沒有圖示格，要有一行明顯的登入入口
       h('div', { class: 'tilegrid' }, tiles),

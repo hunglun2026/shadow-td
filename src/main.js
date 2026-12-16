@@ -1,31 +1,33 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=1565dfd8';
-import { CFG } from './core/config.js?v=1565dfd8';
-import { BattleScene } from './render/scene.js?v=1565dfd8';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=1565dfd8';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=1565dfd8';
-import { renderAccount } from './ui/account.js?v=1565dfd8';
-import { renderLearn } from './ui/learn.js?v=1565dfd8';
-import { renderAchieve } from './ui/achieve.js?v=1565dfd8';
-import { claimable } from './meta/achieve.js?v=1565dfd8';
-import { TOPIC_BY_ID } from './data/topics.js?v=1565dfd8';
-import { renderHome } from './ui/home.js?v=1565dfd8';
-import { renderUpgrade } from './ui/upgrade.js?v=1565dfd8';
-import { renderHero } from './ui/hero.js?v=1565dfd8';
-import { renderRank } from './ui/rank.js?v=1565dfd8';
-import { renderShop } from './ui/shop.js?v=1565dfd8';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=1565dfd8';
-import { renderBackup } from './ui/backup.js?v=1565dfd8';
-import { renderCodex } from './ui/codex.js?v=1565dfd8';
-import { renderAbout } from './ui/about.js?v=1565dfd8';
-import { renderSound } from './ui/sound.js?v=1565dfd8';
-import { showHowto } from './ui/howto.js?v=1565dfd8';
-import { renderStages } from './ui/stages.js?v=1565dfd8';
-import { initAudio, music, sfx } from './render/audio.js?v=1565dfd8';
-import { renderOver } from './ui/over.js?v=1565dfd8';
-import { showPick } from './ui/pick.js?v=1565dfd8';
-import { artUrl, hasArt } from './data/icons.js?v=1565dfd8';
-import { THEMES } from './data/stages.js?v=1565dfd8';
+import { newGame, runResult, snapshot } from './core/game.js?v=267d73ae';
+import { CFG } from './core/config.js?v=267d73ae';
+import { BattleScene } from './render/scene.js?v=267d73ae';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=267d73ae';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=267d73ae';
+import { renderAccount } from './ui/account.js?v=267d73ae';
+import { renderLearn } from './ui/learn.js?v=267d73ae';
+import { renderAchieve } from './ui/achieve.js?v=267d73ae';
+import { claimable } from './meta/achieve.js?v=267d73ae';
+import { TOPIC_BY_ID } from './data/topics.js?v=267d73ae';
+import { renderHome } from './ui/home.js?v=267d73ae';
+import { renderUpgrade } from './ui/upgrade.js?v=267d73ae';
+import { renderHero } from './ui/hero.js?v=267d73ae';
+import { renderRank } from './ui/rank.js?v=267d73ae';
+import { renderShop } from './ui/shop.js?v=267d73ae';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=267d73ae';
+import { renderBackup } from './ui/backup.js?v=267d73ae';
+import { renderCodex } from './ui/codex.js?v=267d73ae';
+import { renderAbout } from './ui/about.js?v=267d73ae';
+import { renderSound } from './ui/sound.js?v=267d73ae';
+import { showHowto } from './ui/howto.js?v=267d73ae';
+import { renderStages } from './ui/stages.js?v=267d73ae';
+import { initAudio, music, sfx } from './render/audio.js?v=267d73ae';
+import { renderOver } from './ui/over.js?v=267d73ae';
+import { showPick } from './ui/pick.js?v=267d73ae';
+import { artUrl, hasArt } from './data/icons.js?v=267d73ae';
+import { THEMES } from './data/stages.js?v=267d73ae';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=267d73ae';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=267d73ae';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -71,7 +73,9 @@ const ctx = () => ({
   onStages: showStages,
   onMode: (v) => { fun = v; storage.setItem(MODE_KEY, v ? '1' : '0'); stage = nextStage(); showHome(); },
   onName: (n) => { if (n !== profile.name) { profile.name = n; profile.renames = (profile.renames | 0) + 1; } save(); showHome(); },
-  onStart: startRun,
+  onStart: () => startRun(false),
+  onDaily: () => startRun(true),
+  daily: { rule: ruleOf(todayStr()), done: doneToday(profile, todayStr()), days: daysThisWeek(profile, todayStr()), stage: stageOf(clearedOf()) },
   onUpgrade: showUpgrade,
   onHero: showHero,
   onRank: showRank,
@@ -160,15 +164,20 @@ function stopGame() {
   pickUi.classList.remove('show');
 }
 
-function startRun() {
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function startRun(daily = false) {
   stopGame();
   claimPending();                                               // 開新局前先領掉還沒補發的暫存，不讓新局蓋掉
   music.play('bgm_battle');
   ui.classList.remove('show');
-  stage = Math.min(stage, nextStage());
+  if (!daily) stage = Math.min(stage, nextStage());
   notice = '';
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // 學習紀錄的「每天練習量」用學生電腦的日期
-  const g = newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today }, profile);
+  // 每日挑戰：5 波短局、當天規則、日期當種子；關卡＝自己的下一關。進度（通關關數）不受影響，只領每日獎勵
+  const rule = ruleOf(today), dStage = stageOf(Math.max(clearedOf(), 0));
+  const g = daily
+    ? newGame(seedOf(today), { stage: dStage, FUN: fun, today, STAGE_WAVES: DAILY_WAVES, DAILY: rule.id, ...rule.cfg }, profile)
+    : newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   const bgKey = `bg_${(g.stage - 1) % THEMES.length}`;                          // 畫面兩側與上下露出的邊：用這關背景的模糊放大版，像畫面延伸出去
   if (hasArt(bgKey)) document.documentElement.style.setProperty('--sidebg', `url("${artUrl(bgKey)}")`);
@@ -200,6 +209,7 @@ function startRun() {
       liveGame = null;
       clearInterval(liveTimer);
       const sum = settleRun(profile, runResult(game));
+      if (game.cfg.DAILY) sum.daily = claimDaily(profile, { won: game.won, stage: game.stage }, todayStr());
       save();
       storage.setItem(PENDING_KEY, '');
       ui.classList.add('show');
@@ -208,7 +218,7 @@ function startRun() {
         if (!el || r.skipped) { if (el && r.skipped) el.textContent = profile.name ? '' : '取個綽號、通關後就能上排行榜'; return; }
         el.textContent = r.ok ? (r.rank ? `排行榜第 ${r.rank} 名（已通關第 ${r.cleared} 關）` : '已送出成績') : (ERR_TEXT[r.error] || '');
       });
-      renderOver(ui, { ...ctx(), g: game, sum, onAgain: startRun, onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); } });
+      renderOver(ui, { ...ctx(), g: game, sum, onAgain: () => startRun(!!game.cfg.DAILY), onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); } });
     },
   });
 }

@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=1565dfd8';
+import { CFG } from '../core/config.js?v=267d73ae';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -8,13 +8,12 @@ const SWARM_TYPES = new Set(['beetle', 'runner', 'crow']);   // 小怪：成群�
 
 // 回傳 [{at: 這波第幾秒出現, type, swarm}]，at 已排序
 // n 是「關內第幾波」（1~STAGE_WAVES），stage 是第幾關。最後一波（n = STAGE_WAVES）是 Boss 波：Boss 加一群小怪
-export function waveSpec(n, rng, stage = 1) {
+export function waveSpec(n, rng, stage = 1, last = CFG.STAGE_WAVES) {      // last：這一局總共幾波（每日挑戰只有 5 波）
   const list = [];
   const add = (type, count, from = 0, to = CFG.SPAWN_SPREAD) => {
     const sw = CFG.SWARM > 1 && SWARM_TYPES.has(type);
     for (let i = 0, k = sw ? Math.round(count * CFG.SWARM) : count; i < k; i++) list.push({ at: rng.range(from, to), type, swarm: sw });
   };
-  const last = CFG.STAGE_WAVES;
   const more = Math.min(stage - 1, 10);                  // 後面的關卡怪更多（最多多 10 級，不然第 100 關會有幾百隻）
   if (n === last) {                                      // Boss 波：守衛將軍（第 1 關 1 隻，第 3 關起 2 隻）加小怪、護衛
     if (stage < 25) add('general', stage >= 3 ? 2 : 1, 2, 6);
