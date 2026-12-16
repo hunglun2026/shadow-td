@@ -465,13 +465,14 @@ p { color: #5a4c3e; }
   .card.pick { padding-top: 6px; }
   .card.pick h1 { transform: scale(.8); margin: -6px auto -4px; }
   .picks { gap: 8px; }
-  .pickcard { grid-template-columns: 64px 1fr; grid-template-areas: "icon tag" "icon big" "icon name" "icon desc"; column-gap: 10px; row-gap: 2px; padding: 8px 10px; border-top-width: 6px; text-align: left; align-content: center; }
+  .pickcard { grid-template-columns: 64px 1fr; grid-template-areas: "icon tag" "icon big" "icon name" "icon desc" "over over"; column-gap: 10px; row-gap: 2px; padding: 8px 10px; border-top-width: 6px; text-align: left; align-content: center; }
   .pickcard .picon { grid-area: icon; width: 60px; height: 60px; object-fit: contain; align-self: center; }
   .pickcard .ptag { grid-area: tag; justify-self: start; font-size: 12px; padding: 1px 8px; }
   .pickcard .pbig { grid-area: big; font-size: 20px; text-align: left; }
   .pickcard .pname { grid-area: name; font-size: 13px; }
   .pickcard .pdesc { grid-area: desc; font-size: 13px; text-align: left; }
   .plimit { display: none; }
+  .pickcard .pover { grid-area: over; margin-top: 4px; }                       /* 本局超載橫跨整張卡片，不要擠在圖示那一欄 */
 }
 
 /* 戰場外的邊（電腦寬螢幕兩側、手機上下）：這關背景的模糊放大版 */
@@ -492,4 +493,4 @@ p { color: #5a4c3e; }
 .pickcard .pover { margin-top: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 213, 90, .28); border: 1.5px dashed #b8860b; font-size: 13px; line-height: 1.35; text-align: left; }
 .pickcard .pover b { display: block; color: #8a5a00; font-size: 13px; }
 .pickcard .ptagrow { margin-top: 4px; font-size: 11px; color: #7a6a52; }
-@media (max-width: 700px) { .pickcard .pover { font-size: 12px; padding: 3px 6px; } .pickcard .ptagrow { display: none; } }
+@media (max-width: 760px) { .pickcard .pover { font-size: 12px; padding: 3px 8px; } .pickcard .pover b { display: inline; margin-right: 6px; } .pickcard .ptagrow { display: none; } }
