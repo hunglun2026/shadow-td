@@ -1,33 +1,33 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=e1d48d4b';
-import { CFG } from './core/config.js?v=e1d48d4b';
-import { BattleScene } from './render/scene.js?v=e1d48d4b';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=e1d48d4b';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=e1d48d4b';
-import { renderAccount } from './ui/account.js?v=e1d48d4b';
-import { renderLearn } from './ui/learn.js?v=e1d48d4b';
-import { renderAchieve } from './ui/achieve.js?v=e1d48d4b';
-import { claimable } from './meta/achieve.js?v=e1d48d4b';
-import { TOPIC_BY_ID } from './data/topics.js?v=e1d48d4b';
-import { renderHome } from './ui/home.js?v=e1d48d4b';
-import { renderUpgrade } from './ui/upgrade.js?v=e1d48d4b';
-import { renderHero } from './ui/hero.js?v=e1d48d4b';
-import { renderRank } from './ui/rank.js?v=e1d48d4b';
-import { renderShop } from './ui/shop.js?v=e1d48d4b';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=e1d48d4b';
-import { renderBackup } from './ui/backup.js?v=e1d48d4b';
-import { renderCodex } from './ui/codex.js?v=e1d48d4b';
-import { renderAbout } from './ui/about.js?v=e1d48d4b';
-import { renderSound } from './ui/sound.js?v=e1d48d4b';
-import { showHowto } from './ui/howto.js?v=e1d48d4b';
-import { renderStages } from './ui/stages.js?v=e1d48d4b';
-import { initAudio, music, sfx } from './render/audio.js?v=e1d48d4b';
-import { renderOver } from './ui/over.js?v=e1d48d4b';
-import { showPick } from './ui/pick.js?v=e1d48d4b';
-import { artUrl, hasArt } from './data/icons.js?v=e1d48d4b';
-import { THEMES } from './data/stages.js?v=e1d48d4b';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=e1d48d4b';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=e1d48d4b';
+import { newGame, runResult, snapshot } from './core/game.js?v=2606d085';
+import { CFG } from './core/config.js?v=2606d085';
+import { BattleScene } from './render/scene.js?v=2606d085';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=2606d085';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=2606d085';
+import { renderAccount } from './ui/account.js?v=2606d085';
+import { renderLearn } from './ui/learn.js?v=2606d085';
+import { renderAchieve } from './ui/achieve.js?v=2606d085';
+import { claimable } from './meta/achieve.js?v=2606d085';
+import { TOPIC_BY_ID } from './data/topics.js?v=2606d085';
+import { renderHome } from './ui/home.js?v=2606d085';
+import { renderUpgrade } from './ui/upgrade.js?v=2606d085';
+import { renderHero } from './ui/hero.js?v=2606d085';
+import { renderRank } from './ui/rank.js?v=2606d085';
+import { renderShop } from './ui/shop.js?v=2606d085';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=2606d085';
+import { renderBackup } from './ui/backup.js?v=2606d085';
+import { renderCodex } from './ui/codex.js?v=2606d085';
+import { renderAbout } from './ui/about.js?v=2606d085';
+import { renderSound } from './ui/sound.js?v=2606d085';
+import { showHowto } from './ui/howto.js?v=2606d085';
+import { renderStages } from './ui/stages.js?v=2606d085';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=2606d085';
+import { renderOver } from './ui/over.js?v=2606d085';
+import { showPick } from './ui/pick.js?v=2606d085';
+import { artUrl, hasArt } from './data/icons.js?v=2606d085';
+import { THEMES } from './data/stages.js?v=2606d085';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=2606d085';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=2606d085';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -223,6 +223,14 @@ function startRun(daily = false) {
   });
 }
 
+// 聲音被系統停住或音檔沒載到時，畫面上方給一行小提示（點一下畫面會叫醒）；正常或靜音時不顯示
+const sndNote = document.createElement('div');
+sndNote.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;padding:4px 10px;border-radius:12px;background:#5a3b1f;color:#fff3d6;font-size:13px;display:none;pointer-events:none';
+document.body.appendChild(sndNote);
+setInterval(() => {
+  const st = audioStatus(), msg = st === 'stopped' ? '聲音被系統停住，點一下畫面' : st === 'nofile' ? '音效檔沒載到，請重新整理' : '';
+  sndNote.textContent = msg; sndNote.style.display = msg ? 'block' : 'none';
+}, 1500);
 document.addEventListener('pointerdown', initAudio);          // 瀏覽器要等第一次點擊才能發聲
 document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#ui button, #pickui button')) sfx.click(); });   // 介面按鈕：木頭輕敲聲
 

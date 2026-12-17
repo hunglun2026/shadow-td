@@ -6,7 +6,7 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=e1d48d4b';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=2606d085';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -57,6 +57,13 @@ export function initAudio() {
   if (!ctx) { try { build(); } catch (e) { ctx = null; return; } }
   if (ctx.state === 'suspended') ctx.resume();
   if (want && !el) music.play(want);                         // 第一次點擊前就要求的音樂，現在才放得出來
+}
+// 給畫面提示用：'ok' 正常、'idle' 還沒點過畫面、'stopped' 被系統停住、'nofile' 音檔一個都沒載到
+export function audioStatus() {
+  if (muted) return 'ok';
+  if (!ctx) return 'idle';
+  if (ctx.state !== 'running') return 'stopped';
+  return Object.values(bufs).some((l) => l.some(Boolean)) ? 'ok' : 'nofile';
 }
 export const isMuted = () => muted;
 export function setMuted(v) {
