@@ -2,6 +2,7 @@
 //
 // KV 資料結構（不掃全表）：
 //   board        前 KEEP 名 [{h,n,c,t,x}]：h 玩家雜湊 id、n 綽號、c 已通關關數、t 達到的時間、x=1 代表被檢舉隱藏
+//   fboard／pf:<h>  完全娛樂榜（2026-12-17）：結構同 board／p:<h>，兩個榜互相獨立；綽號檢舉、封鎖、刪帳號兩個榜一起處理
 //   p:<h>        玩家 {n,c,t,f,rs,ban}：f 第一次出現時間、rs 亂檢舉警告次數、ban 被管理員封鎖
 //   rp:<h>       被檢舉紀錄 {n,by:[{r,ip,why,ts}],hid,ok}：by 每筆是一位檢舉者；ok 是管理員複查後放行的綽號
 //   rq           待複查名單（被檢舉過的玩家 id，最多 100 筆）
@@ -40,6 +41,10 @@ export async function sha(text) {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 export const playerId = async (cid) => (await sha('cid|' + cid)).slice(0, 16);
+// 模式：'n' 答題榜（預設）、'f' 完全娛樂榜
+export const modeOf = (v) => (v === 'fun' || v === 'f' ? 'f' : 'n');
+const BK = (m) => (m === 'f' ? 'fboard' : 'board');
+const PK = (m, h) => (m === 'f' ? 'pf:' : 'p:') + h;
 const isInt = (v) => Number.isInteger(v);
 const CID = /^[A-Za-z0-9_-]{8,40}$/;
 const PID = /^[0-9a-f]{16}$/;
@@ -65,13 +70,16 @@ export function validateScore(b) {
   if (typeof b.cid !== 'string' || !CID.test(b.cid)) return 'format';
   if (typeof b.name !== 'string') return 'format';
   if (!isInt(b.cleared) || b.cleared < 0 || b.cleared > MAX_STAGE) return 'range';
+  if (b.mode !== undefined && b.mode !== 'fun' && b.mode !== 'normal') return 'format';
   return null;
 }
 
 // 送出成績。伺服器自己決定「收到第幾關」：不會一次跳太多（防亂送），綽號不合格就拒絕
-export async function recordScore(kv, h, name, cleared, now = Date.now()) {
-  let p = await getJson(kv, 'p:' + h, null);
-  if (p && p.ban) return { ok: false, error: 'banned' };
+export async function recordScore(kv, h, name, cleared, now = Date.now(), mode = 'n') {
+  mode = modeOf(mode);
+  let p = await getJson(kv, PK(mode, h), null);
+  const other = await getJson(kv, PK(mode === 'f' ? 'n' : 'f', h), null);
+  if ((p && p.ban) || (other && other.ban)) return { ok: false, error: 'banned' };
   const first = !p;
   if (first) p = { n: name, c: 0, t: now, f: now, rs: 0 };
   let c = p.c;
@@ -85,7 +93,7 @@ export async function recordScore(kv, h, name, cleared, now = Date.now()) {
   if (c > p.c) { p.t = now; p.c = c; }                        // 這一關是現在通關的
   const renamed = p.n !== name;
   p.n = name;
-  await putJson(kv, 'p:' + h, p);
+  await putJson(kv, PK(mode, h), p);
 
   if (renamed) {                                                  // 改綽號：舊的檢舉不算，從頭來
     const rec = await getJson(kv, 'rp:' + h, null);
@@ -93,16 +101,16 @@ export async function recordScore(kv, h, name, cleared, now = Date.now()) {
   }
   const rec = await getJson(kv, 'rp:' + h, null);
   const hidden = !!(rec && rec.hid && rec.n === name);
-  const board = await getJson(kv, 'board', []);
+  const board = await getJson(kv, BK(mode), []);
   upsert(board, { h, n: name, c: p.c, t: p.t, ...(hidden ? { x: 1 } : {}) });
-  await putJson(kv, 'board', board);
+  await putJson(kv, BK(mode), board);
   const vis = visible(board);
   const idx = vis.findIndex((e) => e.h === h);
   return { ok: true, cleared: p.c, accepted: p.c >= cleared, rank: idx >= 0 ? idx + 1 : null, hidden };
 }
 
-export async function topList(kv) {
-  const board = await getJson(kv, 'board', []);
+export async function topList(kv, mode = 'n') {
+  const board = await getJson(kv, BK(modeOf(mode)), []);
   return visible(board).slice(0, TOP_N).map((e, i) => ({ rank: i + 1, id: e.h, name: e.n, cleared: e.c }));
 }
 
@@ -127,12 +135,14 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
   const r = await playerId(b.cid);
   if (r === b.target) return { ok: false, error: 'self' };
 
-  const me = await getJson(kv, 'p:' + r, null);
+  const mode = modeOf(b.mode);
+  const pa = await getJson(kv, 'p:' + r, null), pb = await getJson(kv, 'pf:' + r, null);   // 答題榜或娛樂榜有任一邊的成績就算有紀錄
+  const me = pa && pb ? { ...pa, c: Math.max(pa.c, pb.c), f: Math.min(pa.f, pb.f), ban: pa.ban || pb.ban } : (pa || pb);
   if (!me) return { ok: false, error: 'not_eligible' };                         // 沒有成績紀錄的人不能檢舉
   if (me.ban || (me.rs || 0) >= REPORT.strikesMax) return { ok: false, error: 'report_banned' };
   if (me.c < REPORT.minCleared || now - me.f < REPORT.minAgeMs) return { ok: false, error: 'not_eligible' };
 
-  const board = await getJson(kv, 'board', []);
+  const board = await getJson(kv, BK(mode), []);
   const target = board.find((e) => e.h === b.target);
   if (!target || target.x) return { ok: false, error: 'not_found' };            // 只能檢舉榜上看得到的人
 
@@ -153,7 +163,11 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
   if (hid) {
     rec.hid = true;
     target.x = 1;
-    await putJson(kv, 'board', board);
+    await putJson(kv, BK(mode), board);
+    const ob = await getJson(kv, BK(mode === 'f' ? 'n' : 'f'), []);                  // 同一個綽號在另一個榜也一起隱藏
+    let touched = false;
+    for (const e of ob) if (e.h === b.target && e.n === target.n && !e.x) { e.x = 1; touched = true; }
+    if (touched) await putJson(kv, BK(mode === 'f' ? 'n' : 'f'), ob);
   }
   await putJson(kv, 'rp:' + b.target, rec);
   await kv.put('rd:' + r + ':' + b.target, '1', { expirationTtl: 30 * 86400 });
@@ -169,10 +183,12 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
 // 被管理員封鎖（ban）的玩家保留 p:<h> 封鎖紀錄，不讓「刪帳號」變成解封的後門
 export async function eraseFromBoard(kv, h) {
   if (!PID.test(h)) return false;
-  const board = await getJson(kv, 'board', []);
-  if (board.some((x) => x.h === h)) await putJson(kv, 'board', board.filter((x) => x.h !== h));
-  const pl = await getJson(kv, 'p:' + h, null);
-  if (pl && !pl.ban) await kv.delete('p:' + h);
+  for (const m of ['n', 'f']) {
+    const board = await getJson(kv, BK(m), []);
+    if (board.some((x) => x.h === h)) await putJson(kv, BK(m), board.filter((x) => x.h !== h));
+    const pl = await getJson(kv, PK(m, h), null);
+    if (pl && !pl.ban) await kv.delete(PK(m, h));
+  }
   await kv.delete('rp:' + h);                                                  // 被檢舉的紀錄（綽號與檢舉者雜湊）也一併刪，不然隱私說明就不成立
   const rq = await getJson(kv, 'rq', []);
   if (rq.includes(h)) await putJson(kv, 'rq', rq.filter((x) => x !== h));
@@ -191,24 +207,30 @@ export async function adminAction(kv, b) {
   }
   if (typeof b.id !== 'string' || !PID.test(b.id)) return { ok: false, error: 'format' };
   const rec = await getJson(kv, 'rp:' + b.id, null);
-  const board = await getJson(kv, 'board', []);
-  const e = board.find((x) => x.h === b.id);
+  const boards = {};
+  for (const m of ['n', 'f']) boards[m] = await getJson(kv, BK(m), []);
   if (b.action === 'restore') {
     if (!rec) return { ok: false, error: 'not_found' };
     for (const x of rec.by) {                                                   // 判定亂檢舉：每位檢舉者記一次警告
-      const pr = await getJson(kv, 'p:' + x.r, null);
-      if (pr) { pr.rs = (pr.rs || 0) + 1; await putJson(kv, 'p:' + x.r, pr); }
+      const k = (await getJson(kv, 'p:' + x.r, null)) ? 'p:' + x.r : 'pf:' + x.r;         // 警告記在檢舉者有成績的那邊
+      const pr = await getJson(kv, k, null);
+      if (pr) { pr.rs = (pr.rs || 0) + 1; await putJson(kv, k, pr); }
     }
     await putJson(kv, 'rp:' + b.id, { n: rec.n, by: [], hid: false, ok: rec.n });
-    if (e) { delete e.x; await putJson(kv, 'board', board); }
+    for (const m of ['n', 'f']) {
+      const e = boards[m].find((x) => x.h === b.id);
+      if (e) { delete e.x; await putJson(kv, BK(m), boards[m]); }
+    }
     const rq = (await getJson(kv, 'rq', [])).filter((x) => x !== b.id);
     await putJson(kv, 'rq', rq);
     return { ok: true, warned: rec.by.length };
   }
   if (b.action === 'delete') {
-    const pl = await getJson(kv, 'p:' + b.id, null);
-    if (pl) { pl.ban = 1; await putJson(kv, 'p:' + b.id, pl); }
-    await putJson(kv, 'board', board.filter((x) => x.h !== b.id));
+    for (const m of ['n', 'f']) {
+      const pl = await getJson(kv, PK(m, b.id), null);
+      if (pl) { pl.ban = 1; await putJson(kv, PK(m, b.id), pl); }
+      await putJson(kv, BK(m), boards[m].filter((x) => x.h !== b.id));
+    }
     const rq = (await getJson(kv, 'rq', [])).filter((x) => x !== b.id);
     await putJson(kv, 'rq', rq);
     return { ok: true };

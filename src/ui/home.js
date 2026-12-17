@@ -3,13 +3,13 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=7af1c87f';
-import { power, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=7af1c87f';
-import { UNLOCK } from '../data/progression.js?v=7af1c87f';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=7af1c87f';
-import { VERSION } from '../version.js?v=7af1c87f';
-import { hasArt, artUrl } from '../data/icons.js?v=7af1c87f';
-import { stageInfo } from '../data/stages.js?v=7af1c87f';
+import { h, mount } from './dom.js?v=a4f1e34d';
+import { power, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=a4f1e34d';
+import { UNLOCK } from '../data/progression.js?v=a4f1e34d';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=a4f1e34d';
+import { VERSION } from '../version.js?v=a4f1e34d';
+import { hasArt, artUrl } from '../data/icons.js?v=a4f1e34d';
+import { stageInfo } from '../data/stages.js?v=a4f1e34d';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -65,7 +65,7 @@ export function renderHome(root, ctx) {
       h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂'),
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式')),
-      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒定時自動補給（進度另算，不上排行榜）') : null,
+      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒定時自動補給（進度另算，有自己的娛樂排行榜）') : null,
       h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`), h('small', { class: 'stageinfo' }, (() => { const i = stageInfo(ctx.stage); return `${i.region}　Boss：${i.boss}${i.bossN > 1 ? ` x${i.bossN}` : ''}`; })())),
       first || !ctx.daily ? null : h('button', { class: 'go alt dailybtn' + (ctx.daily.done ? ' done' : ''), 'data-go': 'daily', onpointerdown: () => ctx.onDaily() },
         h('b', {}, ctx.daily.done ? '每日挑戰（今天已領獎，可再玩）' : '每日挑戰'),

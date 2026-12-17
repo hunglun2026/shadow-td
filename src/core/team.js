@@ -1,9 +1,9 @@
 // 隊友：魔法師與召喚師（2026-12-17 Steve：單一主角變三人團隊）。弓箭手＝g.hero，仍由 hero.js 管。
 // 兩個隊友都是自動出手，不吃玩家操作；攻擊力用整隊共用的 atkOf(g)（成長只有一套，見 筆記/三人團隊規格-v1.md）。
 // 規則層，不碰畫面；畫面看 g.events（orb、summon_call）。
-import { atkOf, enemiesNear } from './damage.js?v=7af1c87f';
-import { hitWith } from './reactions.js?v=7af1c87f';
-import { ELEMENTS } from '../data/spells.js?v=7af1c87f';
+import { atkOf, enemiesNear } from './damage.js?v=a4f1e34d';
+import { hitWith } from './reactions.js?v=a4f1e34d';
+import { ELEMENTS } from '../data/spells.js?v=a4f1e34d';
 
 const T = {
   MAGE_EVERY: 1.0,        // 魔法師每幾秒射一顆法球（吃整隊攻速）

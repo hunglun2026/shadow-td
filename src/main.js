@@ -1,33 +1,33 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=7af1c87f';
-import { CFG } from './core/config.js?v=7af1c87f';
-import { BattleScene } from './render/scene.js?v=7af1c87f';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=7af1c87f';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=7af1c87f';
-import { renderAccount } from './ui/account.js?v=7af1c87f';
-import { renderLearn } from './ui/learn.js?v=7af1c87f';
-import { renderAchieve } from './ui/achieve.js?v=7af1c87f';
-import { claimable } from './meta/achieve.js?v=7af1c87f';
-import { TOPIC_BY_ID } from './data/topics.js?v=7af1c87f';
-import { renderHome } from './ui/home.js?v=7af1c87f';
-import { renderUpgrade } from './ui/upgrade.js?v=7af1c87f';
-import { renderHero } from './ui/hero.js?v=7af1c87f';
-import { renderRank } from './ui/rank.js?v=7af1c87f';
-import { renderShop } from './ui/shop.js?v=7af1c87f';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=7af1c87f';
-import { renderBackup } from './ui/backup.js?v=7af1c87f';
-import { renderCodex } from './ui/codex.js?v=7af1c87f';
-import { renderAbout } from './ui/about.js?v=7af1c87f';
-import { renderSound } from './ui/sound.js?v=7af1c87f';
-import { showHowto } from './ui/howto.js?v=7af1c87f';
-import { renderStages } from './ui/stages.js?v=7af1c87f';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=7af1c87f';
-import { renderOver } from './ui/over.js?v=7af1c87f';
-import { showPick } from './ui/pick.js?v=7af1c87f';
-import { artUrl, hasArt } from './data/icons.js?v=7af1c87f';
-import { THEMES } from './data/stages.js?v=7af1c87f';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=7af1c87f';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=7af1c87f';
+import { newGame, runResult, snapshot } from './core/game.js?v=a4f1e34d';
+import { CFG } from './core/config.js?v=a4f1e34d';
+import { BattleScene } from './render/scene.js?v=a4f1e34d';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=a4f1e34d';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=a4f1e34d';
+import { renderAccount } from './ui/account.js?v=a4f1e34d';
+import { renderLearn } from './ui/learn.js?v=a4f1e34d';
+import { renderAchieve } from './ui/achieve.js?v=a4f1e34d';
+import { claimable } from './meta/achieve.js?v=a4f1e34d';
+import { TOPIC_BY_ID } from './data/topics.js?v=a4f1e34d';
+import { renderHome } from './ui/home.js?v=a4f1e34d';
+import { renderUpgrade } from './ui/upgrade.js?v=a4f1e34d';
+import { renderHero } from './ui/hero.js?v=a4f1e34d';
+import { renderRank } from './ui/rank.js?v=a4f1e34d';
+import { renderShop } from './ui/shop.js?v=a4f1e34d';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=a4f1e34d';
+import { renderBackup } from './ui/backup.js?v=a4f1e34d';
+import { renderCodex } from './ui/codex.js?v=a4f1e34d';
+import { renderAbout } from './ui/about.js?v=a4f1e34d';
+import { renderSound } from './ui/sound.js?v=a4f1e34d';
+import { showHowto } from './ui/howto.js?v=a4f1e34d';
+import { renderStages } from './ui/stages.js?v=a4f1e34d';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=a4f1e34d';
+import { renderOver } from './ui/over.js?v=a4f1e34d';
+import { showPick } from './ui/pick.js?v=a4f1e34d';
+import { artUrl, hasArt } from './data/icons.js?v=a4f1e34d';
+import { THEMES } from './data/stages.js?v=a4f1e34d';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=a4f1e34d';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=a4f1e34d';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -110,7 +110,7 @@ function showHero() {
 }
 function showRank() {
   stopGame(); ui.classList.add('show');
-  renderRank(ui, { onBack: showHome });
+  renderRank(ui, { onBack: showHome, fun });
 }
 function showShop() {
   stopGame(); ui.classList.add('show');
@@ -215,10 +215,10 @@ function startRun(daily = false) {
       save();
       storage.setItem(PENDING_KEY, '');
       ui.classList.add('show');
-      submitScore(profile).then((r) => {                       // 送排行榜（背景進行，連不上也不影響）
+      submitScore(profile, !!game.cfg.FUN).then((r) => {                       // 送排行榜（背景進行，連不上也不影響）
         const el = document.getElementById('rankline');
         if (!el || r.skipped) { if (el && r.skipped) el.textContent = profile.name ? '' : '取個綽號、通關後就能上排行榜'; return; }
-        el.textContent = r.ok ? (r.rank ? `排行榜第 ${r.rank} 名（已通關第 ${r.cleared} 關）` : '已送出成績') : (ERR_TEXT[r.error] || '');
+        el.textContent = r.ok ? (r.rank ? `${game.cfg.FUN ? '娛樂榜' : '排行榜'}第 ${r.rank} 名（已通關第 ${r.cleared} 關）` : '已送出成績') : (ERR_TEXT[r.error] || '');
       });
       renderOver(ui, { ...ctx(), g: game, sum, onAgain: () => startRun(!!game.cfg.DAILY), onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); } });
     },

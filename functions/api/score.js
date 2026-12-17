@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
     const h = await playerId(b.cid);
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await rateOk(env.SCORES, ip, h))) return fail('rate', 429);
-    const r = await recordScore(env.SCORES, h, name, b.cleared);
+    const r = await recordScore(env.SCORES, h, name, b.cleared, Date.now(), b.mode === 'fun' ? 'f' : 'n');
     return r.ok ? json({ ...r, id: h }) : fail(r.error, 403);
   } catch (e) {
     return fail('server', 500);                                   // 不洩漏堆疊
