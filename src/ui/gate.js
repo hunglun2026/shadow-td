@@ -1,7 +1,7 @@
 // 分批開放的按鈕：還沒解鎖就顯示條件並且不能按。
-import { h } from './dom.js?v=98e5cc60';
-import { unlocked } from '../meta/profile.js?v=98e5cc60';
-import { UNLOCK } from '../data/progression.js?v=98e5cc60';
+import { h } from './dom.js?v=9095a340';
+import { unlocked } from '../meta/profile.js?v=9095a340';
+import { UNLOCK } from '../data/progression.js?v=9095a340';
 
 export function gate(p, key, label, onOpen, size = '') {
   const cls = `go alt ${size}`.trim();

@@ -1,11 +1,11 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=98e5cc60';
-import { SCROLL } from '../data/progression.js?v=98e5cc60';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=98e5cc60';
-import { GEAR, gearName } from '../data/gear.js?v=98e5cc60';
-import { CFG } from '../core/config.js?v=98e5cc60';
-import { SRC_INFO } from '../data/buffs.js?v=98e5cc60';
-import { hasArt, artUrl } from '../data/icons.js?v=98e5cc60';
+import { h, mount } from './dom.js?v=9095a340';
+import { SCROLL } from '../data/progression.js?v=9095a340';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=9095a340';
+import { GEAR, gearName } from '../data/gear.js?v=9095a340';
+import { CFG } from '../core/config.js?v=9095a340';
+import { SRC_INFO } from '../data/buffs.js?v=9095a340';
+import { hasArt, artUrl } from '../data/icons.js?v=9095a340';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -47,6 +47,8 @@ function studyLine(g, st) {
   return h('div', { class: 'small study' }, `這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}`);
 }
 
+const SK_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱', meteor: '流星火雨', thorn: '荊棘叢', rock: '巨岩', super: '超級魔法書' };
+const bookText = (list) => { const n = {}; for (const id of list) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, c]) => `${SK_NAME[id]} x${c}`).join('、'); };
 export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
   const shardTxt = sum.shardGold ? `怪物掉的符片換成金幣 +${sum.shardGold}` : '';
@@ -66,6 +68,7 @@ export function renderOver(root, ctx) {
       sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,
       studyLine(g, sum.study),
       sum.scrolls ? h('div', { class: 'gearget' }, `掉到幸運寶袋！金幣 +${sum.scrolls * SCROLL.gold}`) : null,
+      sum.books && sum.books.length ? h('div', { class: 'gearget' }, `獲得技能書　${bookText(sum.books)}（到「技能」頁使用）`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
       null),
     h('div', { class: 'small', id: 'rankline' }, ''),

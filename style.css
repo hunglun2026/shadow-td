@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=c50d5c75") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=a16fde5b") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -540,3 +540,13 @@ p { color: #5a4c3e; }
 .coach:not(.show) .coachskip { display: none; }
 .coach.show { opacity: 1; }          /* 不做上下飄動：按鈕要停著才好按 */
 .coach .coachskip { display: block; margin: 6px auto 0; padding: 6px 14px; min-height: 36px; font: inherit; font-size: 13px; font-weight: 700; color: #6b5a44; background: none; border: 2px solid #6b5a44; border-radius: 10px; cursor: pointer; pointer-events: auto; }
+.scards { display: grid; gap: 8px; margin: 6px 0; }
+.scard { border: 3px solid var(--ink); border-radius: 12px 4px 13px 4px; background: rgba(255, 250, 238, .85); padding: 8px; display: grid; gap: 3px; }
+.scard.on { background: #fff1c2; }
+.scard .sname { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 18px; } .scard .sname img { width: 32px; height: 32px; }
+.scard .sname b { margin-left: auto; font-size: 15px; } .scard .sname i { font-style: normal; font-size: 12px; background: #3fb86a; color: #fff; border-radius: 8px; padding: 1px 6px; }
+.scard .stip { font-size: 12px; opacity: .85; } .scard .sbook { font-size: 13px; font-weight: 700; color: #35507a; }
+.sacts { display: flex; gap: 6px; flex-wrap: wrap; } .sacts .buy { min-height: 44px; flex: 1; }
+.supbook { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 10px; margin: 6px 0; border: 3px solid #c9952a; border-radius: 12px; background: linear-gradient(#fff6cf, #ffe38a); }
+.supbook small { grid-column: 1; } .supbook .buy { grid-row: 1 / 3; grid-column: 2; min-height: 44px; }
+.tip.warn { background: #ffe1e1; border-radius: 8px; padding: 6px 8px; font-weight: 900; }

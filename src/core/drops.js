@@ -1,12 +1,12 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=98e5cc60';
-import { DROP } from '../data/progression.js?v=98e5cc60';
-import { gainEnergy } from './damage.js?v=98e5cc60';
-import { upgradeCard } from './hand.js?v=98e5cc60';
-import { addXp } from './buffs.js?v=98e5cc60';
-import { XP_KILL } from '../data/progression.js?v=98e5cc60';
-import { GEAR } from '../data/gear.js?v=98e5cc60';
-import { SCROLL } from '../data/progression.js?v=98e5cc60';
+import { ELEMENTS } from '../data/spells.js?v=9095a340';
+import { DROP } from '../data/progression.js?v=9095a340';
+import { gainEnergy } from './damage.js?v=9095a340';
+import { upgradeCard } from './hand.js?v=9095a340';
+import { addXp } from './buffs.js?v=9095a340';
+import { XP_KILL } from '../data/progression.js?v=9095a340';
+import { GEAR } from '../data/gear.js?v=9095a340';
+import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=9095a340';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -17,6 +17,13 @@ function shard(g, e, n) {
 }
 
 // 幸運卷軸：機率很低，掉到畫面上有特別提示
+// 技能書：掉哪種完全隨機；超級魔法書另外算（2026-12-17）
+function bookDrop(g, e, p, pSuper) {
+  const id = g.rng.chance(p) ? SKILL_IDS[g.rng.int(SKILL_IDS.length)] : g.rng.chance(pSuper) ? 'super' : '';
+  if (!id) return;
+  g.run.books.push(id);
+  g.events.push({ type: 'drop', kind: id === 'super' ? 'superbook' : 'book', x: e.x, id: e.id });
+}
 function scrollDrop(g, e, p) {
   if (!g.rng.chance(p)) return;
   g.run.scrolls++;
@@ -61,11 +68,13 @@ export function onKill(g, e) {
     for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
     g.run.boss[big ? 'big' : 'mini']++;
     scrollDrop(g, e, big ? SCROLL.drop.big : SCROLL.drop.mini);
+    bookDrop(g, e, big ? BOOK_DROP.big : BOOK_DROP.mini, BOOK_DROP.superBoss);
     return;
   }
   if (e.swarm && (e.id % 10) / 10 >= 1 / g.cfg.SWARM) return;              // 群聚小怪：只有每 SWARM 隻裡的一隻會掉東西，總掉落不變
   g.run.sinceShard++;
   scrollDrop(g, e, SCROLL.drop.small);
+  bookDrop(g, e, BOOK_DROP.small, BOOK_DROP.superSmall);
   if (g.rng.chance(0.01)) gearDrop(g, e);
   if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard * (1 + g.meta.shardPct))) { shard(g, e, 1); g.run.sinceShard = 0; }
   if (g.rng.chance(DROP.fireOrb)) fireOrb(g, e);

@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=98e5cc60';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=98e5cc60';
-import { step } from '../core/game.js?v=98e5cc60';
-import { EL_COLOR } from '../data/spells.js?v=98e5cc60';
-import { buildTextures } from './textures.js?v=98e5cc60';
-import { THEMES } from '../data/stages.js?v=98e5cc60';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=98e5cc60';
-import { HandUI } from './hand-ui.js?v=98e5cc60';
-import { QuizUI } from './quiz-ui.js?v=98e5cc60';
-import { Hud } from './hud.js?v=98e5cc60';
-import { sfx, music } from './audio.js?v=98e5cc60';
-import { shakeOn } from './prefs.js?v=98e5cc60';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=98e5cc60';
-import { tierOf } from '../data/buffs.js?v=98e5cc60';
-import { TeamMates } from './teammate.js?v=98e5cc60';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=98e5cc60';
+import { CFG } from '../core/config.js?v=9095a340';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=9095a340';
+import { step } from '../core/game.js?v=9095a340';
+import { EL_COLOR } from '../data/spells.js?v=9095a340';
+import { buildTextures } from './textures.js?v=9095a340';
+import { THEMES } from '../data/stages.js?v=9095a340';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=9095a340';
+import { HandUI } from './hand-ui.js?v=9095a340';
+import { QuizUI } from './quiz-ui.js?v=9095a340';
+import { Hud } from './hud.js?v=9095a340';
+import { sfx, music } from './audio.js?v=9095a340';
+import { shakeOn } from './prefs.js?v=9095a340';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=9095a340';
+import { tierOf } from '../data/buffs.js?v=9095a340';
+import { TeamMates } from './teammate.js?v=9095a340';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=9095a340';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -381,10 +381,11 @@ export class BattleScene extends Phaser.Scene {
           break;
         case 'merge': fx.text(360, HERO_POS.y - 35, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
         case 'drop': {
-          const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'], rune: ['符石！', '#ffd76a'] }[ev.kind];
+          const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'], book: ['掉到技能書！', '#8fe0ff'], superbook: ['超級魔法書！！', '#ffd23f'] }[ev.kind];
+          if (ev.kind === 'superbook') { this._shake(200, 0.004); sfx.level(); }
           const q = P(ev.x, ev.id);
           if (T) fx.text(q.x, q.y - 90, T[0], T[1], 20);
-          if (this.onLoot && (ev.kind === 'shard' || ev.kind === 'scroll' || ev.kind === 'gear' || ev.kind === 'rune')) this.onLoot(g);   // 帶得走的東西當下暫存
+          if (this.onLoot && (ev.kind === 'shard' || ev.kind === 'scroll' || ev.kind === 'gear' || ev.kind === 'book' || ev.kind === 'superbook')) this.onLoot(g);   // 帶得走的東西當下暫存
           break;
         }
         case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;

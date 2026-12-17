@@ -1,10 +1,10 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=98e5cc60';
-import { XP_NEED } from '../data/progression.js?v=98e5cc60';
-import { CFG } from './config.js?v=98e5cc60';
-import { drawCard } from './hand.js?v=98e5cc60';
-import { dealDamage, atkOf } from './damage.js?v=98e5cc60';
-import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=98e5cc60';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=9095a340';
+import { XP_NEED } from '../data/progression.js?v=9095a340';
+import { CFG } from './config.js?v=9095a340';
+import { drawCard } from './hand.js?v=9095a340';
+import { dealDamage, atkOf } from './damage.js?v=9095a340';
+import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=9095a340';
 
 export function newMods(cfg) {
   return {
@@ -54,12 +54,6 @@ const EFFECT = {
   h_heal: (g) => { g.opts.h_heal = 1; },
   r_push: (g) => { g.opts.r_push = 1; },
   r_stun: (g) => { g.opts.r_stun = 1; },
-  meteor_skill: (g) => { g.skills.meteor += 1; },
-  thorn_skill: (g) => { g.skills.thorn += 1; },
-  rock_skill: (g) => { g.skills.rock += 1; },
-  tornado_skill: (g) => { g.skills.tornado += 1; },
-  bolt_skill: (g) => { g.skills.bolt += 1; },
-  ice_skill: (g) => { g.skills.ice += 1; },
 };
 
 // 套用某個強化的第 level 層：超過原本上限的層數只給全部傷害加成（見 data/buffs.js）
@@ -91,8 +85,8 @@ export function addXp(g, n = 1) {
 
 function rollChoices(g) {
   // 分支要先學會該技能、且技能書等級夠才出現；已學會的技能不再出現「學習」，只會出現升級用的同名選項
-  let pool = BUFFS.filter((b) => b !== FILLER && (g.buffs[b.id] || 0) < b.max
-    && (!b.skill || b.book === 0 || (g.skills[b.skill] > 0 && (g.meta.book[b.skill] || 0) >= b.book)));
+  let pool = BUFFS.filter((b) => b !== FILLER && !b.learn && (g.buffs[b.id] || 0) < b.max          // 「學新技能」不再出現在三選一（改成撿書）
+    && (!b.skill || (g.skills[b.skill] > 0 && (g.skillFull[b.skill] || 0) >= Math.max(1, b.book))));       // 分支：技能有裝備、且技能等級夠
   const out = [];
   if (pool.length < 3) out.push(FILLER.id);                    // 快疊滿了：補一個「修為」
   // 本局第一次三選一：從不同流派各抽一張「定調牌」，讓玩家一開始就選一種玩法（2026-12-17 耐玩度討論）
