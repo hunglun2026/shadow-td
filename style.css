@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=0dff6108") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=2d06c5d6") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -526,3 +526,11 @@ p { color: #5a4c3e; }
 .gslot { border: 3px solid var(--ink); border-radius: 12px; background: rgba(255, 250, 238, .85); padding: 8px; display: grid; gap: 3px; justify-items: center; text-align: center; }
 .gslot.empty { opacity: .55; } .gslot .buy { width: 100%; min-height: 44px; }
 .gslot .eqeff { font-size: 12px; font-weight: 700; color: #35507a; }
+.qdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0; }
+.qday { border: 2px solid var(--ink); border-radius: 8px; background: rgba(255, 250, 238, .85); padding: 4px 0; text-align: center; font-size: 12px; display: grid; }
+.qday b { font-size: 13px; } .qday.got { background: #d8f5d0; } .qday.next { box-shadow: 0 0 0 3px var(--accent); }
+.qlist { display: grid; gap: 8px; margin: 6px 0; }
+.qrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; border: 2px solid var(--ink); border-radius: 10px; background: rgba(255, 250, 238, .85); padding: 8px; }
+.qrow.got { opacity: .6; } .qname { font-weight: 900; } .qname small { display: block; font-weight: 400; opacity: .8; }
+.qbar { grid-column: 1 / -1; height: 10px; background: #d9cba8; border-radius: 6px; overflow: hidden; } .qbar i { display: block; height: 100%; background: #3fb86a; }
+.qrow .buy { min-width: 76px; min-height: 44px; }
