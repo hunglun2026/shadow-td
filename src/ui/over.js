@@ -1,12 +1,12 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=1bd611bf';
-import { RUNE } from '../data/runes.js?v=1bd611bf';
-import { gate } from './gate.js?v=1bd611bf';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=1bd611bf';
-import { GEAR, gearName } from '../data/gear.js?v=1bd611bf';
-import { CFG } from '../core/config.js?v=1bd611bf';
-import { SRC_INFO } from '../data/buffs.js?v=1bd611bf';
-import { hasArt, artUrl } from '../data/icons.js?v=1bd611bf';
+import { h, mount } from './dom.js?v=a348bf6f';
+import { RUNE } from '../data/runes.js?v=a348bf6f';
+import { gate } from './gate.js?v=a348bf6f';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=a348bf6f';
+import { GEAR, gearName } from '../data/gear.js?v=a348bf6f';
+import { CFG } from '../core/config.js?v=a348bf6f';
+import { SRC_INFO } from '../data/buffs.js?v=a348bf6f';
+import { hasArt, artUrl } from '../data/icons.js?v=a348bf6f';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -70,6 +70,7 @@ export function renderOver(root, ctx) {
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
       sum.runes && sum.runes.length ? h('div', { class: 'gearget' }, `獲得符石　${sum.runes.map((el) => RUNE[el].name).join('、')}（Lv1，到角色頁鑲嵌）`) : null),
     h('div', { class: 'small', id: 'rankline' }, ''),
+    h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去修煉變強`),
     h('button', { class: 'go', onpointerdown: ctx.onUpgrade }, '去修煉變強'),

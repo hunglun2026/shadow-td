@@ -6,11 +6,12 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=1bd611bf';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=a348bf6f';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
 let muted = false;
+let loaded = false;          // 音效檔都下載完（成功或失敗）才會是 true，audioStatus 用它避免剛開啟就誤報
 try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* 沒有儲存空間就預設有聲 */ }
 const bufs = {};            // 名稱 → [AudioBuffer x3]
 const lastAt = {}, lastV = {};
@@ -43,12 +44,14 @@ function build() {
   soft.type = 'lowpass'; soft.frequency.value = 6000; soft.Q.value = 0.5;
   duck = ctx.createGain();
   sfxBus.connect(soft).connect(comp); musicBus.connect(duck).connect(comp); comp.connect(master).connect(ctx.destination);
+  let pending = SFX.length * SFX_N;
+  const settle = () => { if (--pending <= 0) loaded = true; };
   for (const name of SFX) {                                  // 背景下載解碼，載好的才會響（沒載好就安靜，不退回嗶聲）
     bufs[name] = [];
     for (let v = 0; v < SFX_N; v++) {
       fetch(`assets/sfx/${name}_${v}.mp3?v=${AUDIO_V}`).then((r) => r.arrayBuffer())
         .then((a) => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)))
-        .then((b) => { bufs[name][v] = b; }).catch(() => { /* 單一檔案失敗就少一個變化版 */ });
+        .then((b) => { bufs[name][v] = b; }).catch(() => { /* 單一檔案失敗就少一個變化版 */ }).finally(settle);
     }
   }
 }
@@ -63,6 +66,7 @@ export function audioStatus() {
   if (muted) return 'ok';
   if (!ctx) return 'idle';
   if (ctx.state !== 'running') return 'stopped';
+  if (!loaded) return 'ok';                                              // 還在下載不算失敗（剛開啟時別誤報）
   return Object.values(bufs).some((l) => l.some(Boolean)) ? 'ok' : 'nofile';
 }
 export const isMuted = () => muted;

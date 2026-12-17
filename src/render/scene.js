@@ -1,20 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=1bd611bf';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=1bd611bf';
-import { step } from '../core/game.js?v=1bd611bf';
-import { EL_COLOR } from '../data/spells.js?v=1bd611bf';
-import { buildTextures } from './textures.js?v=1bd611bf';
-import { THEMES } from '../data/stages.js?v=1bd611bf';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=1bd611bf';
-import { HandUI } from './hand-ui.js?v=1bd611bf';
-import { QuizUI } from './quiz-ui.js?v=1bd611bf';
-import { Hud } from './hud.js?v=1bd611bf';
-import { sfx, music } from './audio.js?v=1bd611bf';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=1bd611bf';
-import { tierOf } from '../data/buffs.js?v=1bd611bf';
-import { TeamMates } from './teammate.js?v=1bd611bf';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=1bd611bf';
+import { CFG } from '../core/config.js?v=a348bf6f';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=a348bf6f';
+import { step } from '../core/game.js?v=a348bf6f';
+import { EL_COLOR } from '../data/spells.js?v=a348bf6f';
+import { buildTextures } from './textures.js?v=a348bf6f';
+import { THEMES } from '../data/stages.js?v=a348bf6f';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=a348bf6f';
+import { HandUI } from './hand-ui.js?v=a348bf6f';
+import { QuizUI } from './quiz-ui.js?v=a348bf6f';
+import { Hud } from './hud.js?v=a348bf6f';
+import { sfx, music } from './audio.js?v=a348bf6f';
+import { shakeOn } from './prefs.js?v=a348bf6f';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a348bf6f';
+import { tierOf } from '../data/buffs.js?v=a348bf6f';
+import { TeamMates } from './teammate.js?v=a348bf6f';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a348bf6f';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -172,6 +173,7 @@ export class BattleScene extends Phaser.Scene {
 
   _shake(ms, power) {
     const cam = this.cameras.main;
+    if (!shakeOn()) return;                                   // 設定裡關掉畫面震動
     if (!cam.shakeEffect.isRunning) cam.shake(ms, power);
   }
 
@@ -180,7 +182,8 @@ export class BattleScene extends Phaser.Scene {
     const t = this.time.now;
     this.killN = (t - (this.killAt || 0) < 1600 ? (this.killN || 0) : 0) + 1;
     this.killAt = t;
-    const n = this.killN, tier = { 5: ['連殺 x5', 28], 10: ['連殺 x10！', 34], 20: ['橫掃千軍 x20！！', 40], 40: ['無雙 x40！！！', 46] }[n];
+    const n = this.killN; if (n > (this.g.maxStreak || 0)) this.g.maxStreak = n;
+    const tier = { 5: ['連殺 x5', 28], 10: ['連殺 x10！', 34], 20: ['橫掃千軍 x20！！', 40], 40: ['無雙 x40！！！', 46] }[n];
     if (!tier) return;
     fx.text(360, 300, tier[0], n >= 20 ? '#ff7a3a' : '#ffd23f', tier[1]);
     this._shake(140 + n * 4, 0.003 + n * 0.0001);
