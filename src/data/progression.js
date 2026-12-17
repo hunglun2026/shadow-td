@@ -12,8 +12,10 @@ export const HERO_UP = {
 };
 // 人物屬性：soft 級以前每級加 per；超過 soft 之後每級只加 per 的一半（後期慢慢變強），費用也越來越貴
 export const HERO_LATE = { gain: 0.5, costStep: 0.5 };
-export const heroVal = (key, lv) => {
-  const u = HERO_UP[key];
+export const HERO_PT = 0.25;                                   // 配點（每級 5 點）後每一點的效果係數：5 點太慷慨，縮成原本升 1 級的這個比例（用 campaign.mjs 校準）
+const PT = () => (globalThis.__HERO_PT ?? HERO_PT);
+export const heroVal = (key, lvRaw) => {
+  const u = HERO_UP[key], lv = lvRaw * PT();
   return u.base + u.per * Math.min(lv, u.soft) + u.per * HERO_LATE.gain * Math.max(0, lv - u.soft);
 };
 export const heroLvCost = (key, lv) => {                           // 目前 lv 升到 lv+1 要多少金幣
@@ -30,7 +32,9 @@ export const HERO_GROUPS = [
   { id: 'crit', name: '暴擊', keys: ['crit', 'cdmg'], tip: '更常暴擊，暴擊更痛' },
   { id: 'guard', name: '守護', keys: ['def', 'regen', 'shield'], tip: '減傷、每波回血、定時護盾' },
 ];
-export const AUTO_ORDER = ['atk', 'hp', 'tornado', 'spd', 'crit', 'bolt', 'guard', 'ice'];     // 「一鍵變強」輪流升的順序（5 個角色分組＋3 本技能書）
+export const PTS_PER_LV = 5;                                   // 2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備
+export const AUTO_ORDER = ['atk', 'hp', 'spd', 'crit', 'guard'];     // 「一鍵加點」輪流加的順序
+export const bookFromLv = (lv) => Math.min(BOOK.max, Math.floor(lv / 5));     // 技能書不用練了：技能等級跟著人物等級走（每 5 級 +1，分支在第 5、25、45 級解鎖）
 
 export const REWARD = {
   perWave: 70, mini: 80, big: 150,                            // 撐過每波、中型 Boss、大 Boss

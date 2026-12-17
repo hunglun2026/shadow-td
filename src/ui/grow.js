@@ -1,98 +1,78 @@
-// 變強頁（2026-12-17 Steve：角色升級與技能升級太複雜，要簡化成直覺好玩）。取代舊的「修煉」「角色狀態與裝備」「商店」三頁。
-// 對標：《Vampire Survivors》的 PowerUp 店（一種貨幣、一排大按鈕、價格寫在鈕上）、《Archero》的「一鍵升級」。
-// 玩家只需要懂三件事：①一種貨幣（金幣）②每個項目一顆升級鈕，價格寫在上面 ③不知道買什麼就按「一鍵變強」。
-// 規則在 meta/profile.js（groupCost、bookGold、autoUpgrade…），底下的存檔與平衡數字沒變。符石、永久強化清單、詳細數值收進最下面的「進階」。
-import { h, remount } from './dom.js?v=7850d11f';
-import { HERO_GROUPS, HERO_UP, BOOK, bookDmg, heroVal, AUTO_ORDER } from '../data/progression.js?v=7850d11f';
-import { GEAR, GEAR_SLOTS, GEAR_SAFE, gearName, gearTier, plusOf } from '../data/gear.js?v=7850d11f';
-import { BUFFS } from '../data/buffs.js?v=7850d11f';
-import { EL_INK } from '../data/spells.js?v=7850d11f';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=7850d11f';
-import { runeSection } from './runes.js?v=7850d11f';
-import { power, derive, growCost, growBuy, autoUpgrade, groupLv, gearCost, enhanceGear } from '../meta/profile.js?v=7850d11f';
+// 變強頁（2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備，裝備可到 +99）。
+// 取代舊的修煉、角色狀態與裝備、商店三頁；技能書、符石、幸運卷軸都已取消。
+// 玩家只需要懂：①上面有「可用點數」②每種能力按 +1 或 +5 ③不知道怎麼配就按「一鍵變強」。規則在 meta/profile.js（addPoints、autoUpgrade…）。
+import { h, remount } from './dom.js?v=f3bb4c79';
+import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=f3bb4c79';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=f3bb4c79';
+import { BUFFS } from '../data/buffs.js?v=f3bb4c79';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=f3bb4c79';
+import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=f3bb4c79';
 
-const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
-const SKILL_TIP = { tornado: '把怪吸成一團', bolt: '從天上劈下閃電', ice: '凍住一整片怪' };
 const SLOT_ICON = ['弓', '甲', '戒', '符'];
+const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '技能傷害' };
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 const num = (v) => String(Math.round(v));
-const delta = (u, a, b) => (u.fmt === 'pct' ? `+${Math.round((b - a) * 1000) / 10}%` : `+${Math.round((b - a) * 10) / 10}`);
+const fmtVal = (u, v) => (u.fmt === 'pct' ? pct(v) : num(v));
 
 export function renderGrow(root, ctx) {
   const p = ctx.profile;
   let flash = '', advOpen = false;
   const redraw = () => {
-    const money = p.ling;
-    const afford = AUTO_ORDER.some((id) => { const c = growCost(p, id); return c !== null && money >= c; });
+    const free = ptsFree(p), d = derive(p);
+    const nothingToDo = free <= 0 && !p.gear.eq.some((id, s) => id !== 255 && gearCost(p, id) !== null && p.ling >= gearCost(p, id));
 
-    const heroCards = HERO_GROUPS.map((g) => {
-      const c = growCost(p, g.id), lv = groupLv(p, g.id);
-      const next = g.keys.filter((k) => p.hero[k] < HERO_UP[k].max).map((k) => `${HERO_UP[k].unit} ${delta(HERO_UP[k], heroVal(k, p.hero[k]), heroVal(k, p.hero[k] + 1))}`).join('、');
-      return h('div', { class: 'gcard' },
-        h('div', { class: 'gname' }, g.name, h('small', {}, `Lv ${lv}`)),
-        h('div', { class: 'gtip' }, g.tip),
-        h('div', { class: 'gnext' }, c === null ? '已經滿級' : `升級：${next}`),
-        c === null ? h('span', { class: 'maxed' }, '滿級')
-          : h('button', { class: 'buy gbuy', disabled: money < c, onpointerdown: () => buy(() => growBuy(p, g.id)) }, `升級　${c}`));
+    const rows = HERO_GROUPS.map((g) => {
+      const lv = groupLv(p, g.id), full = lv >= groupMax(g.id);
+      const now = g.keys.map((k) => `${HERO_UP[k].unit} ${fmtVal(HERO_UP[k], heroVal(k, p.hero[k]))}`).join('　');
+      return h('div', { class: 'prow' },
+        h('div', { class: 'pname' }, g.name, h('small', {}, `${lv} 點`)),
+        h('div', { class: 'pnow' }, now, h('small', {}, g.tip)),
+        full ? h('span', { class: 'maxed' }, '滿')
+          : h('div', { class: 'pbtns' },
+            h('button', { class: 'buy', disabled: free < 1, onpointerdown: () => act(() => addPoints(p, g.id, 1)) }, '+1'),
+            h('button', { class: 'buy', disabled: free < 5, onpointerdown: () => act(() => addPoints(p, g.id, 5)) }, '+5')));
     });
 
-    const skillCards = Object.keys(BOOK.skills).map((id) => {
-      const lv = p.book[id], c = growCost(p, id), el = BOOK.skills[id];
-      const nextBr = BUFFS.filter((b) => b.skill === id && b.book > lv).sort((a, b) => a.book - b.book)[0];
-      return h('div', { class: 'gcard', style: `border-color:${EL_INK[el]}` },
-        h('div', { class: 'gname', style: `color:${EL_INK[el]}` }, SKILL_NAME[id], h('small', {}, `Lv ${lv}`)),
-        h('div', { class: 'gtip' }, `${SKILL_TIP[id]}。技能傷害 +${Math.round(bookDmg(lv) * 100)}%`),
-        h('div', { class: 'gnext' }, nextBr ? `Lv${nextBr.book} 學會：${nextBr.name}` : '分支都學會了'),
-        c === null ? h('span', { class: 'maxed' }, '滿級')
-          : h('button', { class: 'buy gbuy', disabled: money < c, onpointerdown: () => buy(() => growBuy(p, id)) }, `升級　${c}`));
-    });
-
-    // 裝備：四格一排，一個「全部強化」。強化到 +9 為止，一定成功，不會爆炸
-    const worn = GEAR_SLOTS.map((name, s) => (p.gear.eq[s] === 255 ? null : p.gear.eq[s]));          // 每個部位現在穿的那件（強化只花在穿著的）
-    const owned = worn.filter((id) => id !== null && p.gear.lv[id] > 0);
     const slotView = GEAR_SLOTS.map((name, s) => {
-      const id = worn[s];
-      const lv = id === null ? 0 : p.gear.lv[id];
-      return h('div', { class: 'eqslot' + (lv ? '' : ' empty'), style: lv ? `border-color:${gearTier(lv).color}` : '' },
+      const id = p.gear.eq[s] === 255 ? null : p.gear.eq[s], lv = id === null ? 0 : p.gear.lv[id], c = id === null ? null : gearCost(p, id);
+      return h('div', { class: 'gslot' + (lv ? '' : ' empty'), style: lv ? `border-color:${gearTier(lv).color}` : '' },
         h('div', { class: 'eqicon' }, lv && hasArt(GEAR_ICON[s]) ? h('img', { src: artUrl(GEAR_ICON[s]), alt: '' }) : SLOT_ICON[s]),
-        h('div', { class: 'eqname' }, lv ? GEAR[id].name : name), h('div', { class: 'eqlv' }, lv ? gearName(lv) : '打 Boss 掉'));
+        h('div', { class: 'eqname' }, lv ? GEAR[id].name : name),
+        h('div', { class: 'eqlv', style: lv ? `color:${gearTier(lv).color}` : '' }, lv ? `${gearName(lv)} ${gearTier(lv).name}` : '打 Boss 掉'),
+        lv ? h('div', { class: 'eqeff' }, `${STAT_NAME[GEAR[id].stat]} +${fmtStat(GEAR[id], GEAR[id].per * gearEff(lv))}`) : null,
+        lv ? (c === null ? h('span', { class: 'maxed' }, '+99 滿')
+          : h('button', { class: 'buy', disabled: p.ling < c, onpointerdown: () => act(() => enhanceGear(p, id).ok) }, `強化 ${c}`)) : null);
     });
-    const gearTodo = owned.filter((id) => gearCost(p, id) !== null);
-    const gearSum = gearTodo.reduce((a, id) => a + gearCost(p, id), 0);
 
-    const d = derive(p);
     const stats = [['攻擊', num(d.atk)], ['血量', num(d.hp)], ['攻擊速度', `+${pct(d.spd)}`], ['暴擊率', pct(d.crit)], ['暴擊傷害', `x${Math.round(d.cdmg * 100) / 100}`],
-      ['防禦', pct(d.def)], ['每波回血', num(d.regen)], ['每 3 波護盾', num(d.shield)], ['技能傷害', `+${pct(d.skillDmg)}`], ['經驗加成', `+${pct(d.xpPct)}`]];
+      ['防禦', pct(d.def)], ['每波回血', num(d.regen)], ['每 3 波護盾', num(d.shield)], ['技能傷害', `+${pct(d.skillDmg + 0)}`], ['經驗加成', `+${pct(d.xpPct)}`]];
 
     remount(root, 'grow', h('div', { class: 'card wide upg grow' },
       h('div', { class: 'uptop' },
         h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
         h('div', { class: 'upstat' }, h('span', {}, `金幣 ${p.ling}`))),
-      h('button', { class: 'go gauto', disabled: !afford, onpointerdown: () => buy(() => autoUpgrade(p) > 0) }, afford ? '一鍵變強' : '金幣不夠，去打幾場再來'),
-      h('p', { class: 'tip' }, '不知道買什麼就按這個：角色和技能輪流升級，直到金幣用完。打怪、答對題目、通關都會拿到金幣。'),
-      h('h2', {}, '角色'), h('div', { class: 'gcards' }, heroCards),
-      h('h2', {}, '技能（等級越高，局內三選一越多分支）'), h('div', { class: 'gcards' }, skillCards),
-      h('h2', {}, '裝備'), h('div', { class: 'eqrow' }, slotView),
-      owned.length === 0 ? h('p', { class: 'tip' }, '打倒中型或大型 Boss 會掉裝備，掉到會自動穿上。')
-        : gearTodo.length ? h('button', { class: 'buy gbuy wide', disabled: money < gearSum || false, onpointerdown: () => buy(() => { let any = false; for (const id of gearTodo) if (enhanceGear(p, id).ok) any = true; return any; }) }, `全部強化一級　${gearSum}`)
-          : h('p', { class: 'tip' }, `裝備都強化到最高了（+${GEAR_SAFE}）。`),
-      owned.length ? h('p', { class: 'tip' }, `強化一定成功，不會壞掉，最高到 +${GEAR_SAFE}。`) : null,
+      h('div', { class: 'ptsbar' }, h('b', {}, `可用點數 ${free}`), h('small', {}, `人物 Lv${p.lv}　每升 1 級 +${PTS_PER_LV} 點（共 ${ptsEarned(p)} 點）`)),
+      h('button', { class: 'go gauto', disabled: nothingToDo, onpointerdown: () => act(() => autoUpgrade(p) > 0) }, nothingToDo ? '沒有可以變強的了，去打幾場' : '一鍵變強'),
+      h('p', { class: 'tip' }, '點數自動平均分配，金幣用來強化裝備。想自己配，就按下面每種能力的 +1、+5。'),
+      h('h2', {}, '能力（點數）'), h('div', { class: 'prows' }, rows),
+      h('button', { class: 'link', onpointerdown: () => act(() => { const had = Object.values(p.hero).some((v) => v > 0); resetPoints(p); return had; }) }, '全部洗掉重配（免費）'),
+      h('h2', {}, '裝備（金幣強化，一定成功，最高 +99）'), h('div', { class: 'gslots' }, slotView),
+      h('p', { class: 'tip' }, '打倒中型或大型 Boss 會掉裝備，掉到會自動穿上。'),
       h('details', { class: 'adv', open: advOpen ? true : null, ontoggle: (e) => { advOpen = e.target.open; } },
-        h('summary', {}, '進階：符石、永久強化、詳細數值（可以不看）'),
-        ...runeSection(p, runeSel(), () => { ctx.onChange(); redraw(); }, (s) => { runeSel(s); redraw(); }),
-        h('h3', {}, '詳細數值'), h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
-        h('h3', {}, `人物 Lv${p.lv}・永久強化（每局升級選的都會留著）`),
+        h('summary', {}, '進階：詳細數值、永久強化清單（可以不看）'),
+        h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
+        h('h3', {}, '局內升級選過的永久強化'),
         h('div', { class: 'statgrid' }, BUFFS.filter((b) => p.buffs[b.id]).map((b) => h('div', { class: 'stcell' }, h('span', {}, b.name), h('b', {}, b.max === Infinity ? `+${2 * p.buffs[b.id]}%` : `${p.buffs[b.id]}/${b.max}`)))))));
   };
-  const runeSel = (v) => { if (v !== undefined) runeSel.v = v; return runeSel.v || 0; };
-  function buy(fn) {
+  function act(fn) {
     const before = power(p);
     if (!fn()) return;
-    flash = `戰力 +${power(p) - before}`;
+    const gain = power(p) - before;
+    flash = gain > 0 ? `戰力 +${gain}` : '';
     ctx.onChange();
     redraw();
-    setTimeout(() => { flash = ''; redraw(); }, 1600);
+    if (flash) setTimeout(() => { flash = ''; redraw(); }, 1600);
   }
   redraw();
 }

@@ -1,13 +1,12 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=7850d11f';
-import { DROP } from '../data/progression.js?v=7850d11f';
-import { gainEnergy } from './damage.js?v=7850d11f';
-import { upgradeCard } from './hand.js?v=7850d11f';
-import { addXp } from './buffs.js?v=7850d11f';
-import { XP_KILL } from '../data/progression.js?v=7850d11f';
-import { GEAR } from '../data/gear.js?v=7850d11f';
-import { SCROLL } from '../data/progression.js?v=7850d11f';
-import { RUNE_DROP } from '../data/runes.js?v=7850d11f';
+import { ELEMENTS } from '../data/spells.js?v=f3bb4c79';
+import { DROP } from '../data/progression.js?v=f3bb4c79';
+import { gainEnergy } from './damage.js?v=f3bb4c79';
+import { upgradeCard } from './hand.js?v=f3bb4c79';
+import { addXp } from './buffs.js?v=f3bb4c79';
+import { XP_KILL } from '../data/progression.js?v=f3bb4c79';
+import { GEAR } from '../data/gear.js?v=f3bb4c79';
+import { SCROLL } from '../data/progression.js?v=f3bb4c79';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -62,10 +61,6 @@ export function onKill(g, e) {
     for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
     g.run.boss[big ? 'big' : 'mini']++;
     scrollDrop(g, e, big ? SCROLL.drop.big : SCROLL.drop.mini);
-    if (g.rng.next() < RUNE_DROP[big ? 'big' : 'mini']) {          // 符石：Boss 掉 Lv1，元素隨機
-      g.run.runes.push(g.rng.pick(ELEMENTS));
-      g.events.push({ type: 'drop', kind: 'rune', x: e.x, id: e.id });
-    }
     return;
   }
   if (e.swarm && (e.id % 10) / 10 >= 1 / g.cfg.SWARM) return;              // 群聚小怪：只有每 SWARM 隻裡的一隻會掉東西，總掉落不變

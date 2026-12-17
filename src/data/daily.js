@@ -38,7 +38,7 @@ export function weekStart(d) {
 }
 
 export const DAILY_REWARD = { ling: 300, lingPerStage: 25, scrolls: 1 };       // 每日首通：金幣 = 300 + 25 x 關卡，加 1 張幸運卷軸
-export const WEEKLY_REWARD = { days: 3, ling: 1500, shards: 6, rune: true };     // 一週累計 3 天：金幣 1500、每種元素符片 6、1 顆 Lv2 符石
+export const WEEKLY_REWARD = { days: 3, ling: 1500 + 6 * 6 * 100, shards: 0, rune: false };     // 一週累計 3 天：金幣 1500、每種元素符片 6、1 顆 Lv2 符石
 
 // 存檔裡的 daily 欄位：{ last: 最近一次領每日獎勵的日期, wk: 這週開頭, n: 這週已通關幾天, wkDone: 這週大獎領了沒 }
 export const newDaily = () => ({ last: '', wk: '', n: 0, wkDone: false });

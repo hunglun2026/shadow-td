@@ -1,12 +1,11 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=7850d11f';
-import { RUNE } from '../data/runes.js?v=7850d11f';
-import { SCROLL } from '../data/progression.js?v=7850d11f';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=7850d11f';
-import { GEAR, gearName } from '../data/gear.js?v=7850d11f';
-import { CFG } from '../core/config.js?v=7850d11f';
-import { SRC_INFO } from '../data/buffs.js?v=7850d11f';
-import { hasArt, artUrl } from '../data/icons.js?v=7850d11f';
+import { h, mount } from './dom.js?v=f3bb4c79';
+import { SCROLL } from '../data/progression.js?v=f3bb4c79';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=f3bb4c79';
+import { GEAR, gearName } from '../data/gear.js?v=f3bb4c79';
+import { CFG } from '../core/config.js?v=f3bb4c79';
+import { SRC_INFO } from '../data/buffs.js?v=f3bb4c79';
+import { hasArt, artUrl } from '../data/icons.js?v=f3bb4c79';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -50,7 +49,7 @@ function studyLine(g, st) {
 
 export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
-  const shardTxt = ELEMENTS.filter((el) => sum.shards[el] > 0).map((el) => `${EL_NAME[el]}符片 +${sum.shards[el]}`).join('　') || '這局沒有掉符片';
+  const shardTxt = sum.shardGold ? `怪物掉的符片換成金幣 +${sum.shardGold}` : '';
   const gearRows = sum.gear.map((x) => h('div', { class: 'gearget' },
     `獲得　${GEAR[x.id].name}`, x.refund ? `　已經到安定值，換成 ${x.refund} 金幣` : (x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`)));
   mount(root, h('div', { class: 'card over' },
@@ -62,13 +61,13 @@ export function renderOver(root, ctx) {
       g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '金幣 +', h('span', { id: 'goldnum' }, '0')),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${g.cfg.FUN ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}`),
-      h('div', { class: 'small' }, shardTxt),
+      shardTxt ? h('div', { class: 'small' }, shardTxt) : null,
       sum.daily ? h('div', { class: 'gearget dailyget' }, sum.daily.again ? '每日挑戰：今天的獎勵已經領過了' : sum.daily.won ? `每日挑戰獎勵　金幣 +${sum.daily.ling + sum.daily.scrolls * SCROLL.gold}（本週 ${sum.daily.week.n}/${sum.daily.week.need} 天）` : '每日挑戰：這次沒通關，再試一次就能領獎勵') : null,
-      sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}、每種符片 +${sum.daily.week.bonus.shards}${sum.daily.week.bonus.rune ? '、符石 1 顆' : ''}`) : null,
+      sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,
       studyLine(g, sum.study),
       sum.scrolls ? h('div', { class: 'gearget' }, `掉到幸運寶袋！金幣 +${sum.scrolls * SCROLL.gold}`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
-      sum.runes && sum.runes.length ? h('div', { class: 'gearget' }, `獲得符石　${sum.runes.map((el) => RUNE[el].name).join('、')}（Lv1，到角色頁鑲嵌）`) : null),
+      null),
     h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),

@@ -1,31 +1,31 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=7850d11f';
-import { CFG } from './core/config.js?v=7850d11f';
-import { BattleScene } from './render/scene.js?v=7850d11f';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=7850d11f';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=7850d11f';
-import { renderAccount } from './ui/account.js?v=7850d11f';
-import { renderLearn } from './ui/learn.js?v=7850d11f';
-import { renderAchieve } from './ui/achieve.js?v=7850d11f';
-import { claimable } from './meta/achieve.js?v=7850d11f';
-import { TOPIC_BY_ID } from './data/topics.js?v=7850d11f';
-import { renderHome } from './ui/home.js?v=7850d11f';
-import { renderGrow } from './ui/grow.js?v=7850d11f';
-import { renderRank } from './ui/rank.js?v=7850d11f';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=7850d11f';
-import { renderBackup } from './ui/backup.js?v=7850d11f';
-import { renderCodex } from './ui/codex.js?v=7850d11f';
-import { renderAbout } from './ui/about.js?v=7850d11f';
-import { renderSound } from './ui/sound.js?v=7850d11f';
-import { showHowto } from './ui/howto.js?v=7850d11f';
-import { renderStages } from './ui/stages.js?v=7850d11f';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=7850d11f';
-import { renderOver } from './ui/over.js?v=7850d11f';
-import { showPick } from './ui/pick.js?v=7850d11f';
-import { artUrl, hasArt } from './data/icons.js?v=7850d11f';
-import { THEMES } from './data/stages.js?v=7850d11f';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=7850d11f';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=7850d11f';
+import { newGame, runResult, snapshot } from './core/game.js?v=f3bb4c79';
+import { CFG } from './core/config.js?v=f3bb4c79';
+import { BattleScene } from './render/scene.js?v=f3bb4c79';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=f3bb4c79';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=f3bb4c79';
+import { renderAccount } from './ui/account.js?v=f3bb4c79';
+import { renderLearn } from './ui/learn.js?v=f3bb4c79';
+import { renderAchieve } from './ui/achieve.js?v=f3bb4c79';
+import { claimable } from './meta/achieve.js?v=f3bb4c79';
+import { TOPIC_BY_ID } from './data/topics.js?v=f3bb4c79';
+import { renderHome } from './ui/home.js?v=f3bb4c79';
+import { renderGrow } from './ui/grow.js?v=f3bb4c79';
+import { renderRank } from './ui/rank.js?v=f3bb4c79';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=f3bb4c79';
+import { renderBackup } from './ui/backup.js?v=f3bb4c79';
+import { renderCodex } from './ui/codex.js?v=f3bb4c79';
+import { renderAbout } from './ui/about.js?v=f3bb4c79';
+import { renderSound } from './ui/sound.js?v=f3bb4c79';
+import { showHowto } from './ui/howto.js?v=f3bb4c79';
+import { renderStages } from './ui/stages.js?v=f3bb4c79';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=f3bb4c79';
+import { renderOver } from './ui/over.js?v=f3bb4c79';
+import { showPick } from './ui/pick.js?v=f3bb4c79';
+import { artUrl, hasArt } from './data/icons.js?v=f3bb4c79';
+import { THEMES } from './data/stages.js?v=f3bb4c79';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=f3bb4c79';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=f3bb4c79';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -240,7 +240,7 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.targ
 function claimPending() {
   try {
     const run = JSON.parse(storage.getItem(PENDING_KEY) || 'null');
-    const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || (run.gear || []).length > 0 || (run.runes || []).length > 0
+    const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || (run.gear || []).length > 0
       || Object.values(run.shards || {}).some((n) => n > 0) || (run.boss?.mini || 0) + (run.boss?.big || 0) > 0
       || (run.lv && (run.lv !== profile.lv || run.xp !== profile.xp || run.picks !== profile.picks
         || JSON.stringify(run.buffs) !== JSON.stringify(profile.buffs))));      // 永久成長有變（剛開局就升級、選強化）也要補

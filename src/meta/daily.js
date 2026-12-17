@@ -1,7 +1,7 @@
 // 每日挑戰的領獎與存檔（純函式，Node 可測）。規則與資料在 data/daily.js。
-import { SCROLL } from '../data/progression.js?v=7850d11f';
-import { DAILY_REWARD, WEEKLY_REWARD, weekStart, dateNum, newDaily } from '../data/daily.js?v=7850d11f';
-import { ELEMENTS } from '../data/spells.js?v=7850d11f';
+import { SCROLL } from '../data/progression.js?v=f3bb4c79';
+import { DAILY_REWARD, WEEKLY_REWARD, weekStart, dateNum, newDaily } from '../data/daily.js?v=f3bb4c79';
+import { ELEMENTS } from '../data/spells.js?v=f3bb4c79';
 
 // 舊存檔沒有這欄、或被改壞：補成預設
 export function normDaily(d) {
@@ -32,10 +32,9 @@ export function claimDaily(p, run, today) {
   if (d.n >= WEEKLY_REWARD.days && !d.wkDone) {
     d.wkDone = true;
     const el = ELEMENTS[dateNum(today) % ELEMENTS.length];
-    const b = { ling: WEEKLY_REWARD.ling, shards: WEEKLY_REWARD.shards, rune: WEEKLY_REWARD.rune ? el + '2' : null };
+    const b = { ling: WEEKLY_REWARD.ling, shards: WEEKLY_REWARD.shards, rune: null };
     p.ling += b.ling;
-    for (const e of ELEMENTS) p.shards[e] = (p.shards[e] || 0) + b.shards;
-    if (b.rune) p.runes[b.rune] = (p.runes[b.rune] || 0) + 1;
+    b.shards = 0;                                                       // 符片取消，週大獎只發金幣（金額已含原本的符片價值）
     out.week.bonus = b;
   }
   return out;

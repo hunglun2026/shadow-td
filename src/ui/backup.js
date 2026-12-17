@@ -1,7 +1,7 @@
 // 備份咒語：顯示目前進度的短碼，或貼上舊碼還原（換電腦、被清掉時用）
-import { h, mount } from './dom.js?v=7850d11f';
-import { exportCode, importCode } from '../meta/profile.js?v=7850d11f';
-import { lockAch } from '../meta/achieve.js?v=7850d11f';
+import { h, mount } from './dom.js?v=f3bb4c79';
+import { exportCode, importCode } from '../meta/profile.js?v=f3bb4c79';
+import { lockAch } from '../meta/achieve.js?v=f3bb4c79';
 
 export function renderBackup(root, ctx) {
   const code = exportCode(ctx.profile);
@@ -20,7 +20,7 @@ export function renderBackup(root, ctx) {
       p.name = ctx.profile.name;
       p.learn = ctx.profile.learn;                       // 咒語裡沒有學習紀錄：留這台電腦的
       lockAch(p);
-      p.runes = ctx.profile.runes; p.sock = ctx.profile.sock;   // 咒語沒有符石：留這台電腦的                                         // 咒語沒有成就紀錄：已達成的當作領過
+                                            // 咒語沒有成就紀錄：已達成的當作領過
       ctx.onRestore(p);
       msg.textContent = '還原成功！';
     } }, '還原'),

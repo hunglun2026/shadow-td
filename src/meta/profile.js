@@ -1,13 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=7850d11f';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=7850d11f';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=7850d11f';
-import { ELEMENTS } from '../data/spells.js?v=7850d11f';
-import { normRunes, runeStats } from './runes.js?v=7850d11f';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=7850d11f';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=7850d11f';
-import { CFG } from '../core/config.js?v=7850d11f';
+import { normDaily } from './daily.js?v=f3bb4c79';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=f3bb4c79';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=f3bb4c79';
+import { ELEMENTS } from '../data/spells.js?v=f3bb4c79';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=f3bb4c79';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=f3bb4c79';
+import { CFG } from '../core/config.js?v=f3bb4c79';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -26,7 +25,7 @@ export function newProfile() {
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
     stars: {}, funCleared: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
-    lv: 1, xp: 0, buffs: {}, picks: 0, learn: newLearn(), ach: {}, bosses: 0, bestStreak: 0, fixed: 0, runes: {}, sock: ['', '', '', ''],   // runes／sock：符石背包與四個部位的孔   // ach：領過的成就；其餘三個是成就用的累計   // learn：學習紀錄（meta/learn.js）
+    lv: 1, xp: 0, buffs: {}, picks: 0, learn: newLearn(), ach: {}, bosses: 0, bestStreak: 0, fixed: 0,   // ach：領過的成就；其餘三個是成就用的累計   // learn：學習紀錄（meta/learn.js）
                                     // v8 永久成長：人物等級、經驗、選過的強化（id→層數）、還沒選的升級次數
            // cleared：已通關到第幾關
   };
@@ -43,7 +42,6 @@ export function gearStats(p) {
     const lv = p.gear.lv[id], it = GEAR[id];
     if (lv > 0) s[it.stat] = (s[it.stat] || 0) + it.per * gearEff(lv);
   });
-  for (const [k, v] of Object.entries(runeStats(p))) s[k] = (s[k] || 0) + v;   // 鑲在裝備上的符石一起算
   return s;
 }
 
@@ -82,46 +80,49 @@ export function upgradeHero(p, key) {
   return true;
 }
 
-// ---- 簡化版升級（畫面用）：5 個角色分組＋3 本技能書，全部只用金幣 ----
+// ---- 配點（2026-12-17，像天堂）：人物每升 1 級 PTS_PER_LV 點，加在 5 種能力上；一點＝組內每項屬性各 +1 級 ----
 const GROUP_BY_ID = Object.fromEntries(HERO_GROUPS.map((g) => [g.id, g]));
-// 一個分組升一級要多少金幣：組內還沒滿的每項各升 1 級，費用相加；全滿回 null
-export function groupCost(p, id) {
-  const keys = GROUP_BY_ID[id].keys.filter((k) => heroCost(p, k) !== null);
-  return keys.length ? keys.reduce((a, k) => a + heroCost(p, k), 0) : null;
+export const groupLv = (p, id) => Math.min(...GROUP_BY_ID[id].keys.map((k) => p.hero[k]));          // 分組等級＝組內最低的那項
+export const groupMax = (id) => Math.min(...GROUP_BY_ID[id].keys.map((k) => HERO_UP[k].max));
+export const ptsEarned = (p) => Math.max(0, (p.lv - 1) * PTS_PER_LV);
+export const ptsSpent = (p) => HERO_GROUPS.reduce((a, g) => a + groupLv(p, g.id), 0);
+export const ptsFree = (p) => ptsEarned(p) - ptsSpent(p);
+export function addPoints(p, id, n = 1) {
+  const g = GROUP_BY_ID[id], room = groupMax(id) - groupLv(p, id), k = Math.min(n, ptsFree(p), room);
+  if (k <= 0) return 0;
+  for (const key of g.keys) p.hero[key] = groupLv(p, id) + k;
+  return k;
 }
-export function upgradeGroup(p, id) {
-  const c = groupCost(p, id);
-  if (c === null || p.ling < c) return false;
-  for (const k of GROUP_BY_ID[id].keys) if (heroCost(p, k) !== null) upgradeHero(p, k);
-  return true;
-}
-// 分組等級＝組內最低的那項（舊存檔各項可能不一樣高）
-export const groupLv = (p, id) => Math.min(...GROUP_BY_ID[id].keys.map((k) => p.hero[k]));
-// 技能書的金幣價：原本是「金幣＋符片」，符片換成金幣算（每片 lingEach）；手上有符片就先拿來抵，所以打怪掉的符片還是有用，只是玩家不用管
-export function bookGold(p, id) {
-  const c = bookCost(p, id);
-  if (!c) return null;
-  const owned = Math.min(totalShards(p), c.shards);
-  return c.ling + (c.shards - owned) * SHARD_EXCHANGE.lingEach;
-}
-export function upgradeBookGold(p, id) {
-  const c = bookCost(p, id), g = bookGold(p, id);
-  if (!c || p.ling < g) return false;
-  p.ling -= g;
-  spendShards(p, Math.min(totalShards(p), c.shards), c.el);
-  p.book[id] += 1;
-  return true;
-}
-// 一個「變強項目」（5 個角色分組或 3 本技能書）目前的價格與購買動作，畫面與一鍵變強共用
-export const growCost = (p, id) => (BOOK.skills[id] ? bookGold(p, id) : groupCost(p, id));
-export const growBuy = (p, id) => (BOOK.skills[id] ? upgradeBookGold(p, id) : upgradeGroup(p, id));
-// 一鍵變強：照 AUTO_ORDER 輪流各升一級，買得起就買，一輪都買不起就停；最多 40 次。回傳買了幾次
-export function autoUpgrade(p) {
+export function resetPoints(p) { for (const key of HERO_KEYS) p.hero[key] = 0; }                 // 洗點免費（國小到高中的學生，配錯不該被罰）
+// 剩下的點數平均分給 5 種能力（照 AUTO_ORDER 輪流）
+export function autoPoints(p) {
   let n = 0;
-  for (let round = 0; round < 40; round++) {
-    let bought = false;
-    for (const id of AUTO_ORDER) { if (growBuy(p, id)) { n++; bought = true; if (n >= 40) return n; } }
-    if (!bought) break;
+  for (let progress = true; progress && ptsFree(p) > 0;) {
+    progress = false;
+    for (const id of AUTO_ORDER) if (addPoints(p, id) > 0) { n++; progress = true; }
+  }
+  return n;
+}
+export function syncBooks(p) { const b = bookFromLv(p.lv); for (const id of Object.keys(BOOK.skills)) p.book[id] = b; }
+// 舊存檔與外來咒語整理成新規則：①分組內各項拉齊到最低的那項（多的折金幣）②配的點超過可用點數就全部洗掉、金幣退還③技能書等級改跟人物等級④符片、卷軸換金幣
+export function normGrowth(p) {
+  const back = (key, from, to) => { for (let l = from; l < to; l++) p.ling += heroLvCost(key, l); };
+  for (const g of HERO_GROUPS) { const m = groupLv(p, g.id); for (const k of g.keys) { back(k, m, p.hero[k]); p.hero[k] = m; } }
+  if (ptsSpent(p) > ptsEarned(p)) { for (const k of HERO_KEYS) { back(k, 0, p.hero[k]); p.hero[k] = 0; } }
+  for (const id of Object.keys(BOOK.skills)) if ((p.book[id] | 0) !== bookFromLv(p.lv)) for (let l = 0; l < (p.book[id] | 0); l++) p.ling += BOOK.ling(l);   // 技能書等級已經跟人物等級一致就不是舊購買，不退（整理兩次結果要一樣）
+  syncBooks(p);
+  const sh = ELEMENTS.reduce((a, el) => a + (p.shards[el] | 0), 0);
+  if (sh) { p.ling += sh * SHARD_EXCHANGE.lingEach; for (const el of ELEMENTS) p.shards[el] = 0; }
+  if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }
+  return p;
+}
+// 一鍵變強：剩下的點數自動分配＋穿著的裝備能強化就強化（便宜的先）
+export function autoUpgrade(p) {
+  let n = autoPoints(p);
+  for (let guard = 0; guard < 500; guard++) {
+    const ids = p.gear.eq.filter((id) => id !== NONE && gearCost(p, id) !== null).sort((a, b) => gearCost(p, a) - gearCost(p, b));
+    if (!ids.length || p.ling < gearCost(p, ids[0])) break;
+    enhanceGear(p, ids[0]); n++;
   }
   return n;
 }
@@ -174,7 +175,7 @@ export function equipGear(p, id) {
 // 下一次強化要多少金幣；沒有這件或已經 +99 就是 null
 export function gearCost(p, id) {
   const lv = p.gear.lv[id];
-  return lv <= 0 || lv >= GEAR_MAX || plusOf(lv) >= GEAR_SAFE ? null : GEAR_UP_COST(plusOf(lv));     // 2026-12-17：強化只到安定值（+9），一定成功、不會爆炸；舊存檔已經更高的保留
+  return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(plusOf(lv));     // 2026-12-17：強化一定成功、不會爆炸，最高 +99（Steve 要求維持 +99）
 }
 // 強化一次。回傳 { ok:false } 金幣不夠；{ ok:true, result:'up', lv } 成功；{ ok:true, result:'boom' } 爆炸（裝備永久消失）。rand 可傳固定亂數來測試
 export function enhanceGear(p, id) {
@@ -233,9 +234,10 @@ export function settleRun(p, run) {
   p.bosses = (p.bosses | 0) + ((run.boss && run.boss.mini) | 0) + ((run.boss && run.boss.big) | 0);
   if (!run.fun) p.bestStreak = Math.max(p.bestStreak | 0, run.streak | 0);
   p.fixed = (p.fixed | 0) + study.fixed;
-  normRunes(p);
-  for (const el of run.runes || []) p.runes[el + '1'] = (p.runes[el + '1'] || 0) + 1;   // 這局撿到的符石（Lv1）
-  if (run.lv) { p.lv = run.lv; p.xp = run.xp; p.buffs = { ...run.buffs }; p.picks = run.picks || 0; }   // 局內升的等級與強化永久留著
+  if (run.lv) { p.lv = run.lv; p.xp = run.xp; p.buffs = { ...run.buffs }; p.picks = run.picks || 0; }
+  const shardGold = ELEMENTS.reduce((a, el) => a + p.shards[el], 0) * SHARD_EXCHANGE.lingEach;     // 符片沒有用途了（技能書取消），直接換金幣
+  if (shardGold) { p.ling += shardGold; for (const el of ELEMENTS) p.shards[el] = 0; }
+  syncBooks(p);   // 局內升的等級與強化永久留著
   if (!run.fun) p.correct += run.correct;
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
@@ -244,7 +246,7 @@ export function settleRun(p, run) {
   if (run.won && !dly) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
   const wk = (run.fun ? 'f' : 'n') + run.stage;
   if (!dly) { if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave); }
-  return { runes: [...(run.runes || [])], study, stars, chest, ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
+  return { shardGold, study, stars, chest, ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
 // ---- 存取 ----
@@ -263,7 +265,7 @@ export function parseProfile(obj) {
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
     if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }                                    // 舊存檔的卷軸換成金幣
     p.ach = p.ach && typeof p.ach === 'object' ? p.ach : {}; p.bosses = p.bosses | 0; p.bestStreak = p.bestStreak | 0; p.fixed = p.fixed | 0;   // 舊存檔沒有成就欄位
-    normRunes(p);                                                                                              // 舊存檔沒有符石
+    normGrowth(p);                                                                                             // 配點、技能等級、符片、卷軸（2026-12-17 簡化）
     p.daily = normDaily(p.daily);                                                                              // 舊存檔沒有每日挑戰紀錄
     p.renames = Math.max(0, Math.min(NAME_CHANGES, p.renames | 0)) || (p.name ? 1 : 0);                        // 舊存檔沒有改名次數：已經有綽號的算用掉 1 次
     return p;
@@ -348,7 +350,8 @@ export function exportCode(p) {
   return encode(b).match(/.{1,4}/g).join('-');
 }
 
-export function importCode(text) {
+export function importCode(text) { const p = importCodeRaw(text); return p ? normGrowth(p) : p; }
+function importCodeRaw(text) {
   const s = String(text || '').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   if (!s.length || [...s].some((ch) => !ALPHA.includes(ch))) return null;
   let bits = '';
@@ -394,7 +397,7 @@ function importV8(bytes, bits, wide) {
   if (crc16(body) !== ((bytes[bl] << 8) | bytes[bl + 1])) return null;
   const v7 = body.slice(0, BODY);
   v7[0] = 7;
-  const c = crc16(v7), p = importCode(encode([...v7, c >> 8, c & 255]));
+  const c = crc16(v7), p = importCodeRaw(encode([...v7, c >> 8, c & 255]));
   if (!p) return null;
   let i = BODY;
   p.funCleared = body[i++];
