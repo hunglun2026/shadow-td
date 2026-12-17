@@ -1,13 +1,13 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=4789eec5';
-import { normQuest, newQuest } from './quest.js?v=4789eec5';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=4789eec5';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=4789eec5';
-import { ELEMENTS } from '../data/spells.js?v=4789eec5';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=4789eec5';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=4789eec5';
-import { CFG } from '../core/config.js?v=4789eec5';
+import { normDaily } from './daily.js?v=b7fea8c1';
+import { normQuest, newQuest } from './quest.js?v=b7fea8c1';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=b7fea8c1';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=b7fea8c1';
+import { ELEMENTS } from '../data/spells.js?v=b7fea8c1';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=b7fea8c1';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=b7fea8c1';
+import { CFG } from '../core/config.js?v=b7fea8c1';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;

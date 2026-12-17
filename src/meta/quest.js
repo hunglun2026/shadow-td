@@ -1,7 +1,7 @@
 // 每日任務與連續簽到（2026-12-17 對標 Prodigy 的 Treasure Track、Survivor.io 的每日活動）。純函式，不碰 DOM、不讀時鐘（日期由呼叫端傳）。
 // 存檔欄位 p.quest：{ day, prog:{kills,waves,clear,streak}, done:[已領的任務 id], login:{ last, n, claimed } }
 // 每天從任務池依日期挑 3 個（不要每天都一樣）；進度跨局累計，打完自動記；領獎要按鈕（有「領到了」的感覺）。簽到連續天數斷一天就從 1 重來。
-import { dateNum } from '../data/daily.js?v=4789eec5';
+import { dateNum } from '../data/daily.js?v=b7fea8c1';
 
 export const QUEST_POOL = [
   { id: 'kills80', stat: 'kills', need: 80, name: '擊敗 80 隻怪', ling: 1500 },
@@ -20,11 +20,14 @@ const dayBefore = (d) => { const [y, m, dd] = d.split('-').map(Number); const t 
 
 // 今天的 3 個任務：連殺、擊殺、通關三種各挑一個（難度也隨日期輪換）
 export function questsOf(day) {
-  const n = dateNum(day);
+  const n = dateNum(day), out = [];
   const by = (stat) => QUEST_POOL.filter((q) => q.stat === stat);
-  const pick = (arr, k) => arr[(n + k) % arr.length];
-  const third = n % 2 ? pick(by('clear'), n) : pick(by('waves').concat(by('streak')), n);
-  return [pick(by('kills'), n), third, pick(by('streak').concat(by('clear')), n + 1)].filter((q, i, a) => a.findIndex((x) => x.id === q.id) === i);
+  const kinds = [['kills'], n % 2 ? ['clear'] : ['waves', 'streak'], ['streak', 'clear', 'waves']];          // 三個任務各是不同種類（同一天不會出現兩個「通關」）
+  for (const [i, opts] of kinds.entries()) {
+    const stat = opts.find((s, j) => !out.some((q) => q.stat === s) && (j + n + i) % opts.length === 0) || opts.find((s) => !out.some((q) => q.stat === s));
+    if (stat) out.push(by(stat)[(Math.floor(n / (i + 1)) + i) % by(stat).length]);
+  }
+  return out;
 }
 
 export const newQuest = () => ({ day: '', prog: { kills: 0, waves: 0, clear: 0, streak: 0 }, done: [], login: { last: '', n: 0, claimed: '' } });

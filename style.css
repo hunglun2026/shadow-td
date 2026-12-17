@@ -534,3 +534,4 @@ p { color: #5a4c3e; }
 .qrow.got { opacity: .6; } .qname { font-weight: 900; } .qname small { display: block; font-weight: 400; opacity: .8; }
 .qbar { grid-column: 1 / -1; height: 10px; background: #d9cba8; border-radius: 6px; overflow: hidden; } .qbar i { display: block; height: 100%; background: #3fb86a; }
 .qrow .buy { min-width: 76px; min-height: 44px; }
+.qrow .buy, .qrow .maxed { grid-column: 2; grid-row: 1; }
