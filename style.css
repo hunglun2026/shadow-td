@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=d33a2427") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=68dd4e04") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -503,3 +503,15 @@ p { color: #5a4c3e; }
 .dailyget { color: #8a5a00; }
 .stageinfo { display: block; margin-top: 2px; opacity: .85; font-size: 12px; }
 .stagenow { text-align: center; margin: 2px 0 6px; }
+
+/* 變強頁（2026-12-17）：一排大卡片，價格寫在鈕上 */
+.grow .gauto { width: 100%; margin: 8px 0 2px; font-size: 20px; }
+.gcards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.gcard { border: 3px solid var(--ink); border-radius: 12px 4px 13px 4px; background: rgba(255, 250, 238, .85); padding: 8px; display: grid; gap: 3px; align-content: start; }
+.gcard .gname { font-weight: 900; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; }
+.gcard .gname small { font-size: 13px; opacity: .8; }
+.gcard .gtip { font-size: 12px; opacity: .85; }
+.gcard .gnext { font-size: 12px; font-weight: 700; color: #35507a; min-height: 30px; }
+.gbuy { width: 100%; min-height: 44px; font-size: 16px; }
+.gbuy.wide { margin-top: 6px; }
+.grow .adv { margin: 14px 0 6px; } .grow .adv summary { font-weight: 900; padding: 8px 0; cursor: pointer; }

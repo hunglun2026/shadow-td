@@ -21,6 +21,16 @@ export const heroLvCost = (key, lv) => {                           // 目前 lv 
   return Math.round(u.cost * (lv < u.soft ? 1 : 1 + HERO_LATE.costStep * (lv - u.soft + 1)));
 };
 export const HERO_KEYS = Object.keys(HERO_UP);
+// 玩家看到的升級分組（2026-12-17 Steve：角色與技能升級太複雜，要簡化成直覺好懂）：8 項屬性收成 5 個大鈕，按一下組內每一項各升 1 級、金幣合算。
+// 底下的存檔與公式不變（p.hero 還是 8 個等級），所以平衡數字、舊存檔、模擬工具都照舊。
+export const HERO_GROUPS = [
+  { id: 'atk', name: '攻擊', keys: ['atk'], tip: '射箭和符咒都變痛' },
+  { id: 'hp', name: '血量', keys: ['hp'], tip: '比較耐打' },
+  { id: 'spd', name: '速度', keys: ['spd'], tip: '射箭更快' },
+  { id: 'crit', name: '暴擊', keys: ['crit', 'cdmg'], tip: '更常暴擊，暴擊更痛' },
+  { id: 'guard', name: '守護', keys: ['def', 'regen', 'shield'], tip: '減傷、每波回血、定時護盾' },
+];
+export const AUTO_ORDER = ['atk', 'hp', 'tornado', 'spd', 'crit', 'bolt', 'guard', 'ice'];     // 「一鍵變強」輪流升的順序（5 個角色分組＋3 本技能書）
 
 export const REWARD = {
   perWave: 70, mini: 80, big: 150,                            // 撐過每波、中型 Boss、大 Boss
@@ -40,7 +50,8 @@ export const BADGE = { atk: 0.02, hp: 0.01 };
 // 幸運卷軸：很難拿。掉落機率（每隻怪）與商店價格（固定）
 export const SCROLL = {
   drop: { big: 0.02, mini: 0.006, small: 0.00004 },           // 大 Boss、中型 Boss、一般怪；一關約 8% 掉 1 張，約 12 關才 1 張
-  shopBase: 200000, shopStep: 0, shopMax: 255,                // 每張固定 20 萬金幣，不會越買越貴（Steve 2026-12-09）
+  shopBase: 200000, shopStep: 0, shopMax: 255,
+  gold: 20000,                                                // 2026-12-17 起卷軸不再有用途（裝備強化改成不會爆炸），掉到或領到的卷軸一律換成這麼多金幣                // 每張固定 20 萬金幣，不會越買越貴（Steve 2026-12-09）
 };
 // 符片兌換金幣：技能書滿了之後，多的符片不會浪費。每片 100 金幣（比直接打怪賺的少很多）
 export const SHARD_EXCHANGE = { batch: 50, lingEach: 100 };

@@ -1,13 +1,13 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=8e9f407e';
-import { HERO_UP, HERO_KEYS, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=8e9f407e';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=8e9f407e';
-import { ELEMENTS } from '../data/spells.js?v=8e9f407e';
-import { normRunes, runeStats } from './runes.js?v=8e9f407e';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=8e9f407e';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=8e9f407e';
-import { CFG } from '../core/config.js?v=8e9f407e';
+import { normDaily } from './daily.js?v=1bbc2562';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=1bbc2562';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=1bbc2562';
+import { ELEMENTS } from '../data/spells.js?v=1bbc2562';
+import { normRunes, runeStats } from './runes.js?v=1bbc2562';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=1bbc2562';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=1bbc2562';
+import { CFG } from '../core/config.js?v=1bbc2562';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -82,6 +82,50 @@ export function upgradeHero(p, key) {
   return true;
 }
 
+// ---- 簡化版升級（畫面用）：5 個角色分組＋3 本技能書，全部只用金幣 ----
+const GROUP_BY_ID = Object.fromEntries(HERO_GROUPS.map((g) => [g.id, g]));
+// 一個分組升一級要多少金幣：組內還沒滿的每項各升 1 級，費用相加；全滿回 null
+export function groupCost(p, id) {
+  const keys = GROUP_BY_ID[id].keys.filter((k) => heroCost(p, k) !== null);
+  return keys.length ? keys.reduce((a, k) => a + heroCost(p, k), 0) : null;
+}
+export function upgradeGroup(p, id) {
+  const c = groupCost(p, id);
+  if (c === null || p.ling < c) return false;
+  for (const k of GROUP_BY_ID[id].keys) if (heroCost(p, k) !== null) upgradeHero(p, k);
+  return true;
+}
+// 分組等級＝組內最低的那項（舊存檔各項可能不一樣高）
+export const groupLv = (p, id) => Math.min(...GROUP_BY_ID[id].keys.map((k) => p.hero[k]));
+// 技能書的金幣價：原本是「金幣＋符片」，符片換成金幣算（每片 lingEach）；手上有符片就先拿來抵，所以打怪掉的符片還是有用，只是玩家不用管
+export function bookGold(p, id) {
+  const c = bookCost(p, id);
+  if (!c) return null;
+  const owned = Math.min(totalShards(p), c.shards);
+  return c.ling + (c.shards - owned) * SHARD_EXCHANGE.lingEach;
+}
+export function upgradeBookGold(p, id) {
+  const c = bookCost(p, id), g = bookGold(p, id);
+  if (!c || p.ling < g) return false;
+  p.ling -= g;
+  spendShards(p, Math.min(totalShards(p), c.shards), c.el);
+  p.book[id] += 1;
+  return true;
+}
+// 一個「變強項目」（5 個角色分組或 3 本技能書）目前的價格與購買動作，畫面與一鍵變強共用
+export const growCost = (p, id) => (BOOK.skills[id] ? bookGold(p, id) : groupCost(p, id));
+export const growBuy = (p, id) => (BOOK.skills[id] ? upgradeBookGold(p, id) : upgradeGroup(p, id));
+// 一鍵變強：照 AUTO_ORDER 輪流各升一級，買得起就買，一輪都買不起就停；最多 40 次。回傳買了幾次
+export function autoUpgrade(p) {
+  let n = 0;
+  for (let round = 0; round < 40; round++) {
+    let bought = false;
+    for (const id of AUTO_ORDER) { if (growBuy(p, id)) { n++; bought = true; if (n >= 40) return n; } }
+    if (!bought) break;
+  }
+  return n;
+}
+
 // ---- 符片：全部元素算在一起用（優先扣該技能對應的元素） ----
 export const totalShards = (p) => ELEMENTS.reduce((a, el) => a + p.shards[el], 0);
 function spendShards(p, n, prefer) {
@@ -130,20 +174,15 @@ export function equipGear(p, id) {
 // 下一次強化要多少金幣；沒有這件或已經 +99 就是 null
 export function gearCost(p, id) {
   const lv = p.gear.lv[id];
-  return lv <= 0 || lv >= GEAR_MAX ? null : GEAR_UP_COST(plusOf(lv));
+  return lv <= 0 || lv >= GEAR_MAX || plusOf(lv) >= GEAR_SAFE ? null : GEAR_UP_COST(plusOf(lv));     // 2026-12-17：強化只到安定值（+9），一定成功、不會爆炸；舊存檔已經更高的保留
 }
 // 強化一次。回傳 { ok:false } 金幣不夠；{ ok:true, result:'up', lv } 成功；{ ok:true, result:'boom' } 爆炸（裝備永久消失）。rand 可傳固定亂數來測試
-export function enhanceGear(p, id, rand = Math.random, useScroll = false) {
+export function enhanceGear(p, id) {
   const c = gearCost(p, id);
   if (c === null || p.ling < c) return { ok: false };
   p.ling -= c;
-  const lv = p.gear.lv[id];
-  const scroll = useScroll && p.scrolls > 0 && plusOf(lv) >= GEAR_SAFE;      // 安定值以內不需要卷軸，也不會消耗
-  if (scroll) p.scrolls--;
-  if (rand() < successRate(plusOf(lv), scroll)) { p.gear.lv[id] = lv + 1; return { ok: true, result: 'up', lv: lv + 1 }; }
-  p.gear.lv[id] = 0;
-  if (p.gear.eq[GEAR[id].slot] === id) p.gear.eq[GEAR[id].slot] = NONE;
-  return { ok: true, result: 'boom', lv };
+  p.gear.lv[id] += 1;
+  return { ok: true, result: 'up', lv: p.gear.lv[id] };
 }
 
 // ---- 符片兌換金幣：每次換 SHARD_EXCHANGE.batch 片 ----
@@ -187,8 +226,8 @@ export function settleRun(p, run) {
   }
   for (const el of ELEMENTS) p.shards[el] += run.shards[el] || 0;
   const gear = (run.gear || []).map((id) => addGear(p, id));
-  const gotScrolls = Math.min(run.scrolls || 0, 255 - p.scrolls);
-  p.scrolls += gotScrolls;
+  const gotScrolls = run.scrolls || 0;
+  p.ling += gotScrolls * SCROLL.gold;                                      // 卷軸改成直接換金幣
   p.runs += 1;
   const study = run.fun || !run.learn ? { right: 0, wrong: 0, added: 0, fixed: 0 } : mergeLearn(p.learn = normLearn(p.learn), run.learn, run.day);   // 娛樂模式不記學習
   p.bosses = (p.bosses | 0) + ((run.boss && run.boss.mini) | 0) + ((run.boss && run.boss.big) | 0);
@@ -222,6 +261,7 @@ export function parseProfile(obj) {
     if (!validate(p)) return null;
     p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {}; p.stars = p.stars || {};      // 舊存檔沒有這兩欄
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
+    if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }                                    // 舊存檔的卷軸換成金幣
     p.ach = p.ach && typeof p.ach === 'object' ? p.ach : {}; p.bosses = p.bosses | 0; p.bestStreak = p.bestStreak | 0; p.fixed = p.fixed | 0;   // 舊存檔沒有成就欄位
     normRunes(p);                                                                                              // 舊存檔沒有符石
     p.daily = normDaily(p.daily);                                                                              // 舊存檔沒有每日挑戰紀錄

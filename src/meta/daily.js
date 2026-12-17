@@ -1,6 +1,7 @@
 // 每日挑戰的領獎與存檔（純函式，Node 可測）。規則與資料在 data/daily.js。
-import { DAILY_REWARD, WEEKLY_REWARD, weekStart, dateNum, newDaily } from '../data/daily.js?v=8e9f407e';
-import { ELEMENTS } from '../data/spells.js?v=8e9f407e';
+import { SCROLL } from '../data/progression.js?v=1bbc2562';
+import { DAILY_REWARD, WEEKLY_REWARD, weekStart, dateNum, newDaily } from '../data/daily.js?v=1bbc2562';
+import { ELEMENTS } from '../data/spells.js?v=1bbc2562';
 
 // 舊存檔沒有這欄、或被改壞：補成預設
 export function normDaily(d) {
@@ -26,7 +27,7 @@ export function claimDaily(p, run, today) {
   d.last = today; d.n = Math.min(7, d.n + 1);
   out.ling = DAILY_REWARD.ling + DAILY_REWARD.lingPerStage * (run.stage | 0);
   out.scrolls = DAILY_REWARD.scrolls;
-  p.ling += out.ling; p.scrolls = Math.min(255, p.scrolls + out.scrolls);
+  p.ling += out.ling + out.scrolls * SCROLL.gold;                           // 卷軸改成直接換金幣（out.scrolls 保留給畫面顯示）
   out.week.n = d.n;
   if (d.n >= WEEKLY_REWARD.days && !d.wkDone) {
     d.wkDone = true;
