@@ -1,6 +1,6 @@
 // 隊友的畫面（魔法師、召喚師）。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/team.js；這裡只讀 g.team 與事件（orb、summon_call）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=4a57e915';
+import { HERO_POS } from './layout.js?v=234b13b8';
 
 const FONT = '"Noto Sans TC", sans-serif';
 
@@ -70,6 +70,7 @@ export class TeamMates {
       let acc = 0;
       for (const [k, d] of t.m.cast) { acc += d; if (ms < acc && ex(k)) return k; }
     }
+    if (Math.abs(t.vx) > 60 && ex('run1') && ex('run2')) return Math.floor(now / 110) % 2 ? 'run1' : 'run2';     // 在跑：兩格交替（有圖才換）
     // 待機輪播：總長一圈後從頭，兩個隊友用 id 長度錯開，不會同時眨眼
     const total = t.m.idle.reduce((a, [, d]) => a + d, 0);
     let x = (now + t.id.length * 777) % total;
@@ -91,7 +92,8 @@ export class TeamMates {
       t.dir = moving ? Math.sign(t.vx) : 0;
       const k = this._frame(t, now, win);
       if (k !== t.key) { t.key = k; t.img.setTexture(`${t.m.prefix}_${k}`); t.base = t.m.h / t.img.frame.height; }
-      const breath = Math.sin(now / 560 + t.id.length) * 0.014;
+      t.img.setFlipX(k.startsWith('run') && t.vx < 0);                        // 跑步圖畫的是朝右，往左跑要翻面
+      const breath =Math.sin(now / 560 + t.id.length) * 0.014;
       const castK = Math.max(0, 1 - (now - t.castAt) / 220);                 // 出手瞬間往前一頓
       const hop = (win || now - t.cheerAt < 1000) ? Math.abs(Math.sin(now / 140)) * 12 : 0;
       const step = Math.abs(Math.sin(now / 105)) * 8 * sp;                       // 跑的時候一步一彈（越快彈越大），身體隨速度前傾
