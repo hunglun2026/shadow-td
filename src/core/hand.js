@@ -1,7 +1,7 @@
 // 手牌：抽牌、三張相同自動合成升階。牌長這樣：{ id, el, sp, lv }
 // （元素、第幾種牌 0~2、局內階級 1~10）。答題也會讓牌升階（見 quiz.js）。
-import { ELEMENTS, MAX_LV } from '../data/spells.js?v=b7fea8c1';
-import { gainEnergy } from './damage.js?v=b7fea8c1';
+import { ELEMENTS, MAX_LV } from '../data/spells.js?v=6c86f657';
+import { gainEnergy } from './damage.js?v=6c86f657';
 
 function pickSpell(g) {
   const w = g.cfg.RARITY_W;
@@ -34,6 +34,7 @@ function mergeCheck(g) {
           for (let k = take.length - 1; k >= 0; k--) g.hand.splice(take[k], 1);
           g.hand.splice(first, 0, { id: g.nextId++, el, sp, lv: lv + 1 });
           gainEnergy(g, el, g.mods.mergeEnergy);
+          g.nMerge = (g.nMerge | 0) + 1;                           // 新手帶路用
           g.events.push({ type: 'merge', el, lv: lv + 1 });
           merged = true;
         }

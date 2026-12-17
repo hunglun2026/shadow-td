@@ -1,33 +1,33 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=b7fea8c1';
-import { CFG } from './core/config.js?v=b7fea8c1';
-import { BattleScene } from './render/scene.js?v=b7fea8c1';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=b7fea8c1';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=b7fea8c1';
-import { renderAccount } from './ui/account.js?v=b7fea8c1';
-import { renderLearn } from './ui/learn.js?v=b7fea8c1';
-import { renderAchieve } from './ui/achieve.js?v=b7fea8c1';
-import { claimable } from './meta/achieve.js?v=b7fea8c1';
-import { TOPIC_BY_ID } from './data/topics.js?v=b7fea8c1';
-import { renderHome } from './ui/home.js?v=b7fea8c1';
-import { renderGrow } from './ui/grow.js?v=b7fea8c1';
-import { renderQuest } from './ui/quest.js?v=b7fea8c1';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=b7fea8c1';
-import { renderRank } from './ui/rank.js?v=b7fea8c1';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=b7fea8c1';
-import { renderBackup } from './ui/backup.js?v=b7fea8c1';
-import { renderCodex } from './ui/codex.js?v=b7fea8c1';
-import { renderAbout } from './ui/about.js?v=b7fea8c1';
-import { renderSound } from './ui/sound.js?v=b7fea8c1';
-import { showHowto } from './ui/howto.js?v=b7fea8c1';
-import { renderStages } from './ui/stages.js?v=b7fea8c1';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=b7fea8c1';
-import { renderOver } from './ui/over.js?v=b7fea8c1';
-import { showPick } from './ui/pick.js?v=b7fea8c1';
-import { artUrl, hasArt } from './data/icons.js?v=b7fea8c1';
-import { THEMES } from './data/stages.js?v=b7fea8c1';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=b7fea8c1';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=b7fea8c1';
+import { newGame, runResult, snapshot } from './core/game.js?v=6c86f657';
+import { CFG } from './core/config.js?v=6c86f657';
+import { BattleScene } from './render/scene.js?v=6c86f657';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=6c86f657';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=6c86f657';
+import { renderAccount } from './ui/account.js?v=6c86f657';
+import { renderLearn } from './ui/learn.js?v=6c86f657';
+import { renderAchieve } from './ui/achieve.js?v=6c86f657';
+import { claimable } from './meta/achieve.js?v=6c86f657';
+import { TOPIC_BY_ID } from './data/topics.js?v=6c86f657';
+import { renderHome } from './ui/home.js?v=6c86f657';
+import { renderGrow } from './ui/grow.js?v=6c86f657';
+import { renderQuest } from './ui/quest.js?v=6c86f657';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=6c86f657';
+import { renderRank } from './ui/rank.js?v=6c86f657';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=6c86f657';
+import { renderBackup } from './ui/backup.js?v=6c86f657';
+import { renderCodex } from './ui/codex.js?v=6c86f657';
+import { renderAbout } from './ui/about.js?v=6c86f657';
+import { renderSound } from './ui/sound.js?v=6c86f657';
+import { startCoach } from './ui/coach.js?v=6c86f657';
+import { renderStages } from './ui/stages.js?v=6c86f657';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=6c86f657';
+import { renderOver } from './ui/over.js?v=6c86f657';
+import { showPick } from './ui/pick.js?v=6c86f657';
+import { artUrl, hasArt } from './data/icons.js?v=6c86f657';
+import { THEMES } from './data/stages.js?v=6c86f657';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=6c86f657';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=6c86f657';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -164,7 +164,9 @@ const savePending = () => { if (liveGame && !liveGame.over) storage.setItem(PEND
 addEventListener('pagehide', () => { savePending(); cloudPush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { savePending(); cloudPush(); } });
 
+let stopCoach = () => {};
 function stopGame() {
+  stopCoach(); stopCoach = () => {};
   savePending();
   liveGame = null;
   clearInterval(liveTimer);
@@ -196,7 +198,7 @@ function startRun(daily = false) {
   const hideLoading = () => loadingEl.classList.remove('show');
   setTimeout(hideLoading, 8000);                              // 保險：載入出問題也不要一直蓋住
   liveTimer = setInterval(savePending, 3000);
-  if (profile.runs === 0 && storage.getItem('shadow-td-howto') !== '1') showHowto(() => storage.setItem('shadow-td-howto', '1'), fun);   // 第一局開頭講一次怎麼玩
+  if (profile.runs === 0 && storage.getItem('shadow-td-coach') !== '1') stopCoach = startCoach(g, fun, () => storage.setItem('shadow-td-coach', '1'));   // 第一局的新手帶路（做完一步才出現下一步）
   phaser = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', width: 720, height: gameHeight(), backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },

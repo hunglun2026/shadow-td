@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=2d06c5d6") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=1c97ab21") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -535,3 +535,10 @@ p { color: #5a4c3e; }
 .qbar { grid-column: 1 / -1; height: 10px; background: #d9cba8; border-radius: 6px; overflow: hidden; } .qbar i { display: block; height: 100%; background: #3fb86a; }
 .qrow .buy { min-width: 76px; min-height: 44px; }
 .qrow .buy, .qrow .maxed { grid-column: 2; grid-row: 1; }
+/* 新手帶路氣泡：浮在畫面中下方，不擋操作 */
+.coach { position: fixed; left: 50%; bottom: 31%; transform: translateX(-50%); z-index: 12; max-width: min(86vw, 420px); padding: 10px 16px; border: 3px solid var(--ink); border-radius: 14px 5px 15px 5px; background: #fff1c2; color: var(--ink); font-weight: 900; font-size: 17px; line-height: 1.5; text-align: center; box-shadow: 3px 4px 0 rgba(43, 38, 34, .5); pointer-events: none; opacity: 0; transition: opacity .25s; }
+.coach:not(.show) .coachskip { display: none; }
+.coach.show { opacity: 1; animation: coachbob 1.2s ease-in-out infinite; }
+@keyframes coachbob { 50% { transform: translateX(-50%) translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .coach.show { animation: none; } }
+.coach .coachskip { display: block; margin: 6px auto 0; padding: 6px 14px; min-height: 36px; font: inherit; font-size: 13px; font-weight: 700; color: #6b5a44; background: none; border: 2px solid #6b5a44; border-radius: 10px; cursor: pointer; pointer-events: auto; }

@@ -1,6 +1,6 @@
 // 答題面板（直式，手牌正上方）：3 選 1。連對累積 Combo，每 5 題超載。
-import { answerQuiz } from '../core/game.js?v=b7fea8c1';
-import { TOPIC_BY_ID } from '../data/topics.js?v=b7fea8c1';
+import { answerQuiz } from '../core/game.js?v=6c86f657';
+import { TOPIC_BY_ID } from '../data/topics.js?v=6c86f657';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const Y0 = 874, BX = [340, 490, 640];

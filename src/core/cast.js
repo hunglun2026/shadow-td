@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=b7fea8c1';
-import { aimX } from './aim.js?v=b7fea8c1';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=b7fea8c1';
-import { hitWith, mark } from './reactions.js?v=b7fea8c1';
+import { spellOf, LV_MUL } from '../data/spells.js?v=6c86f657';
+import { aimX } from './aim.js?v=6c86f657';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=6c86f657';
+import { hitWith, mark } from './reactions.js?v=6c86f657';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -82,6 +82,7 @@ function applyHeal(g, spell, pw) {
 export function castSpell(g, el, sp, x, stage = 1) {
   const spell = spellOf(el, sp);
   const pw = powerOf(g, el, stage, spell);
+  g.nCast = (g.nCast | 0) + 1;                                   // 新手帶路用：手動施放了幾次
   g.events.push({ type: 'cast', el, sp, stage, x, radius: pw.radius, kind: spell.kind });
   if (spell.kind === 'blast') {
     applyBlast(g, spell, el, x, pw);
