@@ -1,35 +1,36 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=e8cd29e8';
-import { CFG } from './core/config.js?v=e8cd29e8';
-import { BattleScene } from './render/scene.js?v=e8cd29e8';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=e8cd29e8';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=e8cd29e8';
-import { renderAccount } from './ui/account.js?v=e8cd29e8';
-import { renderLearn } from './ui/learn.js?v=e8cd29e8';
-import { renderAchieve } from './ui/achieve.js?v=e8cd29e8';
-import { claimable } from './meta/achieve.js?v=e8cd29e8';
-import { TOPIC_BY_ID } from './data/topics.js?v=e8cd29e8';
-import { renderHome } from './ui/home.js?v=e8cd29e8';
-import { renderGrow } from './ui/grow.js?v=e8cd29e8';
-import { renderQuest } from './ui/quest.js?v=e8cd29e8';
-import { renderBag } from './ui/bag.js?v=e8cd29e8';
-import { bagTotal } from './meta/skillbook.js?v=e8cd29e8';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=e8cd29e8';
-import { renderRank } from './ui/rank.js?v=e8cd29e8';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=e8cd29e8';
-import { renderBackup } from './ui/backup.js?v=e8cd29e8';
-import { renderCodex } from './ui/codex.js?v=e8cd29e8';
-import { renderAbout } from './ui/about.js?v=e8cd29e8';
-import { renderSound } from './ui/sound.js?v=e8cd29e8';
-import { startCoach } from './ui/coach.js?v=e8cd29e8';
-import { renderStages } from './ui/stages.js?v=e8cd29e8';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=e8cd29e8';
-import { renderOver } from './ui/over.js?v=e8cd29e8';
-import { showPick } from './ui/pick.js?v=e8cd29e8';
-import { artUrl, hasArt } from './data/icons.js?v=e8cd29e8';
-import { THEMES } from './data/stages.js?v=e8cd29e8';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=e8cd29e8';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=e8cd29e8';
+import { newGame, runResult, snapshot } from './core/game.js?v=e85acfe5';
+import { CFG } from './core/config.js?v=e85acfe5';
+import { BattleScene } from './render/scene.js?v=e85acfe5';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=e85acfe5';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=e85acfe5';
+import { renderAccount } from './ui/account.js?v=e85acfe5';
+import { renderLearn } from './ui/learn.js?v=e85acfe5';
+import { renderAchieve } from './ui/achieve.js?v=e85acfe5';
+import { claimable } from './meta/achieve.js?v=e85acfe5';
+import { TOPIC_BY_ID } from './data/topics.js?v=e85acfe5';
+import { renderHome } from './ui/home.js?v=e85acfe5';
+import { h } from './ui/dom.js?v=e85acfe5';
+import { renderGrow } from './ui/grow.js?v=e85acfe5';
+import { renderQuest } from './ui/quest.js?v=e85acfe5';
+import { renderBag } from './ui/bag.js?v=e85acfe5';
+import { bagTotal } from './meta/skillbook.js?v=e85acfe5';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=e85acfe5';
+import { renderRank } from './ui/rank.js?v=e85acfe5';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=e85acfe5';
+import { renderBackup } from './ui/backup.js?v=e85acfe5';
+import { renderCodex } from './ui/codex.js?v=e85acfe5';
+import { renderAbout } from './ui/about.js?v=e85acfe5';
+import { renderSound } from './ui/sound.js?v=e85acfe5';
+import { startCoach } from './ui/coach.js?v=e85acfe5';
+import { renderStages } from './ui/stages.js?v=e85acfe5';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=e85acfe5';
+import { renderOver } from './ui/over.js?v=e85acfe5';
+import { showPick } from './ui/pick.js?v=e85acfe5';
+import { artUrl, hasArt } from './data/icons.js?v=e85acfe5';
+import { THEMES } from './data/stages.js?v=e85acfe5';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=e85acfe5';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=e85acfe5';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -203,8 +204,14 @@ function startRun(daily = false) {
   liveGame = g;
   loadingEl.classList.add('show');
   const fill = $('ldfill'); fill.style.width = '0%';
-  const hideLoading = () => loadingEl.classList.remove('show');
-  setTimeout(hideLoading, 8000);                              // 保險：載入出問題也不要一直蓋住
+  const hideLoading = () => { loadingEl.classList.remove('show'); clearTimeout(slowT); clearTimeout(failT); const t = document.querySelector('#loading .ldtext'); if (t) t.textContent = '準備中…'; const rb = document.getElementById('ldretry'); if (rb) rb.remove(); };
+  // 2026-12-17：以前 8 秒就強制拿掉「準備中」。手機網路慢時遊戲還沒載好，畫面空白什麼都點不到（Steve 回報每日挑戰手機完全無法點）。
+  // 現在載入畫面一直留到戰場真的畫好；12 秒後改說明「網路比較慢」，60 秒還沒好才出現「重新載入」按鈕
+  const slowT = setTimeout(() => { const t = document.querySelector('#loading .ldtext'); if (t) t.textContent = '網路比較慢，還在載入，請稍等…'; }, 12000);
+  const failT = setTimeout(() => {
+    if (document.getElementById('ldretry')) return;
+    loadingEl.append(h('button', { class: 'go', id: 'ldretry', onpointerdown: () => location.reload() }, '載入失敗，按這裡重新載入'));
+  }, 60000);
   liveTimer = setInterval(savePending, 3000);
   if (profile.runs === 0 && storage.getItem('shadow-td-coach') !== '1') stopCoach = startCoach(g, fun, () => storage.setItem('shadow-td-coach', '1'));   // 第一局的新手帶路（做完一步才出現下一步）
   phaser = new Phaser.Game({

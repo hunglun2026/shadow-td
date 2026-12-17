@@ -567,3 +567,8 @@ p { color: #5a4c3e; }
 .bdetail .buy { min-height: 44px; }
 
 .bcell.tier1 { box-shadow: 0 0 6px #3fb86a; } .bcell.tier2 { box-shadow: 0 0 10px #3b82f6; } .bcell.tier3 { box-shadow: 0 0 14px #e0a21a; } .bcell.tier4 { box-shadow: 0 0 18px #ff2fa0, 0 0 6px #fff inset; }
+
+/* 2026-12-17 手機補強：全螢幕浮層內容比螢幕高時不被切掉、可以捲；載入重試鈕 */
+.screen { align-items: flex-start; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
+.screen > * { margin-top: auto; margin-bottom: auto; }
+#ldretry { margin-top: 8px; }
