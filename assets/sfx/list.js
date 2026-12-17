@@ -2,4 +2,4 @@
 export const SFX = ["arrow", "boss", "click", "crit", "earth", "fire", "heal", "hit", "hurt", "kill", "level", "merge", "react", "right", "thunder", "water", "wave", "wind", "wood", "wrong"];
 export const SFX_N = 3;
 export const MUSIC = ["bgm_home", "bgm_battle", "bgm_boss"];
-export const AUDIO_V = '3782d3fd';
+export const AUDIO_V = 'd45afd18';

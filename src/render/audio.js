@@ -6,7 +6,7 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=2606d085';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=1bd611bf';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -15,7 +15,7 @@ try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* 沒有儲存�
 const bufs = {};            // 名稱 → [AudioBuffer x3]
 const lastAt = {}, lastV = {};
 const voiceEnds = [];                              // 每個正在播的聲音「最晚該結束的時間」；用時間判斷，不靠 onended（鎖屏或停住時它不會觸發，計數會卡死、之後整個靜音）
-const MAX_VOICES = 10;
+const MAX_VOICES = 7;
 const SFX_VOL = 0.9, MUSIC_VOL = 0.42;            // 滑桿在 100% 時的音量（等於 2026-12-12 的舊音量）
 // 玩家可調的音量（0~1），存在瀏覽器。預設：音樂 40%（Steve 2026-12-14：背景音樂太大聲，比舊的小約 8 dB）、音效 80%
 const LS_M = 'shadow-td-vol-music', LS_S = 'shadow-td-vol-sfx';
@@ -26,7 +26,7 @@ const LOW = new Set(['hit', 'arrow', 'kill', 'click']);   // 高頻率的小聲�
 
 // 每種音效的音量與最短間隔（毫秒）：常出現的（射箭、打中）小聲、間隔長；大事件（Boss、升級）大聲
 const MIXV = {
-  arrow: [0.4, 140], hit: [0.34, 110], crit: [0.55, 120], kill: [0.42, 100], hurt: [0.6, 150],
+  arrow: [0.36, 180], hit: [0.3, 160], crit: [0.5, 140], kill: [0.36, 160], hurt: [0.6, 150],
   fire: [0.62, 120], water: [0.62, 120], earth: [0.7, 120], wind: [0.6, 120], thunder: [0.62, 120], wood: [0.58, 120],
   merge: [0.6, 100], react: [0.7, 120], level: [0.75, 300], right: [0.6, 80], wrong: [0.5, 120],
   wave: [0.65, 400], boss: [0.85, 800], heal: [0.55, 200], click: [0.45, 50],
@@ -40,7 +40,7 @@ function build() {
   sfxBus = ctx.createGain(); sfxBus.gain.value = SFX_VOL * volS;
   musicBus = ctx.createGain(); musicBus.gain.value = MUSIC_VOL * volM;
   const soft = ctx.createBiquadFilter();                       // 音效輕輕柔化高頻（刺耳的部分），不影響音樂
-  soft.type = 'lowpass'; soft.frequency.value = 9000; soft.Q.value = 0.5;
+  soft.type = 'lowpass'; soft.frequency.value = 6000; soft.Q.value = 0.5;
   duck = ctx.createGain();
   sfxBus.connect(soft).connect(comp); musicBus.connect(duck).connect(comp); comp.connect(master).connect(ctx.destination);
   for (const name of SFX) {                                  // 背景下載解碼，載好的才會響（沒載好就安靜，不退回嗶聲）
@@ -82,7 +82,7 @@ function play(name, vol = 1, force = false, rate = 1) {          // rate：額�
   if (!force) {
     while (voiceEnds.length && voiceEnds[0] < now) voiceEnds.shift();
     if (now - (lastAt[name] || 0) < gap || voiceEnds.length >= MAX_VOICES) return;
-    if (LOW.has(name) && recent.length >= 4) return;            // 0.4 秒內已經響過 4 個，小聲音先不播，不要堆成一團
+    if (LOW.has(name) && recent.length >= 3) return;            // 0.4 秒內已經響過 4 個，小聲音先不播，不要堆成一團
   }
   recent.push(now);
   const list = (bufs[name] || []).filter(Boolean);
@@ -120,9 +120,9 @@ function duckMusic(depth = 0.35, hold = 1.2) {
 }
 
 let combo = 0, comboAt = 0;
-const comboMax = 6;
+const comboMax = 3;
 export const sfx = {
-  // 命中：0.8 秒內連續命中音高一階一階往上（最多 +6 個半音，停手後回落）；怪種不同聲音不同（硬殼悶、軟身脆、Boss 厚）
+  // 命中：0.8 秒內連續命中音高一階一階往上（最多 +3 個半音，停手後回落）；怪種不同聲音不同（硬殼悶、軟身脆、Boss 厚）
   hit(kind = 'shell') {
     const now = performance.now();
     combo = now - comboAt < 800 ? Math.min(comboMax, combo + 1) : 0; comboAt = now;
