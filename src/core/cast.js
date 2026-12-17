@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=e004617a';
-import { aimX } from './aim.js?v=e004617a';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=e004617a';
-import { hitWith, mark } from './reactions.js?v=e004617a';
+import { spellOf, LV_MUL } from '../data/spells.js?v=16f09cf3';
+import { aimX } from './aim.js?v=16f09cf3';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=16f09cf3';
+import { hitWith, mark } from './reactions.js?v=16f09cf3';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -131,6 +131,11 @@ export function updateZones(g, dt) {
     const z = g.zones[i];
     if (z.until <= g.t) { g.zones.splice(i, 1); continue; }
     g.src = z.src || 'spell';
+    if (z.move) {                                                   // 移動的區域（龍捲風）：撞到兩端就折返
+      z.x += z.move.v * dt;
+      if (z.x >= z.move.hi) { z.x = z.move.hi; z.move.v = -Math.abs(z.move.v); }
+      else if (z.x <= z.move.lo) { z.x = z.move.lo; z.move.v = Math.abs(z.move.v); }
+    }
     z.tick -= dt;
     const doTick = z.tick <= 0;
     if (doTick) z.tick += 0.5;

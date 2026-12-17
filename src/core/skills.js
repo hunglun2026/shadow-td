@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=e004617a';
-import { hitWith } from './reactions.js?v=e004617a';
-import { bookDmg } from '../data/progression.js?v=e004617a';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=16f09cf3';
+import { hitWith } from './reactions.js?v=16f09cf3';
+import { bookDmg } from '../data/progression.js?v=16f09cf3';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + bookDmg(g.meta.book[id] || 0) + g.meta.skillDmg;
@@ -11,14 +11,16 @@ export const SKILLS = {
     const t = densest(g);
     if (!t) return;
     const r = 150 * (g.opts.t_wide ? 1.4 : 1), dur = 3 + lv * 0.5;
-    const spawn = (x) => {
-      g.zones.push({ x, r, until: g.t + dur, dps: (0.9 + 0.35 * lv) * bookMul(g, 'tornado') * (g.opts.t_stun ? 1.5 : 1), slow: 1, pull: 70, tick: 0.5, el: 'wind', dur, mul: 1, mark: null, stun: g.opts.t_stun ? 0.6 : 0, src: 'tornado' });
+    const lo = g.cfg.HERO_X + 70, hi = g.cfg.ENTER_X, v = 230;
+    const spawn = (x, dir) => {                                         // 2026-12-17 Steve：龍捲風要整個螢幕移動 → 它會在城牆與怪出現處之間來回掃過，一路吸怪
+      g.zones.push({ move: { v: v * dir, lo, hi }, x, r, until: g.t + dur, dps: (0.9 + 0.35 * lv) * 0.8 * bookMul(g, 'tornado') * (g.opts.t_stun ? 1.5 : 1), slow: 1, pull: 70, tick: 0.5, el: 'wind', dur, mul: 1, mark: null, stun: g.opts.t_stun ? 0.6 : 0, src: 'tornado' });
       g.events.push({ type: 'cast', el: 'wind', sp: 0, stage: 1, x, radius: r, kind: 'zone', arrowBlast: true, skill: 'tornado' });
     };
-    spawn(t.x);
+    const dir0 = t.x < (lo + hi) / 2 ? 1 : -1;                       // 往離怪群較遠的那端先走，掃過整片場地
+    spawn(t.x, dir0);
     if (g.opts.t_long || g.ovl.tornado_skill) {            // 雙龍捲（分支，或本局超載「雙生龍捲」）：第二個放在離第一個夠遠、怪最多的地方
       const t2 = densest(g, (e) => Math.abs(e.x - t.x) > r);
-      spawn(t2 ? t2.x : t.x + r);
+      spawn(t2 ? t2.x : t.x + r, -dir0);                               // 第二個反方向走，兩個交叉掃
     }
   } },
   bolt: { name: '落雷', every: 5, run(g, lv) {               // 從天上劈下幾道雷，隨機劈中場上的怪

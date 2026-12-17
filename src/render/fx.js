@@ -1,10 +1,11 @@
-import { ART_ADD } from '../../assets/art/list.js?v=e004617a';
+import { ART_ADD } from '../../assets/art/list.js?v=16f09cf3';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
 const BOOM_SEQ = { fire: 'meteor', water: 'ice', earth: 'rock', wood: 'thorn', thunder: 'bolt' };      // 元素爆發借用的 15 格動畫
+export const CAST_FLY_SEC = 0.45;                          // 主角丟出的符咒飛多久（2026-12-17 Steve：法術要從主角身上發射出去）
 export const arrowSec = (dist) => Math.max(0.3, Math.min(0.6, dist / 900));        // 約每秒 900 像素，近的 0.3 秒、遠的 0.6 秒（實測近距離多半在 200 像素內）
 export const orbSec = (dist) => Math.max(0.45, Math.min(0.9, dist / 500));        // 法球比箭慢，看得到它飄過去
 export const BIG_ARROW_SEC = 0.4;
@@ -157,9 +158,16 @@ export class Fx {
   orb(x1, y1, x2, y2, el) {
     this.glow(x1, y1, 90, EL_RGB[el] ?? 0xffffff, 0.3, 0.9, 25);                                // 法杖水晶亮一下
     const dist = Math.hypot(x2 - x1, y2 - y1), dur = orbSec(dist);
+    this.shot(el, x1, y1, x2, y2, dur, () => this.boom(el, x2, y2, 150, true));
+    this._orbTail(el, x1, y1, x2, y2, dur);
+  }
+  // 一顆元素彈體飛過去，到了呼叫 then（魔法師法球與主角丟出的符咒共用）
+  shot(el, x1, y1, x2, y2, dur, then, w = 58) {
     const key = this.has(`fx_burst_${el}_a`) ? `fx_burst_${el}_a` : `fx_burst_${el}`;
-    this.spr(key, x1, y1, { x2, y2, w: 58, w2: 44, dur, a0: 1, a1: 1, ease: 'in', spin: 5, depth: 25,
-      then: () => this.boom(el, x2, y2, 150, true) });
+    return this.spr(key, x1, y1, { x2, y2, w, w2: w * 0.75, dur, a0: 1, a1: 1, ease: 'in', spin: 5, depth: 25, then });
+  }
+  _orbTail(el, x1, y1, x2, y2, dur) {
+    const key = this.has(`fx_burst_${el}_a`) ? `fx_burst_${el}_a` : `fx_burst_${el}`;
     this.spr('glow', x1, y1, { x2, y2, w: 96, w2: 70, dur, a0: 0.8, a1: 0.8, ease: 'in', tint: EL_RGB[el] ?? 0xffffff, add: true, depth: 24 });   // 法球外圍的光暈跟著飛
     if (!this.busy(0.7)) this.spr(key, x1, y1, { x2: x1 + (x2 - x1) * 0.5, y2: y1 + (y2 - y1) * 0.5, w: 30, w2: 12, dur: dur * 0.7, a0: 0.6, a1: 0, ease: 'in', depth: 24 });   // 尾巴
   }

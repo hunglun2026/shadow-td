@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=e004617a';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=e004617a';
-import { step } from '../core/game.js?v=e004617a';
-import { EL_COLOR } from '../data/spells.js?v=e004617a';
-import { buildTextures } from './textures.js?v=e004617a';
-import { THEMES } from '../data/stages.js?v=e004617a';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=e004617a';
-import { HandUI } from './hand-ui.js?v=e004617a';
-import { QuizUI } from './quiz-ui.js?v=e004617a';
-import { Hud } from './hud.js?v=e004617a';
-import { sfx, music } from './audio.js?v=e004617a';
-import { shakeOn } from './prefs.js?v=e004617a';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=e004617a';
-import { tierOf } from '../data/buffs.js?v=e004617a';
-import { TeamMates } from './teammate.js?v=e004617a';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=e004617a';
+import { CFG } from '../core/config.js?v=16f09cf3';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=16f09cf3';
+import { step } from '../core/game.js?v=16f09cf3';
+import { EL_COLOR } from '../data/spells.js?v=16f09cf3';
+import { buildTextures } from './textures.js?v=16f09cf3';
+import { THEMES } from '../data/stages.js?v=16f09cf3';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=16f09cf3';
+import { HandUI } from './hand-ui.js?v=16f09cf3';
+import { QuizUI } from './quiz-ui.js?v=16f09cf3';
+import { Hud } from './hud.js?v=16f09cf3';
+import { sfx, music } from './audio.js?v=16f09cf3';
+import { shakeOn } from './prefs.js?v=16f09cf3';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=16f09cf3';
+import { tierOf } from '../data/buffs.js?v=16f09cf3';
+import { TeamMates } from './teammate.js?v=16f09cf3';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=16f09cf3';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -249,6 +249,7 @@ export class BattleScene extends Phaser.Scene {
       else if (ev.type === 'pierce') { const b = P(ev.tx, ev.tid); addLag(ev.tid, arrowSec(Math.hypot(b.x - hp.x, b.y - 24 - hp.y)) * 1000); }
       else if (ev.type === 'orb') { const b = P(ev.tx, ev.tid), f = this.mates.muzzle('mage'); addLag(ev.tid, orbSec(Math.hypot(b.x - f.x, b.y - 24 - f.y)) * 1000); }
       else if (ev.type === 'cast' && (ev.skill === 'meteor' || ev.skill === 'ice' || ev.skill === 'rock')) frameLag = FALL_SEC * 1000;
+      else if (ev.type === 'cast' && !ev.arrowBlast && ev.kind !== 'heal' && fx.has('fx_burst_' + ev.el)) frameLag = Math.max(frameLag, (CAST_FLY_SEC + 0.15) * 1000);   // 主角丟出的符咒要飛過去，傷害字等它到
     }
     const late = (id, f) => {
       const q = lagQ.get(id), ms = q && q.length ? q.shift() : frameLag;
@@ -284,6 +285,17 @@ export class BattleScene extends Phaser.Scene {
         case 'summon_hit': { this.beastHit.set(ev.x, now); const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
+          if (!ev.arrowBlast && ev.kind !== 'heal' && fx.has('fx_burst_' + ev.el)) {          // 2026-12-17 Steve：法術要從主角身上發射出去，飛到目標才炸開（不再憑空出現在怪身上）
+            const size = Math.min(260, Math.max(120, ry * 2.4)), n = (once.cast = (once.cast || 0) + 1);
+            if (n <= 2) BOOM_X.forEach((x, i) => {                                       // 同一幀最多畫 2 張牌的飛彈，其餘只有規則生效（防卡頓）
+              const go = () => fx.shot(ev.el, hp.x + (i - 1.5) * 10, hp.y - 20, x, y, CAST_FLY_SEC, () => fx.boom(ev.el, x, y, size));
+              if (i) this.time.delayedCall(i * 45, go); else go();
+            });
+            else BOOM_X.forEach((x) => this.time.delayedCall(CAST_FLY_SEC * 1000, () => fx.boom(ev.el, x, y, size * 0.8, true)));
+            fx.glow(hp.x, hp.y - 20, 130, EL_COLOR[ev.el], 0.3, 0.9, 25);                    // 主角出手那一下亮光
+            sfx.cast(ev.el); this.castAt = now; if ((ev.lv || 1) >= 3) this.bigCastAt = now;
+            break;
+          }
           if (!this._castArt(ev, y, ry, once)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環
             fx.ring(W / 2, y, 340, EL_COLOR[ev.el], ry);
             fx.burst(W / 2 + (Math.random() - 0.5) * 300, y, EL_COLOR[ev.el], 12);
@@ -571,6 +583,11 @@ export class BattleScene extends Phaser.Scene {
     this._syncSet(g.zones, this.zoneSprites, (z) => this._zoneArt(z), (z, s) => {
       if (!s.art) { s.setAlpha(0.18 + 0.1 * Math.sin(g.t * 6)); return; }
       const t = g.t, fade = Math.min(1, (z.until - t) / 0.6);                        // 快結束時淡出
+      if (s.roam) {                                                                  // 位置：縱向跟著規則裡的 z.x（底部不低於 330，頭不衝進資訊列），橫向左右大幅擺盪掃過全寬
+        const wx = 360 + Math.sin(t * 1.15 + s.phase) * 250 + Math.sin(t * 2.3 + s.phase * 2) * 50;
+        s.setPosition(wx, Math.max(distY(z.x) + 60, 380));
+        s.setDepth(11 + wx * 0.0001);
+      }
       if (s.seqSk) {                                                                 // 15 格動畫：龍捲風 14 格／秒循環；荊棘 1 秒長出（1~8）、中間搖擺（8~10）、最後 1 秒枯萎（11~15）
         const age = (z.dur || 4) - (z.until - t), left = z.until - t;
         let n;
@@ -611,9 +628,12 @@ export class BattleScene extends Phaser.Scene {
     if (!this.textures.exists(key)) return this.add.image(W / 2, y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126));
     const c = this.add.container(0, 0).setDepth(z.el === 'wind' ? 12 : 5);
     c.art = true; c.tornado = seqOn || z.el === 'wind' || key === 'fx_vine_big'; c.seqSk = seqOn ? sk : null;      // 站著的（龍捲風、進化巨藤）
-    const tall = [150, 185, 240][tier - 1] * (seqOn ? (sk === 'tornado' ? 1.9 : 1.7) : 1), flatK = [1, 1.2, 1.2][tier - 1];
-    for (const x of LANES) {
-      const im = this.add.image(x, (c.tornado ? Math.max(y + 30, 300) : y) + (seqOn ? tall * 0.08 : 0), key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
+    const tall = [150, 185, 240][tier - 1] * (seqOn ? (sk === 'tornado' ? 2.5 : 1.7) : 1), flatK = [1, 1.2, 1.2][tier - 1];
+    const roam = seqOn && sk === 'tornado';                                   // 龍捲風：只畫一隻大的，隨核心裡的位置在整片場地遊走（不再是固定三隻）
+    c.roam = roam; c.phase = Math.random() * 6.28;
+    if (roam) c.setPosition(W / 2, y);
+    for (const x of (roam ? [0] : LANES)) {
+      const im = this.add.image(roam ? 0 : x, roam ? 0 : (c.tornado ? Math.max(y + 30, 300) : y) + (seqOn ? tall * 0.08 : 0), key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
       if (c.tornado) { im.base = tall / im.frame.height; im.setScale(im.base); }
       else { im.base = 200 * flatK / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }
       c.add(im);
