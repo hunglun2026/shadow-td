@@ -1,9 +1,10 @@
-import { ART_ADD } from '../../assets/art/list.js?v=a777045e';
+import { ART_ADD } from '../../assets/art/list.js?v=4a57e915';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
+const BOOM_SEQ = { fire: 'meteor', water: 'ice', earth: 'rock', wood: 'thorn' };      // 元素爆發借用的 15 格動畫
 export const arrowSec = (dist) => Math.max(0.3, Math.min(0.6, dist / 900));        // 約每秒 900 像素，近的 0.3 秒、遠的 0.6 秒（實測近距離多半在 200 像素內）
 export const orbSec = (dist) => Math.max(0.45, Math.min(0.9, dist / 500));        // 法球比箭慢，看得到它飄過去
 export const BIG_ARROW_SEC = 0.4;
@@ -78,6 +79,8 @@ export class Fx {
       this.ring(x, y + size * 0.1, size * 0.62, col, size * 0.18);                              // 貼地的衝擊波（壓扁的橢圓＝地面透視）
       this.burst(x, y, col, size > 140 ? 10 : 5);                                               // 火花
     }
+    const sk = BOOM_SEQ[el];                                                                    // 火水土木：用 15 格技能動畫當爆發（風、雷沒有對應的落地動畫）
+    if (sk && this.has15(sk) && this.seq(sk, x, y + size * 0.25, size * 1.7, 0.8, { anchor: 'g', depth: 23 })) return true;
     const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
     if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.7, w2: size * 1.55, dur: 0.55, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, seq });   // 真實感爆炸：三階段圖＋疊加發光
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
