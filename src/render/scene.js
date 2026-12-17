@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=c768ec50';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=c768ec50';
-import { step } from '../core/game.js?v=c768ec50';
-import { EL_COLOR } from '../data/spells.js?v=c768ec50';
-import { buildTextures } from './textures.js?v=c768ec50';
-import { THEMES } from '../data/stages.js?v=c768ec50';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=c768ec50';
-import { HandUI } from './hand-ui.js?v=c768ec50';
-import { QuizUI } from './quiz-ui.js?v=c768ec50';
-import { Hud } from './hud.js?v=c768ec50';
-import { sfx, music } from './audio.js?v=c768ec50';
-import { shakeOn } from './prefs.js?v=c768ec50';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=c768ec50';
-import { tierOf } from '../data/buffs.js?v=c768ec50';
-import { TeamMates } from './teammate.js?v=c768ec50';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=c768ec50';
+import { CFG } from '../core/config.js?v=8e9f407e';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=8e9f407e';
+import { step } from '../core/game.js?v=8e9f407e';
+import { EL_COLOR } from '../data/spells.js?v=8e9f407e';
+import { buildTextures } from './textures.js?v=8e9f407e';
+import { THEMES } from '../data/stages.js?v=8e9f407e';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=8e9f407e';
+import { HandUI } from './hand-ui.js?v=8e9f407e';
+import { QuizUI } from './quiz-ui.js?v=8e9f407e';
+import { Hud } from './hud.js?v=8e9f407e';
+import { sfx, music } from './audio.js?v=8e9f407e';
+import { shakeOn } from './prefs.js?v=8e9f407e';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=8e9f407e';
+import { tierOf } from '../data/buffs.js?v=8e9f407e';
+import { TeamMates } from './teammate.js?v=8e9f407e';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=8e9f407e';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -189,15 +189,24 @@ export class BattleScene extends Phaser.Scene {
         }
         const c = this.textures.createCanvas(name, 720, 2);
         c.context.imageSmoothingEnabled = true; c.context.drawImage(cur, 0, 0, 24, 1, 0, 0, 720, 2); c.refresh();
+        // 接縫處理（Steve：調色）：同一條色帶再做一張 90 列高、顏色由實心漸淡到透明的蓋板，蓋在背景最上／最下緣，色帶與原圖就自然銜接
+        const f = this.textures.createCanvas(name + '_fade', 720, 90), fc = f.context, up = name.endsWith('_top');
+        fc.imageSmoothingEnabled = true; fc.drawImage(cur, 0, 0, 24, 1, 0, 0, 720, 90);
+        fc.globalCompositeOperation = 'destination-in';
+        const gr = fc.createLinearGradient(0, 0, 0, 90); gr.addColorStop(0, up ? 'rgba(0,0,0,1)' : 'rgba(0,0,0,0)'); gr.addColorStop(1, up ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+        fc.fillStyle = gr; fc.fillRect(0, 0, 720, 90); f.refresh();
       }
       return this.add.image(0, 0, name).setOrigin(0).setDepth(0);
     };
     this.bandT = band(`${bgKey}_top`, 0); this.bandB = band(`${bgKey}_bot`, 1240);
+    this.fadeT = this.add.image(0, 0, `${bgKey}_top_fade`).setOrigin(0).setDepth(0.5);
+    this.fadeB = this.add.image(0, 1280 - 90, `${bgKey}_bot_fade`).setOrigin(0).setDepth(0.5);
     const apply = () => {
       const dy = Math.max(0, (this.scale.height - 1280) / 2);
       this.cameras.main.setScroll(0, -dy);
       this.bandT.setVisible(dy > 0).setPosition(0, -dy - 2).setScale(1, (dy + 4) / 2);
       this.bandB.setVisible(dy > 0).setPosition(0, 1280 - 2).setScale(1, (dy + 4) / 2);
+      this.fadeT.setVisible(dy > 0); this.fadeB.setVisible(dy > 0);
     };
     apply();
     this.scale.on('resize', apply);
