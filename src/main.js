@@ -1,35 +1,35 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=b54b5389';
-import { CFG } from './core/config.js?v=b54b5389';
-import { BattleScene } from './render/scene.js?v=b54b5389';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=b54b5389';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=b54b5389';
-import { renderAccount } from './ui/account.js?v=b54b5389';
-import { renderLearn } from './ui/learn.js?v=b54b5389';
-import { renderAchieve } from './ui/achieve.js?v=b54b5389';
-import { claimable } from './meta/achieve.js?v=b54b5389';
-import { TOPIC_BY_ID } from './data/topics.js?v=b54b5389';
-import { renderHome } from './ui/home.js?v=b54b5389';
-import { renderGrow } from './ui/grow.js?v=b54b5389';
-import { renderQuest } from './ui/quest.js?v=b54b5389';
-import { renderSkills } from './ui/skills.js?v=b54b5389';
-import { bagTotal } from './meta/skillbook.js?v=b54b5389';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=b54b5389';
-import { renderRank } from './ui/rank.js?v=b54b5389';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=b54b5389';
-import { renderBackup } from './ui/backup.js?v=b54b5389';
-import { renderCodex } from './ui/codex.js?v=b54b5389';
-import { renderAbout } from './ui/about.js?v=b54b5389';
-import { renderSound } from './ui/sound.js?v=b54b5389';
-import { startCoach } from './ui/coach.js?v=b54b5389';
-import { renderStages } from './ui/stages.js?v=b54b5389';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=b54b5389';
-import { renderOver } from './ui/over.js?v=b54b5389';
-import { showPick } from './ui/pick.js?v=b54b5389';
-import { artUrl, hasArt } from './data/icons.js?v=b54b5389';
-import { THEMES } from './data/stages.js?v=b54b5389';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=b54b5389';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=b54b5389';
+import { newGame, runResult, snapshot } from './core/game.js?v=07a94338';
+import { CFG } from './core/config.js?v=07a94338';
+import { BattleScene } from './render/scene.js?v=07a94338';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=07a94338';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=07a94338';
+import { renderAccount } from './ui/account.js?v=07a94338';
+import { renderLearn } from './ui/learn.js?v=07a94338';
+import { renderAchieve } from './ui/achieve.js?v=07a94338';
+import { claimable } from './meta/achieve.js?v=07a94338';
+import { TOPIC_BY_ID } from './data/topics.js?v=07a94338';
+import { renderHome } from './ui/home.js?v=07a94338';
+import { renderGrow } from './ui/grow.js?v=07a94338';
+import { renderQuest } from './ui/quest.js?v=07a94338';
+import { renderBag } from './ui/bag.js?v=07a94338';
+import { bagTotal } from './meta/skillbook.js?v=07a94338';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=07a94338';
+import { renderRank } from './ui/rank.js?v=07a94338';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=07a94338';
+import { renderBackup } from './ui/backup.js?v=07a94338';
+import { renderCodex } from './ui/codex.js?v=07a94338';
+import { renderAbout } from './ui/about.js?v=07a94338';
+import { renderSound } from './ui/sound.js?v=07a94338';
+import { startCoach } from './ui/coach.js?v=07a94338';
+import { renderStages } from './ui/stages.js?v=07a94338';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=07a94338';
+import { renderOver } from './ui/over.js?v=07a94338';
+import { showPick } from './ui/pick.js?v=07a94338';
+import { artUrl, hasArt } from './data/icons.js?v=07a94338';
+import { THEMES } from './data/stages.js?v=07a94338';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=07a94338';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=07a94338';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -117,7 +117,7 @@ function showStages() {
 }
 function showSkills() {
   stopGame(); ui.classList.add('show');
-  renderSkills(ui, { profile, onBack: showHome, onChange: save });
+  renderBag(ui, { profile, onBack: showHome, onChange: save });
 }
 function showQuest() {
   stopGame(); ui.classList.add('show');
