@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=198f8ed6';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=198f8ed6';
-import { step } from '../core/game.js?v=198f8ed6';
-import { EL_COLOR } from '../data/spells.js?v=198f8ed6';
-import { buildTextures } from './textures.js?v=198f8ed6';
-import { THEMES } from '../data/stages.js?v=198f8ed6';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=198f8ed6';
-import { HandUI } from './hand-ui.js?v=198f8ed6';
-import { QuizUI } from './quiz-ui.js?v=198f8ed6';
-import { Hud } from './hud.js?v=198f8ed6';
-import { sfx, music } from './audio.js?v=198f8ed6';
-import { shakeOn } from './prefs.js?v=198f8ed6';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=198f8ed6';
-import { tierOf } from '../data/buffs.js?v=198f8ed6';
-import { TeamMates } from './teammate.js?v=198f8ed6';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=198f8ed6';
+import { CFG } from '../core/config.js?v=c768ec50';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=c768ec50';
+import { step } from '../core/game.js?v=c768ec50';
+import { EL_COLOR } from '../data/spells.js?v=c768ec50';
+import { buildTextures } from './textures.js?v=c768ec50';
+import { THEMES } from '../data/stages.js?v=c768ec50';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=c768ec50';
+import { HandUI } from './hand-ui.js?v=c768ec50';
+import { QuizUI } from './quiz-ui.js?v=c768ec50';
+import { Hud } from './hud.js?v=c768ec50';
+import { sfx, music } from './audio.js?v=c768ec50';
+import { shakeOn } from './prefs.js?v=c768ec50';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=c768ec50';
+import { tierOf } from '../data/buffs.js?v=c768ec50';
+import { TeamMates } from './teammate.js?v=c768ec50';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=c768ec50';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -179,12 +179,20 @@ export class BattleScene extends Phaser.Scene {
     const src = this.textures.get(bgKey).getSourceImage();
     const band = (name, row) => {
       if (!this.textures.exists(name)) {
-        const c = this.textures.createCanvas(name, 720, 2), ky = src.height / 1280;
-        c.context.drawImage(src, 0, row * ky, src.width, 2 * ky, 0, 0, 720, 2); c.refresh();
+        // 取背景最上（或最下）40 列，一半一半縮成 24x1 的平均色（Safari 舊版沒有 canvas 模糊，用逐步縮小代替），再橫向拉成平滑的 720 寬色帶，不會有直條紋
+        const ky = src.height / 1280, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+        let cur = src, sx = 0, sy = row * ky, sw = src.width, sh = 40 * ky;
+        while (sw > 24 || sh > 1) {
+          const nw = Math.max(24, Math.ceil(sw / 2)), nh = Math.max(1, Math.ceil(sh / 2)), t = mk(nw, nh), tc = t.getContext('2d');
+          tc.imageSmoothingQuality = 'high'; tc.drawImage(cur, sx, sy, sw, sh, 0, 0, nw, nh);
+          cur = t; sx = 0; sy = 0; sw = nw; sh = nh;
+        }
+        const c = this.textures.createCanvas(name, 720, 2);
+        c.context.imageSmoothingEnabled = true; c.context.drawImage(cur, 0, 0, 24, 1, 0, 0, 720, 2); c.refresh();
       }
       return this.add.image(0, 0, name).setOrigin(0).setDepth(0);
     };
-    this.bandT = band(`${bgKey}_top`, 0); this.bandB = band(`${bgKey}_bot`, 1278);
+    this.bandT = band(`${bgKey}_top`, 0); this.bandB = band(`${bgKey}_bot`, 1240);
     const apply = () => {
       const dy = Math.max(0, (this.scale.height - 1280) / 2);
       this.cameras.main.setScroll(0, -dy);
