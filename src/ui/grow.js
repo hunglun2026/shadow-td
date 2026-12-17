@@ -2,14 +2,14 @@
 // 對標：《Vampire Survivors》的 PowerUp 店（一種貨幣、一排大按鈕、價格寫在鈕上）、《Archero》的「一鍵升級」。
 // 玩家只需要懂三件事：①一種貨幣（金幣）②每個項目一顆升級鈕，價格寫在上面 ③不知道買什麼就按「一鍵變強」。
 // 規則在 meta/profile.js（groupCost、bookGold、autoUpgrade…），底下的存檔與平衡數字沒變。符石、永久強化清單、詳細數值收進最下面的「進階」。
-import { h, remount } from './dom.js?v=1bbc2562';
-import { HERO_GROUPS, HERO_UP, BOOK, bookDmg, heroVal, AUTO_ORDER } from '../data/progression.js?v=1bbc2562';
-import { GEAR, GEAR_SLOTS, GEAR_SAFE, gearName, gearTier, plusOf } from '../data/gear.js?v=1bbc2562';
-import { BUFFS } from '../data/buffs.js?v=1bbc2562';
-import { EL_INK } from '../data/spells.js?v=1bbc2562';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=1bbc2562';
-import { runeSection } from './runes.js?v=1bbc2562';
-import { power, derive, growCost, growBuy, autoUpgrade, groupLv, gearCost, enhanceGear } from '../meta/profile.js?v=1bbc2562';
+import { h, remount } from './dom.js?v=7850d11f';
+import { HERO_GROUPS, HERO_UP, BOOK, bookDmg, heroVal, AUTO_ORDER } from '../data/progression.js?v=7850d11f';
+import { GEAR, GEAR_SLOTS, GEAR_SAFE, gearName, gearTier, plusOf } from '../data/gear.js?v=7850d11f';
+import { BUFFS } from '../data/buffs.js?v=7850d11f';
+import { EL_INK } from '../data/spells.js?v=7850d11f';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=7850d11f';
+import { runeSection } from './runes.js?v=7850d11f';
+import { power, derive, growCost, growBuy, autoUpgrade, groupLv, gearCost, enhanceGear } from '../meta/profile.js?v=7850d11f';
 
 const SKILL_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱' };
 const SKILL_TIP = { tornado: '把怪吸成一團', bolt: '從天上劈下閃電', ice: '凍住一整片怪' };

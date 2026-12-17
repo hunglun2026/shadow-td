@@ -1,7 +1,7 @@
 // 每日挑戰的領獎與存檔（純函式，Node 可測）。規則與資料在 data/daily.js。
-import { SCROLL } from '../data/progression.js?v=1bbc2562';
-import { DAILY_REWARD, WEEKLY_REWARD, weekStart, dateNum, newDaily } from '../data/daily.js?v=1bbc2562';
-import { ELEMENTS } from '../data/spells.js?v=1bbc2562';
+import { SCROLL } from '../data/progression.js?v=7850d11f';
+import { DAILY_REWARD, WEEKLY_REWARD, weekStart, dateNum, newDaily } from '../data/daily.js?v=7850d11f';
+import { ELEMENTS } from '../data/spells.js?v=7850d11f';
 
 // 舊存檔沒有這欄、或被改壞：補成預設
 export function normDaily(d) {

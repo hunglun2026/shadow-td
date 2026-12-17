@@ -1,6 +1,6 @@
 // 成就（2026-12-12）：學習與遊戲兩類，達成後到成就頁按「領取」拿金幣。只讀存檔裡已有的數字，不改規則。
 // cur(p) 回傳目前進度，goal 是目標；達成＝cur >= goal。領過的記在 p.ach[id] = 1。
-import { plusOf } from './gear.js?v=1bbc2562';
+import { plusOf } from './gear.js?v=7850d11f';
 
 const total = (o) => Object.values(o || {}).reduce((a, v) => a + (Array.isArray(v) ? v[0] : 0), 0);   // 學習紀錄裡答對總數
 function bestDays(days = {}) {                                // 最長連續練習天數
@@ -42,7 +42,7 @@ export const ACHIEVEMENTS = [
   A('star30', 'play', '星星收藏家', '30 個關卡拿到三星', 30, stars3, 15000),
   A('boss10', 'play', 'Boss 獵人', '累計打倒 10 隻 Boss（含中型）', 10, (p) => p.bosses | 0, 1500),
   A('boss100', 'play', 'Boss 剋星', '累計打倒 100 隻 Boss', 100, (p) => p.bosses | 0, 15000),
-  A('gear10', 'play', '傳說裝備', '任一件裝備強化到 +10', 10, maxPlus, 5000),
+  A('gear10', 'play', '傳說裝備', '任一件裝備強化到 +9', 9, maxPlus, 5000),
   A('cult10', 'play', '修為精進', '修為累積 10 層', 10, (p) => (p.buffs && p.buffs.cultivate) | 0, 5000),
 ];
 export const ACH_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
