@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=16f09cf3';
+import { ART_ADD } from '../../assets/art/list.js?v=98e5cc60';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
