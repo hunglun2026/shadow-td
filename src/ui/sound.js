@@ -1,8 +1,8 @@
 // 聲音與畫面：音樂與音效各一條音量滑桿、靜音開關，和逐一試聽（覺得哪個聲音難聽就能直接說出名字）。
 // 規則與播放在 render/audio.js；這裡只管畫面。
-import { h, mount } from './dom.js?v=fe4970a1';
-import { shakeOn, setShake } from '../render/prefs.js?v=fe4970a1';
-import { getVol, setVol, isMuted, setMuted, initAudio, testSfx, SFX_NAMES } from '../render/audio.js?v=fe4970a1';
+import { h, mount } from './dom.js?v=a1e930cc';
+import { shakeOn, setShake } from '../render/prefs.js?v=a1e930cc';
+import { getVol, setVol, isMuted, setMuted, initAudio, testSfx, SFX_NAMES } from '../render/audio.js?v=a1e930cc';
 
 const NAME = {
   arrow: '射箭', hit: '打中怪', crit: '暴擊', kill: '擊倒怪', hurt: '主角受傷', heal: '回血',

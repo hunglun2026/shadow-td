@@ -1,13 +1,13 @@
 // 背包頁（2026-12-17 Steve：要有背包，和天堂一樣的角色裝備欄，點裝備就像天堂那樣點）。取代舊的技能頁。
 // 上：角色裝備欄（人在中間，弓、衣、戒、符圍著他；點一格看詳情與強化）。中：技能欄（已學會的技能，點一個裝備或卸下；天罰固定帶著）。
 // 下：背包格（各種技能書、超級魔法書；點一格看詳情，使用或轉換）。所有操作的詳情都出現在最下面同一個面板。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=fe4970a1';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=fe4970a1';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=fe4970a1';
-import { EL_INK } from '../data/spells.js?v=fe4970a1';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=fe4970a1';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=fe4970a1';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=fe4970a1';
+import { h, remount } from './dom.js?v=a1e930cc';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=a1e930cc';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=a1e930cc';
+import { EL_INK } from '../data/spells.js?v=a1e930cc';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=a1e930cc';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=a1e930cc';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=a1e930cc';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
