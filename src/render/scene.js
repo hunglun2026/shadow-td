@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=a1e930cc';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=a1e930cc';
-import { step } from '../core/game.js?v=a1e930cc';
-import { EL_COLOR } from '../data/spells.js?v=a1e930cc';
-import { buildTextures } from './textures.js?v=a1e930cc';
-import { THEMES } from '../data/stages.js?v=a1e930cc';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=a1e930cc';
-import { HandUI } from './hand-ui.js?v=a1e930cc';
-import { QuizUI } from './quiz-ui.js?v=a1e930cc';
-import { Hud } from './hud.js?v=a1e930cc';
-import { sfx, music } from './audio.js?v=a1e930cc';
-import { shakeOn } from './prefs.js?v=a1e930cc';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a1e930cc';
-import { tierOf } from '../data/buffs.js?v=a1e930cc';
-import { TeamMates } from './teammate.js?v=a1e930cc';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a1e930cc';
+import { CFG } from '../core/config.js?v=d0774c83';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=d0774c83';
+import { step } from '../core/game.js?v=d0774c83';
+import { EL_COLOR } from '../data/spells.js?v=d0774c83';
+import { buildTextures } from './textures.js?v=d0774c83';
+import { THEMES } from '../data/stages.js?v=d0774c83';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=d0774c83';
+import { HandUI } from './hand-ui.js?v=d0774c83';
+import { QuizUI } from './quiz-ui.js?v=d0774c83';
+import { Hud } from './hud.js?v=d0774c83';
+import { sfx, music } from './audio.js?v=d0774c83';
+import { shakeOn } from './prefs.js?v=d0774c83';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=d0774c83';
+import { tierOf } from '../data/buffs.js?v=d0774c83';
+import { TeamMates } from './teammate.js?v=d0774c83';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=d0774c83';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -601,15 +601,15 @@ export class BattleScene extends Phaser.Scene {
       }
       if (s.roam) {                                                                  // 龍捲風的旋轉：每條風絲沿橢圓繞柱子；角速度隨高度變慢（下面轉得快）、前後深度決定大小與亮度
         const H = s.tallH, u = H / 480, vis = Math.min(1, fade + 0.15), lean = Math.max(-1, Math.min(1, (s.x - (s.px ?? s.x)) * 0.05)); s.px = s.x;
-        s.core.setScale(0.9 * u, H / 128).setAlpha(0.3 * vis);
+        s.core.setScale(1.1 * u, H / 110).setAlpha(0.5 * vis);
         for (const st of s.streaks) {
           const hh = st.hh, R = (10 + 120 * Math.pow(hh, 1.2)) * u, w = 8.5 - 5.2 * hh;                   // w：角速度（弧度／秒）
           const a = st.a0 + t * w, cs = Math.cos(a), sn = Math.sin(a), depth = (sn + 1) / 2;               // depth 0 在後面、1 在前面
           const bend = Math.sin(t * 2.2 + hh * 5 + st.wob * 0.2) * 14 * hh * u + lean * 60 * hh * u;      // 柱子像蛇一樣晃、移動時往前傾
           const stretch = 0.45 + 1.05 * Math.abs(sn);                                                    // 在正面與背面橫掃時最長，轉到兩側（朝向或遠離鏡頭）縮短
           st.sp.setPosition(cs * R + bend, -hh * H + sn * R * 0.2)
-            .setScale((0.55 + 0.45 * depth) * (0.55 + 0.9 * (1 - hh * 0.5)) * stretch * 0.55 * u + 0.03, (0.55 + 0.45 * depth) * 0.1 * u + 0.02)
-            .setRotation(-cs * 0.35 * Math.sign(sn || 1)).setAlpha(vis * (0.15 + 0.7 * depth) * (0.55 + 0.45 * (1 - hh)));
+            .setScale((0.55 + 0.45 * depth) * (0.55 + 0.9 * (1 - hh * 0.5)) * stretch * 1.25 * u + 0.05, (0.55 + 0.45 * depth) * 0.2 * u + 0.04)
+            .setRotation(-cs * 0.35 * Math.sign(sn || 1)).setAlpha(vis * (0.2 + 0.8 * depth) * (0.7 + 0.3 * (1 - hh)));
         }
         s.debris.forEach((d, i) => {                                                                     // 大碎屑：軌道更大、轉得慢，一邊轉一邊被捲上去
           const hh = (t * 0.45 + i * 0.0714) % 1, R = (30 + 150 * Math.pow(hh, 1.1)) * u, a = t * (4.4 - 2.6 * hh) + i * 1.9, sn = Math.sin(a), depth = (sn + 1) / 2;
@@ -663,12 +663,12 @@ export class BattleScene extends Phaser.Scene {
     c.roam = roam; c.phase = Math.random() * 6.28;
     if (roam) c.setPosition(W / 2, y);
     if (roam) {                                                                // 真的在「轉」：程式畫的漏斗。30 層由下往上變寬，每層 3 條風絲沿橢圓繞圈（半徑越小轉越快；前半圈放大變亮、後半圈縮小變暗）＋環繞碎屑＋地面塵圈
-      const COL = [0xf4efe2, 0xcdb48a, 0x9fb7c9];
-      c.core = this.add.image(0, 0, 'glow').setTint(0x6d5a44).setOrigin(0.5, 1).setAlpha(0.28); c.add(c.core);      // 漏斗深色底，讓白色風絲看得出來
+      const COL = [0xfff8e8, 0x6a5238, 0x8fa6b8, 0x3f3226];                                  // 白、深褐、灰藍、近黑：在草地上要有對比才看得出旋轉
+      c.core = this.add.image(0, 0, 'glow').setTint(0x4a3a2a).setOrigin(0.5, 1).setAlpha(0.45); c.add(c.core);      // 漏斗深色底，讓白色風絲看得出來
       c.ground = this.add.image(0, 0, 'glow').setTint(0xb08a5a).setAlpha(0.55); c.add(c.ground);
       c.rows = 30; c.streaks = [];
       for (let r = 0; r < c.rows; r++) for (let k = 0; k < 3; k++) {
-        const sp = this.add.image(0, 0, 'glow').setTint(COL[(r + k) % 3]); c.add(sp);
+        const sp = this.add.image(0, 0, 'glow').setTint(COL[(r + k * 2) % 4]); c.add(sp);
         c.streaks.push({ sp, hh: r / (c.rows - 1), a0: (k / 3) * 6.283 + r * 0.7, wob: Math.random() * 6.28 });
       }
       c.debris = Array.from({ length: 14 }, (_, i) => { const d = this.add.image(0, 0, 'glow').setTint([0xcdb48a, 0x8fbf6a, 0xf2ead8, 0xa98a5c][i % 4]); c.add(d); return d; });
