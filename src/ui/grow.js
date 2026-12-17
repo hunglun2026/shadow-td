@@ -1,12 +1,12 @@
 // 變強頁（2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備，裝備可到 +99）。
 // 取代舊的修煉、角色狀態與裝備、商店三頁；技能書、符石、幸運卷軸都已取消。
 // 玩家只需要懂：①上面有「可用點數」②每種能力按 +1 或 +5 ③不知道怎麼配就按「一鍵變強」。規則在 meta/profile.js（addPoints、autoUpgrade…）。
-import { h, remount } from './dom.js?v=f3bb4c79';
-import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=f3bb4c79';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=f3bb4c79';
-import { BUFFS } from '../data/buffs.js?v=f3bb4c79';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=f3bb4c79';
-import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=f3bb4c79';
+import { h, remount } from './dom.js?v=182ffc07';
+import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=182ffc07';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=182ffc07';
+import { BUFFS } from '../data/buffs.js?v=182ffc07';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=182ffc07';
+import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=182ffc07';
 
 const SLOT_ICON = ['弓', '甲', '戒', '符'];
 const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '技能傷害' };

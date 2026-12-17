@@ -1,12 +1,12 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=f3bb4c79';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=f3bb4c79';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=f3bb4c79';
-import { ELEMENTS } from '../data/spells.js?v=f3bb4c79';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=f3bb4c79';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=f3bb4c79';
-import { CFG } from '../core/config.js?v=f3bb4c79';
+import { normDaily } from './daily.js?v=182ffc07';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=182ffc07';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=182ffc07';
+import { ELEMENTS } from '../data/spells.js?v=182ffc07';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=182ffc07';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=182ffc07';
+import { CFG } from '../core/config.js?v=182ffc07';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -114,6 +114,10 @@ export function normGrowth(p) {
   const sh = ELEMENTS.reduce((a, el) => a + (p.shards[el] | 0), 0);
   if (sh) { p.ling += sh * SHARD_EXCHANGE.lingEach; for (const el of ELEMENTS) p.shards[el] = 0; }
   if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }
+  if (p.runes && typeof p.runes === 'object') {                                    // 符石已取消：背包裡的每顆折 2000 金幣（Lv1）、每高一級再 x3，然後清掉
+    for (const [k, n] of Object.entries(p.runes)) p.ling += (n | 0) * 2000 * 3 ** Math.max(0, (parseInt(k.replace(/\D+/g, ''), 10) || 1) - 1);
+    delete p.runes; delete p.sock;
+  }
   return p;
 }
 // 一鍵變強：剩下的點數自動分配＋穿著的裝備能強化就強化（便宜的先）
