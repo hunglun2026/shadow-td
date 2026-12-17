@@ -1,13 +1,13 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=234b13b8';
-import { DROP } from '../data/progression.js?v=234b13b8';
-import { gainEnergy } from './damage.js?v=234b13b8';
-import { upgradeCard } from './hand.js?v=234b13b8';
-import { addXp } from './buffs.js?v=234b13b8';
-import { XP_KILL } from '../data/progression.js?v=234b13b8';
-import { GEAR } from '../data/gear.js?v=234b13b8';
-import { SCROLL } from '../data/progression.js?v=234b13b8';
-import { RUNE_DROP } from '../data/runes.js?v=234b13b8';
+import { ELEMENTS } from '../data/spells.js?v=e1d48d4b';
+import { DROP } from '../data/progression.js?v=e1d48d4b';
+import { gainEnergy } from './damage.js?v=e1d48d4b';
+import { upgradeCard } from './hand.js?v=e1d48d4b';
+import { addXp } from './buffs.js?v=e1d48d4b';
+import { XP_KILL } from '../data/progression.js?v=e1d48d4b';
+import { GEAR } from '../data/gear.js?v=e1d48d4b';
+import { SCROLL } from '../data/progression.js?v=e1d48d4b';
+import { RUNE_DROP } from '../data/runes.js?v=e1d48d4b';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
