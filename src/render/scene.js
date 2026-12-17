@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=d0774c83';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=d0774c83';
-import { step } from '../core/game.js?v=d0774c83';
-import { EL_COLOR } from '../data/spells.js?v=d0774c83';
-import { buildTextures } from './textures.js?v=d0774c83';
-import { THEMES } from '../data/stages.js?v=d0774c83';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=d0774c83';
-import { HandUI } from './hand-ui.js?v=d0774c83';
-import { QuizUI } from './quiz-ui.js?v=d0774c83';
-import { Hud } from './hud.js?v=d0774c83';
-import { sfx, music } from './audio.js?v=d0774c83';
-import { shakeOn } from './prefs.js?v=d0774c83';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=d0774c83';
-import { tierOf } from '../data/buffs.js?v=d0774c83';
-import { TeamMates } from './teammate.js?v=d0774c83';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=d0774c83';
+import { CFG } from '../core/config.js?v=b9dcd4bb';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=b9dcd4bb';
+import { step } from '../core/game.js?v=b9dcd4bb';
+import { EL_COLOR } from '../data/spells.js?v=b9dcd4bb';
+import { buildTextures } from './textures.js?v=b9dcd4bb';
+import { THEMES } from '../data/stages.js?v=b9dcd4bb';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=b9dcd4bb';
+import { HandUI } from './hand-ui.js?v=b9dcd4bb';
+import { QuizUI } from './quiz-ui.js?v=b9dcd4bb';
+import { Hud } from './hud.js?v=b9dcd4bb';
+import { sfx, music } from './audio.js?v=b9dcd4bb';
+import { shakeOn } from './prefs.js?v=b9dcd4bb';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=b9dcd4bb';
+import { tierOf } from '../data/buffs.js?v=b9dcd4bb';
+import { TeamMates } from './teammate.js?v=b9dcd4bb';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=b9dcd4bb';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
