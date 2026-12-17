@@ -1,14 +1,16 @@
 // 隊友：魔法師與召喚師（2026-12-17 Steve：單一主角變三人團隊）。弓箭手＝g.hero，仍由 hero.js 管。
 // 兩個隊友都是自動出手，不吃玩家操作；攻擊力用整隊共用的 atkOf(g)（成長只有一套，見 筆記/三人團隊規格-v1.md）。
 // 規則層，不碰畫面；畫面看 g.events（orb、summon_call）。
-import { atkOf, enemiesNear } from './damage.js?v=e85acfe5';
-import { hitWith } from './reactions.js?v=e85acfe5';
-import { ELEMENTS } from '../data/spells.js?v=e85acfe5';
+import { atkOf, enemiesNear } from './damage.js?v=bedf1770';
+import { hitWith } from './reactions.js?v=bedf1770';
+import { ELEMENTS } from '../data/spells.js?v=bedf1770';
 
 const T = {
   MAGE_EVERY: 1.0,        // 魔法師每幾秒射一顆法球（吃整隊攻速）
   MAGE_PCT: 2.6,          // 法球傷害＝攻擊 x 這個倍率
   MAGE_RANGE: 900,
+  MAGE_BIG_EVERY: 5,      // 每第幾顆法球是大法球（2026-12-17 魔法師存在感：威力 x2.2 並炸傷周圍的怪，畫面有大字與震動）
+  MAGE_BIG_MUL: 2.2, MAGE_BIG_SPLASH: 0.7, MAGE_BIG_R: 150,
   SUMMON_EVERY: 7,        // 召喚師每幾秒召喚一次
   SUMMON_DUR: 7,          // 每隻召喚獸存在幾秒
   SUMMON_PCT: 1.0,       // 召喚獸每次出手傷害倍率
@@ -52,8 +54,11 @@ export function updateTeam(g, dt) {
         g.mageT = T.MAGE_EVERY;
         const el = mageElement(g);
         g.src = 'mage';
-        hitWith(g, t, el, atkOf(g) * T.MAGE_PCT * (1 + g.mods.power));
-        g.events.push({ type: 'orb', el, tx: t.x, tid: t.id });
+        g.mageN = (g.mageN | 0) + 1;
+        const big = g.mageN % T.MAGE_BIG_EVERY === 0, base = atkOf(g) * T.MAGE_PCT * (1 + g.mods.power);
+        hitWith(g, t, el, base * (big ? T.MAGE_BIG_MUL : 1));
+        if (big) for (const o of enemiesNear(g, t.x, T.MAGE_BIG_R)) if (o !== t && !o.dead) hitWith(g, o, el, base * T.MAGE_BIG_SPLASH);
+        g.events.push({ type: 'orb', el, tx: t.x, tid: t.id, big });
       } else g.mageT = 0.2;                                               // 沒目標就快點再看
     }
   }

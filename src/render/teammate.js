@@ -1,18 +1,19 @@
 // 隊友的畫面（魔法師、召喚師）。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/team.js；這裡只讀 g.team 與事件（orb、summon_call）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=e85acfe5';
+import { HERO_POS } from './layout.js?v=bedf1770';
+import { TEAM_CFG } from '../core/team.js?v=bedf1770';
 
 const FONT = '"Noto Sans TC", sans-serif';
 
 // 每個隊友：站位 x、圖片前綴、顯示高（畫布高，與 build_art.py 的 TEAM_H 對應）、待機輪播（[格, 停留毫秒]）
 export const MATES = {
   mage: {
-    x: 160, prefix: 'mage', h: 110, name: '魔法師',
+    x: 160, prefix: 'mage', h: 140, name: '魔法師', color: '#c9a8ff', bar: 0xa06bff,
     idle: [['stand', 1100], ['idle2', 900], ['stand', 700], ['blink', 120], ['stand', 1300], ['idle2', 1000], ['blink', 120]],
     cast: [['cast1', 90], ['cast2', 160], ['cast3', 220]],        // 出手三拍：舉杖、法球射出、收勢
   },
   summoner: {
-    x: 560, prefix: 'summoner', h: 104, name: '召喚師',
+    x: 560, prefix: 'summoner', h: 132, name: '召喚師', color: '#a8e6a0', bar: 0x4fb534,
     idle: [['stand', 1200], ['idle2', 1000], ['stand', 800], ['blink', 120], ['stand', 1200], ['idle2', 900], ['blink', 120]],
     cast: [['cast1', 160], ['cast2', 260], ['cast3', 260]],
   },
@@ -26,12 +27,16 @@ export class TeamMates {
   constructor(scene, game) {
     this.scene = scene; this.g = game;
     this.list = [];
+    this.gfx = scene.add.graphics().setDepth(10.2);                              // 充能條（下一次出手還要多久）
+    this.born = scene.time.now;
     for (const id of game.team) {
       const m = MATES[id];
       if (!m || !scene.textures.exists(`${m.prefix}_stand`)) continue;      // 圖還沒載入就不畫（舊版相容）
       const img = scene.add.image(m.x, feetY(scene), `${m.prefix}_stand`).setOrigin(0.5, 1).setDepth(10.05);
-      img.setScale(m.h / img.frame.height);
-      this.list.push({ id, m, img, x: m.x, goal: m.x, goalAt: -1e9, dir: 0, vx: 0, face: 1, castAt: -1e9, hurtAt: -1e9, cheerAt: -1e9, key: 'stand', base: m.h / img.frame.height });
+      img.setScale(0);
+      const label = scene.add.text(m.x, feetY(scene) - m.h - 8, m.name, { fontFamily: FONT, fontSize: '17px', fontStyle: '900', color: m.color, stroke: '#2b2622', strokeThickness: 4 }).setOrigin(0.5, 1).setDepth(10.3);
+      if (id !== 'archer') scene.time.delayedCall(500, () => { if (scene.fx) { scene.fx.glow(m.x, feetY(scene) - m.h / 2, 220, m.bar, 0.6, 0.9, 25); scene.fx.text(m.x, feetY(scene) - m.h - 40, `${m.name}加入戰鬥！`, m.color, 24); } });
+      this.list.push({ label, born: scene.time.now + 150 * this.list.length,  id, m, img, x: m.x, goal: m.x, goalAt: -1e9, dir: 0, vx: 0, face: 1, castAt: -1e9, hurtAt: -1e9, cheerAt: -1e9, key: 'stand', base: m.h / img.frame.height });
     }
   }
 
@@ -54,7 +59,7 @@ export class TeamMates {
     t.goal += (g - t.goal) * 0.5; t.goalAt = now;                       // 目標位置慢慢靠過去，不會因為怪換邊就整個人折返
   }
   // 法杖頂端（法球出手點）與目前站位
-  muzzle(id) { const t = this.list.find((r) => r.id === id); return { x: (t ? t.x : MATES[id].x) + 18, y: feetY(this.scene) - 104 }; }
+  muzzle(id) { const t = this.list.find((r) => r.id === id); return { x: (t ? t.x : MATES[id].x) + 22, y: feetY(this.scene) - MATES[id].h * 0.92 }; }
 
   hurt(at) { for (const t of this.list) if (at > t.hurtAt) t.hurtAt = at; }     // 主角受傷時全隊跟著縮一下
   cheer(at) { for (const t of this.list) if (at > t.cheerAt) t.cheerAt = at; }
@@ -80,6 +85,7 @@ export class TeamMates {
 
   sync(now, dt = 0.016, heroX = HERO_POS.x, paused = false) {
     const win = this.g.over && this.g.won;
+    this.gfx.clear();
     for (const t of this.list) {
       let goal = now - t.goalAt < 2500 ? t.goal : t.m.x;
       if (Math.abs(goal - heroX) < 80) goal = heroX + (t.m.x < heroX ? -80 : 80);       // 主角跑到身邊就讓開，不重疊
@@ -97,9 +103,15 @@ export class TeamMates {
       const castK = Math.max(0, 1 - (now - t.castAt) / 220);                 // 出手瞬間往前一頓
       const hop = (win || now - t.cheerAt < 1000) ? Math.abs(Math.sin(now / 140)) * 12 : 0;
       const step = Math.abs(Math.sin(now / 105)) * 8 * sp;                       // 跑的時候一步一彈（越快彈越大），身體隨速度前傾
-      t.img.setScale(t.base * (1 + 0.04 * castK), t.base * (1 + breath - 0.05 * castK))
-        .setRotation(t.vx / RUN_SPEED * 0.12)
-        .setPosition(t.x + Math.sin(now / 700 + t.id.length) * 1.5, feetY(this.scene) - hop - step);
+      const pa = Math.max(0, Math.min(1, (now - t.born) / 520)), pop = pa >= 1 ? 1 : 1 + 2.1 * Math.pow(pa - 1, 3) + 1.1 * Math.pow(pa - 1, 2);     // 入場：從無到有彈出來（回彈）
+      const fy = feetY(this.scene) - hop - step, px = t.x + Math.sin(now / 700 + t.id.length) * 1.5;
+      t.img.setScale(t.base * (1 + 0.04 * castK) * pop, t.base * (1 + breath - 0.05 * castK) * pop).setRotation(t.vx / RUN_SPEED * 0.12).setPosition(px, fy);
+      t.label.setPosition(px, fy - t.m.h * pop - 6).setAlpha(pa);
+      // 充能條：魔法師看法球計時、召喚師看召喚計時；快好了會閃亮
+      const cfg = TEAM_CFG, left = t.id === 'mage' ? this.g.mageT : this.g.summonT, every = t.id === 'mage' ? cfg.MAGE_EVERY : cfg.SUMMON_EVERY;
+      const fill = Math.max(0, Math.min(1, 1 - left / every)), ready = fill > 0.85;
+      this.gfx.fillStyle(0x2b2622, 0.55).fillRoundedRect(px - 24, fy + 6, 48, 6, 3);
+      this.gfx.fillStyle(ready ? 0xffe36b : t.m.bar, 1).fillRoundedRect(px - 24, fy + 6, 48 * fill, 6, 3);
     }
   }
 }

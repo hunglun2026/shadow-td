@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=e85acfe5';
-import { isDisabled, enemiesNear, dealDamage } from './damage.js?v=e85acfe5';
-import { onKill } from './drops.js?v=e85acfe5';
+import { ENEMIES } from '../data/enemies.js?v=bedf1770';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=bedf1770';
+import { onKill } from './drops.js?v=bedf1770';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -125,7 +125,15 @@ export function sweepDead(g) {
   if (!g.enemies.some((e) => e.dead)) return;
   for (const e of g.enemies) {
     if (!e.dead) continue;
-    if (e.def.split && !e.def.bomb) for (let i = 0; i < e.def.split; i++) spawnEnemy(g, 'beetle', g.hpMul, e.x + (i ? 24 : -24));   // 分裂
+    if (e.def.split && !e.def.bomb) {                                                  // 蜂巢分裂（2026-12-17 Gemini 討論）：越後面的關卡分裂出越多隻，單體弓箭清不完，要留範圍牌
+      const n = e.def.split + (g.stage >= 12 ? 2 : 0) + (g.stage >= 30 ? 2 : 0);
+      for (let i = 0; i < n; i++) spawnEnemy(g, 'beetle', g.hpMul, e.x + (i - (n - 1) / 2) * 22);
+    }
+    if (e.def.bomb && e.hp <= 0) {                                                     // 炸藥桶：半路被打死會連環爆炸，炸傷周圍的怪（等牠跑進怪群再引爆最賺）
+      g.src = 'spell';
+      for (const o of enemiesNear(g, e.x, 130)) if (o !== e && !o.dead) dealDamage(g, o, atkOf(g) * 3);
+      g.events.push({ type: 'boom', x: e.x, id: e.id });
+    }
     if (g.affix === 'deathshield' && !e.def.bomb) {                                    // 亡語護盾：死亡時給附近 3 隻怪各自 10% 血量的護盾
       for (const o of enemiesNear(g, e.x, 160).filter((x) => x !== e).slice(0, 3)) o.sh += o.maxHp * 0.1;
     }

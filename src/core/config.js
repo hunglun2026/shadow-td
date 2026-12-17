@@ -32,7 +32,7 @@ export const CFG = {
   STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
   SHIELD: { from: 3, boss: 2, bossLate: 3, lateStage: 25, elite: 1, cut: 0.4, bonusPct: 0.12, stun: 1.5 },   // 元素護盾（2026-12-17 耐玩度討論）：第 3 關起，第 5 波大甲蟲 1 層、Boss 2 層（第 25 關起 3 層）。護盾在時，普通傷害只剩 cut 倍；每觸發一次元素反應就破 1 層，破完暈眩 stun 秒並吃 bonusPct 最大血量的爆傷
   TEAM_DMG: 1.4,        // 每多一位隊友，怪打主角的傷害乘這個倍率的（人數-1）次方：魔法師、召喚師加入後輸出大增，怪要跟著變兇才不會變無聊（用 tools/team_cal.mjs 量）
-  ENEMY_HP_MUL: 3.2, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
+  ENEMY_HP_MUL: 3.6, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
   QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法

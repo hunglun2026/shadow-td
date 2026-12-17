@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=e85acfe5';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=e85acfe5';
-import { step } from '../core/game.js?v=e85acfe5';
-import { EL_COLOR } from '../data/spells.js?v=e85acfe5';
-import { buildTextures } from './textures.js?v=e85acfe5';
-import { THEMES } from '../data/stages.js?v=e85acfe5';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=e85acfe5';
-import { HandUI } from './hand-ui.js?v=e85acfe5';
-import { QuizUI } from './quiz-ui.js?v=e85acfe5';
-import { Hud } from './hud.js?v=e85acfe5';
-import { sfx, music } from './audio.js?v=e85acfe5';
-import { shakeOn } from './prefs.js?v=e85acfe5';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=e85acfe5';
-import { tierOf } from '../data/buffs.js?v=e85acfe5';
-import { TeamMates } from './teammate.js?v=e85acfe5';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=e85acfe5';
+import { CFG } from '../core/config.js?v=bedf1770';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=bedf1770';
+import { step } from '../core/game.js?v=bedf1770';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=bedf1770';
+import { buildTextures } from './textures.js?v=bedf1770';
+import { THEMES } from '../data/stages.js?v=bedf1770';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=bedf1770';
+import { HandUI } from './hand-ui.js?v=bedf1770';
+import { QuizUI } from './quiz-ui.js?v=bedf1770';
+import { Hud } from './hud.js?v=bedf1770';
+import { sfx, music } from './audio.js?v=bedf1770';
+import { shakeOn } from './prefs.js?v=bedf1770';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=bedf1770';
+import { tierOf } from '../data/buffs.js?v=bedf1770';
+import { TeamMates } from './teammate.js?v=bedf1770';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=bedf1770';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -279,8 +279,14 @@ export class BattleScene extends Phaser.Scene {
         case 'orb': {                                     // 魔法師的元素法球：從法杖水晶飛向目標，命中炸出該元素的爆發
           const b = P(ev.tx, ev.tid), from = this.mates.muzzle('mage');
           this.mates.aim('mage', b.x, now);
-          fx.orb(from.x, from.y, b.x, b.y - 24, ev.el);
-          sfx.cast(ev.el);
+          if (ev.big) {                                                              // 每第 5 顆是大法球：更大、爆發更大、有名字與震動
+            fx.glow(from.x, from.y, 200, EL_COLOR[ev.el], 0.35, 0.95, 25);
+            const dist = Math.hypot(b.x - from.x, b.y - 24 - from.y);
+            fx.shot(ev.el, from.x, from.y, b.x, b.y - 24, orbSec(dist), () => { fx.boom(ev.el, b.x, b.y - 24, 300); this._shake(200, 0.005); }, 120);
+            fx.text(from.x, from.y - 40, `魔法師・${EL_NAME[ev.el]}系爆發！`, '#d9c2ff', 26);
+            sfx.cast(ev.el); sfx.merge();
+          } else fx.orb(from.x, from.y, b.x, b.y - 24, ev.el);
+          if (!ev.big) sfx.cast(ev.el);
           break;
         }
         case 'summon_call': {                             // 召喚師：在目標前方展開召喚陣，召喚獸從陣裡出現
@@ -343,7 +349,8 @@ export class BattleScene extends Phaser.Scene {
           const q = P(ev.x, ev.id);
           const r = reacts[ev.name] || (reacts[ev.name] = { n: 0, x: 0, y: q.y });
           r.n++; r.x += q.x;
-          fx.burst(q.x, q.y - 20, 0xffffff, 6);
+          fx.burst(q.x, q.y - 20, 0xffffff, ev.hi ? 14 : 6);
+          if (ev.hi) fx.ring(q.x, q.y, 120, 0xffe36b, 40);
           break;
         }
         case 'bolt': {
@@ -419,6 +426,11 @@ export class BattleScene extends Phaser.Scene {
           };
           this.time.delayedCall(900, show);
           break;
+        }
+        case 'resonance': {                               // 元素共鳴覺醒：這局某種反應累積 10 次，進化成超頻版
+          const r = this.add.rectangle(360, 640, 720, 4000, 0xffffff, 0.0).setDepth(88);
+          this.tweens.add({ targets: r, alpha: { from: 0.35, to: 0 }, duration: 600, onComplete: () => r.destroy() });
+          fx.text(360, 360, `共鳴覺醒：${ev.name}超頻！`, '#fff0a0', 40); sfx.level(); this._shake(250, 0.005); break;
         }
         case 'surge': {                                   // 第 5 波怪潮：螢幕邊緣閃紅、大字
           const r = this.add.rectangle(360, 640, 720, 4000, 0xff2a2a, 0.0).setDepth(88);

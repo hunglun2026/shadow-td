@@ -61,7 +61,7 @@ for (const b of BUFFS) {
 BUFFS.push(FILLER);
 // 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
 export const SRC_INFO = {
-  arrow: ['主角箭矢', '#f4a742'], spell: ['符咒', '#e0556b'], tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'],
+  arrow: ['主角箭矢', '#f4a742'], mage: ['魔法師', '#a06bff'], doom: ['天罰', '#c9a0ff'], spell: ['符咒', '#e0556b'], tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'],
   ice: ['冰柱', '#4aa8ff'], meteor: ['流星火雨', '#ff7a45'], thorn: ['荊棘叢', '#4fb534'], rock: ['巨岩', '#c9952a'], tianshu: ['天書', '#8a6bd8'], summon: ['召喚獸', '#d9a52a'], quiz: ['答題穿透箭', '#4fb534'],
 };
 // 技能分階段（Steve 2026-12-12：升到某個等級動畫更強，不要越疊越雜）：Lv1~2 一般、Lv3~4 變大、Lv5 進化換圖
