@@ -1,20 +1,20 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=c79815c3';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=c79815c3';
-import { step } from '../core/game.js?v=c79815c3';
-import { EL_COLOR } from '../data/spells.js?v=c79815c3';
-import { buildTextures } from './textures.js?v=c79815c3';
-import { THEMES } from '../data/stages.js?v=c79815c3';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=c79815c3';
-import { HandUI } from './hand-ui.js?v=c79815c3';
-import { QuizUI } from './quiz-ui.js?v=c79815c3';
-import { Hud } from './hud.js?v=c79815c3';
-import { sfx, music } from './audio.js?v=c79815c3';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=c79815c3';
-import { tierOf } from '../data/buffs.js?v=c79815c3';
-import { TeamMates } from './teammate.js?v=c79815c3';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=c79815c3';
+import { CFG } from '../core/config.js?v=a777045e';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=a777045e';
+import { step } from '../core/game.js?v=a777045e';
+import { EL_COLOR } from '../data/spells.js?v=a777045e';
+import { buildTextures } from './textures.js?v=a777045e';
+import { THEMES } from '../data/stages.js?v=a777045e';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=a777045e';
+import { HandUI } from './hand-ui.js?v=a777045e';
+import { QuizUI } from './quiz-ui.js?v=a777045e';
+import { Hud } from './hud.js?v=a777045e';
+import { sfx, music } from './audio.js?v=a777045e';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a777045e';
+import { tierOf } from '../data/buffs.js?v=a777045e';
+import { TeamMates } from './teammate.js?v=a777045e';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a777045e';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -58,6 +58,7 @@ export class BattleScene extends Phaser.Scene {
     this.hitAt = new Map();                               // 怪 id → 最近一次被打的時間（毫秒），壓扁回彈用                               // 怪 id -> 閃白到什麼時候（毫秒）
     this.zoneSprites = new Map();                         // 區域物件 -> 圖
     this.sumSprites = new Map();
+    this.beastHit = new Map();                      // 召喚獸出手時間（以 x 為鍵），畫面換攻擊圖用
     this.pool = [];
     this.acc = 0;
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
@@ -235,7 +236,7 @@ export class BattleScene extends Phaser.Scene {
           this.hitstop = Math.max(this.hitstop, 0.06); this._shake(160, 0.005); sfx.crit();
           break;
         }
-        case 'summon_hit': { const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
+        case 'summon_hit': { this.beastHit.set(ev.x, now); const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
           if (!this._castArt(ev, y, ry, once)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環
@@ -545,7 +546,13 @@ export class BattleScene extends Phaser.Scene {
     });
     this._syncSet(g.summons, this.sumSprites,
       (u) => fitArt(this.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]), 'beast'),
-      () => {});
+      (u, s) => {                                     // 召喚獸：待機輕輕起伏，出手那一刻換攻擊圖、往前撲一下
+        const t = this.time.now, hit = t - (this.beastHit.get(u.x) || -1e4), atk = hit < 220;
+        const key = atk ? 'beast_attack' : 'beast';
+        if (this.textures.exists(key) && s.texture.key !== key) s.setTexture(key);
+        const b = s.base || 1, k = atk ? 1 + 0.22 * Math.sin(hit / 220 * Math.PI) : 1;
+        s.setScale(b * (1 + 0.04 * Math.sin(t / 160 + u.x)) * k, b * (1 + 0.05 * Math.cos(t / 130 + u.x)) * (atk ? 2 - k : 1));
+      });
   }
 
   // 地面效果（美術 v2）：三條路各放一張；風是站著的龍捲風，其他是貼地的效果
