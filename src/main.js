@@ -1,33 +1,33 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=efdbd7d6';
-import { CFG } from './core/config.js?v=efdbd7d6';
-import { BattleScene } from './render/scene.js?v=efdbd7d6';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=efdbd7d6';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=efdbd7d6';
-import { renderAccount } from './ui/account.js?v=efdbd7d6';
-import { renderLearn } from './ui/learn.js?v=efdbd7d6';
-import { renderAchieve } from './ui/achieve.js?v=efdbd7d6';
-import { claimable } from './meta/achieve.js?v=efdbd7d6';
-import { TOPIC_BY_ID } from './data/topics.js?v=efdbd7d6';
-import { renderHome } from './ui/home.js?v=efdbd7d6';
-import { renderUpgrade } from './ui/upgrade.js?v=efdbd7d6';
-import { renderHero } from './ui/hero.js?v=efdbd7d6';
-import { renderRank } from './ui/rank.js?v=efdbd7d6';
-import { renderShop } from './ui/shop.js?v=efdbd7d6';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=efdbd7d6';
-import { renderBackup } from './ui/backup.js?v=efdbd7d6';
-import { renderCodex } from './ui/codex.js?v=efdbd7d6';
-import { renderAbout } from './ui/about.js?v=efdbd7d6';
-import { renderSound } from './ui/sound.js?v=efdbd7d6';
-import { showHowto } from './ui/howto.js?v=efdbd7d6';
-import { renderStages } from './ui/stages.js?v=efdbd7d6';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=efdbd7d6';
-import { renderOver } from './ui/over.js?v=efdbd7d6';
-import { showPick } from './ui/pick.js?v=efdbd7d6';
-import { artUrl, hasArt } from './data/icons.js?v=efdbd7d6';
-import { THEMES } from './data/stages.js?v=efdbd7d6';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=efdbd7d6';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=efdbd7d6';
+import { newGame, runResult, snapshot } from './core/game.js?v=7af1c87f';
+import { CFG } from './core/config.js?v=7af1c87f';
+import { BattleScene } from './render/scene.js?v=7af1c87f';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=7af1c87f';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=7af1c87f';
+import { renderAccount } from './ui/account.js?v=7af1c87f';
+import { renderLearn } from './ui/learn.js?v=7af1c87f';
+import { renderAchieve } from './ui/achieve.js?v=7af1c87f';
+import { claimable } from './meta/achieve.js?v=7af1c87f';
+import { TOPIC_BY_ID } from './data/topics.js?v=7af1c87f';
+import { renderHome } from './ui/home.js?v=7af1c87f';
+import { renderUpgrade } from './ui/upgrade.js?v=7af1c87f';
+import { renderHero } from './ui/hero.js?v=7af1c87f';
+import { renderRank } from './ui/rank.js?v=7af1c87f';
+import { renderShop } from './ui/shop.js?v=7af1c87f';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=7af1c87f';
+import { renderBackup } from './ui/backup.js?v=7af1c87f';
+import { renderCodex } from './ui/codex.js?v=7af1c87f';
+import { renderAbout } from './ui/about.js?v=7af1c87f';
+import { renderSound } from './ui/sound.js?v=7af1c87f';
+import { showHowto } from './ui/howto.js?v=7af1c87f';
+import { renderStages } from './ui/stages.js?v=7af1c87f';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=7af1c87f';
+import { renderOver } from './ui/over.js?v=7af1c87f';
+import { showPick } from './ui/pick.js?v=7af1c87f';
+import { artUrl, hasArt } from './data/icons.js?v=7af1c87f';
+import { THEMES } from './data/stages.js?v=7af1c87f';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=7af1c87f';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=7af1c87f';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -44,7 +44,9 @@ const storage = (() => {
 })();
 let profile = loadProfile(storage);
 const MODE_KEY = 'shadow-td-fun', PENDING_KEY = 'shadow-td-pending';
-let fun = storage.getItem(MODE_KEY) === '1';                    // 完全娛樂模式（不用答題）
+// 完全娛樂模式（不用答題）。2026-12-17 Steve：先以完全娛樂為主，所以全新玩家（還沒選過模式、也沒打過任何一局）預設娛樂；已經選過或打過的人維持原樣
+const savedMode = storage.getItem(MODE_KEY);
+let fun = savedMode === null ? (profile.runs === 0 && profile.cleared === 0 && profile.funCleared === 0) : savedMode === '1';
 const clearedOf = () => (fun ? profile.funCleared : profile.cleared);
 const nextStage = () => Math.min(CFG.MAX_STAGE, clearedOf() + 1);
 let stage = nextStage();                                        // 這次要打第幾關（預設是下一個還沒通關的）
