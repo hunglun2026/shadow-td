@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=a4f1e34d';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=a4f1e34d';
-import { step } from '../core/game.js?v=a4f1e34d';
-import { EL_COLOR } from '../data/spells.js?v=a4f1e34d';
-import { buildTextures } from './textures.js?v=a4f1e34d';
-import { THEMES } from '../data/stages.js?v=a4f1e34d';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=a4f1e34d';
-import { HandUI } from './hand-ui.js?v=a4f1e34d';
-import { QuizUI } from './quiz-ui.js?v=a4f1e34d';
-import { Hud } from './hud.js?v=a4f1e34d';
-import { sfx, music } from './audio.js?v=a4f1e34d';
-import { shakeOn } from './prefs.js?v=a4f1e34d';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a4f1e34d';
-import { tierOf } from '../data/buffs.js?v=a4f1e34d';
-import { TeamMates } from './teammate.js?v=a4f1e34d';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a4f1e34d';
+import { CFG } from '../core/config.js?v=6863e165';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=6863e165';
+import { step } from '../core/game.js?v=6863e165';
+import { EL_COLOR } from '../data/spells.js?v=6863e165';
+import { buildTextures } from './textures.js?v=6863e165';
+import { THEMES } from '../data/stages.js?v=6863e165';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=6863e165';
+import { HandUI } from './hand-ui.js?v=6863e165';
+import { QuizUI } from './quiz-ui.js?v=6863e165';
+import { Hud } from './hud.js?v=6863e165';
+import { sfx, music } from './audio.js?v=6863e165';
+import { shakeOn } from './prefs.js?v=6863e165';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=6863e165';
+import { tierOf } from '../data/buffs.js?v=6863e165';
+import { TeamMates } from './teammate.js?v=6863e165';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=6863e165';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -185,7 +185,7 @@ export class BattleScene extends Phaser.Scene {
     const n = this.killN; if (n > (this.g.maxStreak || 0)) this.g.maxStreak = n;
     const tier = { 5: ['連殺 x5', 28], 10: ['連殺 x10！', 34], 20: ['橫掃千軍 x20！！', 40], 40: ['無雙 x40！！！', 46] }[n];
     if (!tier) return;
-    fx.text(360, 300, tier[0], n >= 20 ? '#ff7a3a' : '#ffd23f', tier[1]);
+    this.fx.text(360, 300, tier[0], n >= 20 ? '#ff7a3a' : '#ffd23f', tier[1]);
     this._shake(140 + n * 4, 0.003 + n * 0.0001);
     sfx.merge();
   }
