@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=9095a340';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=9095a340';
-import { step } from '../core/game.js?v=9095a340';
-import { EL_COLOR } from '../data/spells.js?v=9095a340';
-import { buildTextures } from './textures.js?v=9095a340';
-import { THEMES } from '../data/stages.js?v=9095a340';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=9095a340';
-import { HandUI } from './hand-ui.js?v=9095a340';
-import { QuizUI } from './quiz-ui.js?v=9095a340';
-import { Hud } from './hud.js?v=9095a340';
-import { sfx, music } from './audio.js?v=9095a340';
-import { shakeOn } from './prefs.js?v=9095a340';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=9095a340';
-import { tierOf } from '../data/buffs.js?v=9095a340';
-import { TeamMates } from './teammate.js?v=9095a340';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=9095a340';
+import { CFG } from '../core/config.js?v=5b7b00ca';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=5b7b00ca';
+import { step } from '../core/game.js?v=5b7b00ca';
+import { EL_COLOR } from '../data/spells.js?v=5b7b00ca';
+import { buildTextures } from './textures.js?v=5b7b00ca';
+import { THEMES } from '../data/stages.js?v=5b7b00ca';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=5b7b00ca';
+import { HandUI } from './hand-ui.js?v=5b7b00ca';
+import { QuizUI } from './quiz-ui.js?v=5b7b00ca';
+import { Hud } from './hud.js?v=5b7b00ca';
+import { sfx, music } from './audio.js?v=5b7b00ca';
+import { shakeOn } from './prefs.js?v=5b7b00ca';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=5b7b00ca';
+import { tierOf } from '../data/buffs.js?v=5b7b00ca';
+import { TeamMates } from './teammate.js?v=5b7b00ca';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=5b7b00ca';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -213,6 +213,15 @@ export class BattleScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', apply));
   }
 
+  // 超級技能「天罰」：全螢幕閃光、震動、大字（每道雷由 bolt 事件畫）
+  _doom() {
+    const flash = this.add.rectangle(360, 640, 720, 4000, 0xe9d6ff, 0.75).setDepth(90);
+    this.tweens.add({ targets: flash, alpha: 0, duration: 700, onComplete: () => flash.destroy() });
+    this.fx.text(360, 330, '天罰！', '#e0b8ff', 56);
+    this._shake(600, 0.01); this.hitstop = Math.max(this.hitstop, 0.15);
+    sfx.boss(); sfx.cast('thunder');
+  }
+
   _shake(ms, power) {
     const cam = this.cameras.main;
     if (!shakeOn()) return;                                   // 設定裡關掉畫面震動
@@ -284,6 +293,7 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'summon_hit': { this.beastHit.set(ev.x, now); const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
+          if (ev.skill === 'doom') { this._doom(); break; }
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
           if (!ev.arrowBlast && ev.kind !== 'heal' && fx.has('fx_burst_' + ev.el)) {          // 2026-12-17 Steve：法術要從主角身上發射出去，飛到目標才炸開（不再憑空出現在怪身上）
             const size = Math.min(260, Math.max(120, ry * 2.4)), n = (once.cast = (once.cast || 0) + 1);
@@ -589,6 +599,23 @@ export class BattleScene extends Phaser.Scene {
         s.setPosition(wx, Math.max(distY(z.x) + 60, 380));
         s.setDepth(11 + wx * 0.0001);
       }
+      if (s.roam) {                                                                  // 龍捲風的捲動：各層錯開換幀＋左右伸縮＋鏡像反轉，碎屑繞著柱子往上螺旋
+        const lean = Math.max(-0.25, Math.min(0.25, ((s.x - (s.px ?? s.x)) * 0.02))); s.px = s.x;
+        s.layers.forEach((im, k) => {
+          const n = 1 + (((Math.floor(t * 16 + k * 5 + s.phase * 3)) % 15) + 15) % 15, key = `fxs_tornado_${String(n).padStart(2, '0')}`;
+          if (im.texture.key !== key) im.setTexture(key);
+          im.setScale(im.base * (0.86 + 0.16 * Math.sin(t * (12 + k * 3) + k * 2.1)), im.base * (1 + 0.04 * Math.sin(t * 9 + k)));
+          im.setRotation(Math.sin(t * (5 + k) + k) * 0.07 + lean * (1 + k * 0.3)).setAlpha((k ? 0.7 : 1) * Math.min(1, fade + 0.15));
+          im.x = Math.sin(t * (7 + k * 2) + k * 1.7) * (6 + k * 4);
+        });
+        const H = s.tallH;
+        s.debris.forEach((d, i) => {
+          const ang = t * (5 + (i % 4)) + i * 0.9, hh = (t * 0.5 + i * 0.137) % 1, r = (22 + hh * 62) * (H / 300), side = Math.sin(ang);
+          d.setPosition(Math.cos(ang) * r, -hh * H * 0.92).setScale((0.07 + (i % 3) * 0.03) * (0.7 + 0.3 * side)).setAlpha(Math.min(1, fade + 0.15) * (side > 0 ? 0.85 : 0.35) * (1 - hh * 0.5));
+        });
+        s.ground.setPosition(0, 4).setScale(1.5 + 0.15 * Math.sin(t * 10), 0.42).setAlpha(0.5 * Math.min(1, fade + 0.15));
+        return;
+      }
       if (s.seqSk) {                                                                 // 15 格動畫：龍捲風 14 格／秒循環；荊棘 1 秒長出（1~8）、中間搖擺（8~10）、最後 1 秒枯萎（11~15）
         const age = (z.dur || 4) - (z.until - t), left = z.until - t;
         let n;
@@ -633,7 +660,14 @@ export class BattleScene extends Phaser.Scene {
     const roam = seqOn && sk === 'tornado';                                   // 龍捲風：只畫一隻大的，隨核心裡的位置在整片場地遊走（不再是固定三隻）
     c.roam = roam; c.phase = Math.random() * 6.28;
     if (roam) c.setPosition(W / 2, y);
-    for (const x of (roam ? [0] : LANES)) {
+    if (roam) {                                                                // 真的在「捲」：三層疊在一起，各自換幀、左右伸縮、其中一層鏡像反向轉，再加環繞的沙塵碎屑與地面塵圈
+      const mk = (k, sc) => { const im = this.add.image(0, 0, key).setOrigin(0.5, 1); im.base = (tall * sc) / im.frame.height; im.setScale(im.base).setAlpha(k ? 0.7 : 1).setFlipX(k === 1); c.add(im); return im; };
+      c.ground = this.add.image(0, 0, 'glow').setTint(0xb08a5a).setAlpha(0.55); c.add(c.ground);
+      c.layers = [mk(0, 1), mk(1, 0.82), mk(2, 0.64)];
+      c.debris = Array.from({ length: 16 }, (_, i) => { const d = this.add.image(0, 0, 'glow').setTint([0xcdb48a, 0x8fbf6a, 0xf2ead8, 0xa98a5c][i % 4]).setScale(0.1 + (i % 3) * 0.03); c.add(d); return d; });
+      c.tallH = tall; return c;
+    }
+    for (const x of LANES) {
       const im = this.add.image(roam ? 0 : x, roam ? 0 : (c.tornado ? Math.max(y + 30, 300) : y) + (seqOn ? tall * 0.08 : 0), key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
       if (c.tornado) { im.base = tall / im.frame.height; im.setScale(im.base); }
       else { im.base = 200 * flatK / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }

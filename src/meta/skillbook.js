@@ -2,7 +2,7 @@
 //   使用 1 本＝學會或升 1 級（每級固定 1 本，最高 999 級）；花金幣把書轉成別種技能的書；已學會的技能最多裝備 3 個帶進戰鬥。
 //   「超級魔法書」（全屬性，極稀有）使用時讓任一技能一次升 10 級。純函式，不碰畫面。
 // 存檔 p.sk = { lv:{技能:等級}, bag:{技能:本數}, slot:[已裝備的技能 id], sup:超級魔法書本數 }
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_BOOK_LV } from '../data/progression.js?v=9095a340';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID } from '../data/progression.js?v=5b7b00ca';
 
 export const newSk = () => ({ lv: { tornado: 1 }, bag: { bolt: 1, ice: 1 }, slot: ['tornado'], sup: 0 });   // 新玩家：龍捲風 1 級（已裝備）＋落雷、冰柱各 1 本書，開局就能玩、也有東西可以學
 
@@ -13,7 +13,8 @@ export function normSk(sk) {
     const l = Math.max(0, Math.min(SKILL_CAP, (sk.lv && sk.lv[id]) | 0)), n = Math.max(0, (sk.bag && sk.bag[id]) | 0);
     if (l) out.lv[id] = l; if (n) out.bag[id] = n;
   }
-  out.slot = (Array.isArray(sk.slot) ? sk.slot : []).filter((id, i, a) => out.lv[id] > 0 && a.indexOf(id) === i).slice(0, SKILL_SLOTS);
+  const dl = Math.max(0, Math.min(SKILL_CAP, (sk.lv && sk.lv[SUPER_ID]) | 0)); if (dl) out.lv[SUPER_ID] = dl;       // 超級技能：學會就生效，不佔欄位
+  out.slot = (Array.isArray(sk.slot) ? sk.slot : []).filter((id, i, a) => SKILL_IDS.includes(id) && out.lv[id] > 0 && a.indexOf(id) === i).slice(0, SKILL_SLOTS);
   out.sup = Math.max(0, sk.sup | 0);
   return out;
 }
@@ -48,11 +49,10 @@ export function useBook(p, id) {
   if (p.sk.lv[id] === 1 && p.sk.slot.length < SKILL_SLOTS) p.sk.slot.push(id);       // 第一次學會，有空位就自動裝備
   return true;
 }
-export function useSuper(p, id) {
-  if (!SKILL_IDS.includes(id) || !(p.sk.sup > 0) || (p.sk.lv[id] | 0) >= SKILL_CAP) return false;
+export function useSuper(p) {                                         // 第一本學會「天罰」，之後每本升 1 級
+  if (!(p.sk.sup > 0) || (p.sk.lv[SUPER_ID] | 0) >= SKILL_CAP) return false;
   p.sk.sup--;
-  p.sk.lv[id] = Math.min(SKILL_CAP, (p.sk.lv[id] | 0) + SUPER_BOOK_LV);
-  if (p.sk.slot.length < SKILL_SLOTS && !p.sk.slot.includes(id)) p.sk.slot.push(id);
+  p.sk.lv[SUPER_ID] = (p.sk.lv[SUPER_ID] | 0) + 1;
   return true;
 }
 export function convertBook(p, from, to) {
@@ -65,7 +65,6 @@ export function convertBook(p, from, to) {
 // 模擬與「一鍵」用：背包的書全部用掉（集中在已學會裡等級最高的前幾個，沒學會的先學），超級書加在最高的那個
 export function autoSkills(p) {
   for (const id of SKILL_IDS) while (p.sk.bag[id] > 0 && (p.sk.lv[id] | 0) < SKILL_CAP) useBook(p, id);
-  const top = Object.keys(p.sk.lv).sort((a, b) => p.sk.lv[b] - p.sk.lv[a])[0];
-  while (p.sk.sup > 0 && top) if (!useSuper(p, top)) break;
-  p.sk.slot = Object.keys(p.sk.lv).sort((a, b) => p.sk.lv[b] - p.sk.lv[a]).slice(0, SKILL_SLOTS);
+  while (p.sk.sup > 0) if (!useSuper(p)) break;
+  p.sk.slot = SKILL_IDS.filter((id) => p.sk.lv[id] > 0).sort((a, b) => p.sk.lv[b] - p.sk.lv[a]).slice(0, SKILL_SLOTS);
 }

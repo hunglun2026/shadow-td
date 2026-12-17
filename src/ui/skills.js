@@ -1,12 +1,12 @@
 // 技能頁（2026-12-17，像天堂）：怪物掉的書放在背包，玩家自己決定怎麼用。
 //   「使用書」＝學會或升 1 級（每級固定 1 本，最高 999）；「轉換」＝花金幣把這本書換成別種技能；「裝備」＝最多帶 3 個技能進戰鬥。
 //   超級魔法書（極稀有）使用時讓一個技能一次升 10 級。規則在 meta/skillbook.js。
-import { h, remount } from './dom.js?v=9095a340';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_BOOK_LV, skillDmgMul } from '../data/progression.js?v=9095a340';
-import { EL_INK } from '../data/spells.js?v=9095a340';
-import { hasArt, artUrl } from '../data/icons.js?v=9095a340';
-import { equip, useBook, useSuper, convertBook, bagTotal } from '../meta/skillbook.js?v=9095a340';
-import { power } from '../meta/profile.js?v=9095a340';
+import { h, remount } from './dom.js?v=5b7b00ca';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=5b7b00ca';
+import { EL_INK } from '../data/spells.js?v=5b7b00ca';
+import { hasArt, artUrl } from '../data/icons.js?v=5b7b00ca';
+import { equip, useBook, useSuper, convertBook, bagTotal } from '../meta/skillbook.js?v=5b7b00ca';
+import { power } from '../meta/profile.js?v=5b7b00ca';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
@@ -15,14 +15,13 @@ const INFO = {
 
 export function renderSkills(root, ctx) {
   const p = ctx.profile;
-  let note = '', conv = '', supMode = false;          // conv：正在選「要把哪一種書換掉」；supMode：正在選超級魔法書要加給哪個技能
+  let note = '', conv = '';          // conv：正在選「要把哪一種書換掉」
   const redraw = () => {
     const sk = p.sk;
     const cards = SKILL_IDS.map((id) => {
       const [name, el, tip] = INFO[id], lv = sk.lv[id] | 0, n = sk.bag[id] | 0, on = sk.slot.includes(id);
       const acts = [];
-      if (supMode) acts.push(h('button', { class: 'buy', disabled: lv >= SKILL_CAP, onpointerdown: () => { if (useSuper(p, id)) { note = `超級魔法書：${name} 升了 ${SUPER_BOOK_LV} 級`; supMode = false; ctx.onChange(); } redraw(); } }, `加給${name}`));
-      else if (conv) {
+      if (conv) {
         if (id !== conv) acts.push(h('button', { class: 'buy', disabled: p.ling < SKILL_CONVERT, onpointerdown: () => { if (convertBook(p, conv, id)) { note = `${INFO[conv][0]}書 → ${name}書（${SKILL_CONVERT} 金幣）`; if (!(p.sk.bag[conv] > 0)) conv = ''; ctx.onChange(); } redraw(); } }, `換成這個 ${SKILL_CONVERT}`));
         else acts.push(h('button', { class: 'buy gray', onpointerdown: () => { conv = ''; redraw(); } }, '取消轉換'));
       } else {
@@ -40,8 +39,11 @@ export function renderSkills(root, ctx) {
       note ? h('div', { class: 'newbest' }, note) : null,
       h('p', { class: 'tip' }, `打怪會掉技能書（種類隨機）。一本書＝升 1 級，最高 ${SKILL_CAP} 級。不要的書可以花 ${SKILL_CONVERT} 金幣換成別種。最多裝備 ${SKILL_SLOTS} 個技能帶進戰鬥（${sk.slot.length}/${SKILL_SLOTS}）。`),
       conv ? h('p', { class: 'tip warn' }, `要把「${INFO[conv][0]}書」換成哪一種？`) : null,
-      sk.sup > 0 ? h('div', { class: 'supbook' }, h('b', {}, `超級魔法書 x${sk.sup}`), h('small', {}, `全屬性，用掉 1 本讓任一技能一次升 ${SUPER_BOOK_LV} 級`),
-        h('button', { class: 'buy', onpointerdown: () => { supMode = !supMode; conv = ''; redraw(); } }, supMode ? '取消' : '使用')) : null,
+      h('div', { class: 'supbook' },
+        h('b', {}, `超級技能：天罰${sk.lv[SUPER_ID] ? `　Lv ${sk.lv[SUPER_ID]}` : '（未學會）'}`),
+        h('small', {}, `每 18 秒降下天雷，全場所有怪同時挨一記重雷並暈眩。不佔技能欄，學會就一直帶著。${sk.lv[SUPER_ID] ? `傷害 +${Math.round(skillDmgMul(sk.lv[SUPER_ID]) * 100)}%` : ''}`),
+        h('small', {}, `超級魔法書：${sk.sup} 本（極稀有，怪物與 Boss 都有機會掉）`),
+        h('button', { class: 'buy', disabled: sk.sup < 1 || (sk.lv[SUPER_ID] | 0) >= SKILL_CAP, onpointerdown: () => act(() => useSuper(p), sk.lv[SUPER_ID] ? `天罰升到 Lv${sk.lv[SUPER_ID] + 1}` : '學會了超級技能：天罰！') }, sk.lv[SUPER_ID] ? '使用書升級' : '使用書學習')),
       h('div', { class: 'scards' }, cards)));
   };
   function act(fn, msg) {

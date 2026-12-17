@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=9095a340';
-import { hitWith } from './reactions.js?v=9095a340';
-import { skillDmgMul } from '../data/progression.js?v=9095a340';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=5b7b00ca';
+import { hitWith } from './reactions.js?v=5b7b00ca';
+import { skillDmgMul } from '../data/progression.js?v=5b7b00ca';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + skillDmgMul(g.skillFull[id] || 0) + g.meta.skillDmg;
@@ -22,6 +22,17 @@ export const SKILLS = {
       const t2 = densest(g, (e) => Math.abs(e.x - t.x) > r);
       spawn(t2 ? t2.x : t.x + r, -dir0);                               // 第二個反方向走，兩個交叉掃
     }
+  } },
+  doom: { name: '天罰', every: 18, run(g, lv) {                 // 超級魔法書的技能：天雷降罪，場上所有怪同時挨一記重雷並暈眩（Boss 不暈但吃傷害）
+    const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
+    if (!alive.length) { g.skillT.doom = 1.5; return; }                 // 沒怪就晚一點再放，不浪費
+    const dmg = (3.5 + 0.5 * lv) * atkOf(g) * bookMul(g, 'doom');
+    for (const e of alive) {
+      hitWith(g, e, 'thunder', dmg);
+      if (!e.dead && !e.def.boss) e.stun = Math.max(e.stun, g.t + 2.5);
+    }
+    g.events.push({ type: 'cast', el: 'thunder', sp: 0, stage: 1, x: alive[0].x, radius: 400, kind: 'blast', arrowBlast: true, skill: 'doom' });
+    for (const e of alive.slice(0, 12)) g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
   } },
   bolt: { name: '落雷', every: 5, run(g, lv) {               // 從天上劈下幾道雷，隨機劈中場上的怪
     const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);

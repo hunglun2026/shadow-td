@@ -34,7 +34,8 @@ export const HERO_GROUPS = [
 ];
 // 技能書（2026-12-17，像天堂）：怪物掉書、玩家自己用書升級與轉換，規則在 meta/skillbook.js
 export const SKILL_IDS = ['tornado', 'bolt', 'ice', 'meteor', 'thorn', 'rock'];
-export const SKILL_CAP = 999, SKILL_SLOTS = 3, SKILL_CONVERT = 3000, SUPER_BOOK_LV = 10;     // 每級固定 1 本；轉換一本 3000 金幣；超級魔法書＝一次升 10 級
+export const SKILL_CAP = 999, SKILL_SLOTS = 3, SKILL_CONVERT = 3000;     // 每級固定 1 本；轉換一本 3000 金幣
+export const SUPER_ID = 'doom';                                         // 超級魔法書：學會獨一無二的超強技能「天罰」（Steve 2026-12-17：不是升級用的）；不佔技能欄，學會就一直帶著；再拿到的書讓它升 1 級
 export const BOOK_DROP = { small: 0.005, mini: 0.03, big: 1, superSmall: 0.0005, superBoss: 0.01 };   // 小怪 0.5%、中型 Boss 3%、大 Boss 必掉；超級魔法書小怪 0.05%、Boss 1%
 // 技能等級的傷害加成：20 級以前每級 +10%，之後每級 +1.5%（999 級約 +17 倍）；形狀（顆數、持續時間、進化）只看前 5 級（見 core/game.js）
 export const skillDmgMul = (lv) => (lv <= 20 ? 0.1 * lv : 2 + 0.015 * (lv - 20));
