@@ -1,37 +1,47 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=6863e165';
-import { CFG } from './core/config.js?v=6863e165';
-import { BattleScene } from './render/scene.js?v=6863e165';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=6863e165';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=6863e165';
-import { renderAccount } from './ui/account.js?v=6863e165';
-import { renderLearn } from './ui/learn.js?v=6863e165';
-import { renderAchieve } from './ui/achieve.js?v=6863e165';
-import { claimable } from './meta/achieve.js?v=6863e165';
-import { TOPIC_BY_ID } from './data/topics.js?v=6863e165';
-import { renderHome } from './ui/home.js?v=6863e165';
-import { renderUpgrade } from './ui/upgrade.js?v=6863e165';
-import { renderHero } from './ui/hero.js?v=6863e165';
-import { renderRank } from './ui/rank.js?v=6863e165';
-import { renderShop } from './ui/shop.js?v=6863e165';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=6863e165';
-import { renderBackup } from './ui/backup.js?v=6863e165';
-import { renderCodex } from './ui/codex.js?v=6863e165';
-import { renderAbout } from './ui/about.js?v=6863e165';
-import { renderSound } from './ui/sound.js?v=6863e165';
-import { showHowto } from './ui/howto.js?v=6863e165';
-import { renderStages } from './ui/stages.js?v=6863e165';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=6863e165';
-import { renderOver } from './ui/over.js?v=6863e165';
-import { showPick } from './ui/pick.js?v=6863e165';
-import { artUrl, hasArt } from './data/icons.js?v=6863e165';
-import { THEMES } from './data/stages.js?v=6863e165';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=6863e165';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=6863e165';
+import { newGame, runResult, snapshot } from './core/game.js?v=198f8ed6';
+import { CFG } from './core/config.js?v=198f8ed6';
+import { BattleScene } from './render/scene.js?v=198f8ed6';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=198f8ed6';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=198f8ed6';
+import { renderAccount } from './ui/account.js?v=198f8ed6';
+import { renderLearn } from './ui/learn.js?v=198f8ed6';
+import { renderAchieve } from './ui/achieve.js?v=198f8ed6';
+import { claimable } from './meta/achieve.js?v=198f8ed6';
+import { TOPIC_BY_ID } from './data/topics.js?v=198f8ed6';
+import { renderHome } from './ui/home.js?v=198f8ed6';
+import { renderUpgrade } from './ui/upgrade.js?v=198f8ed6';
+import { renderHero } from './ui/hero.js?v=198f8ed6';
+import { renderRank } from './ui/rank.js?v=198f8ed6';
+import { renderShop } from './ui/shop.js?v=198f8ed6';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=198f8ed6';
+import { renderBackup } from './ui/backup.js?v=198f8ed6';
+import { renderCodex } from './ui/codex.js?v=198f8ed6';
+import { renderAbout } from './ui/about.js?v=198f8ed6';
+import { renderSound } from './ui/sound.js?v=198f8ed6';
+import { showHowto } from './ui/howto.js?v=198f8ed6';
+import { renderStages } from './ui/stages.js?v=198f8ed6';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=198f8ed6';
+import { renderOver } from './ui/over.js?v=198f8ed6';
+import { showPick } from './ui/pick.js?v=198f8ed6';
+import { artUrl, hasArt } from './data/icons.js?v=198f8ed6';
+import { THEMES } from './data/stages.js?v=198f8ed6';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=198f8ed6';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=198f8ed6';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
 let phaser = null;
+// 滿版：遊戲設計是 720x1280（9:16）。比 9:16 更瘦長的螢幕（現在的 iPhone 約 9:19.5）把畫布加高到剛好填滿，scene._fillScreen 負責補背景；
+// 比 9:16 寬的（電腦、平板）維持 1280，兩側由 CSS 的模糊背景補。
+function gameHeight() {
+  const box = document.getElementById('game'), w = (box && box.clientWidth) || innerWidth, h = (box && box.clientHeight) || innerHeight;
+  const a = w / h;
+  return a < 720 / 1280 ? Math.min(1760, Math.round(720 / a)) : 1280;
+}
+const refit = () => { const h = gameHeight(); if (phaser && phaser.scale && phaser.scale.height !== h) phaser.scale.setGameSize(720, h); };
+window.addEventListener('resize', () => setTimeout(refit, 60));      // 手機網址列收起、轉向時畫布跟著換高度
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(refit, 60));
 
 // localStorage 在無痕或被擋時會丟錯，退回記憶體（關掉分頁就沒了，但至少不會壞）
 let storageBroken = false;
@@ -191,7 +201,7 @@ function startRun(daily = false) {
   liveTimer = setInterval(savePending, 3000);
   if (profile.runs === 0 && storage.getItem('shadow-td-howto') !== '1') showHowto(() => storage.setItem('shadow-td-howto', '1'), fun);   // 第一局開頭講一次怎麼玩
   phaser = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#8fd8ff',
+    type: Phaser.AUTO, parent: 'game', width: 720, height: gameHeight(), backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, powerPreference: 'high-performance' },
     fps: { target: 60, smoothStep: true },
@@ -199,6 +209,7 @@ function startRun(daily = false) {
     scene: [],
   });
   if (/[?&]debug/.test(location.search)) window.__phaser = phaser;   // 測試量幀數與特效數用
+
   phaser.scene.add('battle', BattleScene, true, {
     game: g,
     onProgress: (v) => { fill.style.width = Math.round(v * 100) + '%'; fill.parentNode.setAttribute('aria-valuenow', Math.round(v * 100)); },

@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=6863e165';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=6863e165';
-import { step } from '../core/game.js?v=6863e165';
-import { EL_COLOR } from '../data/spells.js?v=6863e165';
-import { buildTextures } from './textures.js?v=6863e165';
-import { THEMES } from '../data/stages.js?v=6863e165';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=6863e165';
-import { HandUI } from './hand-ui.js?v=6863e165';
-import { QuizUI } from './quiz-ui.js?v=6863e165';
-import { Hud } from './hud.js?v=6863e165';
-import { sfx, music } from './audio.js?v=6863e165';
-import { shakeOn } from './prefs.js?v=6863e165';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=6863e165';
-import { tierOf } from '../data/buffs.js?v=6863e165';
-import { TeamMates } from './teammate.js?v=6863e165';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=6863e165';
+import { CFG } from '../core/config.js?v=198f8ed6';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=198f8ed6';
+import { step } from '../core/game.js?v=198f8ed6';
+import { EL_COLOR } from '../data/spells.js?v=198f8ed6';
+import { buildTextures } from './textures.js?v=198f8ed6';
+import { THEMES } from '../data/stages.js?v=198f8ed6';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC } from './fx.js?v=198f8ed6';
+import { HandUI } from './hand-ui.js?v=198f8ed6';
+import { QuizUI } from './quiz-ui.js?v=198f8ed6';
+import { Hud } from './hud.js?v=198f8ed6';
+import { sfx, music } from './audio.js?v=198f8ed6';
+import { shakeOn } from './prefs.js?v=198f8ed6';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=198f8ed6';
+import { tierOf } from '../data/buffs.js?v=198f8ed6';
+import { TeamMates } from './teammate.js?v=198f8ed6';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=198f8ed6';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -40,7 +40,9 @@ export class BattleScene extends Phaser.Scene {
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     buildTextures(this);
-    this.add.image(0, 0, `bg_${((this.g.stage || 1) - 1) % THEMES.length}`).setOrigin(0).setDepth(0);
+    const bgKey = `bg_${((this.g.stage || 1) - 1) % THEMES.length}`;
+    this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
+    this._fillScreen(bgKey);
     // 主角以腳底為原點（壓扁、呼吸時腳不會浮起來）；ghost 是換姿勢時淡出的上一張，讓姿勢交叉淡化不硬切
     this.heroFeet = HERO_POS.y + 56;                       // 腳底：站姿高 140 的一半。所有主角格共用同一張畫布（腳貼底邊），換格不會跳位
     this.heroGhost = this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10).setAlpha(0);
@@ -107,7 +109,7 @@ export class BattleScene extends Phaser.Scene {
     };
     this.pauseBtn = btn('暫停', 98, '#35507a');
     this.leaveBtn = btn('離開', 158, '#8a4a3a');
-    const mask = this.add.rectangle(360, 640, 720, 1280, 0x000000, 0.6).setDepth(200).setInteractive();   // 擋住底下所有操作
+    const mask = this.add.rectangle(360, 640, 720, 4000, 0x000000, 0.6).setDepth(200).setInteractive();   // 擋住底下所有操作
     const title = this.add.text(360, 470, '', { fontFamily: font, fontSize: '40px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 6 }).setOrigin(0.5).setDepth(201);
     const sub = this.add.text(360, 540, '', { fontFamily: font, fontSize: '22px', fontStyle: '700', color: '#f3ead3', stroke: '#2b2622', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(201);
     const big = (y, color) => this.add.text(360, y, '', { fontFamily: font, fontSize: '30px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 5, backgroundColor: color, padding: { x: 40, y: 18 } })
@@ -169,6 +171,29 @@ export class BattleScene extends Phaser.Scene {
     if (e.type === 'ghost') return 'ghost';
     if (e.type === 'splitter' || e.type === 'healer' || e.type === 'crow') return 'soft';
     return 'shell';
+  }
+
+  // 滿版（2026-12-17 Steve：iPhone 上下會留邊）：遊戲設計是 720x1280；螢幕比 9:16 更瘦長時，main.js 把畫布加高，
+  // 這裡把 720x1280 的設計畫面放在正中間，上下多出來的部分用背景最上與最下兩列拉伸補滿（天空往上延伸、紙張往下延伸）。
+  _fillScreen(bgKey) {
+    const src = this.textures.get(bgKey).getSourceImage();
+    const band = (name, row) => {
+      if (!this.textures.exists(name)) {
+        const c = this.textures.createCanvas(name, 720, 2), ky = src.height / 1280;
+        c.context.drawImage(src, 0, row * ky, src.width, 2 * ky, 0, 0, 720, 2); c.refresh();
+      }
+      return this.add.image(0, 0, name).setOrigin(0).setDepth(0);
+    };
+    this.bandT = band(`${bgKey}_top`, 0); this.bandB = band(`${bgKey}_bot`, 1278);
+    const apply = () => {
+      const dy = Math.max(0, (this.scale.height - 1280) / 2);
+      this.cameras.main.setScroll(0, -dy);
+      this.bandT.setVisible(dy > 0).setPosition(0, -dy - 2).setScale(1, (dy + 4) / 2);
+      this.bandB.setVisible(dy > 0).setPosition(0, 1280 - 2).setScale(1, (dy + 4) / 2);
+    };
+    apply();
+    this.scale.on('resize', apply);
+    this.events.once('shutdown', () => this.scale.off('resize', apply));
   }
 
   _shake(ms, power) {
