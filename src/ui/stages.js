@@ -1,6 +1,7 @@
 // 選關頁：一頁 20 關。打過的可以重打，下一關顯示上次最遠打到第幾波，之後的鎖住。
-import { h, mount } from './dom.js?v=a348bf6f';
-import { CFG } from '../core/config.js?v=a348bf6f';
+import { h, mount } from './dom.js?v=efdbd7d6';
+import { CFG } from '../core/config.js?v=efdbd7d6';
+import { stageInfo } from '../data/stages.js?v=efdbd7d6';
 
 const PER = 20;
 
@@ -22,6 +23,7 @@ export function renderStages(root, ctx) {
     mount(root, h('div', { class: 'card' },
       h('h2', {}, `選擇關卡（${fun ? '完全娛樂' : '答題'}模式）`),
       h('div', { class: 'stagegrid' }, cells),
+      h('div', { class: 'small stagenow' }, (() => { const i = stageInfo(ctx.stage); return `目前選的第 ${ctx.stage} 關：${i.region}，Boss ${i.boss}${i.bossN > 1 ? ` x${i.bossN}` : ''}`; })()),
       h('div', { class: 'pager' },
         h('button', { class: 'go alt sm', disabled: page === 0, onclick: () => turn(-1) }, '◀ 前 20 關'),
         h('span', {}, `${page + 1} / ${pages}`),
