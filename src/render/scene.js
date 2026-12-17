@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=b9dcd4bb';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=b9dcd4bb';
-import { step } from '../core/game.js?v=b9dcd4bb';
-import { EL_COLOR } from '../data/spells.js?v=b9dcd4bb';
-import { buildTextures } from './textures.js?v=b9dcd4bb';
-import { THEMES } from '../data/stages.js?v=b9dcd4bb';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=b9dcd4bb';
-import { HandUI } from './hand-ui.js?v=b9dcd4bb';
-import { QuizUI } from './quiz-ui.js?v=b9dcd4bb';
-import { Hud } from './hud.js?v=b9dcd4bb';
-import { sfx, music } from './audio.js?v=b9dcd4bb';
-import { shakeOn } from './prefs.js?v=b9dcd4bb';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=b9dcd4bb';
-import { tierOf } from '../data/buffs.js?v=b9dcd4bb';
-import { TeamMates } from './teammate.js?v=b9dcd4bb';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=b9dcd4bb';
+import { CFG } from '../core/config.js?v=e8cd29e8';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=e8cd29e8';
+import { step } from '../core/game.js?v=e8cd29e8';
+import { EL_COLOR } from '../data/spells.js?v=e8cd29e8';
+import { buildTextures } from './textures.js?v=e8cd29e8';
+import { THEMES } from '../data/stages.js?v=e8cd29e8';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=e8cd29e8';
+import { HandUI } from './hand-ui.js?v=e8cd29e8';
+import { QuizUI } from './quiz-ui.js?v=e8cd29e8';
+import { Hud } from './hud.js?v=e8cd29e8';
+import { sfx, music } from './audio.js?v=e8cd29e8';
+import { shakeOn } from './prefs.js?v=e8cd29e8';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=e8cd29e8';
+import { tierOf } from '../data/buffs.js?v=e8cd29e8';
+import { TeamMates } from './teammate.js?v=e8cd29e8';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=e8cd29e8';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -213,6 +213,14 @@ export class BattleScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', apply));
   }
 
+  // 掉書的沖天光柱（天堂式儀式感）：從掉落點直衝上天，加上往上飄的光點
+  _pillar(ev, color, k) {
+    const q = P(ev.x, ev.id), fx = this.fx;
+    fx.spr('glow', q.x, q.y - 300 * k, { w: 70 * k, h: 620 * k, dur: 1.1, a0: 0.95, a1: 0, tint: color, add: true, depth: 60 });
+    fx.spr('glow', q.x, q.y - 20, { w: 150 * k, w2: 60 * k, dur: 0.8, a0: 0.9, a1: 0, tint: color, add: true, depth: 61 });
+    for (let i = 0; i < 6; i++) this.time.delayedCall(i * 90, () => fx.spr('glow', q.x + (Math.random() - 0.5) * 50, q.y - 20, { x2: q.x + (Math.random() - 0.5) * 70, y2: q.y - 240 - Math.random() * 120, w: 26, dur: 0.8, a0: 1, a1: 0, tint: 0xffffff, add: true, depth: 62 }));
+  }
+
   // 超級技能「天罰」：全螢幕閃光、震動、大字（每道雷由 bolt 事件畫）
   _doom() {
     const flash = this.add.rectangle(360, 640, 720, 4000, 0xe9d6ff, 0.75).setDepth(90);
@@ -391,8 +399,9 @@ export class BattleScene extends Phaser.Scene {
           break;
         case 'merge': fx.text(360, HERO_POS.y - 35, `合成！${ev.lv} 階`, '#ffe36b', 30); sfx.merge(); break;
         case 'drop': {
-          const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'], book: ['掉到技能書！', '#8fe0ff'], superbook: ['超級魔法書！！', '#ffd23f'] }[ev.kind];
-          if (ev.kind === 'superbook') { this._shake(200, 0.004); sfx.level(); }
+          const T = { shard: ['符片+1', '#ffe36b'], fire: ['攻擊上升', '#ff9a6b'], wood: ['回血', '#9be8a0'], purple: ['符能＋手牌升級', '#d9b0ff'], gear: ['獲得裝備！', '#ffc23a'], book: ['掉到技能書！', '#8fe0ff'], bookcrit: ['金光暴擊！技能書 x3', '#ffd23f'], superbook: ['超級魔法書！！', '#ffd23f'] }[ev.kind];
+          if (ev.kind === 'book' || ev.kind === 'bookcrit' || ev.kind === 'superbook') this._pillar(ev, ev.kind === 'book' ? 0x8fe0ff : 0xffd23f, ev.kind === 'book' ? 0.9 : 1.6);
+          if (ev.kind === 'superbook') { this._shake(200, 0.004); sfx.level(); this.hitstop = Math.max(this.hitstop, 0.3); } else if (ev.kind === 'bookcrit') { sfx.merge(); }
           const q = P(ev.x, ev.id);
           if (T) fx.text(q.x, q.y - 90, T[0], T[1], 20);
           if (this.onLoot && (ev.kind === 'shard' || ev.kind === 'scroll' || ev.kind === 'gear' || ev.kind === 'book' || ev.kind === 'superbook')) this.onLoot(g);   // 帶得走的東西當下暫存
@@ -410,6 +419,16 @@ export class BattleScene extends Phaser.Scene {
           };
           this.time.delayedCall(900, show);
           break;
+        }
+        case 'surge': {                                   // 第 5 波怪潮：螢幕邊緣閃紅、大字
+          const r = this.add.rectangle(360, 640, 720, 4000, 0xff2a2a, 0.0).setDepth(88);
+          this.tweens.add({ targets: r, alpha: { from: 0.28, to: 0 }, duration: 900, yoyo: false, onComplete: () => r.destroy() });
+          fx.text(360, 300, '怪潮來襲！', '#ff8a8a', 46); this._shake(300, 0.005); sfx.boss(); break;
+        }
+        case 'frenzy': {                                  // 倒數第二波：狂熱時間，補牌加速 8 秒，把存的牌轟出去
+          const r = this.add.rectangle(360, 640, 720, 4000, 0xffd23f, 0.0).setDepth(88);
+          this.tweens.add({ targets: r, alpha: { from: 0.22, to: 0 }, duration: 1200, onComplete: () => r.destroy() });
+          fx.text(360, 300, '狂熱時間！補牌加速', '#ffd23f', 44); sfx.level(); this.frenzyShow = now + 8000; break;
         }
         case 'wave': this._banner(ev.n); sfx.wave(); music.play(ev.n % 5 === 0 && ev.n >= 10 ? 'bgm_boss' : 'bgm_battle'); if (this.onWave) this.onWave(g); break;   // 大 Boss 波換 Boss 曲
         case 'sword': {

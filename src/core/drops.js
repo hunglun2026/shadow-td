@@ -1,12 +1,12 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=b9dcd4bb';
-import { DROP } from '../data/progression.js?v=b9dcd4bb';
-import { gainEnergy } from './damage.js?v=b9dcd4bb';
-import { upgradeCard } from './hand.js?v=b9dcd4bb';
-import { addXp } from './buffs.js?v=b9dcd4bb';
-import { XP_KILL } from '../data/progression.js?v=b9dcd4bb';
-import { GEAR } from '../data/gear.js?v=b9dcd4bb';
-import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=b9dcd4bb';
+import { ELEMENTS } from '../data/spells.js?v=e8cd29e8';
+import { DROP } from '../data/progression.js?v=e8cd29e8';
+import { gainEnergy } from './damage.js?v=e8cd29e8';
+import { upgradeCard } from './hand.js?v=e8cd29e8';
+import { addXp } from './buffs.js?v=e8cd29e8';
+import { XP_KILL } from '../data/progression.js?v=e8cd29e8';
+import { GEAR } from '../data/gear.js?v=e8cd29e8';
+import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=e8cd29e8';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -21,8 +21,10 @@ function shard(g, e, n) {
 function bookDrop(g, e, p, pSuper) {
   const id = g.rng.chance(p) ? SKILL_IDS[g.rng.int(SKILL_IDS.length)] : g.rng.chance(pSuper) ? 'super' : '';
   if (!id) return;
+  const crit = id !== 'super' && g.rng.chance(BOOK_DROP.crit);                 // 金光暴擊：一次噴出 3 本（隨機種類）
   g.run.books.push(id);
-  g.events.push({ type: 'drop', kind: id === 'super' ? 'superbook' : 'book', x: e.x, id: e.id });
+  if (crit) for (let i = 0; i < 2; i++) g.run.books.push(SKILL_IDS[g.rng.int(SKILL_IDS.length)]);
+  g.events.push({ type: 'drop', kind: id === 'super' ? 'superbook' : crit ? 'bookcrit' : 'book', x: e.x, id: e.id });
 }
 function scrollDrop(g, e, p) {
   if (!g.rng.chance(p)) return;

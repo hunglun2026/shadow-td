@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=bffd6836") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=c5a40c4c") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -565,3 +565,5 @@ p { color: #5a4c3e; }
 .bcell .bcount { position: absolute; right: -4px; top: -6px; min-width: 22px; padding: 1px 5px; border-radius: 10px; background: #d63a3a; color: #fff; font: 900 12px/18px system-ui; font-style: normal; }
 .bdetail { margin: 10px 0 4px; padding: 10px; border: 3px solid var(--ink); border-radius: 12px 4px 13px 4px; background: #fffaf0; min-height: 96px; display: grid; gap: 6px; align-content: start; }
 .bdetail .buy { min-height: 44px; }
+
+.bcell.tier1 { box-shadow: 0 0 6px #3fb86a; } .bcell.tier2 { box-shadow: 0 0 10px #3b82f6; } .bcell.tier3 { box-shadow: 0 0 14px #e0a21a; } .bcell.tier4 { box-shadow: 0 0 18px #ff2fa0, 0 0 6px #fff inset; }

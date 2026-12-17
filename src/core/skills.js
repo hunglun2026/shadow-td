@@ -1,7 +1,7 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=b9dcd4bb';
-import { hitWith } from './reactions.js?v=b9dcd4bb';
-import { skillDmgMul } from '../data/progression.js?v=b9dcd4bb';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=e8cd29e8';
+import { hitWith } from './reactions.js?v=e8cd29e8';
+import { skillDmgMul } from '../data/progression.js?v=e8cd29e8';
 
 // 技能書每級傷害 +6%，再乘上技能自己的等級
 const bookMul = (g, id) => 1 + skillDmgMul(g.skillFull[id] || 0) + g.meta.skillDmg;

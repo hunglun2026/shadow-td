@@ -36,9 +36,18 @@ export const HERO_GROUPS = [
 export const SKILL_IDS = ['tornado', 'bolt', 'ice', 'meteor', 'thorn', 'rock'];
 export const SKILL_CAP = 999, SKILL_SLOTS = 3, SKILL_CONVERT = 3000;     // 每級固定 1 本；轉換一本 3000 金幣
 export const SUPER_ID = 'doom';                                         // 超級魔法書：學會獨一無二的超強技能「天罰」（Steve 2026-12-17：不是升級用的）；不佔技能欄，學會就一直帶著；再拿到的書讓它升 1 級
-export const BOOK_DROP = { small: 0.005, mini: 0.03, big: 1, superSmall: 0.0005, superBoss: 0.01 };   // 小怪 0.5%、中型 Boss 3%、大 Boss 必掉；超級魔法書小怪 0.05%、Boss 1%
+export const BOOK_DROP = { small: 0.005, mini: 0.03, big: 1, superSmall: 0.0005, superBoss: 0.01, crit: 0.05 };      // crit：掉書時 5% 金光暴擊，一次 3 本   // 小怪 0.5%、中型 Boss 3%、大 Boss 必掉；超級魔法書小怪 0.05%、Boss 1%
 // 技能等級的傷害加成：20 級以前每級 +10%，之後每級 +1.5%（999 級約 +17 倍）；形狀（顆數、持續時間、進化）只看前 5 級（見 core/game.js）
 export const skillDmgMul = (lv) => (lv <= 20 ? 0.1 * lv : 2 + 0.015 * (lv - 20));
+// 技能里程碑（2026-12-17 Gemini 討論）：到 10、30、50、100 級改名並放大視覺（主角看得出「這個技能我養了很久」）
+export const SKILL_MILES = [10, 30, 50, 100];
+export const SKILL_TITLES = {
+  tornado: ['龍捲風', '颶風', '天柱風暴', '滅世龍捲', '九天颶神'], bolt: ['落雷', '轟雷', '紫霄神雷', '天雷滅世', '九霄雷帝'], ice: ['冰柱', '寒冰刺', '冰川', '萬年玄冰', '絕對零度'],
+  meteor: ['流星火雨', '隕石雨', '天火隕石', '焚世流星', '星墜滅世'], thorn: ['荊棘叢', '毒藤', '巨藤', '世界之樹', '萬木之王'], rock: ['巨岩', '崩岩', '崩山巨岩', '大地之怒', '山河崩裂'],
+  doom: ['天罰', '天罰', '天罰', '天罰', '天罰'],
+};
+export const skillTier = (lv) => SKILL_MILES.filter((m) => lv >= m).length;          // 0~4
+export const skillTitle = (id, lv) => (SKILL_TITLES[id] || [id])[skillTier(lv)];
 export const PTS_PER_LV = 5;                                   // 2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備
 export const AUTO_ORDER = ['atk', 'hp', 'spd', 'crit', 'guard'];     // 「一鍵加點」輪流加的順序
 export const bookFromLv = (lv) => Math.min(BOOK.max, Math.floor(lv / 5));     // 技能書不用練了：技能等級跟著人物等級走（每 5 級 +1，分支在第 5、25、45 級解鎖）

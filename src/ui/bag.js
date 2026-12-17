@@ -1,13 +1,13 @@
 // 背包頁（2026-12-17 Steve：要有背包，和天堂一樣的角色裝備欄，點裝備就像天堂那樣點）。取代舊的技能頁。
 // 上：角色裝備欄（人在中間，弓、衣、戒、符圍著他；點一格看詳情與強化）。中：技能欄（已學會的技能，點一個裝備或卸下；天罰固定帶著）。
 // 下：背包格（各種技能書、超級魔法書；點一格看詳情，使用或轉換）。所有操作的詳情都出現在最下面同一個面板。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=b9dcd4bb';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=b9dcd4bb';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=b9dcd4bb';
-import { EL_INK } from '../data/spells.js?v=b9dcd4bb';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=b9dcd4bb';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=b9dcd4bb';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=b9dcd4bb';
+import { h, remount } from './dom.js?v=e8cd29e8';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=e8cd29e8';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=e8cd29e8';
+import { EL_INK } from '../data/spells.js?v=e8cd29e8';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=e8cd29e8';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=e8cd29e8';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=e8cd29e8';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
@@ -29,13 +29,15 @@ export function renderBag(root, ctx) {
     // 裝備欄：人在中間，四件圍著（左上弓、右上衣；左下戒、右下符）
     const eq = (s) => {
       const id = p.gear.eq[s] === 255 ? null : p.gear.eq[s], lv = id === null ? 0 : p.gear.lv[id];
-      return cell('eqc' + (lv ? '' : ' empty'), [icon(GEAR_ICON[s], SLOT_ICON[s]), h('small', {}, lv ? gearName(lv) : GEAR_SLOTS[s])], sel.t === 'gear' && sel.id === s, pick('gear', s));
+      const c = cell('eqc' + (lv ? '' : ' empty'), [icon(GEAR_ICON[s], SLOT_ICON[s]), h('small', {}, lv ? gearName(lv) : GEAR_SLOTS[s])], sel.t === 'gear' && sel.id === s, pick('gear', s));
+      if (lv) { const col = gearTier(lv).color; c.style.borderColor = col; if (lv - 1 >= 10) c.style.boxShadow = `0 0 ${Math.min(18, 6 + (lv - 1) / 5)}px ${col}`; }      // 品階顏色框；+10 起發光（越高越亮）
+      return c;
     };
     const doll = h('div', { class: 'doll' }, eq(4), h('div', { class: 'dollme' }, icon('hero_face', '人')), eq(1), eq(0), eq(3), eq(2));
 
     // 技能欄：已學會的技能，綠色是裝備中；天罰固定帶著
     const known = SKILL_IDS.filter((id) => sk.lv[id] > 0);
-    const skillCells = [...known.map((id) => cell('skc' + (sk.slot.includes(id) ? ' worn' : ''), [icon('sk_' + id, INFO[id][0][0]), h('small', {}, `Lv${sk.lv[id]}`)], sel.t === 'skill' && sel.id === id, pick('skill', id))),
+    const skillCells = [...known.map((id) => cell('skc' + (sk.slot.includes(id) ? ' worn' : '') + ' tier' + skillTier(sk.lv[id]), [icon('sk_' + id, INFO[id][0][0]), h('small', {}, `${skillTitle(id, sk.lv[id])} Lv${sk.lv[id]}`)], sel.t === 'skill' && sel.id === id, pick('skill', id))),
       sk.lv[SUPER_ID] ? cell('skc worn super', [icon('ic_trophy', '罰'), h('small', {}, `天罰 Lv${sk.lv[SUPER_ID]}`)], sel.t === 'skill' && sel.id === SUPER_ID, pick('skill', SUPER_ID)) : null].filter(Boolean);
 
     // 背包格
@@ -68,7 +70,9 @@ export function renderBag(root, ctx) {
     if (sel.t === 'skill') {
       const id = sel.id, [name, el, tip] = INFO[id], lv = sk.lv[id] | 0;
       const isSuper = id === SUPER_ID, on = sk.slot.includes(id);
-      return h('div', { style: `border-left:6px solid ${EL_INK[el]};padding-left:8px` }, h('b', {}, `${name}　Lv ${lv}${isSuper ? '（超級技能，不佔技能欄）' : on ? '（裝備中）' : ''}`),
+      const nextMile = SKILL_MILES.find((m) => lv < m), shown = skillTitle(id, lv);
+      return h('div', { style: `border-left:6px solid ${EL_INK[el]};padding-left:8px` }, h('b', {}, `${shown === name ? name : `${shown}（${name}）`}　Lv ${lv}${isSuper ? '（超級技能，不佔技能欄）' : on ? '（裝備中）' : ''}`),
+        !isSuper && nextMile ? h('p', { class: 'tip' }, `再升到 Lv${nextMile} 會進化成「${skillTitle(id, nextMile)}」，招式變更大`) : null,
         h('p', { class: 'tip' }, `${tip}。傷害 +${Math.round(skillDmgMul(lv) * 100)}%`),
         isSuper ? null : h('button', { class: 'buy ' + (on ? 'danger' : ''), disabled: !on && sk.slot.length >= SKILL_SLOTS, onpointerdown: () => act(() => equip(p, id), on ? `${name} 卸下` : `${name} 已裝備`) }, on ? '卸下' : (sk.slot.length >= SKILL_SLOTS ? '技能欄已滿，先卸下一個' : '裝備')));
     }

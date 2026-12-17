@@ -1,29 +1,29 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=b9dcd4bb';
-import { makeRng } from './rng.js?v=b9dcd4bb';
-import { ELEMENTS } from '../data/spells.js?v=b9dcd4bb';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=b9dcd4bb';
-import { newProfile, derive } from '../meta/profile.js?v=b9dcd4bb';
-import { drawCard } from './hand.js?v=b9dcd4bb';
-import { updateZones, updateSummons } from './cast.js?v=b9dcd4bb';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=b9dcd4bb';
-import { updateHero } from './hero.js?v=b9dcd4bb';
-import { updateTeam } from './team.js?v=b9dcd4bb';
-import { UNLOCK } from '../data/progression.js?v=b9dcd4bb';
-import { modifiersOf } from '../data/modifiers.js?v=b9dcd4bb';
-import { newTianshu, updateTianshu } from './tianshu.js?v=b9dcd4bb';
-import { newQuiz, answerQuiz } from './quiz.js?v=b9dcd4bb';
-import { updateSkills } from './skills.js?v=b9dcd4bb';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=b9dcd4bb';
-import { newLog } from '../meta/learn.js?v=b9dcd4bb';
-import { autoCastStep } from './autocast.js?v=b9dcd4bb';
-import { GEAR } from '../data/gear.js?v=b9dcd4bb';
-import { ENEMIES } from '../data/enemies.js?v=b9dcd4bb';
+import { CFG } from './config.js?v=e8cd29e8';
+import { makeRng } from './rng.js?v=e8cd29e8';
+import { ELEMENTS } from '../data/spells.js?v=e8cd29e8';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=e8cd29e8';
+import { newProfile, derive } from '../meta/profile.js?v=e8cd29e8';
+import { drawCard } from './hand.js?v=e8cd29e8';
+import { updateZones, updateSummons } from './cast.js?v=e8cd29e8';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=e8cd29e8';
+import { updateHero } from './hero.js?v=e8cd29e8';
+import { updateTeam } from './team.js?v=e8cd29e8';
+import { UNLOCK } from '../data/progression.js?v=e8cd29e8';
+import { modifiersOf } from '../data/modifiers.js?v=e8cd29e8';
+import { newTianshu, updateTianshu } from './tianshu.js?v=e8cd29e8';
+import { newQuiz, answerQuiz } from './quiz.js?v=e8cd29e8';
+import { updateSkills } from './skills.js?v=e8cd29e8';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=e8cd29e8';
+import { newLog } from '../meta/learn.js?v=e8cd29e8';
+import { autoCastStep } from './autocast.js?v=e8cd29e8';
+import { GEAR } from '../data/gear.js?v=e8cd29e8';
+import { ENEMIES } from '../data/enemies.js?v=e8cd29e8';
 
-export { castFromHand, castAuto } from './cast.js?v=b9dcd4bb';
-export { activateTianshu, canActivate } from './tianshu.js?v=b9dcd4bb';
-export { answerQuiz } from './quiz.js?v=b9dcd4bb';
-export { choosePick, rerollPick } from './buffs.js?v=b9dcd4bb';
+export { castFromHand, castAuto } from './cast.js?v=e8cd29e8';
+export { activateTianshu, canActivate } from './tianshu.js?v=e8cd29e8';
+export { answerQuiz } from './quiz.js?v=e8cd29e8';
+export { choosePick, rerollPick } from './buffs.js?v=e8cd29e8';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -102,6 +102,14 @@ function startWave(g) {
     for (let i = 0; i < 6; i++) g.spawns.push({ at: g.rng.range(1, 9), type: 'splitter', swarm: false });
     g.spawns.sort((a, b) => a.at - b.at);
   }
+  // 2026-12-17 Gemini 討論（筆記/Gemini討論-可玩度與深度-結論.md）：每關有情緒曲線。第 5 波＝怪潮壓迫（多一批疾衝鼠與甲蟲，螢幕閃紅）；倒數第二波＝狂熱時間（8 秒補牌加速 2.6 倍，把玩家存的牌一口氣轟出去）；最後一波＝Boss
+  if (g.wave === 5 && g.wave < g.cfg.STAGE_WAVES) {
+    const more = Math.min(g.stage - 1, 10);
+    for (let i = 0; i < 8 + more; i++) g.spawns.push({ at: g.rng.range(0.5, 8), type: i % 2 ? 'runner' : 'beetle', swarm: true });
+    g.spawns.sort((a, b) => a.at - b.at);
+    g.events.push({ type: 'surge' });
+  }
+  if (g.cfg.STAGE_WAVES >= 10 && g.wave === g.cfg.STAGE_WAVES - 1) { g.frenzyUntil = g.t + 8; g.events.push({ type: 'frenzy' }); }
   const h = g.hero;
   if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復
   if (g.wave % 3 === 0 && g.meta.shield) h.shield = Math.min(h.max * 0.75, h.shield + g.meta.shield);   // 護心鏡
@@ -146,10 +154,11 @@ export function step(g, dt) {
     return;
   }
 
-  g.drawT -= dt;                                   // 時間補牌（保底）
+  const fr = g.t < (g.frenzyUntil || 0) ? 2.6 : 1;      // 狂熱時間：補牌計時走得更快
+  g.drawT -= dt * fr;                              // 時間補牌（保底）
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.mods.drawEvery : 0;
 
-  if (g.cfg.FUN && (g.autoT -= dt) <= 0) { g.autoT = g.cfg.FUN_EVERY * (g.env === 'wind' ? 0.8 : 1); answerQuiz(g, g.quiz.cur.ans); }   // 娛樂模式自動補給
+  if (g.cfg.FUN && (g.autoT -= dt * fr) <= 0) { g.autoT = g.cfg.FUN_EVERY * (g.env === 'wind' ? 0.8 : 1); answerQuiz(g, g.quiz.cur.ans); }   // 娛樂模式自動補給
   autoCastStep(g, dt);                             // 快轉自動出牌（開關在畫面上）
 
   for (const e of g.enemies) e.slow = 1;
