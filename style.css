@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=5a87c64c") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=9b892073") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -552,11 +552,10 @@ p { color: #5a4c3e; }
 .tip.warn { background: #ffe1e1; border-radius: 8px; padding: 6px 8px; font-weight: 900; }
 
 /* 背包頁（天堂式）：裝備欄、技能欄、背包格 */
-.doll { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto; gap: 8px; align-items: center; justify-items: center; padding: 10px; border: 3px solid var(--ink); border-radius: 14px; background: rgba(255, 250, 238, .7); }
-.dollme { grid-column: 2; grid-row: 1 / 3; width: 100%; max-width: 130px; aspect-ratio: .8; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: radial-gradient(#fff1c2, #e9d9a8); }
+.doll { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto auto; gap: 8px; align-items: center; justify-items: center; padding: 10px; border: 3px solid var(--ink); border-radius: 14px; background: rgba(255, 250, 238, .7); }
+.dollme { grid-column: 2; grid-row: 1 / 4; width: 100%; max-width: 130px; aspect-ratio: .8; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: radial-gradient(#fff1c2, #e9d9a8); }
 .dollme img { width: 90%; }
-.doll > :nth-child(1) { grid-column: 1; grid-row: 1; } .doll > :nth-child(3) { grid-column: 3; grid-row: 1; } .doll > :nth-child(4) { grid-column: 1; grid-row: 2; } .doll > :nth-child(6) { grid-column: 3; grid-row: 2; }
-.dollname { display: none; }
+.doll > :nth-child(1) { grid-column: 1; grid-row: 1; } .doll > :nth-child(3) { grid-column: 3; grid-row: 1; } .doll > :nth-child(4) { grid-column: 1; grid-row: 2; } .doll > :nth-child(5) { grid-column: 3; grid-row: 2; } .doll > :nth-child(6) { grid-column: 1; grid-row: 3; }
 .bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
 .bcell { position: relative; font: inherit; aspect-ratio: 1; min-width: 56px; min-height: 56px; border: 3px solid var(--ink); border-radius: 10px; background: rgba(255, 250, 238, .9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; cursor: pointer; color: var(--ink); }
 .doll .bcell { width: 100%; max-width: 86px; }

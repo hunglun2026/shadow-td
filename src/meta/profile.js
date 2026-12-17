@@ -1,14 +1,14 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=07a94338';
-import { normQuest, newQuest } from './quest.js?v=07a94338';
-import { newSk, migrateSkills, addBooks } from './skillbook.js?v=07a94338';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=07a94338';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=07a94338';
-import { ELEMENTS } from '../data/spells.js?v=07a94338';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=07a94338';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=07a94338';
-import { CFG } from '../core/config.js?v=07a94338';
+import { normDaily } from './daily.js?v=6420bc67';
+import { normQuest, newQuest } from './quest.js?v=6420bc67';
+import { newSk, migrateSkills, addBooks } from './skillbook.js?v=6420bc67';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost } from '../data/progression.js?v=6420bc67';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=6420bc67';
+import { ELEMENTS } from '../data/spells.js?v=6420bc67';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=6420bc67';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=6420bc67';
+import { CFG } from '../core/config.js?v=6420bc67';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -267,6 +267,7 @@ export function loadProfile(storage) {
 export function parseProfile(obj) {
   try {
     const p = migrate(JSON.parse(JSON.stringify(obj)));
+    if (p) padGear(p);
     if (!validate(p)) return null;
     p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {}; p.stars = p.stars || {};      // 舊存檔沒有這兩欄
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
@@ -280,6 +281,13 @@ export function parseProfile(obj) {
 }
 export function saveProfile(storage, p) {
   try { storage.setItem(SAVE_KEY, JSON.stringify(p)); return true; } catch (e) { return false; }
+}
+
+// 舊存檔只有 4 件裝備、4 個欄位：補成現在的數量（新增的欄位是空的）
+function padGear(p) {
+  if (!p || !p.gear || !Array.isArray(p.gear.lv) || !Array.isArray(p.gear.eq)) return;
+  while (p.gear.lv.length < GEAR.length) p.gear.lv.push(0);
+  while (p.gear.eq.length < GEAR_SLOTS.length) p.gear.eq.push(NONE);
 }
 
 // 舊存檔升級成新格式，進度不丟（舊的符咒等級已取消，直接丟掉）
@@ -320,7 +328,8 @@ function validate(p) {
 // ---- 備份咒語：把存檔壓成短碼（含檢查碼），換電腦或被清掉時貼回來還原 ----
 const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
-const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + GEAR.length + GEAR_SLOTS.length;   // v7 的位元組數
+const CODE_GEAR = 4;                                                   // 備份咒語只存前 4 件裝備與前 4 個欄位（第 5 格「法冠」2026-12-17 才加，不在咒語裡，還原後是空的）
+const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + CODE_GEAR + CODE_GEAR;   // v7 的位元組數
 // 備份咒語裡強化的順序：照 BUFFS 的順序（修為另外存）。之後新增強化只能加在 BUFFS 最後面，不然舊咒語會對錯
 const BUF_ORDER = BUFFS.filter((x) => x.max !== Infinity);
 const EXT = 1 + 2 + 3 + 1 + 2 + Math.ceil(BUF_ORDER.length / 2);       // v8 咒語：每個強化半個位元組（最多 15 層）
@@ -344,7 +353,7 @@ export function exportCode(p) {
   for (const el of ELEMENTS) b.push((u16(p.shards[el]) >> 8) & 255, u16(p.shards[el]) & 255);
   b.push((u16(p.runs) >> 8) & 255, u16(p.runs) & 255, Math.min(255, p.best), (u16(p.correct) >> 8) & 255, u16(p.correct) & 255, p.cleared, p.scrolls, p.bought);
   b.push(p.book.tornado, p.book.bolt, p.book.ice);
-  b.push(...p.gear.lv, ...p.gear.eq);
+  b.push(...p.gear.lv.slice(0, CODE_GEAR), ...p.gear.eq.slice(0, CODE_GEAR));
   // v8：娛樂關卡固定 1 位元組，再接永久成長（等級 2、經驗 3、待選 1、修為 2、其他強化每個半位元組）
   b.push(p.funCleared | 0, (p.lv >> 8) & 255, p.lv & 255);
   const xp = Math.min(0xffffff, Math.floor(p.xp));
@@ -384,8 +393,9 @@ function importCodeRaw(text) {
   p.cleared = body[i++];
   if (!legacy) { p.scrolls = body[i++]; p.bought = body[i++]; }
   p.book = { tornado: body[i], bolt: body[i + 1], ice: body[i + 2] }; i += 3;
-  p.gear.lv = body.slice(i, i + GEAR.length); i += GEAR.length;
-  p.gear.eq = body.slice(i, i + GEAR_SLOTS.length);
+  p.gear.lv = body.slice(i, i + CODE_GEAR); i += CODE_GEAR;
+  p.gear.eq = body.slice(i, i + CODE_GEAR);
+  padGear(p);
   if (hasFun) p.funCleared = body[bl - 1];
   lockStars(p);
   return validate(p) ? p : null;

@@ -1,21 +1,21 @@
 // 背包頁（2026-12-17 Steve：要有背包，和天堂一樣的角色裝備欄，點裝備就像天堂那樣點）。取代舊的技能頁。
 // 上：角色裝備欄（人在中間，弓、衣、戒、符圍著他；點一格看詳情與強化）。中：技能欄（已學會的技能，點一個裝備或卸下；天罰固定帶著）。
 // 下：背包格（各種技能書、超級魔法書；點一格看詳情，使用或轉換）。所有操作的詳情都出現在最下面同一個面板。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=07a94338';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=07a94338';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=07a94338';
-import { EL_INK } from '../data/spells.js?v=07a94338';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=07a94338';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=07a94338';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=07a94338';
+import { h, remount } from './dom.js?v=6420bc67';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=6420bc67';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=6420bc67';
+import { EL_INK } from '../data/spells.js?v=6420bc67';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=6420bc67';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=6420bc67';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=6420bc67';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
   meteor: ['流星火雨', 'fire', '落下火球，小範圍爆炸'], thorn: ['荊棘叢', 'wood', '長出荊棘，讓怪變慢、中毒'], rock: ['巨岩', 'earth', '砸下巨石，擊退並暈眩'],
   [SUPER_ID]: ['天罰', 'thunder', '每 18 秒降下天雷，全場所有怪同時挨一記重雷並暈眩'],
 };
-const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '技能傷害' };
-const SLOT_ICON = ['弓', '甲', '戒', '符'];
+const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '技能傷害', cdr: '技能冷卻縮短' };
+const SLOT_ICON = ['弓', '甲', '戒', '符', '冠'];
 const icon = (key, fallback) => (hasArt(key) ? h('img', { src: artUrl(key), alt: '' }) : h('b', {}, fallback));
 
 export function renderBag(root, ctx) {
@@ -31,7 +31,7 @@ export function renderBag(root, ctx) {
       const id = p.gear.eq[s] === 255 ? null : p.gear.eq[s], lv = id === null ? 0 : p.gear.lv[id];
       return cell('eqc' + (lv ? '' : ' empty'), [icon(GEAR_ICON[s], SLOT_ICON[s]), h('small', {}, lv ? gearName(lv) : GEAR_SLOTS[s])], sel.t === 'gear' && sel.id === s, pick('gear', s));
     };
-    const doll = h('div', { class: 'doll' }, eq(0), h('div', { class: 'dollme' }, icon('hero_face', '人')), eq(1), eq(2), h('div', { class: 'dollname' }), eq(3));
+    const doll = h('div', { class: 'doll' }, eq(4), h('div', { class: 'dollme' }, icon('hero_face', '人')), eq(1), eq(0), eq(3), eq(2));
 
     // 技能欄：已學會的技能，綠色是裝備中；天罰固定帶著
     const known = SKILL_IDS.filter((id) => sk.lv[id] > 0);

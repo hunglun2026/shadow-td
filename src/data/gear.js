@@ -2,7 +2,7 @@
 // 強化像《天堂》：+0 到安定值（+9）一定成功；從 +9 往上每次強化有失敗機率，失敗就爆炸，裝備永久消失（再掉到的從 +0 重來）。最高 +99。
 // 存檔裡 gear.lv[id] 存「強化值 + 1」（0 代表沒有這件），所以 lv 1 = +0，lv 100 = +99。
 // stat 是加成的欄位（在 meta/profile.js 的 derive 會套用），per 是 +0 時的加成。
-export const GEAR_SLOTS = ['弓', '衣', '戒', '符'];
+export const GEAR_SLOTS = ['弓', '衣', '戒', '符', '冠'];      // 2026-12-17 Steve：5 個欄位就夠，不分稀有度，強度靠強化 +1、+2、+3
 export const GEAR_SAFE = 9;                                  // 安定值：到這裡以前強化一定成功
 export const GEAR_MAX_PLUS = 99;
 export const GEAR_MAX = GEAR_MAX_PLUS + 1;                   // lv 的上限
@@ -39,6 +39,7 @@ export const GEAR = [
   G('a_hp', 1, '鐵甲', 'hpPct', 0.08, 'pct', '最大血量提高'),
   G('r_xp', 2, '經驗戒', 'xpPct', 0.06, 'pct', '局內經驗獲得提高（升級更快）'),
   G('c_skill', 3, '靈符', 'skillDmg', 0.06, 'pct', '自動技能傷害提高'),
+  G('h_cdr', 4, '法冠', 'cdr', 0.012, 'pct', '自動技能冷卻縮短（所有來源合計最多縮短 50%）'),
 ];
 export const GEAR_BY_SLOT = GEAR_SLOTS.map((_, s) => GEAR.filter((g) => g.slot === s));
 export const fmtStat = (g, v) => (g.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));

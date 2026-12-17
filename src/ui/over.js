@@ -1,11 +1,11 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=07a94338';
-import { SCROLL } from '../data/progression.js?v=07a94338';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=07a94338';
-import { GEAR, gearName } from '../data/gear.js?v=07a94338';
-import { CFG } from '../core/config.js?v=07a94338';
-import { SRC_INFO } from '../data/buffs.js?v=07a94338';
-import { hasArt, artUrl } from '../data/icons.js?v=07a94338';
+import { h, mount } from './dom.js?v=6420bc67';
+import { SCROLL } from '../data/progression.js?v=6420bc67';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=6420bc67';
+import { GEAR, gearName } from '../data/gear.js?v=6420bc67';
+import { CFG } from '../core/config.js?v=6420bc67';
+import { SRC_INFO } from '../data/buffs.js?v=6420bc67';
+import { hasArt, artUrl } from '../data/icons.js?v=6420bc67';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
