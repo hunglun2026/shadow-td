@@ -1,21 +1,21 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=5b7b00ca';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=5b7b00ca';
-import { step } from '../core/game.js?v=5b7b00ca';
-import { EL_COLOR } from '../data/spells.js?v=5b7b00ca';
-import { buildTextures } from './textures.js?v=5b7b00ca';
-import { THEMES } from '../data/stages.js?v=5b7b00ca';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=5b7b00ca';
-import { HandUI } from './hand-ui.js?v=5b7b00ca';
-import { QuizUI } from './quiz-ui.js?v=5b7b00ca';
-import { Hud } from './hud.js?v=5b7b00ca';
-import { sfx, music } from './audio.js?v=5b7b00ca';
-import { shakeOn } from './prefs.js?v=5b7b00ca';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=5b7b00ca';
-import { tierOf } from '../data/buffs.js?v=5b7b00ca';
-import { TeamMates } from './teammate.js?v=5b7b00ca';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=5b7b00ca';
+import { CFG } from '../core/config.js?v=b54b5389';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=b54b5389';
+import { step } from '../core/game.js?v=b54b5389';
+import { EL_COLOR } from '../data/spells.js?v=b54b5389';
+import { buildTextures } from './textures.js?v=b54b5389';
+import { THEMES } from '../data/stages.js?v=b54b5389';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=b54b5389';
+import { HandUI } from './hand-ui.js?v=b54b5389';
+import { QuizUI } from './quiz-ui.js?v=b54b5389';
+import { Hud } from './hud.js?v=b54b5389';
+import { sfx, music } from './audio.js?v=b54b5389';
+import { shakeOn } from './prefs.js?v=b54b5389';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=b54b5389';
+import { tierOf } from '../data/buffs.js?v=b54b5389';
+import { TeamMates } from './teammate.js?v=b54b5389';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=b54b5389';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -596,7 +596,7 @@ export class BattleScene extends Phaser.Scene {
       const t = g.t, fade = Math.min(1, (z.until - t) / 0.6);                        // 快結束時淡出
       if (s.roam) {                                                                  // 位置：縱向跟著規則裡的 z.x（底部不低於 330，頭不衝進資訊列），橫向左右大幅擺盪掃過全寬
         const wx = 360 + Math.sin(t * 1.15 + s.phase) * 250 + Math.sin(t * 2.3 + s.phase * 2) * 50;
-        s.setPosition(wx, Math.max(distY(z.x) + 60, 380));
+        s.setPosition(wx, Math.max(distY(z.x) + 60, 520));
         s.setDepth(11 + wx * 0.0001);
       }
       if (s.roam) {                                                                  // 龍捲風的捲動：各層錯開換幀＋左右伸縮＋鏡像反轉，碎屑繞著柱子往上螺旋

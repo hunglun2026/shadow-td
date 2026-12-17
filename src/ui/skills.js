@@ -1,12 +1,12 @@
 // 技能頁（2026-12-17，像天堂）：怪物掉的書放在背包，玩家自己決定怎麼用。
 //   「使用書」＝學會或升 1 級（每級固定 1 本，最高 999）；「轉換」＝花金幣把這本書換成別種技能；「裝備」＝最多帶 3 個技能進戰鬥。
 //   超級魔法書（極稀有）使用時讓一個技能一次升 10 級。規則在 meta/skillbook.js。
-import { h, remount } from './dom.js?v=5b7b00ca';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=5b7b00ca';
-import { EL_INK } from '../data/spells.js?v=5b7b00ca';
-import { hasArt, artUrl } from '../data/icons.js?v=5b7b00ca';
-import { equip, useBook, useSuper, convertBook, bagTotal } from '../meta/skillbook.js?v=5b7b00ca';
-import { power } from '../meta/profile.js?v=5b7b00ca';
+import { h, remount } from './dom.js?v=b54b5389';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, skillDmgMul } from '../data/progression.js?v=b54b5389';
+import { EL_INK } from '../data/spells.js?v=b54b5389';
+import { hasArt, artUrl } from '../data/icons.js?v=b54b5389';
+import { equip, useBook, useSuper, convertBook, bagTotal } from '../meta/skillbook.js?v=b54b5389';
+import { power } from '../meta/profile.js?v=b54b5389';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
