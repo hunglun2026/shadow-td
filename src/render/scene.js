@@ -1,22 +1,22 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=d0f27f84';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=d0f27f84';
-import { step } from '../core/game.js?v=d0f27f84';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=d0f27f84';
-import { buildTextures } from './textures.js?v=d0f27f84';
-import { THEMES } from '../data/stages.js?v=d0f27f84';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=d0f27f84';
-import { HandUI } from './hand-ui.js?v=d0f27f84';
-import { QuizUI } from './quiz-ui.js?v=d0f27f84';
-import { Hud } from './hud.js?v=d0f27f84';
-import { sfx, music } from './audio.js?v=d0f27f84';
-import { shakeOn } from './prefs.js?v=d0f27f84';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=d0f27f84';
-import { tierOf } from '../data/buffs.js?v=d0f27f84';
-import { TeamMates } from './teammate.js?v=d0f27f84';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=d0f27f84';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=d0f27f84';
+import { CFG } from '../core/config.js?v=e5123c5f';
+import { W, HERO_POS, PX_PER, distY, laneX, P as P0, setLayout, LANES, BOOM_X } from './layout.js?v=e5123c5f';
+import { step } from '../core/game.js?v=e5123c5f';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=e5123c5f';
+import { buildTextures } from './textures.js?v=e5123c5f';
+import { THEMES } from '../data/stages.js?v=e5123c5f';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=e5123c5f';
+import { HandUI } from './hand-ui.js?v=e5123c5f';
+import { QuizUI } from './quiz-ui.js?v=e5123c5f';
+import { Hud } from './hud.js?v=e5123c5f';
+import { sfx, music } from './audio.js?v=e5123c5f';
+import { shakeOn } from './prefs.js?v=e5123c5f';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=e5123c5f';
+import { tierOf } from '../data/buffs.js?v=e5123c5f';
+import { TeamMates } from './teammate.js?v=e5123c5f';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=e5123c5f';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=e5123c5f';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -26,6 +26,9 @@ const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.hei
 const SQUASH_MS = 120, RECOIL_MS = 140, AIM_MS = 360;
 const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
+// 被龍捲風捲起的怪，畫面位置會離開原本站位（_syncEnemies 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
+const SUCKED = new Map();
+const P = (x, id) => SUCKED.get(id) || P0(x, id);
 
 export class BattleScene extends Phaser.Scene {
   constructor() { super('battle'); }
@@ -41,6 +44,7 @@ export class BattleScene extends Phaser.Scene {
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     this._tornPool = [];                                  // 龍捲風著色器池：重開一局時舊物件已被銷毀，池子要清空
+    SUCKED.clear(); this.suck = new Map();                // 被龍捲風捲起的怪：id → { w 捲起程度 0~1, ax, ay 龍捲風位置 }
     buildTextures(this);
     const bgKey = `bg_${((this.g.stage || 1) - 1) % THEMES.length}`;
     this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
@@ -568,13 +572,17 @@ export class BattleScene extends Phaser.Scene {
   _syncEnemies() {
     const g = this.g, seen = new Set(), hp = this.hpg, now = this.time.now;
     hp.clear();
+    const torn = [], dt = Math.min(0.05, this.game.loop.delta / 1000);
+    for (const [z, c] of this.zoneSprites) if (z.src === 'tornado' && c.roam) torn.push({ z, x: c.x, y: c.y });
     for (const e of g.enemies) {
       seen.add(e.id);
       const s = this._spriteFor(e);
       const a = this.alpha ?? 1, ex = e.px === undefined ? e.x : e.px + (e.x - e.px) * a;   // 新生的怪還沒有上一步位置
-      const q = P(ex, e.id), gt = g.t - (1 - a) * CFG.STEP;
+      let q = P0(ex, e.id);
+      const gt = g.t - (1 - a) * CFG.STEP, sk = this._suck(e, q, gt, torn, dt);
+      if (sk) q = sk;
       const bob = e.def.flying ? Math.sin(gt * 9 + e.id) * 5 : Math.abs(Math.sin(gt * 7 + e.id)) * -4;
-      s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(11 + q.y / 1000);
+      s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(sk ? sk.depth : 11 + q.y / 1000);
       if ((this.flash.get(e.id) || 0) > now) s.setTint(0xff9090);                // 被打變紅（全白會變成一團看不出是什麼的色塊）
       else if (e.freeze > g.t) s.setTint(0x9fd8ff);
       else if (e.stun > g.t) s.setTint(0xffe36b);
@@ -597,6 +605,7 @@ export class BattleScene extends Phaser.Scene {
       const st = walking ? Math.sin(ph * 2) * 0.05 : Math.sin(gt * 2.4 + e.id) * 0.018;           // 走路每一步壓縮再伸展；停下來時輕輕呼吸
       s.setScale((s.base || 1) * (1 + 0.26 * hk - st * 0.6), (s.base || 1) * (1 - 0.22 * hk + st));
       s.setRotation(walking ? Math.sin(ph) * 0.07 : 0.03 * Math.sin(gt * 3 + e.id) - 0.08 * atk); // 走路左右搖擺；出手前身體前傾
+      if (sk) s.rotation += sk.spin;                                                 // 被龍捲風捲著轉
       s.y -= 8 * hk;                                                                 // 被打往後頓一下（沿路往上）
       s.y += 9 * atk;                                                                // 攻擊時往前（往下）撲一下
       const top = s.y - s.displayHeight - 8;
@@ -618,8 +627,26 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     for (const [id, s] of this.sprites) {
-      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); }
+      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); SUCKED.delete(id); this.suck.delete(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); }
     }
+  }
+
+  // 龍捲風吸怪（只改畫面，2026-12-18 Steve：吸怪不明顯）：規則裡在龍捲風範圍內的怪，慢慢被拉到龍捲風身邊、繞著轉、捲上半空；
+  // 離開範圍或龍捲風消失就落回原本站位。Boss 與不會被擊退的怪不捲。回傳畫面位置（同時記進 SUCKED 讓特效打得到），沒被捲回傳 null
+  _suck(e, q, gt, torn, dt) {
+    let st = this.suck.get(e.id);
+    const t = e.def.noKnock || e.def.boss ? null : torn.find((o) => Math.abs(e.x - o.z.x) <= o.z.r);
+    if (!st && !t) return null;
+    if (!st) { st = { w: 0, ax: t.x, ay: t.y }; this.suck.set(e.id, st); }
+    if (t) { st.ax = t.x; st.ay = t.y; }
+    st.w += ((t ? 1 : 0) - st.w) * Math.min(1, dt * (t ? 3 : 2.2));                 // 捲起約 0.5 秒、落回約 0.7 秒
+    if (!t && st.w < 0.02) { this.suck.delete(e.id); SUCKED.delete(e.id); return null; }
+    const w = st.w, ang = gt * 4.2 + e.id * 1.7, R = 46 + 30 * (1 - w), sn = Math.sin(ang);
+    const ox = st.ax + Math.cos(ang) * R, oy = st.ay - 18 + sn * R * 0.3;           // 繞龍捲風轉的橢圓軌道
+    const lift = w * (60 + 30 * Math.sin(gt * 2.6 + e.id));                         // 捲到半空、上下飄
+    const out = { x: q.x + (ox - q.x) * w, y: q.y + (oy - q.y) * w - lift, spin: w * (gt * 7 + e.id), depth: sn < 0 && w > 0.5 ? 10.9 : 11 + q.y / 1000 };   // 轉到後半圈時躲到龍捲風後面
+    SUCKED.set(e.id, out);
+    return out;
   }
 
   _syncZones() {

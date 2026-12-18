@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=69ac4857") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=e86e5d97") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -597,3 +597,7 @@ p { color: #5a4c3e; }
 .screen { align-items: flex-start; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
 .screen > * { margin-top: auto; margin-bottom: auto; }
 #ldretry { margin-top: 8px; }
+.lw { position: relative; }
+.lw-tip { display: none; position: absolute; z-index: 5; width: 230px; padding: 8px 10px; pointer-events: none; background: rgba(12, 9, 6, .96); border: 2px solid var(--lw-gold); border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
+.lw-tip b { display: block; color: #ffe08a; font-size: 14px; margin-bottom: 4px; }
+.lw-tip p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: #e3d5b8; }

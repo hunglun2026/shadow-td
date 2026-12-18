@@ -2,13 +2,13 @@
 // 左（手機在上）：人物裝備欄，主角站中間、五格照身體位置擺；點一格看詳情與強化。
 // 右（手機在下）：分頁「物品」（金幣、技能書、超級魔法書，6x4 格）／「技能」（已學會的技能，點一個帶進戰鬥或卸下；天罰固定帶著）。
 // 所有操作的詳情都出現在最下面同一個說明框。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=d0f27f84';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=d0f27f84';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=d0f27f84';
-import { EL_INK } from '../data/spells.js?v=d0f27f84';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=d0f27f84';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=d0f27f84';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=d0f27f84';
+import { h, remount } from './dom.js?v=e5123c5f';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=e5123c5f';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=e5123c5f';
+import { EL_INK, EL_NAME } from '../data/spells.js?v=e5123c5f';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=e5123c5f';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=e5123c5f';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=e5123c5f';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
@@ -24,16 +24,19 @@ const INV_SLOTS = 24;                                  // 物品格 6 x 4，空�
 
 export function renderBag(root, ctx) {
   const p = ctx.profile;
-  let sel = { t: 'gear', id: 0 }, note = '', conv = false, tab = 'item';
+  let sel = { t: 'gear', id: 0 }, note = '', conv = false, tab = 'item', toDetail = false;
   const redraw = () => {
     const sk = p.sk;
-    const cell = (cls, inner, on, onClick, badge) => h('button', { class: `lw-cell ${cls}${on ? ' sel' : ''}`, onpointerdown: onClick }, inner, badge ? h('i', { class: 'lw-n' }, String(badge)) : null);
-    const pick = (t, id) => () => { sel = { t, id }; conv = false; note = ''; redraw(); };
+    // 一格：t／id 決定點了選哪個、選取框、滑鼠移上去的說明小框（2026-12-18 Steve：點技能書或滑鼠移到要有說明）
+    const cell = (cls, inner, t, id, badge) => h('button', { class: `lw-cell ${cls}${sel.t === t && sel.id === id ? ' sel' : ''}`,
+      onpointerdown: (ev) => { sel = { t, id }; conv = false; note = ''; toDetail = ev.pointerType !== 'mouse'; redraw(); },
+      onpointerenter: (ev) => { if (ev.pointerType === 'mouse') showTip(ev.currentTarget, tipOf(t, id)); }, onpointerleave: hideTip },
+      inner, badge ? h('i', { class: 'lw-n' }, String(badge)) : null);
 
     // 人物裝備欄（2026-12-18 Steve：要像天堂）：主角站在中間，五格照身體位置擺：冠在頭、符在頸、弓在左手、衣在身、戒在右手
     const eq = (s) => {
       const id = p.gear.eq[s] === 255 ? null : p.gear.eq[s], lv = id === null ? 0 : p.gear.lv[id];
-      const c = cell(`lw-eq lw-eq${s}` + (lv ? '' : ' empty'), [lv ? icon(GEAR_ICON[s], SLOT_ICON[s]) : h('em', {}, GEAR_SLOTS[s]), lv ? h('small', {}, gearName(lv)) : null], sel.t === 'gear' && sel.id === s, pick('gear', s));
+      const c = cell(`lw-eq lw-eq${s}` + (lv ? '' : ' empty'), [lv ? icon(GEAR_ICON[s], SLOT_ICON[s]) : h('em', {}, GEAR_SLOTS[s]), lv ? h('small', {}, gearName(lv)) : null], 'gear', s);
       if (lv) { const col = gearTier(lv).color; c.style.borderColor = col; if (lv - 1 >= 10) c.style.boxShadow = `0 0 ${Math.min(18, 6 + (lv - 1) / 5)}px ${col}`; }      // 品階顏色框；+10 起發光（越高越亮）
       return c;
     };
@@ -41,15 +44,15 @@ export function renderBag(root, ctx) {
       h('div', { class: 'lw-name' }, `${p.name || '無名勇者'}　Lv ${p.lv}`));
 
     // 物品格：金幣一疊、各種技能書、超級魔法書，其餘是空格
-    const items = [cell('coin', icon('ic_coin', '金'), sel.t === 'coin', pick('coin', ''), p.ling > 0 ? fmtN(p.ling) : 0),
-      ...SKILL_IDS.filter((id) => sk.bag[id] > 0).map((id) => cell('book', icon('sk_' + id, '書'), sel.t === 'book' && sel.id === id, pick('book', id), sk.bag[id])),
-      sk.sup > 0 ? cell('book super', icon('ic_trophy', '超'), sel.t === 'super', pick('super', ''), sk.sup) : null].filter(Boolean);
+    const items = [cell('coin', icon('ic_coin', '金'), 'coin', '', p.ling > 0 ? fmtN(p.ling) : 0),
+      ...SKILL_IDS.filter((id) => sk.bag[id] > 0).map((id) => cell('book', icon('sk_' + id, '書'), 'book', id, sk.bag[id])),
+      sk.sup > 0 ? cell('book super', icon('ic_trophy', '超'), 'super', '', sk.sup) : null].filter(Boolean);
     while (items.length < INV_SLOTS) items.push(h('div', { class: 'lw-cell blank' }));
 
     // 技能分頁：已學會的技能，綠框是帶進戰鬥的；天罰固定帶著
     const known = SKILL_IDS.filter((id) => sk.lv[id] > 0);
-    const skills = [...known.map((id) => cell('skill' + (sk.slot.includes(id) ? ' worn' : '') + ' tier' + skillTier(sk.lv[id]), [icon('sk_' + id, INFO[id][0][0]), h('small', {}, `Lv${sk.lv[id]}`)], sel.t === 'skill' && sel.id === id, pick('skill', id))),
-      sk.lv[SUPER_ID] ? cell('skill worn super', [icon('ic_trophy', '罰'), h('small', {}, `Lv${sk.lv[SUPER_ID]}`)], sel.t === 'skill' && sel.id === SUPER_ID, pick('skill', SUPER_ID)) : null].filter(Boolean);
+    const skills = [...known.map((id) => cell('skill' + (sk.slot.includes(id) ? ' worn' : '') + ' tier' + skillTier(sk.lv[id]), [icon('sk_' + id, INFO[id][0][0]), h('small', {}, `Lv${sk.lv[id]}`)], 'skill', id)),
+      sk.lv[SUPER_ID] ? cell('skill worn super', [icon('ic_trophy', '罰'), h('small', {}, `Lv${sk.lv[SUPER_ID]}`)], 'skill', SUPER_ID) : null].filter(Boolean);
     while (skills.length < 12) skills.push(h('div', { class: 'lw-cell blank' }));
 
     const tabBtn = (id, label) => h('button', { class: 'lw-tab' + (tab === id ? ' on' : ''), onpointerdown: () => { tab = id; redraw(); } }, label);
@@ -60,8 +63,38 @@ export function renderBag(root, ctx) {
           h('div', { class: 'lw-tabs' }, tabBtn('item', '物品'), tabBtn('skill', `技能 ${sk.slot.length}/${SKILL_SLOTS}`)),
           h('div', { class: 'lw-grid' }, tab === 'item' ? items : skills),
           h('div', { class: 'lw-foot' }, icon('ic_coin', '金'), h('b', {}, `${p.ling}`), h('span', {}, tab === 'item' ? '點物品看說明' : '綠框＝帶進戰鬥')))),
-      h('div', { class: 'lw-detail' }, note ? h('div', { class: 'lw-note' }, note) : null, detail())));
+      h('div', { class: 'lw-detail' }, note ? h('div', { class: 'lw-note' }, note) : null, detail()), h('div', { class: 'lw-tip' })));
+    if (toDetail) { toDetail = false; root.querySelector('.lw-detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }   // 手機點了格子：說明框在下面看不到，捲過去
   };
+
+  // 滑鼠移到格子上的說明小框（天堂式），放在格子下方，超出視窗就改放上方
+  function showTip(el, [title, ...lines]) {
+    const box = root.querySelector('.lw-tip'), win = root.querySelector('.lw');
+    if (!box || !win) return;
+    box.replaceChildren(h('b', {}, title), ...lines.filter(Boolean).map((t) => h('p', {}, t)));
+    box.style.display = 'block';
+    const r = el.getBoundingClientRect(), w = win.getBoundingClientRect();
+    const left = Math.max(4, Math.min(r.left - w.left + r.width / 2 - box.offsetWidth / 2, w.width - box.offsetWidth - 4));
+    const below = r.bottom - w.top + 6, above = r.top - w.top - box.offsetHeight - 6;
+    box.style.left = `${left}px`; box.style.top = `${below + box.offsetHeight > w.height && above > 0 ? above : below}px`;
+  }
+  function hideTip() { const box = root.querySelector('.lw-tip'); if (box) box.style.display = 'none'; }
+
+  // 每一格的說明：標題＋幾行字（滑鼠小框用；點了之後下方說明框有更完整的內容與按鈕）
+  function tipOf(t, id) {
+    const sk = p.sk;
+    if (t === 'gear') {
+      const gid = p.gear.eq[id] === 255 ? null : p.gear.eq[id], lv = gid === null ? 0 : p.gear.lv[gid];
+      if (!lv) return [`${GEAR_SLOTS[id]}（空）`, '打倒中型或大型 Boss 會掉裝備，掉到會自動穿上。'];
+      const it = GEAR[gid];
+      return [`${it.name} ${gearName(lv)}（${gearTier(lv).name}）`, `${it.desc}：${STAT_NAME[it.stat]} +${fmtStat(it, it.per * gearEff(lv))}`, '點一下可以強化'];
+    }
+    if (t === 'coin') return ['金幣', `持有 ${p.ling}`, '用來強化裝備、把技能書轉換成別種。'];
+    if (t === 'super') return [`超級魔法書 x${sk.sup}`, '學會超強技能「天罰」：每 18 秒全場落雷並暈眩，不佔技能欄。', sk.lv[SUPER_ID] ? `已學會天罰 Lv${sk.lv[SUPER_ID]}，再用一本升 1 級` : '點一下就能使用'];
+    const [name, el, tip] = INFO[id], lv = sk.lv[id] | 0;
+    if (t === 'book') return [`${name}書 x${sk.bag[id]}`, `${EL_NAME[el] || ''}系技能：${tip}。`, lv ? `你的${name}目前 Lv${lv}，用 1 本升到 Lv${lv + 1}` : `還沒學會，用 1 本就學會${name}`];
+    return [`${skillTitle(id, lv)} Lv${lv}`, `${tip}。傷害 +${Math.round(skillDmgMul(lv) * 100)}%`, id === SUPER_ID ? '超級技能，一直帶著' : sk.slot.includes(id) ? '帶進戰鬥中（點一下可卸下）' : '沒帶進戰鬥（點一下可帶上）'];
+  }
 
   function detail() {
     const sk = p.sk;
@@ -92,7 +125,10 @@ export function renderBag(root, ctx) {
           h('div', { class: 'sacts' }, SKILL_IDS.filter((x) => x !== id).map((x) => h('button', { class: 'buy', disabled: p.ling < SKILL_CONVERT, onpointerdown: () => act(() => { const ok = convertBook(p, id, x); conv = false; if (!(p.sk.bag[id] > 0)) sel = { t: 'book', id: x }; return ok; }, `${name}書 → ${INFO[x][0]}書`) }, INFO[x][0]))),
           h('button', { class: 'link', onpointerdown: () => { conv = false; redraw(); } }, '取消'));
       }
-      return h('div', {}, h('b', {}, `${name}書　x${n}`), h('p', { class: 'tip' }, lv ? `使用 1 本：${name} 升到 Lv${lv + 1}（最高 ${SKILL_CAP}）` : `使用 1 本：學會${name}`),
+      const [, el, tip] = INFO[id];
+      return h('div', { style: `border-left:6px solid ${EL_INK[el]};padding-left:8px` }, h('b', {}, `${name}書　x${n}`),
+        h('p', { class: 'tip' }, `${EL_NAME[el] || ''}系技能：${tip}。`),
+        h('p', { class: 'tip' }, lv ? `使用 1 本：${name} 從 Lv${lv} 升到 Lv${lv + 1}，傷害 +${Math.round(skillDmgMul(lv) * 100)}% → +${Math.round(skillDmgMul(lv + 1) * 100)}%（最高 ${SKILL_CAP}）` : `使用 1 本：學會${name}，學會後到「技能」分頁把它帶進戰鬥`),
         h('div', { class: 'sacts' },
           h('button', { class: 'buy', disabled: lv >= SKILL_CAP, onpointerdown: () => act(() => useBook(p, id), lv ? `${name} 升到 Lv${lv + 1}` : `學會了${name}`) }, lv ? '使用書升級' : '使用書學習'),
           h('button', { class: 'buy gray', onpointerdown: () => { conv = true; redraw(); } }, '轉換成別種')));
