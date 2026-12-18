@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=3e7ba307") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=69ac4857") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -551,22 +551,47 @@ p { color: #5a4c3e; }
 .supbook small { grid-column: 1; } .supbook .buy { grid-row: 1 / 3; grid-column: 2; min-height: 44px; }
 .tip.warn { background: #ffe1e1; border-radius: 8px; padding: 6px 8px; font-weight: 900; }
 
-/* 背包頁（天堂式）：裝備欄、技能欄、背包格 */
-.doll { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto auto; gap: 8px; align-items: center; justify-items: center; padding: 10px; border: 3px solid var(--ink); border-radius: 14px; background: rgba(255, 250, 238, .7); }
-.dollme { grid-column: 2; grid-row: 1 / 4; width: 100%; max-width: 130px; aspect-ratio: .8; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: radial-gradient(#fff1c2, #e9d9a8); }
-.dollme img { width: 90%; }
-.doll > :nth-child(1) { grid-column: 1; grid-row: 1; } .doll > :nth-child(3) { grid-column: 3; grid-row: 1; } .doll > :nth-child(4) { grid-column: 1; grid-row: 2; } .doll > :nth-child(5) { grid-column: 3; grid-row: 2; } .doll > :nth-child(6) { grid-column: 1; grid-row: 3; }
-.bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
-.bcell { position: relative; font: inherit; aspect-ratio: 1; min-width: 56px; min-height: 56px; border: 3px solid var(--ink); border-radius: 10px; background: rgba(255, 250, 238, .9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; cursor: pointer; color: var(--ink); }
-.doll .bcell { width: 100%; max-width: 86px; }
-.bcell img { width: 60%; max-height: 52%; object-fit: contain; } .bcell small { font-size: 11px; font-weight: 700; line-height: 1.1; text-align: center; }
-.bcell.blank { opacity: .35; cursor: default; border-style: dashed; } .bcell.empty { opacity: .6; }
-.bcell.sel { box-shadow: 0 0 0 4px var(--accent); background: #fff1c2; } .bcell.worn { background: #d8f5d0; } .bcell.super { background: linear-gradient(#fff6cf, #ffe38a); border-color: #c9952a; }
-.bcell .bcount { position: absolute; right: -4px; top: -6px; min-width: 22px; padding: 1px 5px; border-radius: 10px; background: #d63a3a; color: #fff; font: 900 12px/18px system-ui; font-style: normal; }
-.bdetail { margin: 10px 0 4px; padding: 10px; border: 3px solid var(--ink); border-radius: 12px 4px 13px 4px; background: #fffaf0; min-height: 96px; display: grid; gap: 6px; align-content: start; }
-.bdetail .buy { min-height: 44px; }
-
-.bcell.tier1 { box-shadow: 0 0 6px #3fb86a; } .bcell.tier2 { box-shadow: 0 0 10px #3b82f6; } .bcell.tier3 { box-shadow: 0 0 14px #e0a21a; } .bcell.tier4 { box-shadow: 0 0 18px #ff2fa0, 0 0 6px #fff inset; }
+/* 背包頁（2026-12-18 Steve：要像天堂）：深棕底＋金邊的遊戲視窗，左人物裝備欄、右物品格，最下面說明框 */
+.lw { --lw-gold: #c9a46a; --lw-line: #5a4630; --lw-slot: #120e0a; width: 100%; max-width: 780px; padding: 6px; color: #e9dcc3;
+  background: linear-gradient(#2b2219, #1b1510); border: 3px solid var(--lw-gold); border-radius: 6px;
+  box-shadow: 0 0 0 2px #120d08, inset 0 0 0 2px #3d2f20, 0 10px 24px rgba(0, 0, 0, .55); }
+.lw-bar { display: flex; align-items: center; gap: 10px; padding: 4px 4px 6px 10px; border-bottom: 2px solid var(--lw-line); background: linear-gradient(#4a3826, #2a2016); }
+.lw-bar b { font-size: 18px; color: #f3d9a0; letter-spacing: .2em; text-shadow: 0 2px 0 #000; }
+.lw-bar span { margin-left: auto; font-weight: 900; color: #e8c47a; }
+.lw-x { width: 44px; height: 44px; font: 900 20px/1 inherit; color: #f3d9a0; background: #3a2b1c; border: 2px solid var(--lw-gold); border-radius: 4px; cursor: pointer; }
+.lw-body { display: grid; gap: 6px; padding-top: 6px; }
+@media (min-width: 700px) { .lw-body { grid-template-columns: 300px 1fr; } }
+.lw-doll { position: relative; aspect-ratio: 1 / 1.05; max-height: 340px; width: 100%; margin: 0 auto; max-width: 320px;
+  background: radial-gradient(ellipse at 50% 55%, #3d3226, #171210 70%); border: 2px solid var(--lw-line); box-shadow: inset 0 0 18px #000; }
+.lw-me { position: absolute; left: 50%; top: 8%; height: 80%; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; }
+.lw-me img { height: 100%; filter: drop-shadow(0 6px 6px #000); }
+.lw-name { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-weight: 900; font-size: 13px; color: #f3d9a0; text-shadow: 0 1px 2px #000; }
+.lw-cell { position: relative; font: inherit; aspect-ratio: 1; min-width: 44px; min-height: 44px; padding: 3px; cursor: pointer; color: #e9dcc3;
+  background: var(--lw-slot); border: 2px solid var(--lw-line); border-radius: 3px; box-shadow: inset 0 2px 6px #000, inset 0 -1px 0 #3a2c1e;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lw-cell img { width: 78%; height: 78%; object-fit: contain; }
+.lw-cell small { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 11px; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.lw-cell em { font-style: normal; font-size: 13px; color: #6f5c45; font-weight: 900; }
+.lw-cell.blank { cursor: default; }
+.lw-cell.sel { border-color: #ffe08a; box-shadow: inset 0 0 10px rgba(255, 224, 138, .45), 0 0 0 2px #ffe08a; }
+.lw-n { position: absolute; right: 2px; bottom: 1px; font: 900 11px/1 system-ui; font-style: normal; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.lw-eq { position: absolute; width: 21%; transform: translate(-50%, 0); }
+.lw-eq4 { left: 50%; top: 2%; } .lw-eq3 { left: 14%; top: 20%; } .lw-eq0 { left: 14%; top: 50%; } .lw-eq1 { left: 86%; top: 20%; } .lw-eq2 { left: 86%; top: 50%; }
+.lw-cell.empty img { opacity: .3; }
+.lw-cell.worn { border-color: #49c46a; } .lw-cell.super { border-color: #e0a21a; }
+.lw-cell.tier1 { box-shadow: inset 0 2px 6px #000, 0 0 6px #3fb86a; } .lw-cell.tier2 { box-shadow: inset 0 2px 6px #000, 0 0 10px #3b82f6; }
+.lw-cell.tier3 { box-shadow: inset 0 2px 6px #000, 0 0 14px #e0a21a; } .lw-cell.tier4 { box-shadow: inset 0 2px 6px #000, 0 0 18px #ff2fa0; }
+.lw-inv { display: grid; gap: 4px; align-content: start; }
+.lw-tabs { display: flex; gap: 4px; }
+.lw-tab { flex: 1; min-height: 44px; font: inherit; font-weight: 900; color: #b9a383; background: #241b13; border: 2px solid var(--lw-line); border-bottom: none; border-radius: 4px 4px 0 0; cursor: pointer; }
+.lw-tab.on { color: #ffe9b8; background: #3e2f1f; border-color: var(--lw-gold); }
+.lw-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 4px; background: #0c0907; border: 2px solid var(--lw-line); }
+.lw-foot { display: flex; align-items: center; gap: 6px; padding: 2px 4px; font-size: 13px; }
+.lw-foot img { width: 22px; height: 22px; } .lw-foot b { color: #ffd76a; } .lw-foot span { margin-left: auto; color: #9c8a6e; }
+.lw-detail { margin-top: 6px; padding: 10px; min-height: 96px; display: grid; gap: 6px; align-content: start; background: #120e0a; border: 2px solid var(--lw-line); box-shadow: inset 0 0 10px #000; }
+.lw-detail b { color: #f3d9a0; } .lw-detail .tip { color: #cdbd9f; margin: 0; }
+.lw-detail .buy { min-height: 44px; } .lw-detail .link { color: #e8c47a; }
+.lw-note { font-weight: 900; color: #7be38f; }
 
 /* 2026-12-17 手機補強：全螢幕浮層內容比螢幕高時不被切掉、可以捲；載入重試鈕 */
 .screen { align-items: flex-start; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }

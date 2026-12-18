@@ -1,12 +1,12 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=bedf1770';
-import { DROP } from '../data/progression.js?v=bedf1770';
-import { gainEnergy } from './damage.js?v=bedf1770';
-import { upgradeCard } from './hand.js?v=bedf1770';
-import { addXp } from './buffs.js?v=bedf1770';
-import { XP_KILL } from '../data/progression.js?v=bedf1770';
-import { GEAR } from '../data/gear.js?v=bedf1770';
-import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=bedf1770';
+import { ELEMENTS } from '../data/spells.js?v=a55e18b3';
+import { DROP } from '../data/progression.js?v=a55e18b3';
+import { gainEnergy } from './damage.js?v=a55e18b3';
+import { upgradeCard } from './hand.js?v=a55e18b3';
+import { addXp } from './buffs.js?v=a55e18b3';
+import { XP_KILL } from '../data/progression.js?v=a55e18b3';
+import { GEAR } from '../data/gear.js?v=a55e18b3';
+import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=a55e18b3';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {

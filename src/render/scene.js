@@ -1,21 +1,22 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=bedf1770';
-import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=bedf1770';
-import { step } from '../core/game.js?v=bedf1770';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=bedf1770';
-import { buildTextures } from './textures.js?v=bedf1770';
-import { THEMES } from '../data/stages.js?v=bedf1770';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=bedf1770';
-import { HandUI } from './hand-ui.js?v=bedf1770';
-import { QuizUI } from './quiz-ui.js?v=bedf1770';
-import { Hud } from './hud.js?v=bedf1770';
-import { sfx, music } from './audio.js?v=bedf1770';
-import { shakeOn } from './prefs.js?v=bedf1770';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=bedf1770';
-import { tierOf } from '../data/buffs.js?v=bedf1770';
-import { TeamMates } from './teammate.js?v=bedf1770';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=bedf1770';
+import { CFG } from '../core/config.js?v=a55e18b3';
+import { W, HERO_POS, PX_PER, distY, laneX, P, setLayout, LANES, BOOM_X } from './layout.js?v=a55e18b3';
+import { step } from '../core/game.js?v=a55e18b3';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=a55e18b3';
+import { buildTextures } from './textures.js?v=a55e18b3';
+import { THEMES } from '../data/stages.js?v=a55e18b3';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=a55e18b3';
+import { HandUI } from './hand-ui.js?v=a55e18b3';
+import { QuizUI } from './quiz-ui.js?v=a55e18b3';
+import { Hud } from './hud.js?v=a55e18b3';
+import { sfx, music } from './audio.js?v=a55e18b3';
+import { shakeOn } from './prefs.js?v=a55e18b3';
+import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=a55e18b3';
+import { tierOf } from '../data/buffs.js?v=a55e18b3';
+import { TeamMates } from './teammate.js?v=a55e18b3';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=a55e18b3';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a55e18b3';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -39,6 +40,7 @@ export class BattleScene extends Phaser.Scene {
 
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
+    this._tornPool = [];                                  // 龍捲風著色器池：重開一局時舊物件已被銷毀，池子要清空
     buildTextures(this);
     const bgKey = `bg_${((this.g.stage || 1) - 1) % THEMES.length}`;
     this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
@@ -630,6 +632,12 @@ export class BattleScene extends Phaser.Scene {
         s.setPosition(wx, Math.max(distY(z.x) + 60, 520));
         s.setDepth(11 + wx * 0.0001);
       }
+      if (s.sh) {                                                                    // 寫實龍捲風（著色器）：位置跟著容器，移動方向決定前傾
+        const lean = Math.max(-1, Math.min(1, (s.x - (s.px ?? s.x)) * 0.05)); s.px = s.x;
+        s.lean = (s.lean || 0) * 0.9 + lean * 0.1;
+        updateTornado(s.sh, s.x, s.y + 48, s.depth, t, s.lean, Math.min(1, fade + 0.15) * Math.min(1, (z.dur - (z.until - t)) / 0.5 + 0.05));
+        return;
+      }
       if (s.roam) {                                                                  // 龍捲風的旋轉：每條風絲沿橢圓繞柱子；角速度隨高度變慢（下面轉得快）、前後深度決定大小與亮度
         const H = s.tallH, u = H / 480, vis = Math.min(1, fade + 0.15), lean = Math.max(-1, Math.min(1, (s.x - (s.px ?? s.x)) * 0.05)); s.px = s.x;
         s.core.setScale(1.1 * u, H / 110).setAlpha(0.5 * vis);
@@ -693,6 +701,11 @@ export class BattleScene extends Phaser.Scene {
     const roam = seqOn && sk === 'tornado';                                   // 龍捲風：只畫一隻大的，隨核心裡的位置在整片場地遊走（不再是固定三隻）
     c.roam = roam; c.phase = Math.random() * 6.28;
     if (roam) c.setPosition(W / 2, y);
+    if (roam && canShader(this)) {                                             // WebGL：寫實著色器版（tornado.js）；容器只負責位置，容器拆掉時把著色器收回池子
+      c.sh = makeTornado(this, Math.min(tall, 560) * 1.15, tier);
+      c.once('destroy', () => releaseTornado(this, c.sh));
+      return c;
+    }
     if (roam) {                                                                // 真的在「轉」：程式畫的漏斗。30 層由下往上變寬，每層 3 條風絲沿橢圓繞圈（半徑越小轉越快；前半圈放大變亮、後半圈縮小變暗）＋環繞碎屑＋地面塵圈
       const COL = [0xfff8e8, 0x6a5238, 0x8fa6b8, 0x3f3226];                                  // 白、深褐、灰藍、近黑：在草地上要有對比才看得出旋轉
       c.core = this.add.image(0, 0, 'glow').setTint(0x4a3a2a).setOrigin(0.5, 1).setAlpha(0.45); c.add(c.core);      // 漏斗深色底，讓白色風絲看得出來
