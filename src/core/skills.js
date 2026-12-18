@@ -1,8 +1,8 @@
 // 主角自動技能（參考《甘道夫醒醒啦》：技能全自動、三選一學會與強化、局外技能書等級解鎖分支）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=fa688a7b';
-import { hitWith } from './reactions.js?v=fa688a7b';
-import { skillDmgMul } from '../data/progression.js?v=fa688a7b';
-import { combosOf, COMBO_BY_ID } from '../data/combos.js?v=fa688a7b';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=b3d2d25b';
+import { hitWith } from './reactions.js?v=b3d2d25b';
+import { skillDmgMul } from '../data/progression.js?v=b3d2d25b';
+import { combosOf, COMBO_BY_ID } from '../data/combos.js?v=b3d2d25b';
 
 // 組合技（data/combos.js）：開局算一次；測試或改技能後也可以再叫一次
 export function refreshCombos(g) { g.combo = Object.fromEntries(combosOf(g.skills).map((c) => [c.id, true])); }

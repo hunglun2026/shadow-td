@@ -634,7 +634,7 @@ p { color: #5a4c3e; }
 .tile { font-size: 12px; gap: 1px; }
 .tile .badge { min-width: 18px; height: 18px; font-size: 11px; line-height: 14px; }
 .homefoot { gap: 0 8px; }
-.homefoot .link { margin: -9px 0; padding: 12px 6px; font-size: 13px; }
+.homefoot .link { margin: -9px -2px; padding: 12px 10px; min-width: 44px; font-size: 13px; }
 .homefoot .acct { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; color: #6e6050; }
 @media (max-height: 800px) {
   .home { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(4px, env(safe-area-inset-bottom)); }

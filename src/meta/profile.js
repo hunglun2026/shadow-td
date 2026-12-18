@@ -1,14 +1,14 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { normDaily } from './daily.js?v=fa688a7b';
-import { normQuest, newQuest } from './quest.js?v=fa688a7b';
-import { newSk, migrateSkills, addBooks } from './skillbook.js?v=fa688a7b';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost, SKILL_IDS } from '../data/progression.js?v=fa688a7b';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=fa688a7b';
-import { ELEMENTS } from '../data/spells.js?v=fa688a7b';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=fa688a7b';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=fa688a7b';
-import { CFG } from '../core/config.js?v=fa688a7b';
+import { normDaily } from './daily.js?v=b3d2d25b';
+import { normQuest, newQuest } from './quest.js?v=b3d2d25b';
+import { newSk, migrateSkills, addBooks } from './skillbook.js?v=b3d2d25b';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost, SKILL_IDS } from '../data/progression.js?v=b3d2d25b';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=b3d2d25b';
+import { ELEMENTS } from '../data/spells.js?v=b3d2d25b';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=b3d2d25b';
+import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=b3d2d25b';
+import { CFG } from '../core/config.js?v=b3d2d25b';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;

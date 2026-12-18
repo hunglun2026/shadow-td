@@ -1,7 +1,7 @@
 // 隊友的畫面（魔法師、召喚師）。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/team.js；這裡只讀 g.team 與事件（orb、summon_call）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=fa688a7b';
-import { TEAM_CFG } from '../core/team.js?v=fa688a7b';
+import { HERO_POS } from './layout.js?v=b3d2d25b';
+import { TEAM_CFG } from '../core/team.js?v=b3d2d25b';
 
 const FONT = '"Noto Sans TC", sans-serif';
 
