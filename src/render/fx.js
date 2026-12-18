@@ -1,6 +1,7 @@
-import { ART_ADD } from '../../assets/art/list.js?v=dfe41259';
+import { ART_ADD } from '../../assets/art/list.js?v=934724ab';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
+import { rockImpact } from './rockfx.js?v=934724ab';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
@@ -21,7 +22,7 @@ export class Fx {
     this.texts = scene.add.group({ classType: Phaser.GameObjects.Text, maxSize: 60 });
     this.arrows = scene.add.group({ defaultKey: 'arrow', maxSize: 20 });
     this.dots = scene.add.group({ defaultKey: 'dot', maxSize: 120 });
-    this.sprs = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 90 });   // 美術 v2 圖片特效（箭、爆炸、流星…）
+    this.sprs = scene.add.group({ classType: Phaser.GameObjects.Image, maxSize: 150 });   // 美術 v2 圖片特效（箭、爆炸、流星…）
     this.boltG = scene.add.graphics().setDepth(24);
     this.trailG = scene.add.graphics().setDepth(14);          // 箭的拖尾（一張畫布每幀重畫，不另外建物件）
     this.trails = [];
@@ -81,22 +82,25 @@ export class Fx {
       this.burst(x, y, col, size > 140 ? 10 : 5);                                               // 火花
     }
     const sk = BOOM_SEQ[el];                                                                    // 火水土木雷：用 15 格技能動畫當爆發（風沒有對應的落地動畫）
-    if (sk === 'rock' && this.has('fxs_rock_08') && this.has('fxs_rock_11')) { this.rockBurst(x, y + size * 0.25, size * 1.05); return true; }     // 土：改用程式組合（見 rockBurst）
+    if (sk === 'rock' && this.has('rock_chunk_0')) { rockImpact(this, x, y + size * 0.2, size * 0.9, true); return true; }     // 土系符咒爆發：用巨岩的衝擊編排精簡版（四路一起炸，不能每路都放整套）
     if (sk && this.has15(sk) && this.seq(sk, x, sk === 'bolt' ? y + 6 : y + size * 0.25, size * (sk === 'bolt' ? 2.2 : sk === 'rock' ? 1.05 : 1.7), 0.8, { anchor: sk === 'bolt' ? 'b' : 'g', depth: 23 })) return true;
     const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
     if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.7, w2: size * 1.55, dur: 0.55, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, seq });   // 真實感爆炸：三階段圖＋疊加發光
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
   }
-  // 巨岩落地（2026-12-18 Steve：15 格動畫風格不搭）：不播序列，用「一團塵土＋留一下的岩堆＋噴出的碎石」程式組合，圖都是手繪化後的單張
-  rockBurst(x, y, size) {
-    const cy = y - size * 0.15;
-    this.spr('fxs_rock_08', x, cy, { w: size * 0.5, w2: size * 1.05, dur: 0.5, a0: 0.95, a1: 0, depth: 24 });          // 塵土擴散
-    this.spr('fxs_rock_11', x, cy, { w: size * 0.85, w2: size * 0.9, dur: 1.0, a0: 1, a1: 0, depth: 23 });             // 岩堆留一下再淡掉
-    const n = this.busy(0.75) ? 3 : 8;
-    for (let i = 0; i < n; i++) {                                                                                       // 碎石：往上往外噴，邊轉邊淡出
-      const a = Math.PI * (0.15 + 0.7 * Math.random()), d = size * (0.3 + 0.45 * Math.random()), side = i % 2 ? 1 : -1;
-      this.spr('fx_boulder', x, y - 10, { w: size * (0.05 + 0.06 * Math.random()), x2: x + Math.cos(a) * d * side, y2: y - Math.sin(a) * d * 0.9, dur: 0.45 + 0.3 * Math.random(), a0: 1, a1: 0, spin: (Math.random() - 0.5) * 14, depth: 25 });
-    }
+  // 有物理的粒子（2026-12-18 Steve：特效要有質感）：初速、重力 gy、空氣阻力 drag、落地彈跳（floor、bounce）、旋轉、縮放曲線與淡入淡出。
+  // 碎石、塵土、火花都用這個；delay 秒後才出現。w→w2 是寬度，fadeAt 是壽命的幾成起開始淡出
+  part(key, x, y, o = {}) {
+    if (!this.has(key)) return false;
+    const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
+    if (!img) return false;
+    img.setTexture(key).setPosition(x, y).setAlpha(0).setDepth(o.depth ?? 25).setBlendMode(Phaser.BlendModes.NORMAL).setFlipX(!!o.flip);
+    if (o.tint != null) img.setTint(o.tint); else img.clearTint();
+    const fw = img.frame.width, w = o.w ?? fw;
+    img.setScale(w / fw);
+    this.live.push({ o: img, g: this.sprs, t: -(o.delay || 0), dur: o.dur ?? 0.8, kind: 'part', vx: o.vx || 0, vy: o.vy || 0, gy: o.gy || 0, drag: o.drag || 0, floor: o.floor, bounce: o.bounce ?? 0.38,
+      s0: w / fw, s1: (o.w2 ?? w) / fw, a: o.a ?? 1, fadeIn: o.fadeIn ?? 0.06, fadeAt: o.fadeAt ?? 0.55, rot: o.rot || 0, spin: o.spin || 0 });
+    return true;
   }
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
   fall(key, x, y, w, then, from = { dx: 140, dy: -420 }) {
@@ -266,6 +270,21 @@ export class Fx {
         o.setPosition(f.x + (f.x2 - f.x) * e, f.y + (f.y2 - f.y) * e).setScale(sc, f.sy ?? sc).setRotation(f.rot + f.spin * f.t);
         o.setAlpha(f.a0 + (f.a1 - f.a0) * (f.a1 < f.a0 ? Math.max(0, (k - 0.35) / 0.65) : k));   // 淡出從 35% 才開始，前段看得清楚
         if (k >= 1 && f.then) { const fn = f.then; f.then = null; fn(); }
+      }
+      else if (f.kind === 'part') {
+        if (f.t < 0) o.setAlpha(0);
+        else {
+          const air = Math.max(0, 1 - f.drag * dt);
+          f.vy += f.gy * dt; f.vx *= air; f.vy *= f.floor === undefined ? air : 1 - f.drag * 0.25 * dt;
+          o.x += f.vx * dt; o.y += f.vy * dt;
+          if (f.floor !== undefined && o.y >= f.floor && f.vy > 0) {                          // 落地：夠快就彈起（損失速度、轉得慢一點），不夠快就停住
+            o.y = f.floor;
+            if (f.vy > 110) { f.vy *= -f.bounce; f.vx *= 0.7; f.spin *= 0.55; } else { f.vy = 0; f.gy = 0; f.vx *= 0.8; f.spin *= 0.4; }
+          }
+          const e = 1 - (1 - k) * (1 - k), fin = Math.min(1, f.t / Math.max(0.001, f.fadeIn * f.dur)), fout = k < f.fadeAt ? 1 : 1 - (k - f.fadeAt) / (1 - f.fadeAt);
+          f.rot += f.spin * dt;
+          o.setScale(f.s0 + (f.s1 - f.s0) * e).setRotation(f.rot).setAlpha(f.a * fin * fout);
+        }
       }
       else if (f.kind === 'dot') { o.x += f.vx * dt; o.y += f.vy * dt; f.vy += 300 * dt; o.setAlpha(1 - k); }
       if (k >= 1) {

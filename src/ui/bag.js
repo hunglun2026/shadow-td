@@ -2,14 +2,14 @@
 // 左（手機在上）：人物裝備欄，主角站中間、五格照身體位置擺；點一格看詳情與強化。
 // 右（手機在下）：分頁「物品」（金幣、技能書、超級魔法書，6x4 格）／「技能」（已學會的技能，點一個帶進戰鬥或卸下；天罰固定帶著）。
 // 所有操作的詳情都出現在最下面同一個說明框。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=dfe41259';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=dfe41259';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=dfe41259';
-import { EL_INK, EL_NAME } from '../data/spells.js?v=dfe41259';
-import { COMBOS } from '../data/combos.js?v=dfe41259';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=dfe41259';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=dfe41259';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=dfe41259';
+import { h, remount } from './dom.js?v=934724ab';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=934724ab';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=934724ab';
+import { EL_INK, EL_NAME } from '../data/spells.js?v=934724ab';
+import { COMBOS } from '../data/combos.js?v=934724ab';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=934724ab';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=934724ab';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=934724ab';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
