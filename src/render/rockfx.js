@@ -1,7 +1,7 @@
 // 巨岩落地的衝擊編排（2026-12-18 Steve：特效要有質感）。依 game-feel 的原則：一個事件同時放幾個「短、誇張、有緩動」的小反應，
 // 分層錯開時間：預備（落下前的影子，在 fx.js 的 fall）→ 衝擊（閃光、地裂、衝擊波）→ 餘波（塵土、碎石彈跳、岩堆淡出）。
 // 全部數字都在這裡。粒子物理（重力、阻力、彈跳）在 fx.js 的 part()，圖在 vfxtex.js。lite：畫面忙或土系符咒一次炸四路時用，只留主要的幾層
-import { THEMES } from '../data/stages.js?v=9397d8a4';
+import { THEMES } from '../data/stages.js?v=fa688a7b';
 const R = (a, b) => a + Math.random() * (b - a);
 // 塵土顏色跟這關的地面走（草原偏黃、沙漠橘、雪原偏藍、火山紅褐），再提亮一點：不然白色塵土在橘色地面上像棉花球
 const lighten = (c, k) => { const f = (v) => Math.round(v + (255 - v) * k); return (f((c >> 16) & 255) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255); };

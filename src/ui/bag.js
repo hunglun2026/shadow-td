@@ -2,14 +2,14 @@
 // 左（手機在上）：人物裝備欄，主角站中間、五格照身體位置擺；點一格看詳情與強化。
 // 右（手機在下）：分頁「物品」（金幣、技能書、超級魔法書，6x4 格）／「技能」（已學會的技能，點一個帶進戰鬥或卸下；天罰固定帶著）。
 // 所有操作的詳情都出現在最下面同一個說明框。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=9397d8a4';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=9397d8a4';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=9397d8a4';
-import { EL_INK, EL_NAME } from '../data/spells.js?v=9397d8a4';
-import { COMBOS } from '../data/combos.js?v=9397d8a4';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=9397d8a4';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=9397d8a4';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=9397d8a4';
+import { h, remount } from './dom.js?v=fa688a7b';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=fa688a7b';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=fa688a7b';
+import { EL_INK, EL_NAME } from '../data/spells.js?v=fa688a7b';
+import { COMBOS } from '../data/combos.js?v=fa688a7b';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=fa688a7b';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=fa688a7b';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=fa688a7b';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
@@ -26,11 +26,21 @@ const INV_SLOTS = 24;                                  // 物品格 6 x 4，空�
 export function renderBag(root, ctx) {
   const p = ctx.profile;
   let sel = { t: 'gear', id: 0 }, note = '', conv = false, tab = 'item', toDetail = false;
+  // 點兩下（2026-12-18 Steve：像天堂，左鍵點兩下直接使用／裝備；手機一樣連點兩下）：用兩次 pointerdown 的間隔判斷，不用 dblclick 事件
+  // （手機瀏覽器的 dblclick 不可靠，而且格子每點一下就重畫，第二下落在新的元素上）
+  let last = { k: '', t: 0 }, toast = { msg: '', until: 0 }, scrollT = 0;
+  const DBL_MS = 380;
   const redraw = () => {
     const sk = p.sk;
     // 一格：t／id 決定點了選哪個、選取框、滑鼠移上去的說明小框（2026-12-18 Steve：點技能書或滑鼠移到要有說明）
     const cell = (cls, inner, t, id, badge) => h('button', { class: `lw-cell ${cls}${sel.t === t && sel.id === id ? ' sel' : ''}`,
-      onpointerdown: (ev) => { sel = { t, id }; conv = false; note = ''; toDetail = ev.pointerType !== 'mouse'; redraw(); },
+      onpointerdown: (ev) => {
+        const now = performance.now(), key = `${t}:${id}`, dbl = last.k === key && now - last.t < DBL_MS;
+        last = dbl ? { k: '', t: 0 } : { k: key, t: now };
+        sel = { t, id }; conv = false; note = '';
+        if (dbl) { quick(t, id); return; }
+        toDetail = ev.pointerType !== 'mouse'; redraw();
+      },
       onpointerenter: (ev) => { if (ev.pointerType === 'mouse') showTip(ev.currentTarget, tipOf(t, id)); }, onpointerleave: hideTip },
       inner, badge ? h('i', { class: 'lw-n' }, String(badge)) : null);
 
@@ -64,10 +74,42 @@ export function renderBag(root, ctx) {
           h('div', { class: 'lw-tabs' }, tabBtn('item', '物品'), tabBtn('skill', `技能 ${sk.slot.length}/${SKILL_SLOTS}`)),
           h('div', { class: 'lw-grid' }, tab === 'item' ? items : skills),
           tab === 'skill' ? comboList() : null,
-          h('div', { class: 'lw-foot' }, icon('ic_coin', '金'), h('b', {}, `${p.ling}`), h('span', {}, tab === 'item' ? '點物品看說明' : '綠框＝帶進戰鬥')))),
+          h('div', { class: 'lw-foot' }, icon('ic_coin', '金'), h('b', {}, `${p.ling}`), h('span', {}, tab === 'item' ? '點一下看說明，點兩下使用' : '綠框＝帶進戰鬥，點兩下裝備或卸下')))),
       h('div', { class: 'lw-detail' }, note ? h('div', { class: 'lw-note' }, note) : null, detail()), h('div', { class: 'lw-tip' })));
-    if (toDetail) { toDetail = false; root.querySelector('.lw-detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }   // 手機點了格子：說明框在下面看不到，捲過去
+    if (toast.until > performance.now()) root.querySelector('.lw').append(h('div', { class: 'lw-toast' }, toast.msg));            // 操作結果的提示（手機的說明框在畫面外）
+    if (toDetail) {                                                                                   // 手機點了格子：說明框在下面看不到，捲過去。等一下再捲：0.4 秒內若點第二下就是在操作，捲走會點不到
+      toDetail = false; clearTimeout(scrollT);
+      scrollT = setTimeout(() => { const d = root.querySelector('.lw-detail'); if (last.k && d) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, DBL_MS + 20);
+    }
   };
+
+  // 點兩下的快速操作：書＝使用（學會或升級）、超級魔法書＝使用、技能＝裝備或卸下、裝備＝強化一次。做不到時用提示說明原因
+  function say(msg) { note = msg; toast = { msg, until: performance.now() + 1800 }; redraw(); }
+  function quick(t, id) {
+    const sk = p.sk;
+    if (t === 'book') {
+      const [name] = INFO[id], lv = sk.lv[id] | 0;
+      if (!(sk.bag[id] > 0)) return say('這種書用完了');
+      if (lv >= SKILL_CAP) return say(`${name}已經是最高等級`);
+      return act(() => useBook(p, id), lv ? `${name} 升到 Lv${lv + 1}` : `學會了${name}`);
+    }
+    if (t === 'super') { const lv = sk.lv[SUPER_ID] | 0; return act(() => useSuper(p), lv ? `天罰升到 Lv${lv + 1}` : '學會了超級技能：天罰！') || say('沒有超級魔法書'); }
+    if (t === 'skill') {
+      if (id === SUPER_ID) return say('天罰固定帶著，不用裝備');
+      const on = sk.slot.includes(id), name = INFO[id][0];
+      if (!on && sk.slot.length >= SKILL_SLOTS) return say('技能欄已滿，先卸下一個');
+      return act(() => equip(p, id), on ? `${name} 卸下` : `${name} 已裝備`);
+    }
+    if (t === 'gear') {
+      const gid = p.gear.eq[id] === 255 ? null : p.gear.eq[id];
+      if (gid === null || !(p.gear.lv[gid] > 0)) return say(`${GEAR_SLOTS[id]}欄還是空的`);
+      const c = gearCost(p, gid), it = GEAR[gid], lv = p.gear.lv[gid];
+      if (c === null) return say('已經強化到最高');
+      if (p.ling < c) return say(`金幣不夠，強化要 ${c}`);
+      return act(() => enhanceGear(p, gid).ok, `${it.name} 強化成功 ${gearName(lv + 1)}`);
+    }
+    redraw();                                                                                           // 金幣：沒有可以做的事，只是選取
+  }
 
   // 組合技清單（技能分頁）：帶進戰鬥的技能湊得出的亮起來，其他寫還缺哪個
   function comboList() {
@@ -100,14 +142,14 @@ export function renderBag(root, ctx) {
       const gid = p.gear.eq[id] === 255 ? null : p.gear.eq[id], lv = gid === null ? 0 : p.gear.lv[gid];
       if (!lv) return [`${GEAR_SLOTS[id]}（空）`, '打倒中型或大型 Boss 會掉裝備，掉到會自動穿上。'];
       const it = GEAR[gid];
-      return [`${it.name} ${gearName(lv)}（${gearTier(lv).name}）`, `${it.desc}：${STAT_NAME[it.stat]} +${fmtStat(it, it.per * gearEff(lv))}`, '點一下可以強化'];
+      return [`${it.name} ${gearName(lv)}（${gearTier(lv).name}）`, `${it.desc}：${STAT_NAME[it.stat]} +${fmtStat(it, it.per * gearEff(lv))}`, '點兩下強化一次（花金幣，一定成功）'];
     }
     if (t === 'coin') return ['金幣', `持有 ${p.ling}`, '用來強化裝備、把技能書轉換成別種。'];
-    if (t === 'super') return [`超級魔法書 x${sk.sup}`, '學會超強技能「天罰」：每 18 秒全場落雷並暈眩，不佔技能欄。', sk.lv[SUPER_ID] ? `已學會天罰 Lv${sk.lv[SUPER_ID]}，再用一本升 1 級` : '點一下就能使用'];
+    if (t === 'super') return [`超級魔法書 x${sk.sup}`, '學會超強技能「天罰」：每 18 秒全場落雷並暈眩，不佔技能欄。', sk.lv[SUPER_ID] ? `已學會天罰 Lv${sk.lv[SUPER_ID]}，再用一本升 1 級` : '點兩下使用'];
     const [name, el, tip] = INFO[id], lv = sk.lv[id] | 0;
-    if (t === 'book') return [`${name}書 x${sk.bag[id]}`, `${EL_NAME[el] || ''}系技能：${tip}。`, lv ? `你的${name}目前 Lv${lv}，用 1 本升到 Lv${lv + 1}` : `還沒學會，用 1 本就學會${name}`];
+    if (t === 'book') return [`${name}書 x${sk.bag[id]}`, `${EL_NAME[el] || ''}系技能：${tip}。`, lv ? `你的${name}目前 Lv${lv}，用 1 本升到 Lv${lv + 1}` : `還沒學會，用 1 本就學會${name}`, '點兩下使用'];
     const cb = COMBOS.filter((c) => c.a === id || c.b === id).map((c) => `${c.name}（配${INFO[c.a === id ? c.b : c.a][0]}）`);
-    return [`${skillTitle(id, lv)} Lv${lv}`, `${tip}。傷害 +${Math.round(skillDmgMul(lv) * 100)}%`, cb.length ? `組合技：${cb.join('、')}` : '', id === SUPER_ID ? '超級技能，一直帶著' : sk.slot.includes(id) ? '帶進戰鬥中（點一下可卸下）' : '沒帶進戰鬥（點一下可帶上）'];
+    return [`${skillTitle(id, lv)} Lv${lv}`, `${tip}。傷害 +${Math.round(skillDmgMul(lv) * 100)}%`, cb.length ? `組合技：${cb.join('、')}` : '', id === SUPER_ID ? '超級技能，一直帶著' : sk.slot.includes(id) ? '帶進戰鬥中（點兩下卸下）' : '沒帶進戰鬥（點兩下帶上）'];
   }
 
   function detail() {
@@ -157,8 +199,9 @@ export function renderBag(root, ctx) {
     return h('p', { class: 'tip' }, '點上面任何一格，這裡會出現詳情與操作。');
   }
   function act(fn, msg) {
-    if (!fn()) return;
-    note = msg; ctx.onChange(); redraw();
+    if (!fn()) return false;
+    note = msg; toast = { msg, until: performance.now() + 1800 }; ctx.onChange(); redraw();
+    return true;
   }
   redraw();
 }

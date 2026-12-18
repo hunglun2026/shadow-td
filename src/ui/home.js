@@ -3,13 +3,13 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=9397d8a4';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=9397d8a4';
-import { UNLOCK } from '../data/progression.js?v=9397d8a4';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=9397d8a4';
-import { VERSION } from '../version.js?v=9397d8a4';
-import { hasArt, artUrl } from '../data/icons.js?v=9397d8a4';
-import { stageInfo } from '../data/stages.js?v=9397d8a4';
+import { h, mount } from './dom.js?v=fa688a7b';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=fa688a7b';
+import { UNLOCK } from '../data/progression.js?v=fa688a7b';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=fa688a7b';
+import { VERSION } from '../version.js?v=fa688a7b';
+import { hasArt, artUrl } from '../data/icons.js?v=fa688a7b';
+import { stageInfo } from '../data/stages.js?v=fa688a7b';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -32,16 +32,16 @@ export function renderHome(root, ctx) {
   const hint = h('div', { class: 'namehint' }, '');
   let armed = false;
   const unlock = () => { editing = true; nameInput.removeAttribute('readonly'); nameInput.focus(); nameInput.select(); editBtn.style.display = 'none'; okBtn.style.display = ''; };
-  const editBtn = (p.name && left > 0) ? h('button', { class: 'go sm nickok', onpointerdown: unlock }, `修改綽號（還能改 ${left} 次）`) : null;
+  const editBtn = (p.name && left > 0) ? h('button', { class: 'go sm nickok', onpointerdown: unlock }, `修改（剩 ${left} 次）`) : null;
   const okBtn = (!p.name || left > 0) ? h('button', { class: 'go sm nickok', style: p.name ? 'display:none' : '', onpointerdown: () => {
     const v = nameInput.value.trim(), why = v ? nameProblem(v) : '請先打綽號';
-    hint.textContent = why; hint.style.display = why ? 'block' : 'none';
-    if (why) { armed = false; okBtn.textContent = '確定綽號'; return; }
+    hint.textContent = why; hint.style.display = why ? 'block' : 'none'; hint.style.color = '';
+    if (why) { armed = false; okBtn.textContent = '確定'; return; }
     if (v === p.name) { hint.textContent = '跟現在的綽號一樣'; hint.style.display = 'block'; return; }
-    if (!armed) { armed = true; okBtn.textContent = `再按一次：改成「${v}」（之後只剩 ${Math.max(0, left - 1)} 次可改）`; return; }
+    if (!armed) { armed = true; okBtn.textContent = '再按一次'; hint.textContent = `要改成「${v}」，之後只剩 ${Math.max(0, left - 1)} 次可改`; hint.style.display = 'block'; hint.style.color = '#5a4c3e'; return; }
     ctx.onName(v);
-  } }, '確定綽號') : null;
-  nameInput.addEventListener('input', () => { armed = false; if (okBtn) okBtn.textContent = '確定綽號'; });
+  } }, '確定') : null;
+  nameInput.addEventListener('input', () => { armed = false; hint.style.display = 'none'; if (okBtn) okBtn.textContent = '確定'; });
   if (p.name && left === 0) hint.textContent = `綽號已經改了 ${NAME_CHANGES} 次，不能再改`, hint.style.display = 'block';
   const tiles = [
     first ? null : tile(p, 'stages', 'ic3_map', '選關', ctx.onStages),
@@ -51,7 +51,7 @@ export function renderHome(root, ctx) {
     ctx.fun ? null : tile(p, 'learn', 'ic3_learn', '學習', ctx.onLearn),                                   // 完全娛樂不用答題，沒有題目可選，也不記學習紀錄，所以不放這個入口
     tile(p, 'codex', 'ic3_codex', '圖鑑', ctx.onCodex),
     first ? null : tile(p, 'achieve', 'ic3_medal', '成就', ctx.onAchieve, { badge: ctx.achReady }),
-    first ? null : tile(p, 'tower', 'ic_trophy', p.towerBest ? `試煉塔 ${p.towerBest}層` : '試煉塔', ctx.onTower, { gateKey: 'tower' }),   // 試煉塔（2026-12-18）：一層一波往上爬，倒下為止
+    first ? null : tile(p, 'tower', 'ic_trophy', '試煉塔', ctx.onTower, { gateKey: 'tower', badge: p.towerBest | 0 }),   // 試煉塔（2026-12-18）：一層一波往上爬，倒下為止
     first ? null : tile(p, 'rank', 'ic3_rank', '排行', ctx.onRank, { gateKey: 'rank' }),
     tile(p, 'account', 'ic3_key', ctx.account ? '帳號' : '登入', ctx.onAccount, { dot: !!ctx.account }),     // 沒登入時直接寫「登入」，換新裝置的人才找得到
   ];
@@ -63,21 +63,21 @@ export function renderHome(root, ctx) {
     h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目抽符咒，守住村子的大門')),
     h('div', { class: 'card homepanel' },
       ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
-      first ? null : nameInput, first ? null : editBtn, first ? null : okBtn, first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）
+      first ? null : h('div', { class: 'nickrow' }, nameInput, editBtn, okBtn), first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）。輸入框與按鈕同一列，省高度
       h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂'),
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式')),
-      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒定時自動補給（進度另算，有自己的娛樂排行榜）') : null,
-      h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, `第 ${ctx.stage} 關`), h('small', { class: 'stageinfo' }, (() => { const i = stageInfo(ctx.stage); return `${i.region}　Boss：${i.boss}${i.bossN > 1 ? ` x${i.bossN}` : ''}`; })())),
+      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒自動補給（進度與排行榜另算）') : h('button', { class: 'link modehint topicbtn', 'data-go': 'topics', onpointerdown: ctx.onLearn }, `題目：${ctx.topics}（點這裡更換）`),   // 一行：模式說明或目前題目
+      h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, (() => { const i = stageInfo(ctx.stage); return `第 ${ctx.stage} 關　${i.region}　Boss：${i.boss}${i.bossN > 1 ? ` x${i.bossN}` : ''}`; })())),
       first || !ctx.daily ? null : h('button', { class: 'go alt dailybtn' + (ctx.daily.done ? ' done' : ''), 'data-go': 'daily', onpointerdown: () => ctx.onDaily() },
-        h('b', {}, ctx.daily.done ? '每日挑戰（今天已領獎，可再玩）' : '每日挑戰'),
-        h('small', {}, `今日規則：${ctx.daily.rule.name}　${ctx.daily.rule.desc}　（本週 ${ctx.daily.days}/3 天）`)),
-      h('div', { class: 'subline' }, ctx.fun ? '專心放符咒、守城門' : h('button', { class: 'link', 'data-go': 'topics', onpointerdown: ctx.onLearn }, `題目：${ctx.topics}（點這裡更換）`), ctx.account ? `　帳號 ${ctx.account}` : ''),
+        h('b', {}, `每日挑戰：${ctx.daily.rule.name}${ctx.daily.done ? '（已領獎）' : ''}`),
+        h('small', {}, `本週 ${ctx.daily.days}/3 天　${ctx.daily.rule.desc}`)),
       first && !ctx.account ? h('button', { class: 'link loginhint', 'data-go': 'login', onpointerdown: ctx.onAccount }, '已經有帳號？按這裡登入') : null,   // 新玩家畫面沒有圖示格，要有一行明顯的登入入口
-      h('div', { class: 'tilegrid' }, tiles),
+      h('div', { class: 'tilegrid', style: tiles.filter(Boolean).length < 5 ? `grid-template-columns: repeat(${tiles.filter(Boolean).length}, 1fr); max-width: ${tiles.filter(Boolean).length * 78}px` : null }, tiles),   // 5 個一排；不到 5 個（新玩家）就置中、不拉太寬
       h('div', { class: 'homefoot' },                                  // 聲音、關於、版本號併成一列；版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）。備份入口已拿掉（Steve 2026-12-16：以登入帳號為主）
         h('button', { class: 'link', 'data-go': 'sound', onpointerdown: ctx.onSound }, '聲音'),
         h('button', { class: 'link', 'data-go': 'about', onpointerdown: ctx.onAbout }, '關於與隱私'),
+        ctx.account ? h('span', { class: 'acct' }, `帳號 ${ctx.account}`) : null,
         h('span', { class: 'ver' }, `v${VERSION}`)))));
   root.classList.add('homebg');
 }
