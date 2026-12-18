@@ -2,7 +2,7 @@
 //   使用 1 本＝學會或升 1 級（每級固定 1 本，最高 999 級）；花金幣把書轉成別種技能的書；已學會的技能最多裝備 3 個帶進戰鬥。
 //   「超級魔法書」（全屬性，極稀有）使用時讓任一技能一次升 10 級。純函式，不碰畫面。
 // 存檔 p.sk = { lv:{技能:等級}, bag:{技能:本數}, slot:[已裝備的技能 id], sup:超級魔法書本數 }
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID } from '../data/progression.js?v=9f5e0061';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID } from '../data/progression.js?v=4145985c';
 
 export const newSk = () => ({ lv: { tornado: 1 }, bag: { bolt: 1, ice: 1 }, slot: ['tornado'], sup: 0 });   // 新玩家：龍捲風 1 級（已裝備）＋落雷、冰柱各 1 本書，開局就能玩、也有東西可以學
 

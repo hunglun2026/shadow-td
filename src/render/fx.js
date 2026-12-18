@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=9f5e0061';
+import { ART_ADD } from '../../assets/art/list.js?v=4145985c';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
@@ -81,7 +81,7 @@ export class Fx {
       this.burst(x, y, col, size > 140 ? 10 : 5);                                               // 火花
     }
     const sk = BOOM_SEQ[el];                                                                    // 火水土木雷：用 15 格技能動畫當爆發（風沒有對應的落地動畫）
-    if (sk && this.has15(sk) && this.seq(sk, x, sk === 'bolt' ? y + 6 : y + size * 0.25, size * (sk === 'bolt' ? 2.2 : 1.7), 0.8, { anchor: sk === 'bolt' ? 'b' : 'g', depth: 23 })) return true;
+    if (sk && this.has15(sk) && this.seq(sk, x, sk === 'bolt' ? y + 6 : y + size * 0.25, size * (sk === 'bolt' ? 2.2 : sk === 'rock' ? 1.05 : 1.7), 0.8, { anchor: sk === 'bolt' ? 'b' : 'g', depth: 23 })) return true;
     const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
     if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.7, w2: size * 1.55, dur: 0.55, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, seq });   // 真實感爆炸：三階段圖＋疊加發光
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });

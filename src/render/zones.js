@@ -1,11 +1,11 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES } from './layout.js?v=9f5e0061';
-import { EL_COLOR } from '../data/spells.js?v=9f5e0061';
-import { tierOf } from '../data/buffs.js?v=9f5e0061';
-import { fitArt } from './textures.js?v=9f5e0061';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=9f5e0061';
-import { COMBO_BY_ID } from '../data/combos.js?v=9f5e0061';
+import { W, PX_PER, distY, laneX, LANES } from './layout.js?v=4145985c';
+import { EL_COLOR } from '../data/spells.js?v=4145985c';
+import { tierOf } from '../data/buffs.js?v=4145985c';
+import { fitArt } from './textures.js?v=4145985c';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=4145985c';
+import { COMBO_BY_ID } from '../data/combos.js?v=4145985c';
 
 // 被龍捲風捲起的怪：id → 畫面位置。scene.js 的 P() 優先用這裡，所以箭、命中、擊殺特效都打得到捲起後的位置
 export const SUCKED = new Map();

@@ -1,13 +1,13 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=9f5e0061';
-import { CFG } from '../core/config.js?v=9f5e0061';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=9f5e0061';
-import { activateTianshu, canActivate } from '../core/game.js?v=9f5e0061';
-import { xpNeed } from '../core/buffs.js?v=9f5e0061';
-import { isMuted, setMuted, initAudio } from './audio.js?v=9f5e0061';
-import { SkillHud } from './skill-hud.js?v=9f5e0061';
-import { TIANSHU_ICON } from '../data/icons.js?v=9f5e0061';
-import { themeOf } from '../data/stages.js?v=9f5e0061';
+import { SHIFT } from './layout.js?v=4145985c';
+import { CFG } from '../core/config.js?v=4145985c';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=4145985c';
+import { activateTianshu, canActivate } from '../core/game.js?v=4145985c';
+import { xpNeed } from '../core/buffs.js?v=4145985c';
+import { isMuted, setMuted, initAudio } from './audio.js?v=4145985c';
+import { SkillHud } from './skill-hud.js?v=4145985c';
+import { TIANSHU_ICON } from '../data/icons.js?v=4145985c';
+import { themeOf } from '../data/stages.js?v=4145985c';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -52,7 +52,7 @@ export class Hud {
 
   sync() {
     const g = this.g, c = CFG;
-    this.wave.setText(!g.wave ? '準備' : g.cfg.TOWER ? `試煉塔 ${g.wave} 層${g.bossWave ? ' Boss' : ''}` : `${g.stage}-${g.wave} ${g.wave >= c.STAGE_WAVES ? 'Boss' : themeOf(g.stage).name}`);
+    this.wave.setText(!g.wave ? '準備' : g.look ? `每日挑戰 ${g.wave}/${g.cfg.STAGE_WAVES}${g.wave >= g.cfg.STAGE_WAVES ? ' Boss' : ''}` : g.cfg.TOWER ? `試煉塔 ${g.wave} 層${g.bossWave ? ' Boss' : ''}` : `${g.stage}-${g.wave} ${g.wave >= c.STAGE_WAVES ? 'Boss' : themeOf(g.stage).name}`);
     const b = this.bars;
     b.clear();
     // 波次倒數條

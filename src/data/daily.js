@@ -5,15 +5,19 @@
 export const DAILY_WAVES = 5;
 
 // cfg 會直接合併進 newGame 的設定（只用 core 已經認得的鍵：MERGE_NEED、ENV、AFFIX、FUN_EVERY、DRAW_EVERY、START_PICKS）
+// look（2026-12-18 Steve：每日挑戰要像特殊關卡，不是「目前的關卡」）：每個規則有自己的場地。theme＝用第幾張背景（data/stages.js 的 THEMES：0 草原 1 沙漠 2 雪原 3 火山），
+// tint／a＝蓋在背景上的色調與濃度（只蓋背景，不蓋角色與怪）。難度仍照玩家的下一關（見下面 stageOf），只有外觀與規則是當天專屬
 export const DAILY_RULES = [
-  { id: 'merge2', name: '兩張就合成', desc: '相同的符咒只要 2 張就會合成升階', cfg: { MERGE_NEED: 2 } },
-  { id: 'supply', name: '補給加倍', desc: '符咒補給的速度快一倍', cfg: { FUN_EVERY: 2, DRAW_EVERY: 3.5 } },
-  { id: 'storm', name: '雷暴之夜', desc: '雷系傷害 +35%', cfg: { ENV: 'storm' } },
-  { id: 'overload', name: '元素過載', desc: '元素反應 +40%、箭變弱', cfg: { ENV: 'overload' } },
-  { id: 'berserk', name: '狂暴之日', desc: '殘血的怪會加速衝刺', cfg: { AFFIX: 'berserk' } },
-  { id: 'split', name: '分裂潮', desc: '第 5 波多出一群分裂蟲', cfg: { AFFIX: 'splitwave' } },
-  { id: 'picks3', name: '開局三強化', desc: '一開始就能選 3 次強化', cfg: { START_PICKS: 3 } },
+  { id: 'merge2', name: '兩張就合成', desc: '相同的符咒只要 2 張就會合成升階', cfg: { MERGE_NEED: 2 }, look: { theme: 0, tint: 0xffd27a, a: 0.16 } },
+  { id: 'supply', name: '補給加倍', desc: '符咒補給的速度快一倍', cfg: { FUN_EVERY: 2, DRAW_EVERY: 3.5 }, look: { theme: 1, tint: 0xffb347, a: 0.14 } },
+  { id: 'storm', name: '雷暴之夜', desc: '雷系傷害 +35%', cfg: { ENV: 'storm' }, look: { theme: 2, tint: 0x1c2a66, a: 0.5 } },
+  { id: 'overload', name: '元素過載', desc: '元素反應 +40%、箭變弱', cfg: { ENV: 'overload' }, look: { theme: 3, tint: 0x8a3cd0, a: 0.26 } },
+  { id: 'berserk', name: '狂暴之日', desc: '殘血的怪會加速衝刺', cfg: { AFFIX: 'berserk' }, look: { theme: 1, tint: 0xc02020, a: 0.3 } },
+  { id: 'split', name: '分裂潮', desc: '第 5 波多出一群分裂蟲', cfg: { AFFIX: 'splitwave' }, look: { theme: 0, tint: 0x2fb85a, a: 0.26 } },
+  { id: 'picks3', name: '開局三強化', desc: '一開始就能選 3 次強化', cfg: { START_PICKS: 3 }, look: { theme: 2, tint: 0xffe9a0, a: 0.16 } },
 ];
+// 這個規則的場地外觀（沒有就回 null）：給核心記在 g.look，畫面用來換背景、蓋色調、寫標題
+export const lookOf = (id) => { const r = DAILY_RULES.find((x) => x.id === id); return r ? { ...r.look, name: r.name, desc: r.desc } : null; };
 
 // 日期字串（YYYY-MM-DD，用玩家電腦的日期）→ 穩定的整數
 export function dateNum(d) {

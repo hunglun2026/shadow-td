@@ -1,22 +1,22 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=9f5e0061';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=9f5e0061';
-import { step } from '../core/game.js?v=9f5e0061';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=9f5e0061';
-import { buildTextures, fitArt } from './textures.js?v=9f5e0061';
-import { THEMES } from '../data/stages.js?v=9f5e0061';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=9f5e0061';
-import { HandUI } from './hand-ui.js?v=9f5e0061';
-import { QuizUI } from './quiz-ui.js?v=9f5e0061';
-import { Hud } from './hud.js?v=9f5e0061';
-import { sfx, music } from './audio.js?v=9f5e0061';
-import { shakeOn } from './prefs.js?v=9f5e0061';
-import { ART, ART_V } from '../../assets/art/list.js?v=9f5e0061';
-import { tierOf } from '../data/buffs.js?v=9f5e0061';
-import { TeamMates } from './teammate.js?v=9f5e0061';
-import { ZoneView, SUCKED } from './zones.js?v=9f5e0061';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=9f5e0061';
+import { CFG } from '../core/config.js?v=4145985c';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=4145985c';
+import { step } from '../core/game.js?v=4145985c';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=4145985c';
+import { buildTextures, fitArt } from './textures.js?v=4145985c';
+import { THEMES } from '../data/stages.js?v=4145985c';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=4145985c';
+import { HandUI } from './hand-ui.js?v=4145985c';
+import { QuizUI } from './quiz-ui.js?v=4145985c';
+import { Hud } from './hud.js?v=4145985c';
+import { sfx, music } from './audio.js?v=4145985c';
+import { shakeOn } from './prefs.js?v=4145985c';
+import { ART, ART_V } from '../../assets/art/list.js?v=4145985c';
+import { tierOf } from '../data/buffs.js?v=4145985c';
+import { TeamMates } from './teammate.js?v=4145985c';
+import { ZoneView, SUCKED } from './zones.js?v=4145985c';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=4145985c';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -42,9 +42,10 @@ export class BattleScene extends Phaser.Scene {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     this._tornPool = [];                                  // 龍捲風著色器池：重開一局時舊物件已被銷毀，池子要清空
     buildTextures(this);
-    const bgKey = `bg_${((this.g.stage || 1) - 1) % THEMES.length}`;
+    const bgKey = `bg_${this.g.look ? this.g.look.theme : ((this.g.stage || 1) - 1) % THEMES.length}`;
     this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
     this._fillScreen(bgKey);
+    if (this.g.look) this.add.rectangle(360, 640, 780, 2400, this.g.look.tint, this.g.look.a).setDepth(5);     // 每日挑戰的場地色調：只蓋背景（角色、怪、手牌都在它上面）
     // 主角以腳底為原點（壓扁、呼吸時腳不會浮起來）；ghost 是換姿勢時淡出的上一張，讓姿勢交叉淡化不硬切
     this.heroFeet = HERO_POS.y + 56;                       // 腳底：站姿高 140 的一半。所有主角格共用同一張畫布（腳貼底邊），換格不會跳位
     this.heroGhost = this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10).setAlpha(0);
@@ -480,6 +481,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   _banner(n) {
+    const lk = this.g.look;
+    if (lk && n === 1) { this.fx.text(360, 190, `每日挑戰：${lk.name}`, '#ffd23f', 38); this.fx.text(360, 240, lk.desc, '#ffffff', 22); return; }
+    if (lk) { this.fx.text(360, 220, n >= this.g.cfg.STAGE_WAVES ? `第 ${n} 波　大 Boss 出現！` : `第 ${n} 波`, n >= this.g.cfg.STAGE_WAVES ? '#ff9a9a' : '#ffffff', 38); return; }
     if (this.g.cfg.TOWER) { this.fx.text(360, 220, this.g.bossWave ? `試煉塔 第 ${n} 層　Boss！` : `試煉塔 第 ${n} 層`, this.g.bossWave ? '#ff9a9a' : '#ffe9b8', 38); return; }
     const boss = n % 5 === 0 && n >= 10;
     const label = boss ? `第 ${n} 波　大 Boss 出現！` : (n === 7 || n === 13 ? `第 ${n} 波　中型 Boss！` : `第 ${n} 波`);
@@ -509,7 +513,7 @@ export class BattleScene extends Phaser.Scene {
     if (FALL) {
       const [key, el, w, bw, from, shake] = FALL, x = lane();
       if (!first) { fx.boom(el, x, y, bw * 0.8, true); return true; }                   // 同一幀的其他顆：只炸開，不再畫掉落物
-      const sz = Math.min(520, bw * (tier === 3 ? 2.6 : 1.5 + 0.5 * (tier - 1)) * 1.7);
+      const sz = Math.min(520, bw * (tier === 3 ? 2.6 : 1.5 + 0.5 * (tier - 1)) * 1.7) * (ev.skill === 'rock' ? 0.62 : 1);   // 巨岩畫面原本比打擊範圍大一倍多、蓋住半個畫面，縮到跟範圍差不多（2026-12-18）
       fx.fall(big(key), x, y, w * S, () => { if (!fx.seq(ev.skill, x, y, sz, ev.skill === 'rock' ? 1.0 : 0.9, { anchor: 'g' })) fx.boom(el, x, y, Math.min(420, bw * (tier === 3 ? 1.9 : S))); if (shake || tier === 3) this._shake(shake + 60 * (tier - 1), 0.002 * tier); }, from);
       return true;
     }
