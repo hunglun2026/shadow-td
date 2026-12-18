@@ -34,10 +34,22 @@ export function dealDamage(g, e, amount) {
     g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
   }
   g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit });
+  if (e.def.treasure) treasureCoins(g, e);
   if (e.hp <= 0) {
     e.dead = true;
     g.kills++;
     g.events.push({ type: 'kill', x: e.x, id: e.id, boss: !!e.def.boss });
+  }
+}
+
+// 寶藏怪每掉 10% 血噴一次金幣（打越多拿越多，就算讓牠跑了也不會空手）
+function treasureCoins(g, e) {
+  const T = g.cfg.TREASURE, steps = Math.min(10, Math.floor((1 - Math.max(0, e.hp) / e.maxHp) * 10));
+  while ((e.coins || 0) < steps) {
+    e.coins = (e.coins || 0) + 1;
+    const v = Math.round(T.gold(g.stage) * T.coin);
+    g.run.treasure += v;
+    g.events.push({ type: 'treasure_coin', x: e.x, id: e.id, v });
   }
 }
 

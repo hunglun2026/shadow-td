@@ -3,13 +3,13 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=a702da72';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=a702da72';
-import { UNLOCK } from '../data/progression.js?v=a702da72';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=a702da72';
-import { VERSION } from '../version.js?v=a702da72';
-import { hasArt, artUrl } from '../data/icons.js?v=a702da72';
-import { stageInfo } from '../data/stages.js?v=a702da72';
+import { h, mount } from './dom.js?v=9f5e0061';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=9f5e0061';
+import { UNLOCK } from '../data/progression.js?v=9f5e0061';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=9f5e0061';
+import { VERSION } from '../version.js?v=9f5e0061';
+import { hasArt, artUrl } from '../data/icons.js?v=9f5e0061';
+import { stageInfo } from '../data/stages.js?v=9f5e0061';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -51,6 +51,7 @@ export function renderHome(root, ctx) {
     tile(p, 'learn', 'ic3_learn', '學習', ctx.onLearn),
     tile(p, 'codex', 'ic3_codex', '圖鑑', ctx.onCodex),
     first ? null : tile(p, 'achieve', 'ic3_medal', '成就', ctx.onAchieve, { badge: ctx.achReady }),
+    first ? null : tile(p, 'tower', 'ic_trophy', p.towerBest ? `試煉塔 ${p.towerBest}層` : '試煉塔', ctx.onTower, { gateKey: 'tower' }),   // 試煉塔（2026-12-18）：一層一波往上爬，倒下為止
     first ? null : tile(p, 'rank', 'ic3_rank', '排行', ctx.onRank, { gateKey: 'rank' }),
     tile(p, 'account', 'ic3_key', ctx.account ? '帳號' : '登入', ctx.onAccount, { dot: !!ctx.account }),     // 沒登入時直接寫「登入」，換新裝置的人才找得到
   ];

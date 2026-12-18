@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=a702da72';
+import { ART_ADD } from '../../assets/art/list.js?v=9f5e0061';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
@@ -182,6 +182,15 @@ export class Fx {
     for (let i = 1; i < 5; i++) pts.push([x1 + (x2 - x1) * i / 5 + (Math.random() - 0.5) * 36, y1 + (y2 - y1) * i / 5 + (Math.random() - 0.5) * 36]);
     pts.push([x2, y2]);
     this.bolts.push({ pts, t: 0, dur: 0.18 });
+  }
+
+  // 噴金幣（寶藏鼠）：金幣圖示往上四散、邊轉邊淡出
+  coins(x, y, n = 4) {
+    if (this.busy(0.8)) n = Math.min(n, 2);
+    for (let i = 0; i < n; i++) {
+      const dx = (Math.random() - 0.5) * 160, up = 50 + Math.random() * 90;
+      this.spr('ic_coin', x, y, { w: 26, w2: 20, x2: x + dx, y2: y - up, dur: 0.55 + Math.random() * 0.3, a1: 0, spin: (Math.random() - 0.5) * 10, depth: 26, add: false });
+    }
   }
 
   burst(x, y, color, n = 8) {

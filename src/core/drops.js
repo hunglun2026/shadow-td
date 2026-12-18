@@ -1,12 +1,12 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=a702da72';
-import { DROP } from '../data/progression.js?v=a702da72';
-import { gainEnergy } from './damage.js?v=a702da72';
-import { upgradeCard } from './hand.js?v=a702da72';
-import { addXp } from './buffs.js?v=a702da72';
-import { XP_KILL } from '../data/progression.js?v=a702da72';
-import { GEAR } from '../data/gear.js?v=a702da72';
-import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=a702da72';
+import { ELEMENTS } from '../data/spells.js?v=9f5e0061';
+import { DROP } from '../data/progression.js?v=9f5e0061';
+import { gainEnergy } from './damage.js?v=9f5e0061';
+import { upgradeCard } from './hand.js?v=9f5e0061';
+import { addXp } from './buffs.js?v=9f5e0061';
+import { XP_KILL } from '../data/progression.js?v=9f5e0061';
+import { GEAR } from '../data/gear.js?v=9f5e0061';
+import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=9f5e0061';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {
@@ -63,6 +63,13 @@ export function onKill(g, e) {
   addXp(g, (XP_KILL[e.type] || 1) / (e.swarm ? g.cfg.SWARM : 1));
   if (g.ovl.spd_up && ++g.ovKills % 5 === 0) g.ovHasteUntil = g.t + 3;               // 超載「疾風連射」
   if (g.mods.killHeal) g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.mods.killHeal);   // 嗜血
+  if (def.treasure) {                                   // 寶藏怪：一大筆金幣，有機會掉技能書
+    const T = g.cfg.TREASURE, v = T.gold(g.stage);
+    g.run.treasure += v; g.run.tKilled++;
+    g.events.push({ type: 'treasure_kill', x: e.x, id: e.id, v });
+    bookDrop(g, e, T.book, 0);
+    return;
+  }
   if (def.mini || def.boss) {
     const big = !!def.boss;
     shard(g, e, big ? DROP.bigShards : DROP.miniShards);

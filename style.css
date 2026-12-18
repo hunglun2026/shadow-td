@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=e86e5d97") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=71faf447") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -601,3 +601,12 @@ p { color: #5a4c3e; }
 .lw-tip { display: none; position: absolute; z-index: 5; width: 230px; padding: 8px 10px; pointer-events: none; background: rgba(12, 9, 6, .96); border: 2px solid var(--lw-gold); border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
 .lw-tip b { display: block; color: #ffe08a; font-size: 14px; margin-bottom: 4px; }
 .lw-tip p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: #e3d5b8; }
+.lw-combos { display: grid; gap: 3px; padding: 6px; background: #0c0907; border: 2px solid var(--lw-line); }
+.lw-combos > b { color: #f3d9a0; font-size: 13px; margin-bottom: 2px; }
+.lw-combo { display: grid; grid-template-columns: 7.5em 5em 1fr; gap: 6px; align-items: center; padding: 4px 6px; font-size: 12px; color: #7d6d58; border: 1px solid #2e241a; border-radius: 3px; }
+.lw-combo b { color: #8f7d63; } .lw-combo small { font-size: 12px; }
+.lw-combo.on { color: #f1e4c8; background: linear-gradient(90deg, rgba(224, 162, 26, .25), transparent); border-color: #c9a46a; }
+.lw-combo.on b { color: #ffd76a; }
+@media (max-width: 420px) { .lw-combo { grid-template-columns: 1fr auto; } .lw-combo small { grid-column: 1 / -1; } }
+.modeswitch.three { grid-template-columns: repeat(3, 1fr); }   /* 排行榜三個榜（2026-12-18 加試煉塔榜） */
+.modeswitch.three button { font-size: 14px; padding: 7px 2px; }

@@ -1,5 +1,5 @@
 // POST /api/score  送出成績 { cid, name, cleared }。伺服器自己決定收到第幾關。
-import { json, fail, cleanName, validateScore, playerId, rateOk, recordScore } from '../_lib/lb.js';
+import { json, fail, cleanName, validateScore, playerId, rateOk, recordScore, modeOf } from '../_lib/lb.js';
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
     const h = await playerId(b.cid);
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await rateOk(env.SCORES, ip, h))) return fail('rate', 429);
-    const r = await recordScore(env.SCORES, h, name, b.cleared, Date.now(), b.mode === 'fun' ? 'f' : 'n');
+    const r = await recordScore(env.SCORES, h, name, b.cleared, Date.now(), modeOf(b.mode));
     return r.ok ? json({ ...r, id: h }) : fail(r.error, 403);
   } catch (e) {
     return fail('server', 500);                                   // 不洩漏堆疊

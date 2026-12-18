@@ -62,7 +62,7 @@ export const REWARD = {
 export const STAR = { two: 0.5, three: 0.85, chest: { 2: (stage) => 150 + 20 * stage, 3: (stage) => 300 + 40 * stage } };
 export const starsFor = (hpRatio) => (hpRatio >= STAR.three ? 3 : hpRatio >= STAR.two ? 2 : 1);
 // 分批開放：通過第幾關才能用（讓新手一開始不會看到一堆按鈕）
-export const UNLOCK = { hero: 2, rank: 3, shop: 5, mage: 10, summoner: 20 };   // mage／summoner：通關到第幾關，隊友加入（Steve 2026-12-17：一開始只有一個主角，有條件才變團隊）
+export const UNLOCK = { hero: 2, rank: 3, shop: 5, mage: 10, tower: 10, summoner: 20 };   // tower：試煉塔（2026-12-18）   // mage／summoner：通關到第幾關，隊友加入（Steve 2026-12-17：一開始只有一個主角，有條件才變團隊）
 
 // 關卡徽章：每通關一關，攻擊與血量永久多一點（練滿之後的長期成長，讓第 100 關有路可走）
 export const BADGE = { atk: 0.02, hp: 0.01 };

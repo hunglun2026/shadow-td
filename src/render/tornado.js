@@ -31,6 +31,8 @@ uniform float uLean;
 uniform float uAlpha;
 uniform float uThick;
 uniform float uSeed;
+uniform vec3 uTint;
+uniform vec3 uEmit;
 varying vec2 vUv;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -103,18 +105,20 @@ void main () {
   }
 
   float edge = smoothstep(0.0, 0.16, uv.x) * smoothstep(1.0, 0.84, uv.x) * smoothstep(1.0, 0.86, uv.y) * smoothstep(0.0, 0.05, uv.y);   // 方框四邊淡出，不留直邊
+  acc.rgb = mix(acc.rgb, acc.rgb * uTint, 0.6) + uEmit * acc.a * 0.5;                   // 組合技的屬性顏色（data/combos.js）：混入六成色調＋一點自發光，保留原本雲紋的明暗
   gl_FragColor = acc * uAlpha * edge;
 }`;
 
 const KEY = 'real_tornado';
 export const canShader = (scene) => scene.sys.game.renderer.type === Phaser.WEBGL;
 
-// 拿一個龍捲風（池子裡有就重用）。h：漏斗高度（像素），tier：1~3（進化越粗越暗）
-export function makeTornado(scene, h, tier) {
+// 拿一個龍捲風（池子裡有就重用）。h：漏斗高度（像素），tier：1~3（進化越粗越暗），combo：組合技（有 tint／emit 就換顏色）
+export function makeTornado(scene, h, tier, combo = null) {
   if (!scene.cache.shader.exists(KEY)) {
     scene.cache.shader.add(KEY, new Phaser.Display.BaseShader(KEY, FRAG, VERT, {
       uSize: { type: '2f', value: { x: 1, y: 1 } }, uTime: { type: '1f', value: 0 }, uLean: { type: '1f', value: 0 },
       uAlpha: { type: '1f', value: 1 }, uThick: { type: '1f', value: 1 }, uSeed: { type: '1f', value: 0 },
+      uTint: { type: '3f', value: { x: 1, y: 1, z: 1 } }, uEmit: { type: '3f', value: { x: 0, y: 0, z: 0 } },
     }));
   }
   const pool = scene._tornPool || (scene._tornPool = []);
@@ -124,6 +128,9 @@ export function makeTornado(scene, h, tier) {
   sh.setUniform('uSize.value.x', w); sh.setUniform('uSize.value.y', h);
   sh.setUniform('uThick.value', [1, 1.25, 1.55][tier - 1] || 1);
   sh.setUniform('uSeed.value', Math.random() * 20);
+  const [tr, tg, tb] = (combo && combo.tint) || [1, 1, 1], [er, eg, eb] = (combo && combo.emit) || [0, 0, 0];
+  sh.setUniform('uTint.value.x', tr); sh.setUniform('uTint.value.y', tg); sh.setUniform('uTint.value.z', tb);
+  sh.setUniform('uEmit.value.x', er); sh.setUniform('uEmit.value.y', eg); sh.setUniform('uEmit.value.z', eb);
   sh.born = null;
   return sh;
 }

@@ -1,24 +1,24 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=a702da72';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=a702da72';
-import { step } from '../core/game.js?v=a702da72';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=a702da72';
-import { buildTextures, fitArt } from './textures.js?v=a702da72';
-import { THEMES } from '../data/stages.js?v=a702da72';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=a702da72';
-import { HandUI } from './hand-ui.js?v=a702da72';
-import { QuizUI } from './quiz-ui.js?v=a702da72';
-import { Hud } from './hud.js?v=a702da72';
-import { sfx, music } from './audio.js?v=a702da72';
-import { shakeOn } from './prefs.js?v=a702da72';
-import { ART, ART_V } from '../../assets/art/list.js?v=a702da72';
-import { tierOf } from '../data/buffs.js?v=a702da72';
-import { TeamMates } from './teammate.js?v=a702da72';
-import { ZoneView, SUCKED } from './zones.js?v=a702da72';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a702da72';
+import { CFG } from '../core/config.js?v=9f5e0061';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=9f5e0061';
+import { step } from '../core/game.js?v=9f5e0061';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=9f5e0061';
+import { buildTextures, fitArt } from './textures.js?v=9f5e0061';
+import { THEMES } from '../data/stages.js?v=9f5e0061';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=9f5e0061';
+import { HandUI } from './hand-ui.js?v=9f5e0061';
+import { QuizUI } from './quiz-ui.js?v=9f5e0061';
+import { Hud } from './hud.js?v=9f5e0061';
+import { sfx, music } from './audio.js?v=9f5e0061';
+import { shakeOn } from './prefs.js?v=9f5e0061';
+import { ART, ART_V } from '../../assets/art/list.js?v=9f5e0061';
+import { tierOf } from '../data/buffs.js?v=9f5e0061';
+import { TeamMates } from './teammate.js?v=9f5e0061';
+import { ZoneView, SUCKED } from './zones.js?v=9f5e0061';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=9f5e0061';
 
-const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
+const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 打擊感（game-feel 技能：壓扁回彈）。每幀用「距離事件多久」算出大小，時間到一定回到原本大小（不累積）
 const SQUASH_MS = 120, RECOIL_MS = 140, AIM_MS = 360;
@@ -414,6 +414,20 @@ export class BattleScene extends Phaser.Scene {
           if (this.onLoot && (ev.kind === 'shard' || ev.kind === 'scroll' || ev.kind === 'gear' || ev.kind === 'book' || ev.kind === 'superbook')) this.onLoot(g);   // 帶得走的東西當下暫存
           break;
         }
+        // 寶藏鼠（core/enemies.js 的 moveTreasure）：出場大字、被打噴金幣、要逃跑提醒、打倒大爆金幣、逃走提示
+        case 'combo': fx.text(360, 190, `組合技：${ev.name}！`, '#ffd23f', 38); fx.glow(360, 200, 420, 0xffd23f, 0.6, 0.6, 21); sfx.level(); break;   // 本局第一次觸發組合技
+        case 'treasure_in': fx.text(360, 250, '寶藏鼠出現了！快打牠！', '#ffd23f', 32); sfx.merge(); break;
+        case 'treasure_coin': { const q = P(ev.x, ev.id); fx.coins(q.x, q.y - 30, 3); fx.text(q.x + 30, q.y - 70, `+${ev.v}`, '#ffd23f', 18, true); break; }
+        case 'treasure_flee': { const q = P(ev.x, ev.id); fx.text(q.x, q.y - 80, '要逃跑了！', '#ffb35a', 24); break; }
+        case 'treasure_kill': {
+          const q = P(ev.x, ev.id);
+          fx.coins(q.x, q.y - 30, 14); fx.glow(q.x, q.y - 30, 260, 0xffd23f, 0.5, 0.9, 25);
+          fx.text(q.x, q.y - 110, `寶藏 +${ev.v} 金幣！`, '#ffd23f', 30);
+          this._shake(160, 0.004); sfx.level(); this.hitstop = Math.max(this.hitstop, 0.12);
+          if (this.onLoot) this.onLoot(g);
+          break;
+        }
+        case 'treasure_escape': fx.text(360, 250, '寶藏鼠逃走了⋯', '#d8cdb8', 26); break;
         case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
         case 'upgrade': fx.text(360, HERO_POS.y - 75, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
         case 'overload': fx.text(360, HERO_POS.y - 120, `本局超載：${ev.name}`, '#ffd23f', 28); break;
@@ -442,7 +456,7 @@ export class BattleScene extends Phaser.Scene {
           this.tweens.add({ targets: r, alpha: { from: 0.22, to: 0 }, duration: 1200, onComplete: () => r.destroy() });
           fx.text(360, 300, '狂熱時間！補牌加速', '#ffd23f', 44); sfx.level(); this.frenzyShow = now + 8000; break;
         }
-        case 'wave': this._banner(ev.n); sfx.wave(); music.play(ev.n % 5 === 0 && ev.n >= 10 ? 'bgm_boss' : 'bgm_battle'); if (this.onWave) this.onWave(g); break;   // 大 Boss 波換 Boss 曲
+        case 'wave': this._banner(ev.n); sfx.wave(); music.play(g.bossWave || (ev.n % 5 === 0 && ev.n >= 10 && !g.cfg.TOWER) ? 'bgm_boss' : 'bgm_battle'); if (this.onWave) this.onWave(g); break;   // 大 Boss 波換 Boss 曲
         case 'sword': {
           const q = P(ev.x, ev.id);
           if (!fx.spr('fx_sword', q.x, q.y + 160, { y2: q.y - 30, w: 54, dur: 0.18, a1: 1, ease: 'lin', depth: 26, then: () => fx.hit(q.x, q.y - 30) })) fx.burst(q.x, q.y - 20, 0xffe36b, 8);
@@ -466,6 +480,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   _banner(n) {
+    if (this.g.cfg.TOWER) { this.fx.text(360, 220, this.g.bossWave ? `試煉塔 第 ${n} 層　Boss！` : `試煉塔 第 ${n} 層`, this.g.bossWave ? '#ff9a9a' : '#ffe9b8', 38); return; }
     const boss = n % 5 === 0 && n >= 10;
     const label = boss ? `第 ${n} 波　大 Boss 出現！` : (n === 7 || n === 13 ? `第 ${n} 波　中型 Boss！` : `第 ${n} 波`);
     this.fx.text(360, 220, label, boss ? '#ff9a9a' : '#ffffff', 38);
@@ -580,6 +595,7 @@ export class BattleScene extends Phaser.Scene {
       else if (e.freeze > g.t) s.setTint(0x9fd8ff);
       else if (e.stun > g.t) s.setTint(0xffe36b);
       else s.clearTint();
+      if (e.def.treasure && Math.random() < 0.3) this.fx.burst(q.x + (Math.random() - 0.5) * 40, q.y - 10 - Math.random() * 40, 0xffd23f, 1);   // 寶藏鼠身上一直冒金光
       const fade = Math.max(0, Math.min(1, (s.y - 135 - 0.45 * s.displayHeight) / 55));                       // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
       s.setAlpha((e.cloaked ? 0.22 : 1) * fade);                                     // 隱形中變很淡
       // 動作（美術 v2）：走路時站姿／走路兩格輪流，到位攻擊時剛出手 0.3 秒換攻擊格；被控住就停在原姿勢

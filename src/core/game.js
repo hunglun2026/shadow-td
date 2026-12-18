@@ -1,29 +1,30 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=a702da72';
-import { makeRng } from './rng.js?v=a702da72';
-import { ELEMENTS } from '../data/spells.js?v=a702da72';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=a702da72';
-import { newProfile, derive } from '../meta/profile.js?v=a702da72';
-import { drawCard } from './hand.js?v=a702da72';
-import { updateZones, updateSummons } from './cast.js?v=a702da72';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=a702da72';
-import { updateHero } from './hero.js?v=a702da72';
-import { updateTeam } from './team.js?v=a702da72';
-import { UNLOCK } from '../data/progression.js?v=a702da72';
-import { modifiersOf } from '../data/modifiers.js?v=a702da72';
-import { newTianshu, updateTianshu } from './tianshu.js?v=a702da72';
-import { newQuiz, answerQuiz } from './quiz.js?v=a702da72';
-import { updateSkills } from './skills.js?v=a702da72';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=a702da72';
-import { newLog } from '../meta/learn.js?v=a702da72';
-import { autoCastStep } from './autocast.js?v=a702da72';
-import { GEAR } from '../data/gear.js?v=a702da72';
-import { ENEMIES } from '../data/enemies.js?v=a702da72';
+import { CFG } from './config.js?v=9f5e0061';
+import { makeRng } from './rng.js?v=9f5e0061';
+import { ELEMENTS } from '../data/spells.js?v=9f5e0061';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=9f5e0061';
+import { newProfile, derive } from '../meta/profile.js?v=9f5e0061';
+import { drawCard } from './hand.js?v=9f5e0061';
+import { updateZones, updateSummons } from './cast.js?v=9f5e0061';
+import { refreshCombos } from './skills.js?v=9f5e0061';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=9f5e0061';
+import { updateHero } from './hero.js?v=9f5e0061';
+import { updateTeam } from './team.js?v=9f5e0061';
+import { UNLOCK } from '../data/progression.js?v=9f5e0061';
+import { modifiersOf } from '../data/modifiers.js?v=9f5e0061';
+import { newTianshu, updateTianshu } from './tianshu.js?v=9f5e0061';
+import { newQuiz, answerQuiz } from './quiz.js?v=9f5e0061';
+import { updateSkills } from './skills.js?v=9f5e0061';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=9f5e0061';
+import { newLog } from '../meta/learn.js?v=9f5e0061';
+import { autoCastStep } from './autocast.js?v=9f5e0061';
+import { GEAR } from '../data/gear.js?v=9f5e0061';
+import { ENEMIES } from '../data/enemies.js?v=9f5e0061';
 
-export { castFromHand, castAuto } from './cast.js?v=a702da72';
-export { activateTianshu, canActivate } from './tianshu.js?v=a702da72';
-export { answerQuiz } from './quiz.js?v=a702da72';
-export { choosePick, rerollPick } from './buffs.js?v=a702da72';
+export { castFromHand, castAuto } from './cast.js?v=9f5e0061';
+export { activateTianshu, canActivate } from './tianshu.js?v=9f5e0061';
+export { answerQuiz } from './quiz.js?v=9f5e0061';
+export { choosePick, rerollPick } from './buffs.js?v=9f5e0061';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -40,7 +41,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     energy: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), reactions: 0,
     tianshu: newTianshu(), quiz: null, drawT: cfg.DRAW_EVERY,
     mods: newMods(cfg), buffs: {}, xp: 0, lv: 1, pendingPicks: 0, pick: null, rerolls: 1,
-    run: { scrolls: 0, books: [], gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
+    run: { treasure: 0, tSeen: 0, tKilled: 0, scrolls: 0, books: [], gear: [], shards: Object.fromEntries(ELEMENTS.map((el) => [el, 0])), boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   // 隊伍：弓箭手一開始就有；魔法師、召喚師依通關進度加入（兩種模式取通關較多的，同 profile.unlocked）；cfg.TEAM 可強制指定（測試與模擬用）
   const prog = Math.max(prof.cleared | 0, prof.funCleared | 0);
@@ -65,6 +66,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   const sk = prof.sk || { lv: {}, slot: [] };
   if (sk.lv && sk.lv.doom > 0) { g.skillFull.doom = sk.lv.doom; g.skills.doom = Math.min(5, sk.lv.doom); }      // 天罰：學會就帶著，不佔技能欄
   for (const id of sk.slot) { const lv = sk.lv[id] | 0; if (lv > 0) { g.skillFull[id] = lv; g.skills[id] = Math.min(5, lv); g.buffs[id + '_skill'] = g.skills[id]; } }
+  refreshCombos(g);                                                     // 組合技：帶進戰鬥的技能湊得出哪些（data/combos.js）
   // 開局「天官賜福」：隨機給 4 份符能（每份 1 或 2 點）
   for (let i = 0; i < 4; i++) g.energy[rng.pick(ELEMENTS)] += 1 + rng.int(2);
   g.events.push({ type: 'roulette' });
@@ -73,9 +75,9 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 
 // 打到目前為止可以帶走的東西：每過一波就暫存一次，中途關掉分頁下次補發（不含通關寶箱，也不動亂數）
 export function snapshot(g, gear = [...g.run.gear]) {
-  return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, daily: !!g.cfg.DAILY, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear,
+  return { hp: g.hero.hp / g.hero.max, fun: g.cfg.FUN, daily: !!g.cfg.DAILY, tower: !!g.cfg.TOWER, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, shards: { ...g.run.shards }, gear,
     lv: g.lv, xp: g.xp, buffs: { ...g.buffs }, picks: Math.max(0, g.pendingPicks + (g.pick ? 1 : 0) - Math.max(0, (g.cfg.START_PICKS || 0) - (g.runPicks || 0))),
-    learn: JSON.parse(JSON.stringify(g.learnLog)), day: g.cfg.today || '', streak: g.quiz.maxStreak, books: [...g.run.books] };      // today 由 main.js 給（核心不讀時鐘）    // 永久成長（存檔直接用這些值）
+    learn: JSON.parse(JSON.stringify(g.learnLog)), day: g.cfg.today || '', streak: g.quiz.maxStreak, books: [...g.run.books], treasure: g.run.treasure };      // today 由 main.js 給（核心不讀時鐘）    // 永久成長（存檔直接用這些值）
 }
 
 // 這局結束時要交給結算的數字
@@ -87,29 +89,42 @@ export function runResult(g) {
   return { ...snapshot(g, gear), stats: { ...g.stats }, time: g.t };
 }
 
+// 試煉塔（cfg.TOWER，2026-12-18）：一層＝一波，沒有終點；每 10 層一輪，第 10 層是 Boss 層（打倒 Boss 才進下一層）。
+// 難度：每 TOWER.floorsPerStage 層當作關卡 +1，出怪組成與血量照一般關卡的公式。
+// g.wn＝這一輪的第幾波（一般關卡就是 g.wave），g.bossWave＝這波是不是 Boss 波；出怪、血量、怪潮、狂熱都看這兩個
 function startWave(g) {
   g.wave++;
   g.waveT = g.cfg.WAVE_LEN;
   g.waveClock = 0;
   g.spawnI = 0;
-  g.hpMul = g.cfg.HP_BASE * hpMulOf(g.wave, g.cfg.HP_GROW, g.stage, g.cfg.STAGE_GROW, [g.cfg.STAGE_TAIL_K, g.cfg.STAGE_TAIL_Q, g.cfg.EARLY_EASE, g.cfg.STAGE_BUMP]);
+  const tw = g.cfg.TOWER, last = tw ? 10 : g.cfg.STAGE_WAVES;
+  if (tw) { g.stage = 1 + Math.floor((g.wave - 1) / tw.floorsPerStage); if (g.wave % 10 === 1) g.run.tSeen = 0; }   // 每一輪寶藏鼠重新算
+  g.wn = tw ? ((g.wave - 1) % 10) + 1 : g.wave;
+  g.bossWave = g.wn >= last;
+  g.hpMul = g.cfg.HP_BASE * hpMulOf(g.wn, g.cfg.HP_GROW, g.stage, g.cfg.STAGE_GROW, [g.cfg.STAGE_TAIL_K, g.cfg.STAGE_TAIL_Q, g.cfg.EARLY_EASE, g.cfg.STAGE_BUMP]);
   if (g.cfg.FUN) {                                                       // 娛樂模式：成長是永久累積的，怪血量跟著戰力走，前幾波才不會無感
     const c = g.cfg, ref = c.FUN_ATK_REF * (1 + c.FUN_ATK_PER * (g.stage - 1));
-    g.hpMul *= Math.max(1, g.hero.atk / ref) ** (c.FUN_POW_Q * (g.wave >= c.STAGE_WAVES ? 0.5 : 1));   // Boss 波加難減半（Steve 2026-12-17：Boss 關過不了）
+    g.hpMul *= Math.max(1, g.hero.atk / ref) ** (c.FUN_POW_Q * (g.bossWave ? 0.5 : 1));   // Boss 波加難減半（Steve 2026-12-17：Boss 關過不了）
   }
-  g.spawns = waveSpec(g.wave, g.rng, g.stage, g.cfg.STAGE_WAVES);
-  if (g.affix === 'splitwave' && g.wave === 5) {                           // 分裂潮：第 5 波多 6 隻分裂蟲
+  g.spawns = waveSpec(g.wn, g.rng, g.stage, last);
+  if (g.affix === 'splitwave' && g.wn === 5) {                           // 分裂潮：第 5 波多 6 隻分裂蟲
     for (let i = 0; i < 6; i++) g.spawns.push({ at: g.rng.range(1, 9), type: 'splitter', swarm: false });
     g.spawns.sort((a, b) => a.at - b.at);
   }
+  const T = g.cfg.TREASURE;                                               // 寶藏怪：第 2 波到 Boss 前，每波有機率出一隻（每關最多 perStage 隻）
+  if (T && g.wn >= 2 && !g.bossWave && g.run.tSeen < T.perStage && g.rng.chance(T.chance)) {
+    g.run.tSeen++;
+    g.spawns.push({ at: g.rng.range(2, 6), type: 'treasure', swarm: false });
+    g.spawns.sort((a, b) => a.at - b.at);
+  }
   // 2026-12-17 Gemini 討論（筆記/Gemini討論-可玩度與深度-結論.md）：每關有情緒曲線。第 5 波＝怪潮壓迫（多一批疾衝鼠與甲蟲，螢幕閃紅）；倒數第二波＝狂熱時間（8 秒補牌加速 2.6 倍，把玩家存的牌一口氣轟出去）；最後一波＝Boss
-  if (g.wave === 5 && g.wave < g.cfg.STAGE_WAVES) {
+  if (g.wn === 5 && !g.bossWave) {
     const more = Math.min(g.stage - 1, 10);
     for (let i = 0; i < 8 + more; i++) g.spawns.push({ at: g.rng.range(0.5, 8), type: i % 2 ? 'runner' : 'beetle', swarm: true });
     g.spawns.sort((a, b) => a.at - b.at);
     g.events.push({ type: 'surge' });
   }
-  if (g.cfg.STAGE_WAVES >= 10 && g.wave === g.cfg.STAGE_WAVES - 1) { g.frenzyUntil = g.t + 8; g.events.push({ type: 'frenzy' }); }
+  if (last >= 10 && g.wn === last - 1) { g.frenzyUntil = g.t + 8; g.events.push({ type: 'frenzy' }); }
   const h = g.hero;
   if (g.meta.regen && g.wave > 1) h.hp = Math.min(h.max, h.hp + g.meta.regen);                          // 回復
   if (g.wave % 3 === 0 && g.meta.shield) h.shield = Math.min(h.max * 0.75, h.shield + g.meta.shield);   // 護心鏡
@@ -123,8 +138,8 @@ function applyShield(g, e) {
   const S = g.cfg.SHIELD;
   if (!S || g.stage < S.from) return;
   let n = 0;
-  if (e.def.boss && g.wave >= g.cfg.STAGE_WAVES) n = g.stage >= S.lateStage ? S.bossLate : S.boss;
-  else if (e.type === 'big' && g.wave === 5) n = S.elite;
+  if (e.def.boss && g.bossWave) n = g.stage >= S.lateStage ? S.bossLate : S.boss;
+  else if (e.type === 'big' && g.wn === 5) n = S.elite;
   if (n) { e.rs = n; e.rsEl = ELEMENTS[g.rng.int(ELEMENTS.length)]; }
 }
 
@@ -133,6 +148,7 @@ function spawnDue(g) {
     const sp = g.spawns[g.spawnI++], type = sp.type;
     const en = spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (type === 'summoner' && g.stage >= 40 ? g.cfg.BOSS_SCALE.pair : 1) : g.hpMul, undefined, sp.swarm);   // 第 40 關起召喚領主 2 隻，各自血量打折
     applyShield(g, en);
+    if (type === 'treasure') g.events.push({ type: 'treasure_in', x: en.x, id: en.id });
   }
 }
 
@@ -144,11 +160,12 @@ export function step(g, dt) {
   g.waveT -= dt;
   g.waveClock += dt;
   if (g.waveT <= 0) {
-    if (g.wave < g.cfg.STAGE_WAVES) startWave(g);
+    if (g.cfg.TOWER) { if (g.bossWave && g.enemies.some((e) => e.def.boss && !e.dead)) g.waveT = 0; else startWave(g); }   // 試煉塔：Boss 層要打倒 Boss 才上樓
+    else if (g.wave < g.cfg.STAGE_WAVES) startWave(g);
     else g.waveT = 0;                              // Boss 波不會再換波，要把場上的怪全清掉才通關
   }
   spawnDue(g);
-  if (g.wave >= g.cfg.STAGE_WAVES && g.spawnI >= g.spawns.length && !g.enemies.some((e) => !e.dead)) {
+  if (!g.cfg.TOWER && g.wave >= g.cfg.STAGE_WAVES && g.spawnI >= g.spawns.length && !g.enemies.some((e) => !e.dead)) {
     g.won = true; g.over = true;
     g.events.push({ type: 'win', stage: g.stage });
     return;

@@ -2,7 +2,8 @@
 //
 // KV 資料結構（不掃全表）：
 //   board        前 KEEP 名 [{h,n,c,t,x}]：h 玩家雜湊 id、n 綽號、c 已通關關數、t 達到的時間、x=1 代表被檢舉隱藏
-//   fboard／pf:<h>  完全娛樂榜（2026-12-17）：結構同 board／p:<h>，兩個榜互相獨立；綽號檢舉、封鎖、刪帳號兩個榜一起處理
+//   fboard／pf:<h>  完全娛樂榜（2026-12-17）：結構同 board／p:<h>，各榜互相獨立；綽號檢舉、封鎖、刪帳號所有榜一起處理
+//   tboard／pt:<h>  試煉塔榜（2026-12-18）：c 存最高層數（不是關數），上限與防亂送的速度另外算（TOWER_*）
 //   p:<h>        玩家 {n,c,t,f,rs,ban}：f 第一次出現時間、rs 亂檢舉警告次數、ban 被管理員封鎖
 //   rp:<h>       被檢舉紀錄 {n,by:[{r,ip,why,ts}],hid,ok}：by 每筆是一位檢舉者；ok 是管理員複查後放行的綽號
 //   rq           待複查名單（被檢舉過的玩家 id，最多 100 筆）
@@ -19,6 +20,10 @@ export const MAX_STAGE = 200;
 export const FIRST_CAP = 50;           // 第一次上傳最多收到第幾關（舊存檔補登用）
 export const SEC_PER_STAGE = 150;      // 每多通關一關，至少要隔這麼多秒（一關實際約 4~5 分鐘）
 export const BANK_MAX = 5;             // 最多累積幾關的額度（不能放著不玩一次補上一大堆）
+export const TOWER_MAX = 100000;       // 試煉塔最高收幾層
+export const TOWER_FIRST_CAP = 150;    // 第一次上傳最多收到第幾層
+export const SEC_PER_FLOOR = 12;       // 試煉塔每多一層至少隔幾秒（一層實際 16 秒）
+export const TOWER_BANK = 60;          // 試煉塔最多累積幾層的額度
 export const REPORT = {
   hideAt: 3,                           // 要幾位不同玩家、不同網路位址檢舉才會自動隱藏
   minCleared: 3,                       // 檢舉者至少通關幾關
@@ -41,10 +46,14 @@ export async function sha(text) {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 export const playerId = async (cid) => (await sha('cid|' + cid)).slice(0, 16);
-// 模式：'n' 答題榜（預設）、'f' 完全娛樂榜
-export const modeOf = (v) => (v === 'fun' || v === 'f' ? 'f' : 'n');
-const BK = (m) => (m === 'f' ? 'fboard' : 'board');
-const PK = (m, h) => (m === 'f' ? 'pf:' : 'p:') + h;
+// 模式：'n' 答題榜（預設）、'f' 完全娛樂榜、't' 試煉塔榜（層數）
+export const MODES = ['n', 'f', 't'];
+export const modeOf = (v) => (v === 'fun' || v === 'f' ? 'f' : v === 'tower' || v === 't' ? 't' : 'n');
+const BK = (m) => ({ f: 'fboard', t: 'tboard' }[m] || 'board');
+const PK = (m, h) => ({ f: 'pf:', t: 'pt:' }[m] || 'p:') + h;
+const PACE = (m) => (m === 't' ? { first: TOWER_FIRST_CAP, sec: SEC_PER_FLOOR, bank: TOWER_BANK } : { first: FIRST_CAP, sec: SEC_PER_STAGE, bank: BANK_MAX });
+// 這位玩家在所有榜的個人紀錄（檢舉資格、封鎖判斷用）
+const allRecs = async (kv, h) => (await Promise.all(MODES.map((m) => getJson(kv, PK(m, h), null)))).filter(Boolean);
 const isInt = (v) => Number.isInteger(v);
 const CID = /^[A-Za-z0-9_-]{8,40}$/;
 const PID = /^[0-9a-f]{16}$/;
@@ -69,8 +78,8 @@ export function validateScore(b) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return 'format';
   if (typeof b.cid !== 'string' || !CID.test(b.cid)) return 'format';
   if (typeof b.name !== 'string') return 'format';
-  if (!isInt(b.cleared) || b.cleared < 0 || b.cleared > MAX_STAGE) return 'range';
-  if (b.mode !== undefined && b.mode !== 'fun' && b.mode !== 'normal') return 'format';
+  if (b.mode !== undefined && b.mode !== 'fun' && b.mode !== 'normal' && b.mode !== 'tower') return 'format';
+  if (!isInt(b.cleared) || b.cleared < 0 || b.cleared > (b.mode === 'tower' ? TOWER_MAX : MAX_STAGE)) return 'range';
   return null;
 }
 
@@ -78,15 +87,14 @@ export function validateScore(b) {
 export async function recordScore(kv, h, name, cleared, now = Date.now(), mode = 'n') {
   mode = modeOf(mode);
   let p = await getJson(kv, PK(mode, h), null);
-  const other = await getJson(kv, PK(mode === 'f' ? 'n' : 'f', h), null);
-  if ((p && p.ban) || (other && other.ban)) return { ok: false, error: 'banned' };
-  const first = !p;
+  if ((await allRecs(kv, h)).some((x) => x.ban)) return { ok: false, error: 'banned' };   // 任一個榜被封鎖就都不能上
+  const first = !p, pace = PACE(mode);
   if (first) p = { n: name, c: 0, t: now, f: now, rs: 0 };
   let c = p.c;
   if (cleared > p.c) {
-    if (first) c = Math.min(cleared, FIRST_CAP);
+    if (first) c = Math.min(cleared, pace.first);
     else {
-      const bank = Math.min(BANK_MAX, Math.floor((now - p.t) / (SEC_PER_STAGE * 1000)));
+      const bank = Math.min(pace.bank, Math.floor((now - p.t) / (pace.sec * 1000)));
       c = Math.min(cleared, p.c + bank);
     }
   }
@@ -136,8 +144,9 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
   if (r === b.target) return { ok: false, error: 'self' };
 
   const mode = modeOf(b.mode);
-  const pa = await getJson(kv, 'p:' + r, null), pb = await getJson(kv, 'pf:' + r, null);   // 答題榜或娛樂榜有任一邊的成績就算有紀錄
-  const me = pa && pb ? { ...pa, c: Math.max(pa.c, pb.c), f: Math.min(pa.f, pb.f), ban: pa.ban || pb.ban } : (pa || pb);
+  const recs = (await Promise.all(['n', 'f'].map((m) => getJson(kv, PK(m, r), null)))).filter(Boolean);   // 資格看答題榜或娛樂榜的通關數（塔的層數不算關數）
+  const tw = await getJson(kv, PK('t', r), null);
+  const me = recs.length ? { c: Math.max(...recs.map((x) => x.c)), f: Math.min(...recs.map((x) => x.f)), rs: Math.max(...recs.map((x) => x.rs || 0)), ban: recs.some((x) => x.ban) || !!(tw && tw.ban) } : null;
   if (!me) return { ok: false, error: 'not_eligible' };                         // 沒有成績紀錄的人不能檢舉
   if (me.ban || (me.rs || 0) >= REPORT.strikesMax) return { ok: false, error: 'report_banned' };
   if (me.c < REPORT.minCleared || now - me.f < REPORT.minAgeMs) return { ok: false, error: 'not_eligible' };
@@ -164,10 +173,12 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
     rec.hid = true;
     target.x = 1;
     await putJson(kv, BK(mode), board);
-    const ob = await getJson(kv, BK(mode === 'f' ? 'n' : 'f'), []);                  // 同一個綽號在另一個榜也一起隱藏
-    let touched = false;
-    for (const e of ob) if (e.h === b.target && e.n === target.n && !e.x) { e.x = 1; touched = true; }
-    if (touched) await putJson(kv, BK(mode === 'f' ? 'n' : 'f'), ob);
+    for (const om of MODES.filter((m) => m !== mode)) {                             // 同一個綽號在其他榜也一起隱藏
+      const ob = await getJson(kv, BK(om), []);
+      let touched = false;
+      for (const e of ob) if (e.h === b.target && e.n === target.n && !e.x) { e.x = 1; touched = true; }
+      if (touched) await putJson(kv, BK(om), ob);
+    }
   }
   await putJson(kv, 'rp:' + b.target, rec);
   await kv.put('rd:' + r + ':' + b.target, '1', { expirationTtl: 30 * 86400 });
@@ -183,7 +194,7 @@ export async function reportPlayer(kv, ip, b, now = Date.now()) {
 // 被管理員封鎖（ban）的玩家保留 p:<h> 封鎖紀錄，不讓「刪帳號」變成解封的後門
 export async function eraseFromBoard(kv, h) {
   if (!PID.test(h)) return false;
-  for (const m of ['n', 'f']) {
+  for (const m of MODES) {
     const board = await getJson(kv, BK(m), []);
     if (board.some((x) => x.h === h)) await putJson(kv, BK(m), board.filter((x) => x.h !== h));
     const pl = await getJson(kv, PK(m, h), null);
@@ -208,16 +219,17 @@ export async function adminAction(kv, b) {
   if (typeof b.id !== 'string' || !PID.test(b.id)) return { ok: false, error: 'format' };
   const rec = await getJson(kv, 'rp:' + b.id, null);
   const boards = {};
-  for (const m of ['n', 'f']) boards[m] = await getJson(kv, BK(m), []);
+  for (const m of MODES) boards[m] = await getJson(kv, BK(m), []);
   if (b.action === 'restore') {
     if (!rec) return { ok: false, error: 'not_found' };
     for (const x of rec.by) {                                                   // 判定亂檢舉：每位檢舉者記一次警告
-      const k = (await getJson(kv, 'p:' + x.r, null)) ? 'p:' + x.r : 'pf:' + x.r;         // 警告記在檢舉者有成績的那邊
-      const pr = await getJson(kv, k, null);
-      if (pr) { pr.rs = (pr.rs || 0) + 1; await putJson(kv, k, pr); }
+      for (const m of MODES) {                                                  // 警告記在檢舉者有成績的那邊（第一個找到的榜）
+        const pr = await getJson(kv, PK(m, x.r), null);
+        if (pr) { pr.rs = (pr.rs || 0) + 1; await putJson(kv, PK(m, x.r), pr); break; }
+      }
     }
     await putJson(kv, 'rp:' + b.id, { n: rec.n, by: [], hid: false, ok: rec.n });
-    for (const m of ['n', 'f']) {
+    for (const m of MODES) {
       const e = boards[m].find((x) => x.h === b.id);
       if (e) { delete e.x; await putJson(kv, BK(m), boards[m]); }
     }
@@ -226,7 +238,7 @@ export async function adminAction(kv, b) {
     return { ok: true, warned: rec.by.length };
   }
   if (b.action === 'delete') {
-    for (const m of ['n', 'f']) {
+    for (const m of MODES) {
       const pl = await getJson(kv, PK(m, b.id), null);
       if (pl) { pl.ban = 1; await putJson(kv, PK(m, b.id), pl); }
       await putJson(kv, BK(m), boards[m].filter((x) => x.h !== b.id));

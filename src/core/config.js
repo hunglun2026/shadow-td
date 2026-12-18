@@ -11,6 +11,10 @@ export const CFG = {
   DRAW_EVERY: 7.0,      // 時間補牌的保底秒數
   WAVE_LEN: 22,         // 每波秒數，一波接一波
   SWARM: 1.5,             // 群聚小怪（甲蟲、跑者、烏鴉）：隻數 x SWARM，每隻血量、傷害、經驗與掉落 / SWARM，總強度不變但畫面更密；1＝關閉
+  // 寶藏怪（2026-12-18 Steve 同意的娛樂功能）：每波（第 2 波到 Boss 前）有機率出現一隻，衝進來、停一下、掉頭逃跑，跑回出怪處就消失。
+  // 被打每掉 10% 血噴一次金幣，打死給一大筆金幣、有機會掉技能書。不會攻擊主角。主角的箭優先射牠
+  TREASURE: { chance: 0.3, perStage: 2, dash: 150, stopAt: 520, taunt: 1.2, flee: 150, gold: (stage) => 300 + 40 * stage, coin: 0.04, book: 0.3 },
+  TOWER: null,          // 試煉塔模式（main.js 開塔時給 { floorsPerStage }）；null＝一般關卡
   SWARM_WEAK: 1.3,      // 群聚小怪再弱一點的補償：血少的怪被一箭打死會浪費溢出的傷害，總強度要再降才打得平
   SPAWN_SPREAD: 15,     // 一波的怪在前幾秒內陸續出現
   RARITY_W: [55, 30, 15],// 抽到每個元素第 1、2、3 種牌的機率

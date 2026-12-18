@@ -1,7 +1,7 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=a702da72';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=a702da72';
-import { onKill } from './drops.js?v=a702da72';
+import { ENEMIES } from '../data/enemies.js?v=9f5e0061';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=9f5e0061';
+import { onKill } from './drops.js?v=9f5e0061';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -49,7 +49,7 @@ export function hurtHero(g, dmg) {
 // Boss 波拖太久怪會狂暴：超過 ENRAGE_AT 秒後，每 ENRAGE_EVERY 秒傷害多 100%
 export function enrage(g) {
   const c = g.cfg;
-  if (g.wave < c.STAGE_WAVES || g.waveClock <= c.ENRAGE_AT) return 1;
+  if (!g.bossWave || g.waveClock <= c.ENRAGE_AT) return 1;
   return 1 + (g.waveClock - c.ENRAGE_AT) / c.ENRAGE_EVERY;
 }
 
@@ -100,6 +100,7 @@ export function updateEnemies(g, dt) {
   const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g) * c.TEAM_DMG ** ((g.team ? g.team.length : 1) - 1);   // 隊伍越多人，怪越兇
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
+    if (e.def.treasure) { moveTreasure(g, e, dt); continue; }
     if (e.x > e.stop) {
       const spd = (g.env === 'wind' ? 1.1 : 1) * (g.affix === 'berserk' && e.hp < e.maxHp * 0.3 ? 1.4 : 1);   // 疾風補給：怪 +10% 速；狂暴：殘血 +40% 速
       e.x -= e.def.speed * e.slow * dt * spd * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
@@ -121,6 +122,19 @@ export function updateEnemies(g, dt) {
   }
 }
 
+// 寶藏怪：衝到 stopAt、停一下（挑釁）、掉頭逃跑；跑回出怪處就消失（不算打倒、不掉東西）
+function moveTreasure(g, e, dt) {
+  const T = g.cfg.TREASURE;
+  if (!e.flee) {
+    if (e.x > T.stopAt) { e.x -= T.dash * e.slow * dt; return; }
+    e.tauntT = (e.tauntT || 0) + dt;
+    if (e.tauntT >= T.taunt) { e.flee = true; g.events.push({ type: 'treasure_flee', x: e.x, id: e.id }); }
+    return;
+  }
+  e.x += T.flee * e.slow * dt;
+  if (e.x >= g.cfg.SPAWN_X + 60) { e.dead = true; e.escaped = true; g.events.push({ type: 'treasure_escape', x: e.x, id: e.id }); }
+}
+
 export function sweepDead(g) {
   if (!g.enemies.some((e) => e.dead)) return;
   for (const e of g.enemies) {
@@ -134,10 +148,10 @@ export function sweepDead(g) {
       for (const o of enemiesNear(g, e.x, 130)) if (o !== e && !o.dead) dealDamage(g, o, atkOf(g) * 3);
       g.events.push({ type: 'boom', x: e.x, id: e.id });
     }
-    if (g.affix === 'deathshield' && !e.def.bomb) {                                    // 亡語護盾：死亡時給附近 3 隻怪各自 10% 血量的護盾
+    if (g.affix === 'deathshield' && !e.def.bomb && !e.escaped) {                                    // 亡語護盾：死亡時給附近 3 隻怪各自 10% 血量的護盾
       for (const o of enemiesNear(g, e.x, 160).filter((x) => x !== e).slice(0, 3)) o.sh += o.maxHp * 0.1;
     }
-    if (!e.def.bomb) onKill(g, e);                                                // 自爆蟲自己炸死，不算被打倒（不掉東西）
+    if (!e.def.bomb && !e.escaped) onKill(g, e);                                                // 自爆蟲自己炸死，不算被打倒（不掉東西）
   }
   g.enemies = g.enemies.filter((e) => !e.dead);
 }

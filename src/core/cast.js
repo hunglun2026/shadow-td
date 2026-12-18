@@ -1,9 +1,9 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=a702da72';
-import { aimX } from './aim.js?v=a702da72';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=a702da72';
-import { hitWith, mark } from './reactions.js?v=a702da72';
+import { spellOf, LV_MUL } from '../data/spells.js?v=9f5e0061';
+import { aimX } from './aim.js?v=9f5e0061';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=9f5e0061';
+import { hitWith, mark } from './reactions.js?v=9f5e0061';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -134,6 +134,14 @@ export function updateZones(g, dt) {
   for (let i = g.zones.length - 1; i >= 0; i--) {
     const z = g.zones[i];
     if (z.until <= g.t) { g.zones.splice(i, 1); continue; }
+    if (z.boltTick && z.tick - dt <= 0) {                          // 雷暴龍捲：每 0.5 秒從龍捲風裡劈一道雷，打一隻捲進去的怪
+      const inside = enemiesNear(g, z.x, z.r).filter((e) => !e.dead);
+      if (inside.length) {
+        const e = inside[g.rng.int(inside.length)]; g.src = z.src;
+        hitWith(g, e, 'thunder', z.boltTick * atkOf(g));
+        g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
+      }
+    }
     g.src = z.src || 'spell';
     if (z.move) {                                                   // 移動的區域（龍捲風）：撞到兩端就折返
       z.x += z.move.v * dt;
@@ -151,6 +159,7 @@ export function updateZones(g, dt) {
       }
       if (!doTick) continue;
       if (z.stun && !e.def.boss) e.stun = Math.max(e.stun, g.t + z.stun);
+      if (z.freezeTick && !e.def.boss) e.freeze = Math.max(e.freeze, g.t + z.freezeTick);   // 冰霜龍捲：捲進去的怪凍住
       if (z.mark) for (const [k, secs] of Object.entries(z.mark)) mark(g, e, k, secs);
       if (z.dps) hitWith(g, e, z.el, z.dps * 0.5 * z.mul * atkOf(g));
     }

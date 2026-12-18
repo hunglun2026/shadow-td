@@ -1,10 +1,10 @@
 // GET /api/top  排行榜前 50 名（被檢舉隱藏的不會出現）
-import { json, fail, topList } from '../_lib/lb.js';
+import { json, fail, topList, modeOf } from '../_lib/lb.js';
 
 export async function onRequestGet({ request, env }) {
   try {
     if (!env.SCORES) return fail('server', 500);
-    return json({ ok: true, list: await topList(env.SCORES, new URL(request.url).searchParams.get('mode') === 'fun' ? 'f' : 'n') });
+    return json({ ok: true, list: await topList(env.SCORES, modeOf(new URL(request.url).searchParams.get('mode'))) });
   } catch (e) {
     return fail('server', 500);
   }

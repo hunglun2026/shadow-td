@@ -2,13 +2,14 @@
 // 左（手機在上）：人物裝備欄，主角站中間、五格照身體位置擺；點一格看詳情與強化。
 // 右（手機在下）：分頁「物品」（金幣、技能書、超級魔法書，6x4 格）／「技能」（已學會的技能，點一個帶進戰鬥或卸下；天罰固定帶著）。
 // 所有操作的詳情都出現在最下面同一個說明框。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=a702da72';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=a702da72';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=a702da72';
-import { EL_INK, EL_NAME } from '../data/spells.js?v=a702da72';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=a702da72';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=a702da72';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=a702da72';
+import { h, remount } from './dom.js?v=9f5e0061';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=9f5e0061';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=9f5e0061';
+import { EL_INK, EL_NAME } from '../data/spells.js?v=9f5e0061';
+import { COMBOS } from '../data/combos.js?v=9f5e0061';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=9f5e0061';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=9f5e0061';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=9f5e0061';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
@@ -62,10 +63,22 @@ export function renderBag(root, ctx) {
         h('div', { class: 'lw-inv' },
           h('div', { class: 'lw-tabs' }, tabBtn('item', '物品'), tabBtn('skill', `技能 ${sk.slot.length}/${SKILL_SLOTS}`)),
           h('div', { class: 'lw-grid' }, tab === 'item' ? items : skills),
+          tab === 'skill' ? comboList() : null,
           h('div', { class: 'lw-foot' }, icon('ic_coin', '金'), h('b', {}, `${p.ling}`), h('span', {}, tab === 'item' ? '點物品看說明' : '綠框＝帶進戰鬥')))),
       h('div', { class: 'lw-detail' }, note ? h('div', { class: 'lw-note' }, note) : null, detail()), h('div', { class: 'lw-tip' })));
     if (toDetail) { toDetail = false; root.querySelector('.lw-detail').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }   // 手機點了格子：說明框在下面看不到，捲過去
   };
+
+  // 組合技清單（技能分頁）：帶進戰鬥的技能湊得出的亮起來，其他寫還缺哪個
+  function comboList() {
+    const on = (id) => p.sk.slot.includes(id), nm = (id) => INFO[id][0];
+    return h('div', { class: 'lw-combos' }, h('b', {}, '組合技（兩個技能都帶進戰鬥就自動發動）'),
+      COMBOS.map((c) => {
+        const ok = on(c.a) && on(c.b), miss = [c.a, c.b].filter((x) => !on(x)).map(nm);
+        return h('div', { class: 'lw-combo' + (ok ? ' on' : '') }, h('span', {}, `${nm(c.a)}＋${nm(c.b)}`), h('b', {}, c.name),
+          h('small', {}, ok ? c.desc : `還要帶：${miss.join('、')}`));
+      }));
+  }
 
   // 滑鼠移到格子上的說明小框（天堂式），放在格子下方，超出視窗就改放上方
   function showTip(el, [title, ...lines]) {
@@ -93,7 +106,8 @@ export function renderBag(root, ctx) {
     if (t === 'super') return [`超級魔法書 x${sk.sup}`, '學會超強技能「天罰」：每 18 秒全場落雷並暈眩，不佔技能欄。', sk.lv[SUPER_ID] ? `已學會天罰 Lv${sk.lv[SUPER_ID]}，再用一本升 1 級` : '點一下就能使用'];
     const [name, el, tip] = INFO[id], lv = sk.lv[id] | 0;
     if (t === 'book') return [`${name}書 x${sk.bag[id]}`, `${EL_NAME[el] || ''}系技能：${tip}。`, lv ? `你的${name}目前 Lv${lv}，用 1 本升到 Lv${lv + 1}` : `還沒學會，用 1 本就學會${name}`];
-    return [`${skillTitle(id, lv)} Lv${lv}`, `${tip}。傷害 +${Math.round(skillDmgMul(lv) * 100)}%`, id === SUPER_ID ? '超級技能，一直帶著' : sk.slot.includes(id) ? '帶進戰鬥中（點一下可卸下）' : '沒帶進戰鬥（點一下可帶上）'];
+    const cb = COMBOS.filter((c) => c.a === id || c.b === id).map((c) => `${c.name}（配${INFO[c.a === id ? c.b : c.a][0]}）`);
+    return [`${skillTitle(id, lv)} Lv${lv}`, `${tip}。傷害 +${Math.round(skillDmgMul(lv) * 100)}%`, cb.length ? `組合技：${cb.join('、')}` : '', id === SUPER_ID ? '超級技能，一直帶著' : sk.slot.includes(id) ? '帶進戰鬥中（點一下可卸下）' : '沒帶進戰鬥（點一下可帶上）'];
   }
 
   function detail() {

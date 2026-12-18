@@ -1,6 +1,6 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=a702da72';
-import { hitWith, mark } from './reactions.js?v=a702da72';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=9f5e0061';
+import { hitWith, mark } from './reactions.js?v=9f5e0061';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 
@@ -44,7 +44,7 @@ export function updateHero(g, dt) {
   const h = g.hero, m = g.mods;
   h.cd -= dt;
   if (h.cd > 0) return;
-  const alive = g.enemies.filter((e) => !e.dead && !e.cloaked && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => a.x - b.x);
+  const alive = g.enemies.filter((e) => !e.dead && !e.cloaked && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => (b.def.treasure ? 1 : 0) - (a.def.treasure ? 1 : 0) || a.x - b.x);   // 寶藏怪在射程內就優先射牠
   if (!alive.length) return;
   const haste = (g.t < g.hasteUntil ? 1 + m.haste : 1) * (g.t < g.ovHasteUntil ? 1.5 : 1);                 // 超載「疾風連射」
   h.cd = g.cfg.HERO.shotEvery / (haste * (1 + g.meta.spd) * (1 + m.spd));

@@ -1,5 +1,5 @@
 // 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
-import { nameProblem } from '../core/names.js?v=a702da72';
+import { nameProblem } from '../core/names.js?v=9f5e0061';
 
 const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
 const mem = {};
@@ -34,25 +34,27 @@ async function post(path, body) {
   } catch (e) { return { ok: false, error: 'offline' }; }
 }
 
+// 榜的種類：'normal' 答題榜、'fun' 完全娛樂榜、'tower' 試煉塔榜（2026-12-18，送的是最高層數）
+const VALUE = { normal: (p) => p.cleared, fun: (p) => p.funCleared, tower: (p) => p.towerBest | 0 };
 // 送成績：沒有綽號或綽號不合格就不送（回傳 skipped）
-export async function submitScore(profile, fun = false) {
+export async function submitScore(profile, mode = 'normal') {
   if (/[?&]debug/.test(location.search)) return { ok: false, skipped: true };   // 自動測試（網址帶 debug）不送成績，不然測試的假名字會上正式排行榜
-  const cleared = fun ? profile.funCleared : profile.cleared;                       // 完全娛樂榜用娛樂模式的通關數（2026-12-17）
+  const cleared = (VALUE[mode] || VALUE.normal)(profile);
   if (!profile.name || nameProblem(profile.name) || !(cleared >= 1)) return { ok: false, skipped: true };
-  const r = await post('/api/score', { cid: getCid(), name: profile.name, cleared, ...(fun ? { mode: 'fun' } : {}) });
+  const r = await post('/api/score', { cid: getCid(), name: profile.name, cleared, ...(mode !== 'normal' ? { mode } : {}) });
   if (r.ok && r.id) store.set(PID_KEY, r.id);
   return r;
 }
 
-export async function fetchTop(fun = false) {
+export async function fetchTop(mode = 'normal') {
   try {
-    const r = await fetch(fun ? '/api/top?mode=fun' : '/api/top', { cache: 'no-store', signal: timeoutSignal(15000) });
+    const r = await fetch(mode !== 'normal' ? `/api/top?mode=${mode}` : '/api/top', { cache: 'no-store', signal: timeoutSignal(15000) });
     const j = await r.json();
     return j.ok ? j.list : null;
   } catch (e) { return null; }
 }
 
-export const reportPlayer = (target, why, fun = false) => post('/api/report', { cid: getCid(), target, why, ...(fun ? { mode: 'fun' } : {}) });
+export const reportPlayer = (target, why, mode = 'normal') => post('/api/report', { cid: getCid(), target, why, ...(mode !== 'normal' ? { mode } : {}) });
 
 // 錯誤代碼 → 給學生看的白話
 export const ERR_TEXT = {

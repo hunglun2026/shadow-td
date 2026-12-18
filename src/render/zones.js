@@ -1,10 +1,11 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES } from './layout.js?v=a702da72';
-import { EL_COLOR } from '../data/spells.js?v=a702da72';
-import { tierOf } from '../data/buffs.js?v=a702da72';
-import { fitArt } from './textures.js?v=a702da72';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=a702da72';
+import { W, PX_PER, distY, laneX, LANES } from './layout.js?v=9f5e0061';
+import { EL_COLOR } from '../data/spells.js?v=9f5e0061';
+import { tierOf } from '../data/buffs.js?v=9f5e0061';
+import { fitArt } from './textures.js?v=9f5e0061';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=9f5e0061';
+import { COMBO_BY_ID } from '../data/combos.js?v=9f5e0061';
 
 // 被龍捲風捲起的怪：id → 畫面位置。scene.js 的 P() 優先用這裡，所以箭、命中、擊殺特效都打得到捲起後的位置
 export const SUCKED = new Map();
@@ -126,7 +127,7 @@ export class ZoneView {
     c.roam = roam; c.phase = Math.random() * 6.28;
     if (roam) c.setPosition(W / 2, y);
     if (roam && canShader(this.sc)) {                                             // WebGL：寫實著色器版（tornado.js）；容器只負責位置，容器拆掉時把著色器收回池子
-      c.sh = makeTornado(this.sc, Math.min(tall, 560) * 1.15, tier);
+      c.sh = makeTornado(this.sc, Math.min(tall, 560) * 1.15, tier, COMBO_BY_ID[z.combo]);
       c.once('destroy', () => releaseTornado(this.sc, c.sh));
       return c;
     }
@@ -146,6 +147,7 @@ export class ZoneView {
       const im = this.sc.add.image(roam ? 0 : x, roam ? 0 : (c.tornado ? Math.max(y + 30, 300) : y) + (seqOn ? tall * 0.08 : 0), key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
       if (c.tornado) { im.base = tall / im.frame.height; im.setScale(im.base); }
       else { im.base = 200 * flatK / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }
+      if (z.combo === 'fire_thorn') im.setTint(0xffa060);                     // 荊棘火海：荊棘染成火色
       c.add(im);
     }
     return c;

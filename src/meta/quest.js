@@ -1,7 +1,7 @@
 // 每日任務與連續簽到（2026-12-17 對標 Prodigy 的 Treasure Track、Survivor.io 的每日活動）。純函式，不碰 DOM、不讀時鐘（日期由呼叫端傳）。
 // 存檔欄位 p.quest：{ day, prog:{kills,waves,clear,streak}, done:[已領的任務 id], login:{ last, n, claimed } }
 // 每天從任務池依日期挑 3 個（不要每天都一樣）；進度跨局累計，打完自動記；領獎要按鈕（有「領到了」的感覺）。簽到連續天數斷一天就從 1 重來。
-import { dateNum } from '../data/daily.js?v=a702da72';
+import { dateNum } from '../data/daily.js?v=9f5e0061';
 
 export const QUEST_POOL = [
   { id: 'kills80', stat: 'kills', need: 80, name: '擊敗 80 隻怪', ling: 1500 },
