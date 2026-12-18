@@ -1,8 +1,8 @@
 // 學習設定與紀錄（規格：筆記/學習系統規格-v1.md）。設定頁：選參考年級或自己勾題型；紀錄頁：正確率、每天練習量、錯題本。
 // 只改 profile.learn，存檔交給 ctx.onChange（main.js 的 save，有登入會同步到雲端）。
-import { h, mount, remount } from './dom.js?v=934724ab';
-import { TOPICS, TOPIC_BY_ID, GRADES } from '../data/topics.js?v=934724ab';
-import { makeRng } from '../core/rng.js?v=934724ab';
+import { h, mount, remount } from './dom.js?v=9397d8a4';
+import { TOPICS, TOPIC_BY_ID, GRADES } from '../data/topics.js?v=9397d8a4';
+import { makeRng } from '../core/rng.js?v=9397d8a4';
 
 const pct = (r, w) => (r + w ? Math.round((100 * r) / (r + w)) : 0);
 const sample = (id) => TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)).s;      // 固定種子：範例題每次一樣，不會一直跳
@@ -10,6 +10,8 @@ const sample = (id) => TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)).s;     
 export function renderLearn(root, ctx) {
   const L = ctx.profile.learn;
   let tab = ctx.tab || 'set';
+  // 離開這頁就算選過題目了（2026-12-18：答題模式要先選題目，沒選過會被帶到這裡，guide＝這種引導進來的）
+  const leave = () => { L.done = true; ctx.onChange(); ctx.onBack(); };
   const msg = (t) => { const m = root.querySelector('.msg'); if (m) m.textContent = t; };
 
   function setTab(t) { tab = t; draw(); }
@@ -21,21 +23,24 @@ export function renderLearn(root, ctx) {
 
   function settings() {
     const gradeRow = h('div', { class: 'graderow' }, GRADES.map(([name, ids]) =>
-      h('button', { class: 'chip' + (L.grade === name ? ' on' : ''), onclick: () => { L.grade = name; L.pick = [...ids]; ctx.onChange(); draw(); } }, name)));
+      h('button', { class: 'chip' + (L.grade === name ? ' on' : ''), onclick: () => { L.grade = name; L.pick = [...ids]; L.done = true; ctx.onChange(); draw(); } }, name)));
     const list = h('div', { class: 'topiclist' }, TOPICS.map((t) => {
       const on = L.pick.includes(t.id);
       return h('button', { class: 'topic' + (on ? ' on' : ''), onclick: () => {
         if (on && L.pick.length === 1) { msg('至少要留一種題型'); return; }
         L.pick = on ? L.pick.filter((x) => x !== t.id) : [...L.pick, t.id];
-        L.grade = '';                                          // 自己勾過就不算某個年級的預設組合
+        L.grade = ''; L.done = true;                           // 自己勾過就不算某個年級的預設組合
         ctx.onChange(); draw();
       } },
       h('span', { class: 'tick' }, on ? '✓' : ''),
       h('span', { class: 'tname' }, t.name, h('small', {}, `參考：${t.grade}`)),
       h('span', { class: 'tsample' }, sample(t.id)));
     }));
-    return [h('p', {}, '選年級會帶出那個年級常練的題型，也可以自己勾。', h('br'), '年級只是參考，可以依孩子程度調整。'),
-      h('h2', {}, '參考年級'), gradeRow, h('h2', {}, `題型（已選 ${L.pick.length} 種）`), list];
+    return [ctx.guide ? h('div', { class: 'newbest' }, '答題模式要先選題目：選一個年級，或自己勾想練的題型') : null,
+      ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null,                  // 引導時按鈕放最上面：題型有 23 種，放最底下要捲很久才找得到
+      h('p', {}, '選年級會帶出那個年級常練的題型，也可以自己勾。', h('br'), '年級只是參考，可以依孩子程度調整。'),
+      h('h2', {}, '參考年級'), gradeRow, h('h2', {}, `題型（已選 ${L.pick.length} 種）`), list,
+      ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null];
   }
 
   function record() {
@@ -71,8 +76,8 @@ export function renderLearn(root, ctx) {
 
   function draw() {
     remount(root, 'learn', h('div', { class: 'card wide learn' },
-      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '學習'), h('span', {})),
-      tabs(), ...(tab === 'set' ? settings() : record()), h('div', { class: 'msg' }, '')));
+      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: leave }, '返回'), h('h1', {}, '學習'), h('span', {})),
+      ctx.guide ? null : tabs(), ...(tab === 'set' ? settings() : record()), h('div', { class: 'msg' }, '')));
   }
   draw();
 }

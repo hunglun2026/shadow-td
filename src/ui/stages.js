@@ -1,7 +1,7 @@
 // 選關頁：一頁 20 關。打過的可以重打，下一關顯示上次最遠打到第幾波，之後的鎖住。
-import { h, mount } from './dom.js?v=934724ab';
-import { CFG } from '../core/config.js?v=934724ab';
-import { stageInfo } from '../data/stages.js?v=934724ab';
+import { h, mount } from './dom.js?v=9397d8a4';
+import { CFG } from '../core/config.js?v=9397d8a4';
+import { stageInfo } from '../data/stages.js?v=9397d8a4';
 
 const PER = 20;
 

@@ -1,11 +1,11 @@
 // 學習紀錄（規格：筆記/學習系統規格-v1.md）。純函式，不碰畫面，Node 可測。
-// 存在玩家存檔 p.learn：{ pick 勾選的題型, grade 選的年級, t {題型:[對,錯]}, miss 錯題本[{k,s,a,w,n,ok}], days {日期:題數} }
+// 存在玩家存檔 p.learn：{ pick 勾選的題型, grade 選的年級, done 看過並確認過題目設定了嗎, t {題型:[對,錯]}, miss 錯題本[{k,s,a,w,n,ok}], days {日期:題數} }
 // 一局裡的紀錄先記在 g.learnLog（隨暫存與結算交給 mergeLearn），娛樂模式不記。
-import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=934724ab';
+import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=9397d8a4';
 
 const MISS_MAX = 40, MISS_RATE = 0.3, FIX_NEED = 2, DAYS_KEEP = 30;
 
-export const newLearn = () => ({ pick: [...DEFAULT_PICK], grade: '', t: {}, miss: [], days: {} });
+export const newLearn = () => ({ pick: [...DEFAULT_PICK], grade: '', done: false, t: {}, miss: [], days: {} });
 
 // 舊存檔沒有 learn、或內容壞掉：補成合法的樣子
 export function normLearn(l) {
@@ -17,6 +17,8 @@ export function normLearn(l) {
   for (const [id, v] of Object.entries(l.t || {})) if (TOPIC_BY_ID[id] && Array.isArray(v)) n.t[id] = [v[0] | 0, v[1] | 0];
   n.miss = (Array.isArray(l.miss) ? l.miss : []).filter((m) => m && typeof m.k === 'string' && TOPIC_BY_ID[m.k.split(':')[0]] && typeof m.s === 'string').slice(0, MISS_MAX);
   for (const [d, v] of Object.entries(l.days || {})) if (/^\d{4}-\d\d-\d\d$/.test(d)) n.days[d] = v | 0;
+  // 舊存檔沒有 done：答過題、選過年級、或題型不是預設的，就當作已經選過題目，不要再被引導一次
+  n.done = !!l.done || Object.keys(n.t).length > 0 || !!n.grade || JSON.stringify([...n.pick].sort()) !== JSON.stringify([...DEFAULT_PICK].sort());
   return n;
 }
 
