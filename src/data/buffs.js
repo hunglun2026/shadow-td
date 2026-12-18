@@ -50,12 +50,14 @@ BUFFS.push(
 // 修為：其他強化不夠三個可選時才補進來，沒有上限，讓升級永遠有東西拿（Steve 2026-12-09：所有東西都留著當成長）
 export const FILLER = { id: 'cultivate', name: '修為', short: '全部傷害 +2%', cat: 'def', rarity: 0, max: Infinity, desc: '全部傷害 +2%（其他強化都疊滿才會出現，沒有上限）' };
 // 等級上限都到 99（Steve 2026-12-14）：原本的上限層數 full 維持完整效果（既有玩家強度不變），
-// 超過之後每層改成「全部傷害 +1%」，不然射速、傷害線性疊 99 層會爆掉。只有「一次性解鎖」的（max 1）不動
+// 超過之後每層改成「全部傷害 +1%」，不然射速、傷害線性疊 99 層會爆掉。
+// 2026-12-18 Steve：一次性解鎖的（元素箭、技能分支，原本 max 1）也要到 99：第 1 層解鎖效果，第 2 層起一樣每層全部傷害 +1%
 export const EXTRA_POWER = 0.01, LEVEL_CAP = 99;
 for (const b of BUFFS) {
-  if (b.max > 1 && b.max !== Infinity) {
+  if (b.max !== Infinity) {
     b.full = b.max; b.max = LEVEL_CAP;
-    b.desc += `（第 1 到 ${b.full} 層是上面的效果；第 ${b.full + 1} 層起每層只加全部傷害 +1%，最高 ${LEVEL_CAP} 層）`;
+    b.desc += b.full === 1 ? `（第 1 層解鎖上面的效果；第 2 層起每層加全部傷害 +1%，最高 ${LEVEL_CAP} 層）`
+      : `（第 1 到 ${b.full} 層是上面的效果；第 ${b.full + 1} 層起每層只加全部傷害 +1%，最高 ${LEVEL_CAP} 層）`;
   }
 }
 BUFFS.push(FILLER);

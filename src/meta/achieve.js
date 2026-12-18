@@ -1,5 +1,5 @@
 // 成就的進度與領取（純函式，Node 可測）。清單在 data/achievements.js；領過的記在 p.ach。
-import { ACHIEVEMENTS, ACH_BY_ID } from '../data/achievements.js?v=a55e18b3';
+import { ACHIEVEMENTS, ACH_BY_ID } from '../data/achievements.js?v=d0f27f84';
 
 export function achList(p) {
   return ACHIEVEMENTS.map((a) => {
