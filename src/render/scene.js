@@ -1,23 +1,23 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=b3d2d25b';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=b3d2d25b';
-import { step } from '../core/game.js?v=b3d2d25b';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=b3d2d25b';
-import { buildTextures, fitArt } from './textures.js?v=b3d2d25b';
-import { THEMES } from '../data/stages.js?v=b3d2d25b';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=b3d2d25b';
-import { HandUI } from './hand-ui.js?v=b3d2d25b';
-import { QuizUI } from './quiz-ui.js?v=b3d2d25b';
-import { Hud } from './hud.js?v=b3d2d25b';
-import { sfx, music } from './audio.js?v=b3d2d25b';
-import { shakeOn } from './prefs.js?v=b3d2d25b';
-import { ART, ART_V } from '../../assets/art/list.js?v=b3d2d25b';
-import { tierOf } from '../data/buffs.js?v=b3d2d25b';
-import { TeamMates } from './teammate.js?v=b3d2d25b';
-import { ZoneView, SUCKED } from './zones.js?v=b3d2d25b';
-import { rockImpact } from './rockfx.js?v=b3d2d25b';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=b3d2d25b';
+import { CFG } from '../core/config.js?v=d7003aa8';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=d7003aa8';
+import { step } from '../core/game.js?v=d7003aa8';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=d7003aa8';
+import { buildTextures, fitArt } from './textures.js?v=d7003aa8';
+import { THEMES } from '../data/stages.js?v=d7003aa8';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=d7003aa8';
+import { HandUI } from './hand-ui.js?v=d7003aa8';
+import { QuizUI } from './quiz-ui.js?v=d7003aa8';
+import { Hud } from './hud.js?v=d7003aa8';
+import { sfx, music } from './audio.js?v=d7003aa8';
+import { shakeOn } from './prefs.js?v=d7003aa8';
+import { ART, ART_V } from '../../assets/art/list.js?v=d7003aa8';
+import { tierOf } from '../data/buffs.js?v=d7003aa8';
+import { TeamMates } from './teammate.js?v=d7003aa8';
+import { ZoneView, SUCKED } from './zones.js?v=d7003aa8';
+import { rockImpact } from './rockfx.js?v=d7003aa8';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=d7003aa8';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };

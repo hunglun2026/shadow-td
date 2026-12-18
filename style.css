@@ -641,7 +641,7 @@ p { color: #5a4c3e; }
   .card.homepanel { border-width: 11px; border-image-width: 11px; }
   .homepanel { padding: 2px 4px; }
   .logo h1 { font-size: 36px; -webkit-text-stroke: 5px var(--ink); }
-  .logo .tagline { display: none; }
+  .logo .tagline { margin-top: 0; padding: 0 8px; font-size: 12px; line-height: 18px; border-width: 1.5px; }      /* 標語縮小保留，不隱藏（Steve：介意） */
   .topbar .res { font-size: 14px; padding: 1px 10px 1px 3px; }
   .topbar .avatar { width: 28px; height: 28px; }
   .topbar .rico { width: 22px; height: 22px; }
@@ -650,7 +650,13 @@ p { color: #5a4c3e; }
   .tilegrid { gap: 3px 4px; margin-top: 5px; }
 }
 @media (max-height: 600px) {                       /* 320x568 這種更小的手機 */
-  .logo h1 { font-size: 30px; -webkit-text-stroke: 4px var(--ink); }
+  .logo h1 { font-size: 27px; -webkit-text-stroke: 3.5px var(--ink); }
+  .logo .tagline { font-size: 11px; line-height: 16px; }
+  .home { padding-top: 3px; }
+  .topbar { margin-bottom: -2px; }
+  .nickrow .nick, .nickrow .nickok { height: 40px; min-height: 40px; margin-block: -2px; }
+  .modeswitch button { min-height: 40px; }
+  .dailybtn b { font-size: 15px; }
   .homepanel .go.start { padding: 4px 12px 5px; font-size: 20px; }
   .dailybtn { padding: 3px 8px; }
   .tile { font-size: 11px; }

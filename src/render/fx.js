@@ -1,7 +1,7 @@
-import { ART_ADD } from '../../assets/art/list.js?v=b3d2d25b';
+import { ART_ADD } from '../../assets/art/list.js?v=d7003aa8';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { rockImpact } from './rockfx.js?v=b3d2d25b';
+import { rockImpact } from './rockfx.js?v=d7003aa8';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
