@@ -1,4 +1,4 @@
-import { ART_ADD } from '../../assets/art/list.js?v=4145985c';
+import { ART_ADD } from '../../assets/art/list.js?v=dfe41259';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
@@ -81,13 +81,26 @@ export class Fx {
       this.burst(x, y, col, size > 140 ? 10 : 5);                                               // 火花
     }
     const sk = BOOM_SEQ[el];                                                                    // 火水土木雷：用 15 格技能動畫當爆發（風沒有對應的落地動畫）
+    if (sk === 'rock' && this.has('fxs_rock_08') && this.has('fxs_rock_11')) { this.rockBurst(x, y + size * 0.25, size * 1.05); return true; }     // 土：改用程式組合（見 rockBurst）
     if (sk && this.has15(sk) && this.seq(sk, x, sk === 'bolt' ? y + 6 : y + size * 0.25, size * (sk === 'bolt' ? 2.2 : sk === 'rock' ? 1.05 : 1.7), 0.8, { anchor: sk === 'bolt' ? 'b' : 'g', depth: 23 })) return true;
     const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
     if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.7, w2: size * 1.55, dur: 0.55, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, seq });   // 真實感爆炸：三階段圖＋疊加發光
     return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
   }
+  // 巨岩落地（2026-12-18 Steve：15 格動畫風格不搭）：不播序列，用「一團塵土＋留一下的岩堆＋噴出的碎石」程式組合，圖都是手繪化後的單張
+  rockBurst(x, y, size) {
+    const cy = y - size * 0.15;
+    this.spr('fxs_rock_08', x, cy, { w: size * 0.5, w2: size * 1.05, dur: 0.5, a0: 0.95, a1: 0, depth: 24 });          // 塵土擴散
+    this.spr('fxs_rock_11', x, cy, { w: size * 0.85, w2: size * 0.9, dur: 1.0, a0: 1, a1: 0, depth: 23 });             // 岩堆留一下再淡掉
+    const n = this.busy(0.75) ? 3 : 8;
+    for (let i = 0; i < n; i++) {                                                                                       // 碎石：往上往外噴，邊轉邊淡出
+      const a = Math.PI * (0.15 + 0.7 * Math.random()), d = size * (0.3 + 0.45 * Math.random()), side = i % 2 ? 1 : -1;
+      this.spr('fx_boulder', x, y - 10, { w: size * (0.05 + 0.06 * Math.random()), x2: x + Math.cos(a) * d * side, y2: y - Math.sin(a) * d * 0.9, dur: 0.45 + 0.3 * Math.random(), a0: 1, a1: 0, spin: (Math.random() - 0.5) * 14, depth: 25 });
+    }
+  }
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
   fall(key, x, y, w, then, from = { dx: 140, dy: -420 }) {
+    if (key.startsWith('fx_boulder')) this.spr('glow', x, y + 4, { w: w * 2, w2: w * 4.2, h: w * 1.5, dur: FALL_SEC, a0: 0.05, a1: 0.5, ease: 'in', tint: 0x2a1c10, add: false, depth: 4 });   // 地上的影子：越落越近、越大越深，看得出會砸在哪
     const rot = Math.atan2(-from.dy, -from.dx) - Math.PI / 2;
     const col = key.includes('meteor') ? 0xff8a3a : key.includes('icicle') ? 0x9fe0ff : 0xd8b070, d = Math.hypot(from.dx, from.dy) || 1;
     if (!this.busy(0.7)) for (let i = 1; i <= 4; i++) {            // 拖尾：幾團光依序落在後面，看起來是一條火光／寒氣的尾巴

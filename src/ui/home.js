@@ -3,13 +3,13 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=4145985c';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=4145985c';
-import { UNLOCK } from '../data/progression.js?v=4145985c';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=4145985c';
-import { VERSION } from '../version.js?v=4145985c';
-import { hasArt, artUrl } from '../data/icons.js?v=4145985c';
-import { stageInfo } from '../data/stages.js?v=4145985c';
+import { h, mount } from './dom.js?v=dfe41259';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=dfe41259';
+import { UNLOCK } from '../data/progression.js?v=dfe41259';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=dfe41259';
+import { VERSION } from '../version.js?v=dfe41259';
+import { hasArt, artUrl } from '../data/icons.js?v=dfe41259';
+import { stageInfo } from '../data/stages.js?v=dfe41259';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
