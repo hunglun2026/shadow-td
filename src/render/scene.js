@@ -1,33 +1,30 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=e5123c5f';
-import { W, HERO_POS, PX_PER, distY, laneX, P as P0, setLayout, LANES, BOOM_X } from './layout.js?v=e5123c5f';
-import { step } from '../core/game.js?v=e5123c5f';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=e5123c5f';
-import { buildTextures } from './textures.js?v=e5123c5f';
-import { THEMES } from '../data/stages.js?v=e5123c5f';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=e5123c5f';
-import { HandUI } from './hand-ui.js?v=e5123c5f';
-import { QuizUI } from './quiz-ui.js?v=e5123c5f';
-import { Hud } from './hud.js?v=e5123c5f';
-import { sfx, music } from './audio.js?v=e5123c5f';
-import { shakeOn } from './prefs.js?v=e5123c5f';
-import { ART, ART_H, ART_V } from '../../assets/art/list.js?v=e5123c5f';
-import { tierOf } from '../data/buffs.js?v=e5123c5f';
-import { TeamMates } from './teammate.js?v=e5123c5f';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=e5123c5f';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=e5123c5f';
+import { CFG } from '../core/config.js?v=a702da72';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=a702da72';
+import { step } from '../core/game.js?v=a702da72';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=a702da72';
+import { buildTextures, fitArt } from './textures.js?v=a702da72';
+import { THEMES } from '../data/stages.js?v=a702da72';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=a702da72';
+import { HandUI } from './hand-ui.js?v=a702da72';
+import { QuizUI } from './quiz-ui.js?v=a702da72';
+import { Hud } from './hud.js?v=a702da72';
+import { sfx, music } from './audio.js?v=a702da72';
+import { shakeOn } from './prefs.js?v=a702da72';
+import { ART, ART_V } from '../../assets/art/list.js?v=a702da72';
+import { tierOf } from '../data/buffs.js?v=a702da72';
+import { TeamMates } from './teammate.js?v=a702da72';
+import { ZoneView, SUCKED } from './zones.js?v=a702da72';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=a702da72';
 
 const TYPE_TEX = { beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
-// 正式美術是 2 倍解析度：縮到 ART_H 指定的顯示高度；佔位圖照原尺寸
-const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
 // 打擊感（game-feel 技能：壓扁回彈）。每幀用「距離事件多久」算出大小，時間到一定回到原本大小（不累積）
 const SQUASH_MS = 120, RECOIL_MS = 140, AIM_MS = 360;
 const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
-// 被龍捲風捲起的怪，畫面位置會離開原本站位（_syncEnemies 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
-const SUCKED = new Map();
+// 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
 const P = (x, id) => SUCKED.get(id) || P0(x, id);
 
 export class BattleScene extends Phaser.Scene {
@@ -44,7 +41,6 @@ export class BattleScene extends Phaser.Scene {
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     this._tornPool = [];                                  // 龍捲風著色器池：重開一局時舊物件已被銷毀，池子要清空
-    SUCKED.clear(); this.suck = new Map();                // 被龍捲風捲起的怪：id → { w 捲起程度 0~1, ax, ay 龍捲風位置 }
     buildTextures(this);
     const bgKey = `bg_${((this.g.stage || 1) - 1) % THEMES.length}`;
     this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
@@ -65,9 +61,7 @@ export class BattleScene extends Phaser.Scene {
     this.flash = new Map();
     this.holdUntil = new Map();                           // 怪 id → 畫面上的屍體留到什麼時候（箭還在飛，不能先消失）
     this.hitAt = new Map();                               // 怪 id → 最近一次被打的時間（毫秒），壓扁回彈用                               // 怪 id -> 閃白到什麼時候（毫秒）
-    this.zoneSprites = new Map();                         // 區域物件 -> 圖
-    this.sumSprites = new Map();
-    this.beastHit = new Map();                      // 召喚獸出手時間（以 x 為鍵），畫面換攻擊圖用
+    this.zv = new ZoneView(this, this.g);                 // 地面效果、龍捲風、召喚獸、吸怪（zones.js）
     this.pool = [];
     this.acc = 0;
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
@@ -155,7 +149,7 @@ export class BattleScene extends Phaser.Scene {
     this._events();
     this._syncHero();
     this._syncEnemies();
-    this._syncZones();
+    this.zv.sync();
     this.fx.update(dt);
     if ((this.fpsT = (this.fpsT || 0) + dt) > 1) {         // 每秒看一次幀數：掉到 45 以下就把特效上限降下來，回升再放寬
       this.fpsT = 0;
@@ -311,7 +305,7 @@ export class BattleScene extends Phaser.Scene {
           this.hitstop = Math.max(this.hitstop, 0.06); this._shake(160, 0.005); sfx.crit();
           break;
         }
-        case 'summon_hit': { this.beastHit.set(ev.x, now); const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
+        case 'summon_hit': { this.zv.beastHit.set(ev.x, now); const q = P(ev.tx, ev.tid); fx.hit(q.x, q.y - 24); break; }
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
           if (ev.skill === 'doom') { this._doom(); break; }
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
@@ -572,14 +566,13 @@ export class BattleScene extends Phaser.Scene {
   _syncEnemies() {
     const g = this.g, seen = new Set(), hp = this.hpg, now = this.time.now;
     hp.clear();
-    const torn = [], dt = Math.min(0.05, this.game.loop.delta / 1000);
-    for (const [z, c] of this.zoneSprites) if (z.src === 'tornado' && c.roam) torn.push({ z, x: c.x, y: c.y });
+    const torn = this.zv.tornadoes(), dt = Math.min(0.05, this.game.loop.delta / 1000);
     for (const e of g.enemies) {
       seen.add(e.id);
       const s = this._spriteFor(e);
       const a = this.alpha ?? 1, ex = e.px === undefined ? e.x : e.px + (e.x - e.px) * a;   // 新生的怪還沒有上一步位置
       let q = P0(ex, e.id);
-      const gt = g.t - (1 - a) * CFG.STEP, sk = this._suck(e, q, gt, torn, dt);
+      const gt = g.t - (1 - a) * CFG.STEP, sk = this.zv.suckPos(e, q, gt, torn, dt);
       if (sk) q = sk;
       const bob = e.def.flying ? Math.sin(gt * 9 + e.id) * 5 : Math.abs(Math.sin(gt * 7 + e.id)) * -4;
       s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(sk ? sk.depth : 11 + q.y / 1000);
@@ -627,139 +620,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     for (const [id, s] of this.sprites) {
-      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); SUCKED.delete(id); this.suck.delete(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); }
+      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); this.zv.forget(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); }
     }
-  }
-
-  // 龍捲風吸怪（只改畫面，2026-12-18 Steve：吸怪不明顯）：規則裡在龍捲風範圍內的怪，慢慢被拉到龍捲風身邊、繞著轉、捲上半空；
-  // 離開範圍或龍捲風消失就落回原本站位。Boss 與不會被擊退的怪不捲。回傳畫面位置（同時記進 SUCKED 讓特效打得到），沒被捲回傳 null
-  _suck(e, q, gt, torn, dt) {
-    let st = this.suck.get(e.id);
-    const t = e.def.noKnock || e.def.boss ? null : torn.find((o) => Math.abs(e.x - o.z.x) <= o.z.r);
-    if (!st && !t) return null;
-    if (!st) { st = { w: 0, ax: t.x, ay: t.y }; this.suck.set(e.id, st); }
-    if (t) { st.ax = t.x; st.ay = t.y; }
-    st.w += ((t ? 1 : 0) - st.w) * Math.min(1, dt * (t ? 3 : 2.2));                 // 捲起約 0.5 秒、落回約 0.7 秒
-    if (!t && st.w < 0.02) { this.suck.delete(e.id); SUCKED.delete(e.id); return null; }
-    const w = st.w, ang = gt * 4.2 + e.id * 1.7, R = 46 + 30 * (1 - w), sn = Math.sin(ang);
-    const ox = st.ax + Math.cos(ang) * R, oy = st.ay - 18 + sn * R * 0.3;           // 繞龍捲風轉的橢圓軌道
-    const lift = w * (60 + 30 * Math.sin(gt * 2.6 + e.id));                         // 捲到半空、上下飄
-    const out = { x: q.x + (ox - q.x) * w, y: q.y + (oy - q.y) * w - lift, spin: w * (gt * 7 + e.id), depth: sn < 0 && w > 0.5 ? 10.9 : 11 + q.y / 1000 };   // 轉到後半圈時躲到龍捲風後面
-    SUCKED.set(e.id, out);
-    return out;
-  }
-
-  _syncZones() {
-    const g = this.g;
-    this._syncSet(g.zones, this.zoneSprites, (z) => this._zoneArt(z), (z, s) => {
-      if (!s.art) { s.setAlpha(0.18 + 0.1 * Math.sin(g.t * 6)); return; }
-      const t = g.t, fade = Math.min(1, (z.until - t) / 0.6);                        // 快結束時淡出
-      if (s.roam) {                                                                  // 位置：縱向跟著規則裡的 z.x（底部不低於 330，頭不衝進資訊列），橫向左右大幅擺盪掃過全寬
-        const wx = 360 + Math.sin(t * 1.15 + s.phase) * 250 + Math.sin(t * 2.3 + s.phase * 2) * 50;
-        s.setPosition(wx, Math.max(distY(z.x) + 60, 520));
-        s.setDepth(11 + wx * 0.0001);
-      }
-      if (s.sh) {                                                                    // 寫實龍捲風（著色器）：位置跟著容器，移動方向決定前傾
-        const lean = Math.max(-1, Math.min(1, (s.x - (s.px ?? s.x)) * 0.05)); s.px = s.x;
-        s.lean = (s.lean || 0) * 0.9 + lean * 0.1;
-        updateTornado(s.sh, s.x, s.y + 48, s.depth, t, s.lean, Math.min(1, fade + 0.15) * Math.min(1, (z.dur - (z.until - t)) / 0.5 + 0.05));
-        return;
-      }
-      if (s.roam) {                                                                  // 龍捲風的旋轉：每條風絲沿橢圓繞柱子；角速度隨高度變慢（下面轉得快）、前後深度決定大小與亮度
-        const H = s.tallH, u = H / 480, vis = Math.min(1, fade + 0.15), lean = Math.max(-1, Math.min(1, (s.x - (s.px ?? s.x)) * 0.05)); s.px = s.x;
-        s.core.setScale(1.1 * u, H / 110).setAlpha(0.5 * vis);
-        for (const st of s.streaks) {
-          const hh = st.hh, R = (10 + 120 * Math.pow(hh, 1.2)) * u, w = 8.5 - 5.2 * hh;                   // w：角速度（弧度／秒）
-          const a = st.a0 + t * w, cs = Math.cos(a), sn = Math.sin(a), depth = (sn + 1) / 2;               // depth 0 在後面、1 在前面
-          const bend = Math.sin(t * 2.2 + hh * 5 + st.wob * 0.2) * 14 * hh * u + lean * 60 * hh * u;      // 柱子像蛇一樣晃、移動時往前傾
-          const stretch = 0.45 + 1.05 * Math.abs(sn);                                                    // 在正面與背面橫掃時最長，轉到兩側（朝向或遠離鏡頭）縮短
-          st.sp.setPosition(cs * R + bend, -hh * H + sn * R * 0.2)
-            .setScale((0.55 + 0.45 * depth) * (0.55 + 0.9 * (1 - hh * 0.5)) * stretch * 1.25 * u + 0.05, (0.55 + 0.45 * depth) * 0.2 * u + 0.04)
-            .setRotation(-cs * 0.35 * Math.sign(sn || 1)).setAlpha(vis * (0.2 + 0.8 * depth) * (0.7 + 0.3 * (1 - hh)));
-        }
-        s.debris.forEach((d, i) => {                                                                     // 大碎屑：軌道更大、轉得慢，一邊轉一邊被捲上去
-          const hh = (t * 0.45 + i * 0.0714) % 1, R = (30 + 150 * Math.pow(hh, 1.1)) * u, a = t * (4.4 - 2.6 * hh) + i * 1.9, sn = Math.sin(a), depth = (sn + 1) / 2;
-          d.setPosition(Math.cos(a) * R + Math.sin(t * 2.2 + hh * 5) * 14 * hh * u, -hh * H + sn * R * 0.2).setScale((0.05 + (i % 3) * 0.025) * (0.6 + 0.8 * depth) * u + 0.02).setAlpha(vis * (0.25 + 0.7 * depth) * (1 - hh * 0.6));
-        });
-        s.ground.setPosition(0, 4).setScale(1.7 * u + 0.4 * Math.sin(t * 10) * 0.1, 0.4 * u).setAlpha(0.5 * vis);
-        return;
-      }
-      if (s.seqSk) {                                                                 // 15 格動畫：龍捲風 14 格／秒循環；荊棘 1 秒長出（1~8）、中間搖擺（8~10）、最後 1 秒枯萎（11~15）
-        const age = (z.dur || 4) - (z.until - t), left = z.until - t;
-        let n;
-        if (s.seqSk === 'tornado') n = 1 + (Math.floor(t * 14 + z.x) % 15 + 15) % 15;
-        else if (left < 1) n = 11 + Math.min(4, Math.floor((1 - left) * 5));
-        else if (age < 1) n = 1 + Math.min(7, Math.floor(age * 8));
-        else n = 8 + Math.floor(t * 3) % 3;
-        const k = `fxs_${s.seqSk}_${String(n).padStart(2, '0')}`;
-        s.list.forEach((im) => { if (im.texture.key !== k) im.setTexture(k); });
-        s.setAlpha(Math.min(1, fade + 0.15));
-        return;
-      }
-      s.list.forEach((im, i) => {
-        if (s.tornado) im.setRotation(Math.sin(t * 7 + i) * 0.12).setScale(im.base * (1 + 0.05 * Math.sin(t * 11 + i)));
-        else im.setScale(im.base * (1 + 0.04 * Math.sin(t * 4 + i)), im.baseY * (1 + 0.04 * Math.sin(t * 4 + i)));
-      });
-      s.setAlpha(0.9 * fade);
-    });
-    this._syncSet(g.summons, this.sumSprites,
-      (u) => fitArt(this.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]), 'beast'),
-      (u, s) => {                                     // 召喚獸：待機輕輕起伏，出手那一刻換攻擊圖、往前撲一下
-        const t = this.time.now, hit = t - (this.beastHit.get(u.x) || -1e4), atk = hit < 220;
-        const key = atk ? 'beast_attack' : 'beast';
-        if (this.textures.exists(key) && s.texture.key !== key) s.setTexture(key);
-        const b = s.base || 1, k = atk ? 1 + 0.22 * Math.sin(hit / 220 * Math.PI) : 1;
-        s.setScale(b * (1 + 0.04 * Math.sin(t / 160 + u.x)) * k, b * (1 + 0.05 * Math.cos(t / 130 + u.x)) * (atk ? 2 - k : 1));
-      });
-  }
-
-  // 地面效果（美術 v2）：三條路各放一張；風是站著的龍捲風，其他是貼地的效果
-  _zoneArt(z) {
-    const y = distY(z.x), ry = Math.max(30, z.r * PX_PER);
-    const tier = z.src && this.g.skills[z.src] ? tierOf(this.g.skills[z.src]) : 1;
-    const sk = { tornado: 'tornado', thorn: 'thorn' }[z.src], seqOn = !!sk && this.textures.exists(`fxs_${sk}_15`);      // 15 格動畫：龍捲風循環、荊棘長出→搖擺→枯萎
-    const evo = { tornado: 'fx_tornado_big', thorn: 'fx_vine_big' }[z.src];
-    const key = seqOn ? `fxs_${sk}_01` : tier === 3 && evo && this.textures.exists(evo) ? evo : `fx_zone_${z.el}`;
-    if (this.zoneSprites.size >= 8) return this.add.container(0, 0);   // 防卡頓：同時最多畫 8 個地面效果，其餘不畫（規則照算）
-    if (!this.textures.exists(key)) return this.add.image(W / 2, y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126));
-    const c = this.add.container(0, 0).setDepth(z.el === 'wind' ? 12 : 5);
-    c.art = true; c.tornado = seqOn || z.el === 'wind' || key === 'fx_vine_big'; c.seqSk = seqOn ? sk : null;      // 站著的（龍捲風、進化巨藤）
-    const tall = [150, 185, 240][tier - 1] * (seqOn ? (sk === 'tornado' ? 3.1 : 1.7) : 1), flatK = [1, 1.2, 1.2][tier - 1];
-    const roam = seqOn && sk === 'tornado';                                   // 龍捲風：只畫一隻大的，隨核心裡的位置在整片場地遊走（不再是固定三隻）
-    c.roam = roam; c.phase = Math.random() * 6.28;
-    if (roam) c.setPosition(W / 2, y);
-    if (roam && canShader(this)) {                                             // WebGL：寫實著色器版（tornado.js）；容器只負責位置，容器拆掉時把著色器收回池子
-      c.sh = makeTornado(this, Math.min(tall, 560) * 1.15, tier);
-      c.once('destroy', () => releaseTornado(this, c.sh));
-      return c;
-    }
-    if (roam) {                                                                // 真的在「轉」：程式畫的漏斗。30 層由下往上變寬，每層 3 條風絲沿橢圓繞圈（半徑越小轉越快；前半圈放大變亮、後半圈縮小變暗）＋環繞碎屑＋地面塵圈
-      const COL = [0xfff8e8, 0x6a5238, 0x8fa6b8, 0x3f3226];                                  // 白、深褐、灰藍、近黑：在草地上要有對比才看得出旋轉
-      c.core = this.add.image(0, 0, 'glow').setTint(0x4a3a2a).setOrigin(0.5, 1).setAlpha(0.45); c.add(c.core);      // 漏斗深色底，讓白色風絲看得出來
-      c.ground = this.add.image(0, 0, 'glow').setTint(0xb08a5a).setAlpha(0.55); c.add(c.ground);
-      c.rows = 30; c.streaks = [];
-      for (let r = 0; r < c.rows; r++) for (let k = 0; k < 3; k++) {
-        const sp = this.add.image(0, 0, 'glow').setTint(COL[(r + k * 2) % 4]); c.add(sp);
-        c.streaks.push({ sp, hh: r / (c.rows - 1), a0: (k / 3) * 6.283 + r * 0.7, wob: Math.random() * 6.28 });
-      }
-      c.debris = Array.from({ length: 14 }, (_, i) => { const d = this.add.image(0, 0, 'glow').setTint([0xcdb48a, 0x8fbf6a, 0xf2ead8, 0xa98a5c][i % 4]); c.add(d); return d; });
-      c.tallH = Math.min(tall, 560); return c;
-    }
-    for (const x of LANES) {
-      const im = this.add.image(roam ? 0 : x, roam ? 0 : (c.tornado ? Math.max(y + 30, 300) : y) + (seqOn ? tall * 0.08 : 0), key).setOrigin(0.5, c.tornado ? 1 : 0.5);   // 站著的效果底部不低於 300，不然頭會衝進頂部資訊列
-      if (c.tornado) { im.base = tall / im.frame.height; im.setScale(im.base); }
-      else { im.base = 200 * flatK / im.frame.width; im.baseY = Math.min(1.4, (ry * 1.6) / im.frame.height); im.setScale(im.base, im.baseY); }
-      c.add(im);
-    }
-    return c;
-  }
-
-  _syncSet(list, map, make, upd) {
-    for (const o of list) {
-      let s = map.get(o);
-      if (!s) { s = make(o); map.set(o, s); }
-      upd(o, s);
-    }
-    for (const [o, s] of map) if (!list.includes(o)) { s.destroy(); map.delete(o); }
   }
 }
