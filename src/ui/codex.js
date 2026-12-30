@@ -1,9 +1,10 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=d7003aa8';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=d7003aa8';
-import { hasArt, artUrl } from '../data/icons.js?v=d7003aa8';
-import { ENEMIES } from '../data/enemies.js?v=d7003aa8';
-import { BESTIARY } from '../data/bestiary.js?v=d7003aa8';
+import { h, mount } from './dom.js?v=17b249c1';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=17b249c1';
+import { NEXT } from '../core/chain.js?v=17b249c1';
+import { hasArt, artUrl } from '../data/icons.js?v=17b249c1';
+import { ENEMIES } from '../data/enemies.js?v=17b249c1';
+import { BESTIARY } from '../data/bestiary.js?v=17b249c1';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -38,6 +39,9 @@ export function renderCodex(root, ctx, tab = 'cards') {
     ...(tab === 'mon' ? monsterTab(ctx) : [h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
     h('div', { class: 'reacts' }, reactions),
     h('p', { class: 'tip' }, '狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。'),
+    h('h2', {}, '五行連招（完全娛樂、試煉塔）：點發亮的牌，連 5 張放大招'),
+    h('div', { class: 'reacts' }, Object.entries(NEXT).map(([el, to]) => h('div', { class: 'link5' }, h('b', {}, `${EL_NAME[el]}之後`), h('span', {}, Object.entries(to).map(([t, name]) => `${EL_NAME[t]}（${name}）`).join('、'))))),
+    h('p', { class: 'tip' }, '8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。自動出牌不會接連招。'),
     h('h2', {}, '六種元素 x 每種 3 張牌'),
     h('div', { class: 'cols6' }, groups),
     h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌滿了之後答對題目，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));

@@ -1,31 +1,32 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=d7003aa8';
-import { makeRng } from './rng.js?v=d7003aa8';
-import { ELEMENTS } from '../data/spells.js?v=d7003aa8';
-import { waveSpec, hpMulOf } from '../data/waves.js?v=d7003aa8';
-import { newProfile, derive } from '../meta/profile.js?v=d7003aa8';
-import { drawCard } from './hand.js?v=d7003aa8';
-import { updateZones, updateSummons } from './cast.js?v=d7003aa8';
-import { refreshCombos } from './skills.js?v=d7003aa8';
-import { lookOf } from '../data/daily.js?v=d7003aa8';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=d7003aa8';
-import { updateHero } from './hero.js?v=d7003aa8';
-import { updateTeam } from './team.js?v=d7003aa8';
-import { UNLOCK } from '../data/progression.js?v=d7003aa8';
-import { modifiersOf } from '../data/modifiers.js?v=d7003aa8';
-import { newTianshu, updateTianshu } from './tianshu.js?v=d7003aa8';
-import { newQuiz, answerQuiz } from './quiz.js?v=d7003aa8';
-import { updateSkills } from './skills.js?v=d7003aa8';
-import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=d7003aa8';
-import { newLog } from '../meta/learn.js?v=d7003aa8';
-import { autoCastStep } from './autocast.js?v=d7003aa8';
-import { GEAR } from '../data/gear.js?v=d7003aa8';
-import { ENEMIES } from '../data/enemies.js?v=d7003aa8';
+import { CFG } from './config.js?v=17b249c1';
+import { makeRng } from './rng.js?v=17b249c1';
+import { ELEMENTS } from '../data/spells.js?v=17b249c1';
+import { waveSpec, hpMulOf } from '../data/waves.js?v=17b249c1';
+import { newProfile, derive } from '../meta/profile.js?v=17b249c1';
+import { drawCard } from './hand.js?v=17b249c1';
+import { updateZones, updateSummons } from './cast.js?v=17b249c1';
+import { refreshCombos } from './skills.js?v=17b249c1';
+import { lookOf } from '../data/daily.js?v=17b249c1';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=17b249c1';
+import { updateHero } from './hero.js?v=17b249c1';
+import { updateTeam } from './team.js?v=17b249c1';
+import { UNLOCK } from '../data/progression.js?v=17b249c1';
+import { modifiersOf } from '../data/modifiers.js?v=17b249c1';
+import { newTianshu, updateTianshu } from './tianshu.js?v=17b249c1';
+import { newQuiz, answerQuiz } from './quiz.js?v=17b249c1';
+import { updateSkills } from './skills.js?v=17b249c1';
+import { newMods, openPickIfAny, applyStoredBuffs } from './buffs.js?v=17b249c1';
+import { newLog } from '../meta/learn.js?v=17b249c1';
+import { newChain, openingEls } from './chain.js?v=17b249c1';
+import { autoCastStep } from './autocast.js?v=17b249c1';
+import { GEAR } from '../data/gear.js?v=17b249c1';
+import { ENEMIES } from '../data/enemies.js?v=17b249c1';
 
-export { castFromHand, castAuto } from './cast.js?v=d7003aa8';
-export { activateTianshu, canActivate } from './tianshu.js?v=d7003aa8';
-export { answerQuiz } from './quiz.js?v=d7003aa8';
-export { choosePick, rerollPick } from './buffs.js?v=d7003aa8';
+export { castFromHand, castAuto } from './cast.js?v=17b249c1';
+export { activateTianshu, canActivate } from './tianshu.js?v=17b249c1';
+export { answerQuiz } from './quiz.js?v=17b249c1';
+export { choosePick, rerollPick } from './buffs.js?v=17b249c1';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -47,6 +48,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   // 隊伍：弓箭手一開始就有；魔法師、召喚師依通關進度加入（兩種模式取通關較多的，同 profile.unlocked）；cfg.TEAM 可強制指定（測試與模擬用）
   const prog = Math.max(prof.cleared | 0, prof.funCleared | 0);
   g.team = cfg.TEAM || ['archer', ...(prog >= UNLOCK.mage ? ['mage'] : []), ...(prog >= UNLOCK.summoner ? ['summoner'] : [])];
+  g.chain = newChain();
   g.mageT = 1.2; g.summonT = 3;
   g.ovl = {}; g.ovlPicked = {}; g.runPicks = 0; g.ovKills = 0; g.ovHasteUntil = 0;      // 本局超載：只在這一局生效
   g.quiz = newQuiz(rng, prof.learn || null);
@@ -72,6 +74,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   // 開局「天官賜福」：隨機給 4 份符能（每份 1 或 2 點）
   for (let i = 0; i < 4; i++) g.energy[rng.pick(ELEMENTS)] += 1 + rng.int(2);
   g.events.push({ type: 'roulette' });
+  if (cfg.FUN && cfg.FUN_START) { g.waveT = cfg.FUN_START.wait; for (const el of openingEls(g, cfg.FUN_START.cards)) drawCard(g, false, el); }   // 娛樂模式：一開場手上就有牌可以想
   return g;
 }
 
@@ -154,6 +157,16 @@ function spawnDue(g) {
   }
 }
 
+// 娛樂模式：這波的怪出完又清光，就不用乾等，下一波馬上來；省下的時間換成金幣，補牌計時也照樣往前走
+function earlyWave(g) {
+  const E = g.cfg.EARLY;
+  if (!g.cfg.FUN || !E || !g.wave || g.bossWave || g.waveT <= E.wait || g.spawnI < g.spawns.length || g.enemies.some((e) => !e.dead)) return;
+  const saved = g.waveT - E.wait, v = Math.round(saved * E.gold(g.stage));
+  g.waveT = E.wait; g.drawT -= saved; g.autoT -= saved;
+  g.run.treasure += v;
+  if (saved > 1) g.events.push({ type: 'early', v });
+}
+
 export function step(g, dt) {
   if (g.over) return;
   openPickIfAny(g);
@@ -161,6 +174,7 @@ export function step(g, dt) {
   g.t += dt;
   g.waveT -= dt;
   g.waveClock += dt;
+  earlyWave(g);
   if (g.waveT <= 0) {
     if (g.cfg.TOWER) { if (g.bossWave && g.enemies.some((e) => e.def.boss && !e.dead)) g.waveT = 0; else startWave(g); }   // 試煉塔：Boss 層要打倒 Boss 才上樓
     else if (g.wave < g.cfg.STAGE_WAVES) startWave(g);

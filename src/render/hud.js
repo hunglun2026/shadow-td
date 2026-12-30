@@ -1,13 +1,14 @@
 // 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=d7003aa8';
-import { CFG } from '../core/config.js?v=d7003aa8';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=d7003aa8';
-import { activateTianshu, canActivate } from '../core/game.js?v=d7003aa8';
-import { xpNeed } from '../core/buffs.js?v=d7003aa8';
-import { isMuted, setMuted, initAudio } from './audio.js?v=d7003aa8';
-import { SkillHud } from './skill-hud.js?v=d7003aa8';
-import { TIANSHU_ICON } from '../data/icons.js?v=d7003aa8';
-import { themeOf } from '../data/stages.js?v=d7003aa8';
+import { SHIFT } from './layout.js?v=17b249c1';
+import { CFG } from '../core/config.js?v=17b249c1';
+import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=17b249c1';
+import { activateTianshu, canActivate } from '../core/game.js?v=17b249c1';
+import { xpNeed } from '../core/buffs.js?v=17b249c1';
+import { isMuted, setMuted, initAudio } from './audio.js?v=17b249c1';
+import { SkillHud } from './skill-hud.js?v=17b249c1';
+import { TIANSHU_ICON } from '../data/icons.js?v=17b249c1';
+import { drawChain } from './chainfx.js?v=17b249c1';
+import { themeOf } from '../data/stages.js?v=17b249c1';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const T = (s, x, y, size, color, o = 0.5) =>
@@ -63,6 +64,7 @@ export class Hud {
     b.fillStyle(0x2b2622, 0.55).fillRoundedRect(500, 42, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 42, 210 * xk, 12, 6);
     this.xpTxt.setText(`Lv${g.lv}  ${Math.floor(g.xp)}/${need}`);
     this.supply(b);
+    drawChain(this, b);
     this.mute.setText(isMuted() ? '聲音關' : '聲音開');
     // 主角血量與護盾（城牆上）
     const hk = Math.max(0, g.hero.hp / g.hero.max);

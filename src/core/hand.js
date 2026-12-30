@@ -1,7 +1,8 @@
 // 手牌：抽牌、三張相同自動合成升階。牌長這樣：{ id, el, sp, lv }
 // （元素、第幾種牌 0~2、局內階級 1~10）。答題也會讓牌升階（見 quiz.js）。
-import { ELEMENTS, MAX_LV } from '../data/spells.js?v=d7003aa8';
-import { gainEnergy } from './damage.js?v=d7003aa8';
+import { ELEMENTS, MAX_LV } from '../data/spells.js?v=17b249c1';
+import { gainEnergy } from './damage.js?v=17b249c1';
+import { assistEl } from './chain.js?v=17b249c1';
 
 function pickSpell(g) {
   const w = g.cfg.RARITY_W;
@@ -44,9 +45,9 @@ function mergeCheck(g) {
 }
 
 // 抽一張隨機牌；手牌滿了就不抽，回傳 false
-export function drawCard(g, ignoreCap = false) {
+export function drawCard(g, ignoreCap = false, want = '') {
   if (!ignoreCap && g.hand.length >= g.mods.handCap) return false;
-  const el = g.rng.pick(ELEMENTS);
+  const el = want || assistEl(g) || g.rng.pick(ELEMENTS);
   const lv = g.mods.blueChance && g.rng.chance(g.mods.blueChance) ? 2 : 1;       // 點石成金：直接 2 階
   addCard(g, el, pickSpell(g), lv);
   g.events.push({ type: 'draw' });

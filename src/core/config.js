@@ -42,6 +42,10 @@ export const CFG = {
   QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
+  // 五行連招（core/chain.js，只在 FUN）：assist＝連招進行中，補牌補到「接得上」的機率（不幫的話只會點亮牌的人幾乎放不出大招）；need 張接滿放大招；mul＝第 1~5 連的傷害倍率；swarmPct／pct／bossPct＝大招打小怪群、大型怪、Boss 最大血量的幾成（大型怪調高會變必勝，2026-12-30 用 agency_sim 量過）
+  CHAIN: { assist: 0.5, need: 5, window: 8, mul: [1, 1.4, 1.9, 2.5, 3.5], swarmPct: 0.4, pct: 0.05, bossPct: 0.015, stun: 1 },
+  FUN_START: { cards: 4, wait: 3 },      // 娛樂模式開局：先發幾張牌、第一波幾秒後來（原本空手等 8 秒）
+  EARLY: { wait: 1.2, gold: (stage) => 3 + stage },   // 娛樂模式提早清場：場上清空就只等 wait 秒，省下的每一秒給 gold 金幣
   FUN_EVERY: 4,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
   FUN_ATK_REF: 100, FUN_ATK_PER: 0.05, FUN_POW_Q: 0.6,   // 娛樂模式依戰力加難（Steve 2026-12-16：成長累積後怪太弱）：怪血量 x (主角攻擊 / (REF x (1 + PER x 關卡)))^Q，只增不減
   STEP: 1 / 60,

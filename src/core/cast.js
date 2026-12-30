@@ -1,15 +1,16 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=d7003aa8';
-import { aimX } from './aim.js?v=d7003aa8';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=d7003aa8';
-import { hitWith, mark } from './reactions.js?v=d7003aa8';
+import { spellOf, LV_MUL } from '../data/spells.js?v=17b249c1';
+import { aimX } from './aim.js?v=17b249c1';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=17b249c1';
+import { hitWith, mark } from './reactions.js?v=17b249c1';
+import { chainHit, chainFinish } from './chain.js?v=17b249c1';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
   return {
     stage,
-    mul: LV_MUL[stage - 1] * g.mods.dmg[el],
+    mul: LV_MUL[stage - 1] * g.mods.dmg[el] * (g.chainMul || 1),
     ctrl: 0.1 * (stage - 1),
     radius: (spell.radius || 90) * (1 + 0.03 * (stage - 1)),
   };
@@ -108,25 +109,28 @@ function castSpellInner(g, el, sp, x, stage = 1) {
   gainEnergy(g, el, 1);
 }
 
-// 玩家把第 i 張牌拖到 x 位置放開
-export function castFromHand(g, i, x) {
+// 玩家把第 i 張牌放到 x 位置。auto＝系統自動出牌，不算連招
+export function castFromHand(g, i, x, auto = false) {
   const card = g.hand[i];
   if (!card || g.over || g.pick) return false;
   g.src = 'spell';
   g.hand.splice(i, 1);
   let stage = card.lv;
   if (g.overFree && g.t < g.overUntil) { stage = Math.min(10, stage + 2); g.overFree = false; g.events.push({ type: 'overcast' }); }
+  g.chainMul = auto ? 1 : chainHit(g, card.el);                    // 五行連招：接得上就越打越痛
   castSpell(g, card.el, card.sp, x, stage);
+  g.chainMul = 1;
+  if (!auto) chainFinish(g);
   return true;
 }
 
 // 點一下就施放：自動瞄準（見 aim.js）。沒有目標就不放，牌留著，回傳 false
-export function castAuto(g, i) {
+export function castAuto(g, i, auto = false) {
   const card = g.hand[i];
   if (!card || g.over || g.pick) return false;
   const x = aimX(g, card);
   if (x === null) return false;
-  return castFromHand(g, i, x);
+  return castFromHand(g, i, x, auto);
 }
 
 // 區域持續效果（減速、拉扯、持續傷害、留下狀態）與召喚物

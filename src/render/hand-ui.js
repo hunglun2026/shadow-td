@@ -1,9 +1,11 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS } from './layout.js?v=d7003aa8';
-import { CFG } from '../core/config.js?v=d7003aa8';
-import { castAuto } from '../core/game.js?v=d7003aa8';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=d7003aa8';
-import { W } from './layout.js?v=d7003aa8';
+import { HERO_POS } from './layout.js?v=17b249c1';
+import { CFG } from '../core/config.js?v=17b249c1';
+import { castAuto } from '../core/game.js?v=17b249c1';
+import { linkOf, chainNow } from '../core/chain.js?v=17b249c1';
+import { chainTip } from './chainfx.js?v=17b249c1';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=17b249c1';
+import { W } from './layout.js?v=17b249c1';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const ROW_Y = [1066, 1196];
@@ -31,9 +33,10 @@ export class HandUI {
     const tag = s.add.text(0, 40, '', { fontFamily: FONT, fontSize: '14px', fontStyle: '700', color: '#2b2622' }).setOrigin(0.5);
     const lv = s.add.text(-31, -50, '', { fontFamily: FONT, fontSize: '13px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 3 }).setOrigin(0, 0.5);
     const icon = s.add.image(0, -18, '__DEFAULT').setVisible(false);          // 元素圖（美術 v2，有載入才顯示，沒有就顯示字）
-    const box = s.add.container(0, ROW_Y[0], [bg, icon, glyph, name, tag, lv]).setDepth(40).setVisible(false);
+    const glow = s.add.rectangle(0, 0, bg.width + 16, bg.height + 16, 0xffd23f, 0.5).setStrokeStyle(6, 0xffd23f).setVisible(false);     // 接得上連招的牌：金框發亮
+    const box = s.add.container(0, ROW_Y[0], [glow, bg, icon, glyph, name, tag, lv]).setDepth(40).setVisible(false);
     bg.on('pointerdown', (p) => this._down(i, p));
-    return { box, bg, icon, name, glyph, tag, lv, cardId: -1 };
+    return { box, glow, bg, icon, name, glyph, tag, lv, cardId: -1 };
   }
 
   _down(i, p) {
@@ -93,7 +96,19 @@ export class HandUI {
         s.glyph.setText(art ? '' : EL_NAME[c.el]);
         s.name.setText(spellOf(c.el, c.sp).name);
         s.lv.setText(c.lv + '階');
-        s.tag.setText(TIER_NAME[tier]).setColor(TIER_CSS[tier]);
+        s.linkShown = null;
+      }
+      const link = linkOf(this.g, c.el), last = link && chainNow(this.g) === this.g.cfg.CHAIN.need - 1;       // 五行連招：接得上就發亮、往上浮，標籤寫連招名稱（不只靠顏色）
+      s.glow.setVisible(!!link);
+      if (link) {
+        s.glow.setAlpha(0.65 + 0.35 * Math.sin(this.scene.time.now / 130)).setStrokeStyle(6, last ? 0xff5a2a : 0xffd23f);
+        s.box.y -= 10; chainTip(this.scene);
+      }
+      const tag = last ? '放大招' : link;
+      if (s.linkShown !== tag) {
+        s.linkShown = tag;
+        const tier = lvTier(c.lv);
+        s.tag.setText(tag || TIER_NAME[tier]).setColor(tag ? '#a3280f' : TIER_CSS[tier]);
       }
     }
   }
