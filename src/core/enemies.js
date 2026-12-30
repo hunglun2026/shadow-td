@@ -1,7 +1,8 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=52467a4c';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=52467a4c';
-import { onKill } from './drops.js?v=52467a4c';
+import { ENEMIES } from '../data/enemies.js?v=11bc6d19';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=11bc6d19';
+import { onKill } from './drops.js?v=11bc6d19';
+import { hardOf } from './boss.js?v=11bc6d19';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -97,7 +98,7 @@ export function updateEnemies(g, dt) {
   updateHealers(g, dt);
   updateSpecials(g, dt);
   let attacking = 0;
-  const dmgMul = (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g) * c.TEAM_DMG ** ((g.team ? g.team.length : 1) - 1);   // 隊伍越多人，怪越兇
+  const dmgMul = hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g) * c.TEAM_DMG ** ((g.team ? g.team.length : 1) - 1);   // 隊伍越多人，怪越兇
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (e.def.treasure) { moveTreasure(g, e, dt); continue; }

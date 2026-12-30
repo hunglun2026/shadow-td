@@ -1,7 +1,8 @@
 // 選關頁：一頁 20 關。打過的可以重打，下一關顯示上次最遠打到第幾波，之後的鎖住。
-import { h, mount } from './dom.js?v=52467a4c';
-import { CFG } from '../core/config.js?v=52467a4c';
-import { stageInfo } from '../data/stages.js?v=52467a4c';
+import { h, mount } from './dom.js?v=11bc6d19';
+import { CFG } from '../core/config.js?v=11bc6d19';
+import { stageInfo } from '../data/stages.js?v=11bc6d19';
+import { HARD } from '../core/boss.js?v=11bc6d19';
 
 const PER = 20;
 
@@ -17,7 +18,7 @@ export function renderStages(root, ctx) {
       const far = p.waves[(fun ? 'f' : 'n') + n];
       const note = n <= cleared ? '★'.repeat(p.stars[(fun ? 'f' : 'n') + n] || 1) : n > open ? '未開放' : far ? `到第 ${far} 波` : '挑戰';
       cells.push(h('button', { class: 'stagecell' + (n <= cleared ? ' done' : '') + (n === ctx.stage ? ' now' : ''), disabled: n > open, onclick: () => ctx.onPickStage(n) },
-        h('b', {}, String(n)), h('small', {}, note)));
+        h('b', {}, String(n)), fun && p.hard[n] ? h('i', { class: 'hdmark hd' + p.hard[n] }, HARD[p.hard[n]].name) : null, h('small', {}, note)));
     }
     const turn = (d) => { page = Math.min(pages - 1, Math.max(0, page + d)); draw(); };
     mount(root, h('div', { class: 'card' },

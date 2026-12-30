@@ -1,10 +1,11 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=52467a4c';
-import { aimX } from './aim.js?v=52467a4c';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=52467a4c';
-import { hitWith, mark } from './reactions.js?v=52467a4c';
-import { chainHit, chainFinish } from './chain.js?v=52467a4c';
+import { spellOf, LV_MUL } from '../data/spells.js?v=11bc6d19';
+import { aimX } from './aim.js?v=11bc6d19';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=11bc6d19';
+import { hitWith, mark } from './reactions.js?v=11bc6d19';
+import { chainHit, chainFinish } from './chain.js?v=11bc6d19';
+import { chargeCast } from './boss.js?v=11bc6d19';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -120,7 +121,9 @@ export function castFromHand(g, i, x, auto = false) {
   g.chainMul = auto ? 1 : chainHit(g, card.el);                    // 五行連招：接得上就越打越痛
   castSpell(g, card.el, card.sp, x, stage);
   g.chainMul = 1;
+  const ults = g.chain.ults;
   if (!auto) chainFinish(g);
+  if (!auto) chargeCast(g, card.el, g.chain.ults > ults);          // Boss 蓄力中：手動出對元素才往打斷推進（自動出牌會碰巧全中，等於放著玩就必勝）
   return true;
 }
 

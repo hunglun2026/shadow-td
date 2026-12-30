@@ -1,11 +1,12 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=52467a4c';
-import { CFG } from '../core/config.js?v=52467a4c';
-import { castAuto } from '../core/game.js?v=52467a4c';
-import { linkOf, chainNow } from '../core/chain.js?v=52467a4c';
-import { chainTip } from './chainfx.js?v=52467a4c';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=52467a4c';
-import { W } from './layout.js?v=52467a4c';
+import { HERO_POS, TOP, BOT } from './layout.js?v=11bc6d19';
+import { CFG } from '../core/config.js?v=11bc6d19';
+import { castAuto } from '../core/game.js?v=11bc6d19';
+import { linkOf, chainNow } from '../core/chain.js?v=11bc6d19';
+import { breakEl } from '../core/boss.js?v=11bc6d19';
+import { chainTip } from './chainfx.js?v=11bc6d19';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=11bc6d19';
+import { W } from './layout.js?v=11bc6d19';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -99,7 +100,7 @@ export class HandUI {
       const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
       const x = W / 2 + (col - (inRow - 1) / 2) * cellW;
       const pressed = this.down && this.down.id === c.id;
-      const link = linkOf(this.g, c.el), ty = a0 + rowH * (row + 0.5) - (link ? 9 : 0) + (pressed ? 6 : 0), old = was.get(c.id);
+      const link = linkOf(this.g, c.el), ty = a0 + rowH * (row + 0.5) - (link || breakEl(this.g) === c.el ? 9 : 0) + (pressed ? 6 : 0), old = was.get(c.id);
       const q = old ? { x: old.x + (x - old.x) * ease, y: old.y + (ty - old.y) * ease, born: old.born } : { x, y: ty + 70, born: now };      // 新牌從下面滑上來
       at.set(c.id, q); s.bornAt = q.born;
       s.box.setVisible(true).setDepth(40 + i).setPosition(q.x, q.y).setScale((pressed ? scale * 0.94 : scale) * pop(now - q.born));
@@ -116,12 +117,14 @@ export class HandUI {
         s.linkShown = null;
       }
       const last = link && chainNow(this.g) === this.g.cfg.CHAIN.need - 1;       // 五行連招：接得上就發亮、往上浮，標籤寫連招名稱（不只靠顏色）
-      s.glow.setVisible(!!link);
-      if (link) {
+      const brk = breakEl(this.g) === c.el;                                        // Boss 蓄力中，這張可以打斷：紅光，優先於連招提示
+      s.glow.setVisible(!!link || brk);
+      if (brk) s.glow.setAlpha(0.8 + 0.2 * Math.sin(now / 70)).setTint(0xff3a1a);
+      else if (link) {
         s.glow.setAlpha(0.72 + 0.28 * Math.sin(now / 130)).setTint(last ? 0xff6a2a : 0xffd23f);
         chainTip(this.scene);
       }
-      const tag = last ? '放大招' : link;
+      const tag = brk ? '打斷！' : last ? '放大招' : link;
       if (s.linkShown !== tag) {
         s.linkShown = tag;
         const tier = lvTier(c.lv);

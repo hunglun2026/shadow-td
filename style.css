@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=e3ae35c3") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=41764df5") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -672,3 +672,15 @@ p { color: #5a4c3e; }
 .pager .go { flex: 1 1 0; min-width: 0; padding: 4px 0; font-size: 15px; letter-spacing: 0; min-height: 48px; }      /* 翻頁鈕原本會超出紙框 */
 .stagecell b { font-size: 21px; } .stagecell.done small { color: #d99a1c; font-size: 14px; text-shadow: 0 1px 0 rgba(80, 45, 5, .55); }      /* 星星改成金色 */
 .eqslot, .achrow, .rkrow, .srow, .row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 0 rgba(70, 45, 20, .16); }      /* 清單每一列有一點厚度，不是平的色塊 */
+
+/* ---- 自選難度 v0.50（完全娛樂首頁、選關標記） ---- */
+.hardrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 5px 0 0; }
+.hardrow button { font: inherit; min-height: 44px; padding: 3px 2px; border: 2px solid var(--ink); border-radius: 9px 4px 10px 4px; background: #efe3c6; color: #5a4c3e; cursor: pointer; line-height: 1.2; }
+.hardrow b { display: block; font-size: 15px; white-space: nowrap; }
+.hardrow small { display: block; font-size: 12px; font-weight: 700; }
+.hardrow button.on { color: #fff8ea; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.hardrow .hd0.on { background: #2f7a45; } .hardrow .hd1.on { background: #a84e10; } .hardrow .hd2.on { background: #a3280f; } .hardrow .hd3.on { background: #4b1f63; }
+.hdmark { display: block; font-style: normal; font-size: 12px; font-weight: 900; line-height: 1.1; }
+.hdmark.hd1 { color: #a84e10; } .hdmark.hd2 { color: #a3280f; } .hdmark.hd3 { color: #4b1f63; }
+@media (max-height: 660px) { .hardrow { margin: 2px 0 0; } .hardrow button { min-height: 40px; padding: 1px 2px; } .hardrow b { font-size: 14px; } .hardrow + .go.start { margin-top: 3px; } .hardrow ~ .dailybtn { margin-top: 2px; } }
+@media (max-height: 600px) { .hardrow ~ .go.start small, .hardrow ~ .dailybtn small { line-height: 1.1; } .hardrow ~ .dailybtn { padding: 1px 8px; } .home:has(.hardrow) .tile img { width: 40px; height: 40px; } .home:has(.hardrow) .homefoot { margin-top: 0; } }

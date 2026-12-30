@@ -1,10 +1,10 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=52467a4c';
-import { BUFFS, SKILL_EVO_NAME } from '../data/buffs.js?v=52467a4c';
-import { iconOfBuff } from '../data/icons.js?v=52467a4c';
-import { TOP } from './layout.js?v=52467a4c';
+import { EL_COLOR } from '../data/spells.js?v=11bc6d19';
+import { BUFFS, SKILL_EVO_NAME } from '../data/buffs.js?v=11bc6d19';
+import { iconOfBuff } from '../data/icons.js?v=11bc6d19';
+import { TOP } from './layout.js?v=11bc6d19';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 12, X1 = 564, S = 42, GAP = 5;                   // 圖示 42x42，資訊欄下方由左排到快轉鈕前面

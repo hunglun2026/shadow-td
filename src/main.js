@@ -1,36 +1,37 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { newGame, runResult, snapshot } from './core/game.js?v=52467a4c';
-import { CFG } from './core/config.js?v=52467a4c';
-import { BattleScene } from './render/scene.js?v=52467a4c';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=52467a4c';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=52467a4c';
-import { renderAccount } from './ui/account.js?v=52467a4c';
-import { renderLearn } from './ui/learn.js?v=52467a4c';
-import { renderAchieve } from './ui/achieve.js?v=52467a4c';
-import { claimable } from './meta/achieve.js?v=52467a4c';
-import { TOPIC_BY_ID } from './data/topics.js?v=52467a4c';
-import { renderHome } from './ui/home.js?v=52467a4c';
-import { h } from './ui/dom.js?v=52467a4c';
-import { renderGrow } from './ui/grow.js?v=52467a4c';
-import { renderQuest } from './ui/quest.js?v=52467a4c';
-import { renderBag } from './ui/bag.js?v=52467a4c';
-import { bagTotal } from './meta/skillbook.js?v=52467a4c';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=52467a4c';
-import { renderRank } from './ui/rank.js?v=52467a4c';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=52467a4c';
-import { renderBackup } from './ui/backup.js?v=52467a4c';
-import { renderCodex } from './ui/codex.js?v=52467a4c';
-import { renderAbout } from './ui/about.js?v=52467a4c';
-import { renderSound } from './ui/sound.js?v=52467a4c';
-import { startCoach } from './ui/coach.js?v=52467a4c';
-import { renderStages } from './ui/stages.js?v=52467a4c';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=52467a4c';
-import { renderOver } from './ui/over.js?v=52467a4c';
-import { showPick } from './ui/pick.js?v=52467a4c';
-import { artUrl, hasArt } from './data/icons.js?v=52467a4c';
-import { THEMES } from './data/stages.js?v=52467a4c';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=52467a4c';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=52467a4c';
+import { HARD } from './core/boss.js?v=11bc6d19';
+import { newGame, runResult, snapshot } from './core/game.js?v=11bc6d19';
+import { CFG } from './core/config.js?v=11bc6d19';
+import { BattleScene } from './render/scene.js?v=11bc6d19';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=11bc6d19';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=11bc6d19';
+import { renderAccount } from './ui/account.js?v=11bc6d19';
+import { renderLearn } from './ui/learn.js?v=11bc6d19';
+import { renderAchieve } from './ui/achieve.js?v=11bc6d19';
+import { claimable } from './meta/achieve.js?v=11bc6d19';
+import { TOPIC_BY_ID } from './data/topics.js?v=11bc6d19';
+import { renderHome } from './ui/home.js?v=11bc6d19';
+import { h } from './ui/dom.js?v=11bc6d19';
+import { renderGrow } from './ui/grow.js?v=11bc6d19';
+import { renderQuest } from './ui/quest.js?v=11bc6d19';
+import { renderBag } from './ui/bag.js?v=11bc6d19';
+import { bagTotal } from './meta/skillbook.js?v=11bc6d19';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=11bc6d19';
+import { renderRank } from './ui/rank.js?v=11bc6d19';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=11bc6d19';
+import { renderBackup } from './ui/backup.js?v=11bc6d19';
+import { renderCodex } from './ui/codex.js?v=11bc6d19';
+import { renderAbout } from './ui/about.js?v=11bc6d19';
+import { renderSound } from './ui/sound.js?v=11bc6d19';
+import { startCoach } from './ui/coach.js?v=11bc6d19';
+import { renderStages } from './ui/stages.js?v=11bc6d19';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=11bc6d19';
+import { renderOver } from './ui/over.js?v=11bc6d19';
+import { showPick } from './ui/pick.js?v=11bc6d19';
+import { artUrl, hasArt } from './data/icons.js?v=11bc6d19';
+import { THEMES } from './data/stages.js?v=11bc6d19';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=11bc6d19';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=11bc6d19';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -60,6 +61,8 @@ const MODE_KEY = 'shadow-td-fun', PENDING_KEY = 'shadow-td-pending';
 // 完全娛樂模式（不用答題）。2026-12-17 Steve：先以完全娛樂為主，所以全新玩家（還沒選過模式、也沒打過任何一局）預設娛樂；已經選過或打過的人維持原樣
 const savedMode = storage.getItem(MODE_KEY);
 let fun = savedMode === null ? (profile.runs === 0 && profile.cleared === 0 && profile.funCleared === 0) : savedMode === '1';
+const HARD_KEY = 'shadow-td-hard';                            // 自選難度（完全娛樂的一般關卡），記住上次選的
+let hard = Math.max(0, Math.min(HARD.length - 1, storage.getItem(HARD_KEY) | 0));
 const clearedOf = () => (fun ? profile.funCleared : profile.cleared);
 const nextStage = () => Math.min(CFG.MAX_STAGE, clearedOf() + 1);
 let stage = nextStage();                                        // 這次要打第幾關（預設是下一個還沒通關的）
@@ -84,7 +87,8 @@ async function cloudSync() {
 }
 
 const ctx = () => ({
-  profile, stage, fun, notice,
+  profile, stage, fun, notice, hard,
+  onHard: (v) => { hard = v; storage.setItem(HARD_KEY, String(v)); showHome(); },
   onStages: showStages,
   onMode: (v) => { fun = v; storage.setItem(MODE_KEY, v ? '1' : '0'); stage = nextStage(); if (!v && !profile.learn.done) showLearn('set', true); else showHome(); },   // 切到答題模式，還沒選過題目就先帶去選
   onName: (n) => { if (n !== profile.name) { profile.name = n; profile.renames = (profile.renames | 0) + 1; } save(); showHome(); },
@@ -203,7 +207,7 @@ function startRun(kind = '') {
   const g = daily
     ? newGame(seedOf(today), { stage: dStage, FUN: fun, today, STAGE_WAVES: DAILY_WAVES, DAILY: rule.id, ...rule.cfg }, profile)
     : tower ? newGame((Math.random() * 1e9) | 0, { stage: 1, today, ...TOWER_CFG }, profile)
-    : newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today }, profile);
+    : newGame((Math.random() * 1e9) | 0, { stage, FUN: fun, today, HARD: fun && profile.funCleared > 0 ? hard : 0 }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   const bgKey = `bg_${g.look ? g.look.theme : (g.stage - 1) % THEMES.length}`;                          // 畫面兩側與上下露出的邊：用這關背景的模糊放大版，像畫面延伸出去
   if (hasArt(bgKey)) document.documentElement.style.setProperty('--sidebg', `url("${artUrl(bgKey)}")`);

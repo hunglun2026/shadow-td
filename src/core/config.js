@@ -44,6 +44,9 @@ export const CFG = {
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
   // 五行連招（core/chain.js，只在 FUN）：assist＝連招進行中，補牌補到「接得上」的機率（不幫的話只會點亮牌的人幾乎放不出大招）；need 張接滿放大招；mul＝第 1~5 連的傷害倍率；swarmPct／pct／bossPct＝大招打小怪群、大型怪、Boss 最大血量的幾成（大型怪調高會變必勝，2026-12-30 用 agency_sim 量過）
   CHAIN: { assist: 0.5, need: 5, window: 8, mul: [1, 1.4, 1.9, 2.5, 3.5], swarmPct: 0.4, pct: 0.05, bossPct: 0.015, stun: 1 },
+  // Boss 蓄力大招（core/boss.js，只在 FUN）：first／every＝進場後幾秒、之後每幾秒蓄力；time＋perStep＝打斷時間；dmg＋dmgPer x 關（上限 dmgMax）＝沒打斷時扣最大血量幾成（減傷與護盾照算）；breakPct、stun、gold＝打斷的回報
+  BOSS: { first: 3, every: 12, time: 5.5, perStep: 1.5, dmg: 0.08, dmgPer: 0.004, dmgMax: 0.2, breakPct: 0.015, stun: 0.3, gold: (stage) => 15 + 5 * stage, horde: 10, heal: 0.05 },
+  HARD: 0,              // 自選難度 0~3（倍率在 core/boss.js 的 HARD）
   FUN_START: { cards: 4, wait: 3 },      // 娛樂模式開局：先發幾張牌、第一波幾秒後來（原本空手等 8 秒）
   EARLY: { wait: 1.2, gold: (stage) => 3 + stage },   // 娛樂模式提早清場：場上清空就只等 wait 秒，省下的每一秒給 gold 金幣
   FUN_EVERY: 4,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）

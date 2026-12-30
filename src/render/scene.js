@@ -1,28 +1,29 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=52467a4c';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, BOOM_X } from './layout.js?v=52467a4c';
-import { step } from '../core/game.js?v=52467a4c';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=52467a4c';
-import { buildTextures, fitArt } from './textures.js?v=52467a4c';
-import { THEMES } from '../data/stages.js?v=52467a4c';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=52467a4c';
-import { HandUI } from './hand-ui.js?v=52467a4c';
-import { QuizUI } from './quiz-ui.js?v=52467a4c';
-import { Hud } from './hud.js?v=52467a4c';
-import { sfx, music } from './audio.js?v=52467a4c';
-import { shakeOn } from './prefs.js?v=52467a4c';
-import { ART, ART_V } from '../../assets/art/list.js?v=52467a4c';
-import { tierOf } from '../data/buffs.js?v=52467a4c';
-import { TeamMates } from './teammate.js?v=52467a4c';
-import { ZoneView, SUCKED } from './zones.js?v=52467a4c';
-import { chainEvent } from './chainfx.js?v=52467a4c';
-import { rockImpact } from './rockfx.js?v=52467a4c';
-import { poof, rays } from './inkfx.js?v=52467a4c';
-import { Ambience } from './ambience.js?v=52467a4c';
-import { makeBtn } from './skin.js?v=52467a4c';
-import { ribbon, PauseBox } from './panels.js?v=52467a4c';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=52467a4c';
+import { CFG } from '../core/config.js?v=11bc6d19';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, BOOM_X } from './layout.js?v=11bc6d19';
+import { step } from '../core/game.js?v=11bc6d19';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=11bc6d19';
+import { buildTextures, fitArt } from './textures.js?v=11bc6d19';
+import { THEMES } from '../data/stages.js?v=11bc6d19';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=11bc6d19';
+import { HandUI } from './hand-ui.js?v=11bc6d19';
+import { QuizUI } from './quiz-ui.js?v=11bc6d19';
+import { Hud } from './hud.js?v=11bc6d19';
+import { sfx, music } from './audio.js?v=11bc6d19';
+import { shakeOn } from './prefs.js?v=11bc6d19';
+import { ART, ART_V } from '../../assets/art/list.js?v=11bc6d19';
+import { tierOf } from '../data/buffs.js?v=11bc6d19';
+import { TeamMates } from './teammate.js?v=11bc6d19';
+import { ZoneView, SUCKED } from './zones.js?v=11bc6d19';
+import { chainEvent } from './chainfx.js?v=11bc6d19';
+import { BossFx, bossEvent } from './bossfx.js?v=11bc6d19';
+import { rockImpact } from './rockfx.js?v=11bc6d19';
+import { poof, rays } from './inkfx.js?v=11bc6d19';
+import { Ambience } from './ambience.js?v=11bc6d19';
+import { makeBtn } from './skin.js?v=11bc6d19';
+import { ribbon, PauseBox } from './panels.js?v=11bc6d19';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=11bc6d19';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -64,6 +65,7 @@ export class BattleScene extends Phaser.Scene {
     this.quiz = this.g.cfg.FUN ? null : new QuizUI(this, this.g, this.fx);   // 娛樂模式沒有答題面板
     if (this.quiz) this.quiz.hand = this.hand;
     this.hud = new Hud(this, this.g);
+    this.bossFx = new BossFx(this, this.g);               // Boss 蓄力警告牌（bossfx.js）
     this.hpg = this.add.graphics().setDepth(12);          // 怪的血條與狀態點
     this.sprites = new Map();                             // 怪 id -> 圖
     this.flash = new Map();
@@ -123,7 +125,7 @@ export class BattleScene extends Phaser.Scene {
     this.mates.hurt(this.hurtAt); this.mates.cheer(this.cheerAt);
     if (this.quiz) this.quiz.sync();
     this.speedBtn.sit(TOP + 138); this.autoBtn.sit(TOP + 192);
-    this.hud.sync();
+    this.hud.sync(); this.bossFx.sync();
     if (g.over && !this.overSent) { this.overSent = true; this.onOver(g); }
   }
 
@@ -241,7 +243,7 @@ export class BattleScene extends Phaser.Scene {
     };
     for (const ev of g.events) {
       this.mates.onEvent(ev, now);
-      if (chainEvent(this, ev)) continue;
+      if (chainEvent(this, ev) || bossEvent(this, ev)) continue;
       switch (ev.type) {
         case 'orb': {                                     // 魔法師的元素法球：從法杖水晶飛向目標，命中炸出該元素的爆發
           const b = P(ev.tx, ev.tid), from = this.mates.muzzle('mage');

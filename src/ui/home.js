@@ -3,13 +3,14 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=52467a4c';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=52467a4c';
-import { UNLOCK } from '../data/progression.js?v=52467a4c';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=52467a4c';
-import { VERSION } from '../version.js?v=52467a4c';
-import { hasArt, artUrl } from '../data/icons.js?v=52467a4c';
-import { stageInfo } from '../data/stages.js?v=52467a4c';
+import { h, mount } from './dom.js?v=11bc6d19';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=11bc6d19';
+import { UNLOCK } from '../data/progression.js?v=11bc6d19';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=11bc6d19';
+import { VERSION } from '../version.js?v=11bc6d19';
+import { hasArt, artUrl } from '../data/icons.js?v=11bc6d19';
+import { stageInfo } from '../data/stages.js?v=11bc6d19';
+import { HARD } from '../core/boss.js?v=11bc6d19';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -67,7 +68,10 @@ export function renderHome(root, ctx) {
       h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂'),
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式')),
-      ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒自動補給（進度與排行榜另算）') : h('button', { class: 'link modehint topicbtn', 'data-go': 'topics', onpointerdown: ctx.onLearn }, `題目：${ctx.topics}（點這裡更換）`),   // 一行：模式說明或目前題目
+      ctx.fun && p.funCleared > 0 ? h('div', { class: 'hardrow', role: 'group', 'aria-label': '難度' },      // 自選難度：越難金幣越多；通關過的難度打勾
+        HARD.map((d, i) => h('button', { class: 'hd' + i + (ctx.hard === i ? ' on' : ''), 'data-hard': String(i), 'aria-pressed': String(ctx.hard === i), onclick: () => ctx.onHard(i) },
+          h('b', {}, d.name + (i && (p.hard[ctx.stage] | 0) >= i ? ' ✓' : '')), h('small', {}, `金幣 x${d.gold}`))))
+      : ctx.fun ? h('div', { class: 'modehint' }, '不用答題，符咒自動補給（進度與排行榜另算）') : h('button', { class: 'link modehint topicbtn', 'data-go': 'topics', onpointerdown: ctx.onLearn }, `題目：${ctx.topics}（點這裡更換）`),   // 一行：模式說明或目前題目
       h('button', { class: 'go start', onpointerdown: () => { ctx.onStart(); } }, '開始守護', h('small', {}, (() => { const i = stageInfo(ctx.stage); return `第 ${ctx.stage} 關　${i.region}　Boss：${i.boss}${i.bossN > 1 ? ` x${i.bossN}` : ''}`; })())),
       first || !ctx.daily ? null : h('button', { class: 'go alt dailybtn' + (ctx.daily.done ? ' done' : ''), 'data-go': 'daily', onpointerdown: () => ctx.onDaily() },
         h('b', {}, `每日挑戰：${ctx.daily.rule.name}${ctx.daily.done ? '（已領獎）' : ''}`),
