@@ -1,7 +1,8 @@
-import { ART_ADD } from '../../assets/art/list.js?v=17b249c1';
+import { ART_ADD } from '../../assets/art/list.js?v=52467a4c';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { rockImpact } from './rockfx.js?v=17b249c1';
+import { rockImpact } from './rockfx.js?v=52467a4c';
+import { inkBoom } from './inkfx.js?v=52467a4c';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
@@ -79,8 +80,8 @@ export class Fx {
     this.glow(x, y, size * 1.7, col, 0.34, 0.85, 22);                                           // 底下一團光暈
     if (!this.busy(0.75)) {
       this.ring(x, y + size * 0.1, size * 0.62, col, size * 0.18);                              // 貼地的衝擊波（壓扁的橢圓＝地面透視）
-      this.burst(x, y, col, size > 140 ? 10 : 5);                                               // 火花
     }
+    if (el !== 'earth' && inkBoom(this, el, x, y, size)) return true;                            // 手繪主圖加粒子（inkfx.js）；土系走下面的巨岩編排
     const sk = BOOM_SEQ[el];                                                                    // 火水土木雷：用 15 格技能動畫當爆發（風沒有對應的落地動畫）
     if (sk === 'rock' && this.has('rock_chunk_0')) { rockImpact(this, x, y + size * 0.2, size * 0.9, true); return true; }     // 土系符咒爆發：用巨岩的衝擊編排精簡版（四路一起炸，不能每路都放整套）
     if (sk && this.has15(sk) && this.seq(sk, x, sk === 'bolt' ? y + 6 : y + size * 0.25, size * (sk === 'bolt' ? 2.2 : sk === 'rock' ? 1.05 : 1.7), 0.8, { anchor: sk === 'bolt' ? 'b' : 'g', depth: 23 })) return true;
@@ -180,11 +181,11 @@ export class Fx {
   }
   // 一顆元素彈體飛過去，到了呼叫 then（魔法師法球與主角丟出的符咒共用）
   shot(el, x1, y1, x2, y2, dur, then, w = 58) {
-    const key = this.has(`fx_burst_${el}_a`) ? `fx_burst_${el}_a` : `fx_burst_${el}`;
-    return this.spr(key, x1, y1, { x2, y2, w, w2: w * 0.75, dur, a0: 1, a1: 1, ease: 'in', spin: 5, depth: 25, then });
+    const key = this.has(`el_${el}`) ? `el_${el}` : `fx_burst_${el}`;                            // 彈體用元素圖本身（火苗、水滴、葉子…），看得出丟出去的是哪一張
+    return this.spr(key, x1, y1, { x2, y2, w: w * 0.8, w2: w * 0.65, dur, a0: 1, a1: 1, ease: 'in', spin: el === 'wind' || el === 'earth' ? 9 : 0, rot: el === 'fire' || el === 'water' ? Math.atan2(y2 - y1, x2 - x1) - (el === 'fire' ? Math.PI / 2 : -Math.PI / 2) : 0, depth: 25, then });
   }
   _orbTail(el, x1, y1, x2, y2, dur) {
-    const key = this.has(`fx_burst_${el}_a`) ? `fx_burst_${el}_a` : `fx_burst_${el}`;
+    const key = `el_${el}`;
     this.spr('glow', x1, y1, { x2, y2, w: 96, w2: 70, dur, a0: 0.8, a1: 0.8, ease: 'in', tint: EL_RGB[el] ?? 0xffffff, add: true, depth: 24 });   // 法球外圍的光暈跟著飛
     if (!this.busy(0.7)) this.spr(key, x1, y1, { x2: x1 + (x2 - x1) * 0.5, y2: y1 + (y2 - y1) * 0.5, w: 30, w2: 12, dur: dur * 0.7, a0: 0.6, a1: 0, ease: 'in', depth: 24 });   // 尾巴
   }
@@ -193,7 +194,7 @@ export class Fx {
   bolt(x1, y1, x2, y2, k = 1) {
     const len = Math.hypot(x2 - x1, y2 - y1);
     this.glow(x2, y2, 150 * k, 0xd9a8ff, 0.3, 0.9, 25);
-    if (this.spr('fx_bolt', (x1 + x2) / 2, (y1 + y2) / 2, { w: 46 * k, h: Math.max(60, len), dur: 0.2, a1: 0, rot: Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, depth: 24 })) { this.boom('thunder', x2, y2, 70 * k, true); return; }
+    if (this.spr('fx_bolt', (x1 + x2) / 2, (y1 + y2) / 2, { w: Math.max(46, len * 0.24) * k, h: Math.max(60, len), dur: 0.2, a1: 0, rot: Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, depth: 24 })) { this.boom('thunder', x2, y2, 70 * k, true); return; }
     if (this.bolts.length > 24) return;
     const pts = [[x1, y1]];
     for (let i = 1; i < 5; i++) pts.push([x1 + (x2 - x1) * i / 5 + (Math.random() - 0.5) * 36, y1 + (y2 - y1) * i / 5 + (Math.random() - 0.5) * 36]);
@@ -261,10 +262,10 @@ export class Fx {
       const k = Math.min(1, f.t / f.dur);
       const o = f.o;
       if (f.kind === 'ring') { o.setScale(0.2 + (f.s1 - 0.2) * k, 0.2 + (f.s2 - 0.2) * k).setAlpha(0.9 * (1 - k)); }
-      else if (f.kind === 'text') { o.y = f.y0 - 38 * k; o.setAlpha(1 - k * k); }
+      else if (f.kind === 'text') { o.y = f.y0 - 38 * (1 - (1 - k) * (1 - k)); o.setAlpha(k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45).setScale(f.t < 0.12 ? 0.55 + 0.8 * Math.sin(f.t / 0.12 * 2.2) * 0.8 : 1 + 0.1 * Math.max(0, 1 - (f.t - 0.12) / 0.08)); }      // 先彈大再回正常大小，停住看清楚才淡出
       else if (f.kind === 'arrow') { o.setPosition(f.x1 + (f.x2 - f.x1) * k, f.y1 + (f.y2 - f.y1) * k); }
       else if (f.kind === 'spr') {
-        const e = f.ease === 'in' ? k * k : f.ease === 'lin' ? k : 1 - (1 - k) * (1 - k);
+        const kb = Math.min(1, k * 1.9) - 1, e = f.ease === 'back' ? 1 + 2.7 * kb * kb * kb + 1.7 * kb * kb : f.ease === 'in' ? k * k : f.ease === 'lin' ? k : 1 - (1 - k) * (1 - k);
         const sc = f.s0 + (f.s1 - f.s0) * e;
         if (f.seq) { const kk = f.seq[Math.min(f.seq.length - 1, Math.floor(k * f.seq.length))]; if (o.texture.key !== kk) o.setTexture(kk); }
         o.setPosition(f.x + (f.x2 - f.x) * e, f.y + (f.y2 - f.y) * e).setScale(sc, f.sy ?? sc).setRotation(f.rot + f.spin * f.t);

@@ -1,9 +1,11 @@
 // 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
-import { SHIFT } from './layout.js?v=17b249c1';
-import { ELEMENTS, EL_COLOR, TIER_COLOR } from '../data/spells.js?v=17b249c1';
-import { THEMES } from '../data/stages.js?v=17b249c1';
-import { buildVfxTextures } from './vfxtex.js?v=17b249c1';
-import { ART_H } from '../../assets/art/list.js?v=17b249c1';
+import { SHIFT } from './layout.js?v=52467a4c';
+import { THEMES } from '../data/stages.js?v=52467a4c';
+import { buildVfxTextures } from './vfxtex.js?v=52467a4c';
+import { buildInkTextures } from './inkfx.js?v=52467a4c';
+import { buildAmbienceTextures } from './ambience.js?v=52467a4c';
+import { buildSkin } from './skin.js?v=52467a4c';
+import { ART_H } from '../../assets/art/list.js?v=52467a4c';
 
 // 正式美術是 2 倍解析度：依 ART_H 縮到遊戲裡的顯示高度，佔位圖照原尺寸（base 記下縮放倍率，動畫在這個基準上再放大縮小）
 export const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
@@ -159,23 +161,11 @@ export function buildTextures(scene) {
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = gr; x.fillRect(0, 0, 128, 128); c.refresh();
   }
+  buildSkin(scene);                                       // 介面與符咒牌（skin.js）
+  buildInkTextures(scene); buildAmbienceTextures(scene);  // 手繪粒子、影子與氣氛
   buildVfxTextures(scene);                                // 巨岩特效的碎石、塵土、地裂（vfxtex.js）
   bake(scene, 'dot', 14, 14, (g) => { g.fillStyle(0xffffff, 1).fillCircle(7, 7, 7); });
   bake(scene, 'arrow', 38, 8, (g) => {
     g.fillStyle(0x8a5a2b, 1).fillRect(0, 3, 30, 2).fillStyle(0xdddddd, 1).fillTriangle(38, 4, 28, 0, 28, 8);
   });
-  // ---- 牌（美術 v2）：紙卡＋墨框＋上方元素色帶；稀有度＝內框顏色，傳說再加一圈金框 ----
-  for (const el of ELEMENTS) {
-    for (let r = 0; r < TIER_COLOR.length; r++) {
-      bake(scene, `card_${el}_${r}`, 80, 116, (g) => {
-        g.fillStyle(0x2b2622, 0.85).fillRoundedRect(5, 6, 74, 108, 7);                 // 錯位陰影
-        g.fillStyle(0xf6eedb, 1).fillRoundedRect(1, 1, 74, 108, 7);                    // 紙
-        g.fillStyle(EL_COLOR[el], 0.55).fillRoundedRect(5, 5, 66, 56, { tl: 5, tr: 5, bl: 0, br: 0 });   // 元素色帶（圖示在這裡）
-        g.fillStyle(EL_COLOR[el], 0.9).fillRect(5, 59, 66, 3);
-        if (r > 0) g.lineStyle(3, TIER_COLOR[r], 1).strokeRoundedRect(5, 5, 66, 100, 5);  // 稀有度內框
-        if (r === 3) g.lineStyle(2, TIER_COLOR[r], 1).strokeRoundedRect(9, 9, 58, 92, 4);
-        g.lineStyle(3, 0x2b2622, 1).strokeRoundedRect(1, 1, 74, 108, 7);                // 墨框
-      });
-    }
-  }
 }

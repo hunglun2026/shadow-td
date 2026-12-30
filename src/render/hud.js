@@ -1,92 +1,98 @@
-// 直式資訊：頂部（波次、倒數、經驗、音效）、符能列、城牆上的血量與兩個天書鈕
-import { SHIFT } from './layout.js?v=17b249c1';
-import { CFG } from '../core/config.js?v=17b249c1';
-import { ELEMENTS, EL_NAME, EL_COLOR } from '../data/spells.js?v=17b249c1';
-import { activateTianshu, canActivate } from '../core/game.js?v=17b249c1';
-import { xpNeed } from '../core/buffs.js?v=17b249c1';
-import { isMuted, setMuted, initAudio } from './audio.js?v=17b249c1';
-import { SkillHud } from './skill-hud.js?v=17b249c1';
-import { TIANSHU_ICON } from '../data/icons.js?v=17b249c1';
-import { drawChain } from './chainfx.js?v=17b249c1';
-import { themeOf } from '../data/stages.js?v=17b249c1';
+// 戰場介面：上方羊皮紙資訊欄（暫停、聲音、波次、經驗、符能、本波倒數）、主角血條、兩個天書鈕、牌桌上緣的補牌條。外觀都在 skin.js。
+import { SHIFT, TOP } from './layout.js?v=52467a4c';
+import { CFG } from '../core/config.js?v=52467a4c';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=52467a4c';
+import { activateTianshu, canActivate } from '../core/game.js?v=52467a4c';
+import { xpNeed } from '../core/buffs.js?v=52467a4c';
+import { isMuted, setMuted, initAudio } from './audio.js?v=52467a4c';
+import { SkillHud } from './skill-hud.js?v=52467a4c';
+import { TIANSHU_ICON } from '../data/icons.js?v=52467a4c';
+import { drawChain } from './chainfx.js?v=52467a4c';
+import { themeOf } from '../data/stages.js?v=52467a4c';
+import { FONT, bar, makeBtn } from './skin.js?v=52467a4c';
 
-const FONT = '"Noto Sans TC", sans-serif';
-const T = (s, x, y, size, color, o = 0.5) =>
-  s.add.text(x, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b2622', strokeThickness: 4 }).setOrigin(o, 0.5).setDepth(50);
+const DARK = '#3a2a1c', CREAM = '#fff3dc';
+// 羊皮紙上的字用深褐、不描邊；戰場與木桌上的字用米白加深色描邊
+const T = (s, x, y, size, color, o = 0.5, stroke = 0) =>
+  s.add.text(x, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b1c10', strokeThickness: stroke }).setOrigin(o, 0.5).setDepth(50).setResolution(1.5);
+const put = (t, s) => { if (t.text !== s) t.setText(s); };
 
 export class Hud {
   constructor(scene, game) {
     this.scene = scene; this.g = game;
-    this.wave = T(scene, 360, 24, 34, '#ffffff');       // 畫布 720 寬，手機上縮成約 54%：字至少要 22 才看得清
+    this.head = scene.add.image(0, 0, 'hud_head').setOrigin(0, 1).setDepth(47);
+    this.tray = scene.add.image(0, game.cfg.FUN ? 988 : 1000, 'hud_tray').setOrigin(0, 0).setDepth(38);
     this.bars = scene.add.graphics().setDepth(49);
-    this.hp = T(scene, 360, 850 + SHIFT, 22, '#ffffff');
-    this.energy = ELEMENTS.map((el, i) => T(scene, 30 + i * 118, 74, 24, '#ffffff', 0));
-    this.mute = T(scene, 10, 24, 22, '#ffffff', 0).setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Rectangle(-10, -14, 150, 54), hitAreaCallback: Phaser.Geom.Rectangle.Contains });   // 看不見的可點範圍放大（手機上畫布縮小）
-    this.mute.on('pointerdown', () => { setMuted(!isMuted()); initAudio(); });
-    this.xpTxt = T(scene, 710, 24, 22, '#ffffff', 1);
+    this.pauseBtn = makeBtn(scene, { x: 42, y: 30, w: 54, h: 42, icon: 'pause', onDown: () => scene.askPause() });
+    this.muteBtn = makeBtn(scene, { x: 108, y: 30, w: 54, h: 42, icon: 'sound', onDown: () => { setMuted(!isMuted()); initAudio(); } });
+    this.wave = T(scene, 360, 30, 32, DARK);            // 畫布 720 寬，手機上縮成約 54%：字至少要 22 才看得清
+    this.xpTxt = T(scene, 704, 20, 21, DARK, 1);
+    this.chips = ELEMENTS.map((el) => ({
+      el, bg: scene.add.image(0, 0, 'chip').setScale(0.5).setDepth(48),
+      ic: scene.textures.exists(`el_${el}`) ? scene.add.image(0, 0, `el_${el}`).setDepth(50) : null,
+      t: T(scene, 0, 0, 22, DARK), n: -1, at: -1e9,
+    }));
+    this.hp = T(scene, 360, 836 + SHIFT, 18, '#ffffff', 0.5, 4);
     this.tsBtns = game.tianshu.map((s, i) => this._makeTs(i));
     this.skillHud = new SkillHud(scene);
   }
 
+  // 天書鈕：左邊圖示、右邊名稱與狀態；能啟動時變紅並輕輕跳
   _makeTs(i) {
-    const s = this.scene;
-    const x = i === 0 ? 70 : 650, y = 836 + SHIFT;
-    const r = s.add.rectangle(x, y, 116, 52, 0x5c5245).setStrokeStyle(3, 0x2b2622).setDepth(45).setInteractive({ useHandCursor: true });
-    const icon = TIANSHU_ICON[this.g.tianshu[i].def.id], art = s.textures.exists(icon);
-    if (art) s.add.image(x - 36, y, icon).setDisplaySize(36, 36).setDepth(46);      // 美術 v2 天書圖示（左邊），字往右移
-    const tx = art ? x + 14 : x;
-    const t = s.add.text(tx, y - 11, '', { fontFamily: FONT, fontSize: '22px', fontStyle: '900', color: '#ffffff' }).setOrigin(0.5).setDepth(46);
-    const u = s.add.text(tx, y + 14, '', { fontFamily: FONT, fontSize: '17px', fontStyle: '700', color: "#f3ead3" }).setOrigin(0.5).setDepth(46);
-    r.on('pointerdown', () => activateTianshu(this.g, i));
-    return { r, t, u };
+    const s = this.scene, b = makeBtn(s, { x: i === 0 ? 68 : 652, y: 838 + SHIFT, w: 124, h: 60, color: 'dark', depth: 45, onDown: () => activateTianshu(this.g, i) });
+    const icon = TIANSHU_ICON[this.g.tianshu[i].def.id], art = s.textures.exists(icon), tx = art ? 20 : 0;
+    if (art) b.box.add(s.add.image(-44, -2, icon).setDisplaySize(42, 38));
+    b.t = s.add.text(tx, -13, '', { fontFamily: FONT, fontSize: '22px', fontStyle: '900', color: CREAM }).setOrigin(0.5).setResolution(1.5);
+    b.u = s.add.text(tx, 11, '', { fontFamily: FONT, fontSize: '16px', fontStyle: '700', color: CREAM }).setOrigin(0.5).setResolution(1.5);
+    b.box.add([b.t, b.u]);
+    return b;
   }
 
-  // 娛樂模式沒有答題面板：在手牌上方畫「下一張符咒」倒數條（手牌滿了就停在滿並顯示提示）
+  // 娛樂模式沒有答題面板：牌桌上緣畫「下一張符咒」倒數條（手牌滿了就停在滿並顯示提示）
   supply(b) {
     const g = this.g;
-    if (!g.cfg.FUN) { if (this.sup) this.sup.setVisible(false); return; }
-    if (!this.sup) this.sup = this.scene.add.text(360, 1017, '', { fontFamily: FONT, fontSize: '16px', fontStyle: '900', color: '#2b2622', stroke: '#ffffff', strokeThickness: 3 }).setOrigin(0.5).setDepth(51);
+    if (!g.cfg.FUN) return;
+    if (!this.sup) this.sup = T(this.scene, 180, 1027, 17, '#ffffff', 0.5, 4).setDepth(51);
     const full = g.hand.length >= g.mods.handCap, k = full ? 1 : 1 - Math.max(0, g.autoT) / g.cfg.FUN_EVERY;
-    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(130, 996, 460, 22, 11).fillStyle(full ? 0xffc23a : 0x9be8ff, 1).fillRoundedRect(130, 996, 460 * k, 22, 11);
-    this.sup.setVisible(true).setText(full ? '手牌滿了，再來的牌會讓牌升階' : '下一張符咒').setPosition(360, 1007);
+    bar(b, 20, 1015, 320, 24, k, full ? 0xf0a92c : 0x4fb3e6);
+    put(this.sup, full ? '手牌滿了，再來的牌會讓牌升階' : '下一張符咒');
   }
 
   sync() {
-    const g = this.g, c = CFG;
-    this.wave.setText(!g.wave ? '準備' : g.look ? `每日挑戰 ${g.wave}/${g.cfg.STAGE_WAVES}${g.wave >= g.cfg.STAGE_WAVES ? ' Boss' : ''}` : g.cfg.TOWER ? `試煉塔 ${g.wave} 層${g.bossWave ? ' Boss' : ''}` : `${g.stage}-${g.wave} ${g.wave >= c.STAGE_WAVES ? 'Boss' : themeOf(g.stage).name}`);
-    const b = this.bars;
+    const g = this.g, c = CFG, now = this.scene.time.now, b = this.bars;
+    this.head.setPosition(0, TOP + 118);                 // 羊皮紙下緣（貼圖底部留 16 給影子）
+    this.pauseBtn.sit(TOP + 30); this.muteBtn.sit(TOP + 30).icon(isMuted() ? 'mute' : 'sound');
+    put(this.wave.setY(TOP + 29), !g.wave ? '準備' : g.look ? `每日挑戰 ${g.wave}/${g.cfg.STAGE_WAVES}${g.wave >= g.cfg.STAGE_WAVES ? ' Boss' : ''}` : g.cfg.TOWER ? `試煉塔 ${g.wave} 層${g.bossWave ? ' Boss' : ''}` : `${g.stage}-${g.wave} ${g.wave >= c.STAGE_WAVES ? 'Boss' : themeOf(g.stage).name}`);
     b.clear();
-    // 波次倒數條
-    const wk = Math.max(0, Math.min(1, g.waveT / c.WAVE_LEN));
-    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(230, 48, 260, 14, 7).fillStyle(0xffd23f, 1).fillRoundedRect(230, 48, 260 * wk, 14, 7);
-    // 局內經驗（答對累積，滿了三選一強化）
-    const need = xpNeed(g.lv, g.cfg.XP_Q), xk = Math.min(1, g.xp / need);
-    b.fillStyle(0x2b2622, 0.55).fillRoundedRect(500, 42, 210, 12, 6).fillStyle(0x9be8a0, 1).fillRoundedRect(500, 42, 210 * xk, 12, 6);
-    this.xpTxt.setText(`Lv${g.lv}  ${Math.floor(g.xp)}/${need}`);
+    // 本波倒數：沿著羊皮紙下緣一整條
+    bar(b, 14, TOP + 92, 692, 7, g.waveT / c.WAVE_LEN, g.bossWave ? 0xe0503a : 0xf2b632);
+    // 局內經驗（滿了三選一強化）
+    const need = xpNeed(g.lv, g.cfg.XP_Q);
+    bar(b, 566, TOP + 36, 138, 9, g.xp / need, 0x58b878);
+    put(this.xpTxt.setY(TOP + 19), `Lv${g.lv}  ${Math.floor(g.xp)}/${need}`);
     this.supply(b);
     drawChain(this, b);
-    this.mute.setText(isMuted() ? '聲音關' : '聲音開');
-    // 主角血量與護盾（城牆上）
-    const hk = Math.max(0, g.hero.hp / g.hero.max);
-    b.fillStyle(0x2b2622, 0.6).fillRoundedRect(270, 826 + SHIFT, 180, 14, 7).fillStyle(hk > 0.4 ? 0x66e08a : 0xff6b6b, 1).fillRoundedRect(270, 826 + SHIFT, 180 * hk, 14, 7);
-    if (g.hero.shield > 0) b.fillStyle(0x2b2622, 0.6).fillRoundedRect(270, 842 + SHIFT, 180, 6, 3).fillStyle(0x6bb8ff, 1).fillRoundedRect(270, 842 + SHIFT, 180 * Math.min(1, g.hero.shield / g.hero.max), 6, 3);
-    this.hp.setPosition(360, 858 + SHIFT).setText(g.hero.shield > 0 ? `${Math.ceil(g.hero.hp)} +${Math.ceil(g.hero.shield)}盾` : `${Math.ceil(g.hero.hp)}`);
-    // 符能（戰場上方一排）
-    ELEMENTS.forEach((el, i) => {
-      const x = 36 + i * 114;
-      b.fillStyle(EL_COLOR[el], 1).fillCircle(x - 12, 76, 11);
-      this.energy[i].setText(`${EL_NAME[el]}${Math.floor(g.energy[el])}`);
+    // 主角血條：數字寫在條上；護盾疊在上緣
+    const hk = Math.max(0, g.hero.hp / g.hero.max), y = 828 + SHIFT;
+    bar(b, 258, y, 204, 18, hk, hk > 0.4 ? 0x4db36c : hk > 0.2 ? 0xe8a12c : 0xdf4a3a);
+    if (g.hero.shield > 0) bar(b, 262, y - 9, 196, 5, g.hero.shield / g.hero.max, 0x5aa9ee);
+    put(this.hp.setY(y + 9), g.hero.shield > 0 ? `${Math.ceil(g.hero.hp)} +${Math.ceil(g.hero.shield)}盾` : `${Math.ceil(g.hero.hp)}`);
+    // 符能：六塊小牌，數字增加時跳一下
+    this.chips.forEach((ch, i) => {
+      const x = 65 + i * 118, cy = TOP + 70, n = Math.floor(g.energy[ch.el]);
+      if (n !== ch.n) { if (n > ch.n && ch.n >= 0) ch.at = now; ch.n = n; ch.t.setText(`${EL_NAME[ch.el]} ${n}`); }
+      const p = Math.max(0, 1 - (now - ch.at) / 240);
+      ch.bg.setPosition(x, cy); ch.t.setPosition(x + 14, cy).setScale(1 + 0.22 * p);
+      if (ch.ic) ch.ic.setPosition(x - 34, cy).setScale((30 / ch.ic.frame.height) * (1 + 0.4 * p));
     });
     this.skillHud.sync(g, b);
     // 天書
     g.tianshu.forEach((s, i) => {
-      const ui = this.tsBtns[i];
-      const ready = canActivate(g, i);
-      const reqTxt = Object.entries(s.def.req).map(([el, n]) => `${EL_NAME[el]}${n}`).join(' ');
-      ui.t.setText(s.def.name);
-      if (s.on) { ui.r.setFillStyle(0x3c7d55); ui.u.setText(`自動 ${Math.max(0, s.t).toFixed(0)}秒`); }
-      else if (ready) { ui.r.setFillStyle(0xc8412f); ui.u.setText('點我啟動'); }
-      else { ui.r.setFillStyle(0x5c5245); ui.u.setText(`需要 ${reqTxt}`); }
+      const ui = this.tsBtns[i], ready = canActivate(g, i);
+      put(ui.t, s.def.name);
+      put(ui.u, s.on ? `自動 ${Math.max(0, s.t).toFixed(0)}秒` : ready ? '點我啟動' : `需要 ${Object.entries(s.def.req).map(([el, n]) => `${EL_NAME[el]}${n}`).join(' ')}`);
+      ui.color(s.on ? 'green' : ready ? 'red' : 'dark');
+      ui.box.setScale(ready && !s.on ? 1 + 0.025 * Math.sin(now / 170) : 1);
     });
   }
 }

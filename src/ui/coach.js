@@ -1,6 +1,6 @@
 // 新手帶路（2026-12-17，對標 Brotato、Survivor.io：做完一步才出現下一步，不用先讀一整面字）。只在第一局顯示。
 // 提示是浮在畫面上的小氣泡（不擋操作），靠輪詢遊戲狀態判斷玩家做完沒：g.nCast（手動施放次數）、g.nMerge（合成次數）。
-import { h } from './dom.js?v=17b249c1';
+import { h } from './dom.js?v=52467a4c';
 
 export function startCoach(g, fun, onDone) {
   if (/[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示
@@ -32,7 +32,7 @@ export function startCoach(g, fun, onDone) {
     }
     if (step === 2) {                                    // 再教一個省力的功能（講 8 秒）
       if (a > 8) return next();
-      return say(fun ? '左上角「自動出牌」打開，就能放鬆看，但不會接連招' : '連續答對 5 題會「超載」：多補一張牌，下一張免費升 2 階');
+      return say(fun ? '右上角「自動出牌」打開，就能放鬆看，但不會接連招' : '連續答對 5 題會「超載」：多補一張牌，下一張免費升 2 階');
     }
     if (step === 3) { say(g.pick ? '' : '擊敗怪會升級，升級時選一個強化，選的會永遠留著'); if (a > 6 || g.pick) return next(); return; }
     finish();

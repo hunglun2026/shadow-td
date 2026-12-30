@@ -1,9 +1,10 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=599d67ef") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=e3ae35c3") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--sky); overflow: hidden; font-family: "Noto Sans TC", system-ui, sans-serif; touch-action: none; user-select: none; }
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }      /* 戰場畫布讀這兩個值避開瀏海與底部橫條（render/scene.js） */
 #game { position: fixed; inset: 0; }
 #game canvas { display: block; }
 .screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(143, 216, 255, .6); z-index: 10; padding: 12px; overflow: auto; }
@@ -664,3 +665,10 @@ p { color: #5a4c3e; }
   .tile { font-size: 11px; }
   .tilegrid { gap: 2px 4px; margin-top: 4px; }
 }
+/* ---- 質感 v0.49（2026-12-30 Steve：提升整個遊戲質感）：分頁背景改成同一張手繪場景壓暗（原本是一片死灰）；結算頁例外，要看得到後面的戰場 ---- */
+#ui.screen:not(.homebg):not(:has(.card.over)) { background: linear-gradient(rgba(38, 25, 14, .52), rgba(38, 25, 14, .66)), #54603f url("assets/art/title.webp?v=a1") center / cover no-repeat; }
+.pickscreen { background: rgba(30, 18, 9, .6); }
+.uptop > .go.sm { font-size: 16px; padding: 3px 10px; min-height: 44px; }                     /* 返回鈕：縮成跟標題同一個份量，仍有 44px 可點 */
+.pager .go { flex: 1 1 0; min-width: 0; padding: 4px 0; font-size: 15px; letter-spacing: 0; min-height: 48px; }      /* 翻頁鈕原本會超出紙框 */
+.stagecell b { font-size: 21px; } .stagecell.done small { color: #d99a1c; font-size: 14px; text-shadow: 0 1px 0 rgba(80, 45, 5, .55); }      /* 星星改成金色 */
+.eqslot, .achrow, .rkrow, .srow, .row { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 0 rgba(70, 45, 20, .16); }      /* 清單每一列有一點厚度，不是平的色塊 */

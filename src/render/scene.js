@@ -1,24 +1,28 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=17b249c1';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, BOOM_X } from './layout.js?v=17b249c1';
-import { step } from '../core/game.js?v=17b249c1';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=17b249c1';
-import { buildTextures, fitArt } from './textures.js?v=17b249c1';
-import { THEMES } from '../data/stages.js?v=17b249c1';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=17b249c1';
-import { HandUI } from './hand-ui.js?v=17b249c1';
-import { QuizUI } from './quiz-ui.js?v=17b249c1';
-import { Hud } from './hud.js?v=17b249c1';
-import { sfx, music } from './audio.js?v=17b249c1';
-import { shakeOn } from './prefs.js?v=17b249c1';
-import { ART, ART_V } from '../../assets/art/list.js?v=17b249c1';
-import { tierOf } from '../data/buffs.js?v=17b249c1';
-import { TeamMates } from './teammate.js?v=17b249c1';
-import { ZoneView, SUCKED } from './zones.js?v=17b249c1';
-import { chainEvent } from './chainfx.js?v=17b249c1';
-import { rockImpact } from './rockfx.js?v=17b249c1';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=17b249c1';
+import { CFG } from '../core/config.js?v=52467a4c';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, BOOM_X } from './layout.js?v=52467a4c';
+import { step } from '../core/game.js?v=52467a4c';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=52467a4c';
+import { buildTextures, fitArt } from './textures.js?v=52467a4c';
+import { THEMES } from '../data/stages.js?v=52467a4c';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=52467a4c';
+import { HandUI } from './hand-ui.js?v=52467a4c';
+import { QuizUI } from './quiz-ui.js?v=52467a4c';
+import { Hud } from './hud.js?v=52467a4c';
+import { sfx, music } from './audio.js?v=52467a4c';
+import { shakeOn } from './prefs.js?v=52467a4c';
+import { ART, ART_V } from '../../assets/art/list.js?v=52467a4c';
+import { tierOf } from '../data/buffs.js?v=52467a4c';
+import { TeamMates } from './teammate.js?v=52467a4c';
+import { ZoneView, SUCKED } from './zones.js?v=52467a4c';
+import { chainEvent } from './chainfx.js?v=52467a4c';
+import { rockImpact } from './rockfx.js?v=52467a4c';
+import { poof, rays } from './inkfx.js?v=52467a4c';
+import { Ambience } from './ambience.js?v=52467a4c';
+import { makeBtn } from './skin.js?v=52467a4c';
+import { ribbon, PauseBox } from './panels.js?v=52467a4c';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=52467a4c';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -37,7 +41,7 @@ export class BattleScene extends Phaser.Scene {
   // 正式美術（手繪墨線風，筆記/美術風格-v2.md）：有的才載入，沒有的由 textures.js 畫佔位圖
   preload() {
     this.load.on('progress', (v) => { if (this.onProgress) this.onProgress(v); });   // 開局載入進度條
-    for (const k of ART) if (k !== 'title' && (!k.startsWith('ui_') || k === 'ui_btn' || k === 'ui_btn2')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+    for (const k of ART) if (k !== 'title' && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
   }
 
   create() {
@@ -53,6 +57,7 @@ export class BattleScene extends Phaser.Scene {
     this.heroGhost = this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10).setAlpha(0);
     this.hero = fitArt(this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10.1), 'hero');
     this.heroSwapAt = -1e9;
+    this.air = new Ambience(this, this.g);                   // 影子、雲影、飄浮物、四周壓暗（ambience.js）
     this.mates = new TeamMates(this, this.g);                // 魔法師、召喚師（沒解鎖就是空的）
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
@@ -70,70 +75,21 @@ export class BattleScene extends Phaser.Scene {
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
     this.speed = 1;                                       // 快轉：1 或 2 倍
-    this.speedBtn = this.add.text(10, 98, '快轉 x1', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, backgroundColor: '#35507a', padding: { x: 14, y: 12 } })
-      .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true });
-    // 快轉時才出現「自動出牌」開關（預設關，記住上次的選擇）
-    let autoOn = false;
+    let autoOn = false;                                   // 自動出牌（記住上次的選擇）：娛樂模式隨時能開，答題模式要快轉才出現
     try { autoOn = localStorage.getItem('shadow-td-autocast') === '1'; } catch (e) { /* 瀏覽器不給存就用預設 */ }
-    this.autoBtn = this.add.text(10, 158, '', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, padding: { x: 14, y: 12 } })
-      .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true }).setVisible(false);
-    // 美術 v3：按鈕底換成畫的木牌（有圖才換，沒圖維持色塊）
-    const plank = (btn, key) => {
-      if (!this.textures.exists(key)) return null;
-      btn.setBackgroundColor('rgba(0,0,0,0)');
-      return this.add.image(0, 0, key).setOrigin(0, 0).setDepth(59);
-    };
-    this.speedBg = plank(this.speedBtn, 'ui_btn2');
-    this.autoBg = plank(this.autoBtn, 'ui_btn');
-    const fitBg = (bg, btn) => { if (bg) bg.setPosition(btn.x - 4, btn.y - 3).setDisplaySize(btn.width + 8, btn.height + 6).setVisible(btn.visible).setTint(btn === this.autoBtn && !autoOn ? 0x9a9a9a : 0xffffff); };
+    this.speedBtn = makeBtn(this, { x: 640, y: 138, w: 134, h: 42, size: 19, text: '快轉 x1', onDown: () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.g.speed = this.speed; syncAuto(); } });
+    this.autoBtn = makeBtn(this, { x: 640, y: 192, w: 134, h: 42, size: 19, onDown: () => { autoOn = !autoOn; try { localStorage.setItem('shadow-td-autocast', autoOn ? '1' : '0'); } catch (e) { /* 存不了就算了 */ } syncAuto(); } });
     const syncAuto = () => {
-      const showAuto = this.speed > 1 || this.g.cfg.FUN;          // 娛樂模式一倍速也能開自動出牌
+      const showAuto = this.speed > 1 || this.g.cfg.FUN;
       this.g.autoCast = autoOn && showAuto;
-      this.autoBtn.setVisible(showAuto).setText(`自動出牌 ${autoOn ? '開' : '關'}`);
-      if (!this.autoBg) this.autoBtn.setBackgroundColor(autoOn ? '#3aa860' : '#8a8a9a');
-      fitBg(this.speedBg, this.speedBtn); fitBg(this.autoBg, this.autoBtn);
-      // 觸控範圍：畫布縮到手機上很小，按鈕四周多留一圈看不見的可點區域（商用標準 44px；版面擠，只能盡量放大）。文字一變寬度就變，每次同步
-      for (const b of [this.speedBtn, this.autoBtn]) if (b.input) b.input.hitArea.setTo(-10, -12, b.width + 16, b.height + 24);
+      this.speedBtn.label(`快轉 x${this.speed}`).color(this.speed > 1 ? 'red' : 'paper');
+      this.autoBtn.show(showAuto).label(`自動出牌 ${autoOn ? '開' : '關'}`).color(autoOn ? 'green' : 'paper');
     };
     syncAuto();
-    this.autoBtn.on('pointerdown', () => { autoOn = !autoOn; try { localStorage.setItem('shadow-td-autocast', autoOn ? '1' : '0'); } catch (e) { /* 存不了就算了 */ } syncAuto(); });
-    this.speedBtn.on('pointerdown', () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.g.speed = this.speed; this.speedBtn.setText(`快轉 x${this.speed}`); syncAuto(); });
-    this._makePause();
+    this.pauseBox = new PauseBox(this, { onPause: (on) => { this.paused = on; }, onQuit: () => { if (this.g.over || this.overSent) return; this.overSent = true; this.onLeave(); } });
   }
 
-  // 暫停與離開（右側，跟左邊快轉鈕對稱）。暫停時規則不推進；離開要先確認，已拿到的獎勵會保留（main.js 的 onLeave）
-  _makePause() {
-    const font = '"Noto Sans TC", sans-serif';
-    const btn = (label, y, color) => {
-      const t = this.add.text(0, y, label, { fontFamily: font, fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 4, backgroundColor: color, padding: { x: 14, y: 12 } })
-        .setOrigin(0, 0).setDepth(60).setInteractive({ useHandCursor: true });
-      t.setX(710 - t.width); t.input.hitArea.setTo(-10, -12, t.width + 16, t.height + 24);
-      return t;
-    };
-    this.pauseBtn = btn('暫停', 98, '#35507a');
-    this.leaveBtn = btn('離開', 158, '#8a4a3a');
-    const mask = this.add.rectangle(360, 640, 720, 4000, 0x000000, 0.6).setDepth(200).setInteractive();   // 擋住底下所有操作
-    const title = this.add.text(360, 470, '', { fontFamily: font, fontSize: '40px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 6 }).setOrigin(0.5).setDepth(201);
-    const sub = this.add.text(360, 540, '', { fontFamily: font, fontSize: '22px', fontStyle: '700', color: '#f3ead3', stroke: '#2b2622', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(201);
-    const big = (y, color) => this.add.text(360, y, '', { fontFamily: font, fontSize: '30px', fontStyle: '900', color: '#ffffff', stroke: '#2b2622', strokeThickness: 5, backgroundColor: color, padding: { x: 40, y: 18 } })
-      .setOrigin(0.5).setDepth(201).setInteractive({ useHandCursor: true });
-    const resume = big(650, '#3aa860'), quit = big(750, '#8a4a3a');
-    const parts = [mask, title, sub, resume, quit];
-    const show = (on, ask) => {
-      this.paused = on;
-      parts.forEach((p) => p.setVisible(on));
-      if (!on) return;
-      title.setText(ask ? '離開這一局？' : '遊戲暫停');
-      sub.setText(ask ? '已經拿到的獎勵和經驗都會保留' : '時間停住了，慢慢來');
-      resume.setText(ask ? '繼續戰鬥' : '繼續');
-      quit.setText(ask ? '確定離開' : '離開本局');
-    };
-    show(false);
-    this.pauseBtn.on('pointerdown', () => show(true, false));
-    this.leaveBtn.on('pointerdown', () => show(true, true));
-    resume.on('pointerdown', () => show(false));
-    quit.on('pointerdown', () => { if (this.g.over || this.overSent) return; this.overSent = true; show(false); this.onLeave(); });
-  }
+  askPause() { if (!this.g.over) this.pauseBox.show(true); }      // 上方暫停鈕（hud.js）；離開本局也在這個視窗裡
 
   update(_, deltaMs) {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
@@ -150,6 +106,7 @@ export class BattleScene extends Phaser.Scene {
     else if (!g.over && g.pendingPicks > 0) step(g, 0);   // 有待選的升級：開啟選擇
     if (g.pick && !this.picking) { this.picking = true; this.onPick(g, () => { this.picking = false; }); }
     this._events();
+    this.air.begin();
     this._syncHero();
     this._syncEnemies();
     this.zv.sync();
@@ -158,10 +115,14 @@ export class BattleScene extends Phaser.Scene {
       this.fpsT = 0;
       this.fx.cap = this.game.loop.actualFps < 45 ? 80 : 150;
     }
+    this.air.shade(this.hero.x, this.heroFeet - 2, 104);
+    for (const t of this.mates.list) this.air.shade(t.x, this.heroFeet - 2, 84);
+    this.air.end(this.time.now, this.scale.height);
     this.hand.sync();
     this.mates.sync(this.time.now, dt, this.heroX ?? HERO_POS.x, this.paused);
     this.mates.hurt(this.hurtAt); this.mates.cheer(this.cheerAt);
     if (this.quiz) this.quiz.sync();
+    this.speedBtn.sit(TOP + 138); this.autoBtn.sit(TOP + 192);
     this.hud.sync();
     if (g.over && !this.overSent) { this.overSent = true; this.onOver(g); }
   }
@@ -207,6 +168,8 @@ export class BattleScene extends Phaser.Scene {
     const apply = () => {
       const dy = Math.max(0, (this.scale.height - 1280) / 2);
       this.cameras.main.setScroll(0, -dy);
+      const css = getComputedStyle(document.documentElement), k = 720 / (this.game.canvas.clientWidth || 720), inset = (n) => (parseFloat(css.getPropertyValue(n)) || 0) * k;
+      setScreen(dy, inset('--sat'), inset('--sab'));                                    // 上方資訊欄與手牌依螢幕多出來的高度往外靠，避開瀏海
       this.bandT.setVisible(dy > 0).setPosition(0, -dy - 2).setScale(1, (dy + 4) / 2);
       this.bandB.setVisible(dy > 0).setPosition(0, 1280 - 2).setScale(1, (dy + 4) / 2);
       this.fadeT.setVisible(dy > 0); this.fadeB.setVisible(dy > 0);
@@ -390,7 +353,8 @@ export class BattleScene extends Phaser.Scene {
         case 'kill': {
           const q = P(ev.x, ev.id), ms = lagOf.get(ev.id) || 0;
           const done = () => {
-            fx.burst(q.x, q.y - 20, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 6);
+            poof(fx, q.x, q.y - (ev.boss ? 70 : 22), ev.boss ? 260 : 74, ev.boss);
+            fx.burst(q.x, q.y - 20, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 4);
             if (ev.boss) { this.hitstop = Math.max(this.hitstop, 0.12); this._shake(300, 0.008); sfx.boss(); this.cheerAt = this.time.now; } else sfx.kill();
             this._streak(q);
           };
@@ -432,7 +396,7 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'treasure_escape': fx.text(360, 250, '寶藏鼠逃走了⋯', '#d8cdb8', 26); break;
-        case 'levelup': fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
+        case 'levelup': rays(fx, this.heroX ?? 360, HERO_POS.y - 10, 420, 0.8, 9.8); fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
         case 'upgrade': fx.text(360, HERO_POS.y - 75, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
         case 'overload': fx.text(360, HERO_POS.y - 120, `本局超載：${ev.name}`, '#ffd23f', 28); break;
         case 'modifiers': {                              // 第 21 關起的天象詞綴：進關時在畫面上方顯示兩行，停久一點讓人看得到
@@ -483,14 +447,14 @@ export class BattleScene extends Phaser.Scene {
     g.events.length = 0;
   }
 
+  // 波次開場：紅緞帶從左邊滑進來、停一下、往右滑出（panels.js）
   _banner(n) {
-    const lk = this.g.look;
-    if (lk && n === 1) { this.fx.text(360, 190, `每日挑戰：${lk.name}`, '#ffd23f', 38); this.fx.text(360, 240, lk.desc, '#ffffff', 22); return; }
-    if (lk) { this.fx.text(360, 220, n >= this.g.cfg.STAGE_WAVES ? `第 ${n} 波　大 Boss 出現！` : `第 ${n} 波`, n >= this.g.cfg.STAGE_WAVES ? '#ff9a9a' : '#ffffff', 38); return; }
-    if (this.g.cfg.TOWER) { this.fx.text(360, 220, this.g.bossWave ? `試煉塔 第 ${n} 層　Boss！` : `試煉塔 第 ${n} 層`, this.g.bossWave ? '#ff9a9a' : '#ffe9b8', 38); return; }
-    const boss = n % 5 === 0 && n >= 10;
-    const label = boss ? `第 ${n} 波　大 Boss 出現！` : (n === 7 || n === 13 ? `第 ${n} 波　中型 Boss！` : `第 ${n} 波`);
-    this.fx.text(360, 220, label, boss ? '#ff9a9a' : '#ffffff', 38);
+    const lk = this.g.look, C = this.g.cfg, last = n >= C.STAGE_WAVES;
+    if (lk && n === 1) { ribbon(this, `每日挑戰：${lk.name}`, lk.desc, false, 1500); return; }
+    if (lk) { ribbon(this, `第 ${n} 波`, last ? '大 Boss 出現！' : '', last); return; }
+    if (C.TOWER) { ribbon(this, `試煉塔 第 ${n} 層`, this.g.bossWave ? 'Boss！' : '', this.g.bossWave); return; }
+    const boss = n % 5 === 0 && n >= 10, mid = n === 7 || n === 13;
+    ribbon(this, `第 ${n} 波`, boss ? '大 Boss 出現！' : mid ? '中型 Boss！' : '', boss);
   }
 
   _spriteFor(e) {
@@ -616,6 +580,8 @@ export class BattleScene extends Phaser.Scene {
       }
       else if (!held && e.x <= e.stop && this.textures.exists(base + '_attack') && e.atkT > e.def.atkEvery - 0.3) key = base + '_attack';
       if (s.texture.key !== key) fitArt(s.setTexture(key), base);
+      const up = e.def.flying ? 0.6 : sk ? 0.5 : 1;                                   // 飛行與被捲起的怪：影子留在地上、淡一點小一點
+      this.air.shade(q.x, (sk ? P0(ex, e.id).y : q.y) - 1, s.displayWidth * (e.def.flying ? 0.7 : 1.02), (e.cloaked ? 0.3 : 1) * fade * up);
       const hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS);
       const walking = !held && e.x > e.stop, ph = gt * 7 + e.id, atk = !held && e.x <= e.stop ? Math.max(0, Math.min(1, (e.atkT - (e.def.atkEvery - 0.3)) / 0.3)) : 0;   // 剛出手 0.3 秒內由 1 降到 0
       const st = walking ? Math.sin(ph * 2) * 0.05 : Math.sin(gt * 2.4 + e.id) * 0.018;           // 走路每一步壓縮再伸展；停下來時輕輕呼吸

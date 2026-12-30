@@ -12,6 +12,11 @@ export const CAST_LINE = 990;                        // 手指放在這條線以
 export const AIM_OFFSET = 90;                        // 準星在手指上方多少像素，拇指才不會擋住
 export const HAND_TOP = 1000;
 
+// 比 9:16 瘦長的手機，畫面上下各多出 dy：上方資訊欄往上貼、手牌往下放（以前固定在中間，上面一大塊空天空、下面一大塊空地）。
+// sat、sab＝手機瀏海與底部橫條的高度（遊戲座標），內容要避開
+export let TOP = 0, BOT = 0;
+export function setScreen(dy, sat = 0, sab = 0) { TOP = -Math.max(0, dy - sat - 4); BOT = Math.max(0, dy - Math.max(sab, 12)); }
+
 export function setLayout(fun) {
   SHIFT = fun ? 124 : 0;
   Y_NEAR = 745 + SHIFT;
