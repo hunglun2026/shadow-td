@@ -2,14 +2,14 @@
 // 左（手機在上）：人物裝備欄，主角站中間、五格照身體位置擺；點一格看詳情與強化。
 // 右（手機在下）：分頁「物品」（金幣、技能書、超級魔法書，6x4 格）／「技能」（已學會的技能，點一個帶進戰鬥或卸下；天罰固定帶著）。
 // 所有操作的詳情都出現在最下面同一個說明框。規則在 meta/skillbook.js、meta/profile.js。
-import { h, remount } from './dom.js?v=11bc6d19';
-import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=11bc6d19';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=11bc6d19';
-import { EL_INK, EL_NAME } from '../data/spells.js?v=11bc6d19';
-import { COMBOS } from '../data/combos.js?v=11bc6d19';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=11bc6d19';
-import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=11bc6d19';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=11bc6d19';
+import { h, remount } from './dom.js?v=38bb2d08';
+import { SKILL_IDS, SKILL_CAP, SKILL_SLOTS, SKILL_CONVERT, SUPER_ID, SKILL_MILES, skillDmgMul, skillTitle, skillTier } from '../data/progression.js?v=38bb2d08';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=38bb2d08';
+import { EL_INK, EL_NAME } from '../data/spells.js?v=38bb2d08';
+import { COMBOS } from '../data/combos.js?v=38bb2d08';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=38bb2d08';
+import { equip, useBook, useSuper, convertBook } from '../meta/skillbook.js?v=38bb2d08';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=38bb2d08';
 
 const INFO = {
   tornado: ['龍捲風', 'wind', '在整個戰場遊走，吸住怪並持續傷害'], bolt: ['落雷', 'thunder', '從天上劈下好幾道雷'], ice: ['冰柱', 'water', '砸下冰柱，凍住一整片怪'],
@@ -52,7 +52,7 @@ export function renderBag(root, ctx) {
       return c;
     };
     const doll = h('div', { class: 'lw-doll' }, h('div', { class: 'lw-me' }, icon('hero', '人')), ...[4, 3, 0, 1, 2].map(eq),
-      h('div', { class: 'lw-name' }, `${p.name || '無名勇者'}　Lv ${p.lv}`));
+      h('div', { class: 'lw-name' }, p.name ? h('span', { 'data-raw': true }, p.name) : '無名勇者', `　Lv ${p.lv}`));
 
     // 物品格：金幣一疊、各種技能書、超級魔法書，其餘是空格
     const items = [cell('coin', icon('ic_coin', '金'), 'coin', '', p.ling > 0 ? fmtN(p.ling) : 0),

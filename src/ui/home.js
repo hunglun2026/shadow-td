@@ -3,14 +3,15 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=11bc6d19';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=11bc6d19';
-import { UNLOCK } from '../data/progression.js?v=11bc6d19';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=11bc6d19';
-import { VERSION } from '../version.js?v=11bc6d19';
-import { hasArt, artUrl } from '../data/icons.js?v=11bc6d19';
-import { stageInfo } from '../data/stages.js?v=11bc6d19';
-import { HARD } from '../core/boss.js?v=11bc6d19';
+import { h, mount } from './dom.js?v=38bb2d08';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=38bb2d08';
+import { UNLOCK } from '../data/progression.js?v=38bb2d08';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=38bb2d08';
+import { VERSION } from '../version.js?v=38bb2d08';
+import { hasArt, artUrl } from '../data/icons.js?v=38bb2d08';
+import { stageInfo } from '../data/stages.js?v=38bb2d08';
+import { HARD } from '../core/boss.js?v=38bb2d08';
+import { EN, switchLang } from '../i18n/index.js?v=38bb2d08';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -65,7 +66,7 @@ export function renderHome(root, ctx) {
     h('div', { class: 'card homepanel' },
       ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
       first ? null : h('div', { class: 'nickrow' }, nameInput, editBtn, okBtn), first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）。輸入框與按鈕同一列，省高度
-      h('div', { class: 'modeswitch' },
+      EN ? null : h('div', { class: 'modeswitch' },
         h('button', { class: ctx.fun ? 'on' : '', onclick: () => ctx.onMode(true) }, '完全娛樂'),
         h('button', { class: ctx.fun ? '' : 'on', onclick: () => ctx.onMode(false) }, '答題模式')),
       ctx.fun && p.funCleared > 0 ? h('div', { class: 'hardrow', role: 'group', 'aria-label': '難度' },      // 自選難度：越難金幣越多；通關過的難度打勾
@@ -81,6 +82,7 @@ export function renderHome(root, ctx) {
       h('div', { class: 'homefoot' },                                  // 聲音、關於、版本號併成一列；版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）。備份入口已拿掉（Steve 2026-12-16：以登入帳號為主）
         h('button', { class: 'link', 'data-go': 'sound', onpointerdown: ctx.onSound }, '聲音'),
         h('button', { class: 'link', 'data-go': 'about', onpointerdown: ctx.onAbout }, '關於與隱私'),
+        h('button', { class: 'link', 'data-go': 'lang', 'data-raw': true, onclick: switchLang }, EN ? '中文' : 'English'),
         ctx.account ? h('span', { class: 'acct' }, `帳號 ${ctx.account}`) : null,
         h('span', { class: 'ver' }, `v${VERSION}`)))));
   root.classList.add('homebg');

@@ -1,8 +1,9 @@
 // 戰場介面的外觀（2026-12-30 Steve：提升整個遊戲質感）：上方羊皮紙資訊欄、下方木頭牌桌、按鈕、進度條、符咒牌的貼圖與共用做法。
 // 為什麼集中在這裡：原本文字、圓點、色塊按鈕各畫各的，四種按鈕四種長相。現在全部用同一套墨線、同一個光源（左上亮、右下暗）。
 // 貼圖用 canvas 畫成 2～3 倍解析度再縮小顯示，手機上才不會糊。位置由 hud.js、hand-ui.js 決定，這裡不管版面。
-import { ELEMENTS, EL_COLOR } from '../data/spells.js?v=11bc6d19';
+import { ELEMENTS, EL_COLOR } from '../data/spells.js?v=38bb2d08';
 
+export const fit = (t, max, k = 1) => t.setScale(Math.min(k, max * k / Math.max(1, t.width * k)));      // 字太長就縮到框內（英文比中文長）
 export const FONT = '"Noto Sans TC", sans-serif';
 const INK = '#34241a';
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
@@ -50,14 +51,14 @@ export function makeBtn(scene, { x, y, w, h, color = 'paper', text = '', size = 
   let ic = null, cur = color;
   const api = {
     box, bg, txt,
-    label(s) { if (txt.text !== s) txt.setText(s); return api; },
+    label(s) { if (s !== api.s) { api.s = s; fit(txt.setText(s), w - 14); } return api; },
     color(c) { if (c !== cur) { cur = c; bg.setTexture(btnTex(scene, w, h, c)); txt.setColor(BTN[c][3]); } return api; },
     icon(n) { const k = iconTex(scene, n); if (!ic) box.add(ic = scene.add.image(0, -1, k).setScale(1 / 3 * Math.min(1.1, h / 40))); else if (ic.texture.key !== k) ic.setTexture(k); return api; },
     move(a, b) { api.y = b; box.setPosition(a, b); return api; },
     sit(b) { if (b !== api.y) { api.y = b; box.y = b; } return api; },            // 只在高度真的變了才動，不蓋掉按下去的回彈
     show(on) { box.setVisible(on); return api; },
   };
-  api.y = y;
+  api.y = y; fit(txt, w - 14);
   if (icon) api.icon(icon);
   bg.setInteractive({ useHandCursor: true, hitArea: new Phaser.Geom.Rectangle(-pad * 2, -pad * 2, (w + 6 + pad * 2) * 2, (h + 10 + pad * 2) * 2), hitAreaCallback: Phaser.Geom.Rectangle.Contains });
   bg.on('pointerdown', () => { scene.tweens.killTweensOf(box); box.y = api.y + 4; scene.tweens.add({ targets: box, y: api.y, duration: 160, ease: 'Back.easeOut' }); if (onDown) onDown(); });

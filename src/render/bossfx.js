@@ -1,9 +1,9 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=11bc6d19';
-import { FONT, bar } from './skin.js?v=11bc6d19';
-import { rays } from './inkfx.js?v=11bc6d19';
-import { P, TOP, HERO_POS } from './layout.js?v=11bc6d19';
-import { sfx } from './audio.js?v=11bc6d19';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=38bb2d08';
+import { FONT, bar, fit } from './skin.js?v=38bb2d08';
+import { rays } from './inkfx.js?v=38bb2d08';
+import { P, TOP, HERO_POS } from './layout.js?v=38bb2d08';
+import { sfx } from './audio.js?v=38bb2d08';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -29,8 +29,8 @@ export class BossFx {
     const w = 404, h = 172, b = this.b;                                                        // 警告牌：深紅底、墨框、金邊，跟羊皮紙介面明顯不同，一眼知道是危險
     b.fillStyle(0x34140c, 0.92).fillRoundedRect(360 - w / 2, y - h / 2, w, h, 16).lineStyle(5, 0x1d0a05, 1).strokeRoundedRect(360 - w / 2, y - h / 2, w, h, 16).lineStyle(3, urgent && now % 240 < 120 ? 0xffe36b : 0xe8573f, 1).strokeRoundedRect(360 - w / 2 + 5, y - h / 2 + 5, w - 10, h - 10, 12);
     const title = `Boss 蓄力：${c.name}`, hint = `${n > 1 ? '依序打出' : '打出'}「${c.need.map((e) => EL_NAME[e]).join(' → ')}」打斷牠！`;
-    if (this.title.text !== title) this.title.setText(title);
-    if (this.hint.text !== hint) this.hint.setText(hint);
+    if (this.ti !== title) { this.ti = title; fit(this.title.setText(title), w - 34); }
+    if (this.hi !== hint) { this.hi = hint; fit(this.hint.setText(hint), w - 34); }
     this.title.setPosition(360, y - 60); this.hint.setPosition(360, y + 44);
     this.ic.forEach((q, i) => {
       const el = c.need[i], show = i < n;

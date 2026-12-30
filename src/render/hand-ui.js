@@ -1,12 +1,13 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=11bc6d19';
-import { CFG } from '../core/config.js?v=11bc6d19';
-import { castAuto } from '../core/game.js?v=11bc6d19';
-import { linkOf, chainNow } from '../core/chain.js?v=11bc6d19';
-import { breakEl } from '../core/boss.js?v=11bc6d19';
-import { chainTip } from './chainfx.js?v=11bc6d19';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=11bc6d19';
-import { W } from './layout.js?v=11bc6d19';
+import { HERO_POS, TOP, BOT } from './layout.js?v=38bb2d08';
+import { CFG } from '../core/config.js?v=38bb2d08';
+import { castAuto } from '../core/game.js?v=38bb2d08';
+import { linkOf, chainNow } from '../core/chain.js?v=38bb2d08';
+import { breakEl } from '../core/boss.js?v=38bb2d08';
+import { chainTip } from './chainfx.js?v=38bb2d08';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=38bb2d08';
+import { W } from './layout.js?v=38bb2d08';
+import { fit } from './skin.js?v=38bb2d08';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -112,7 +113,7 @@ export class HandUI {
         s.icon.setVisible(art);
         if (art) s.icon.setTexture(`el_${c.el}`).setDisplaySize(47 * s.icon.width / s.icon.height, 47);
         s.glyph.setText(art ? '' : EL_NAME[c.el]);
-        s.name.setText(spellOf(c.el, c.sp).name);
+        fit(s.name.setText(spellOf(c.el, c.sp).name), 61);
         s.lv.setText(c.lv + '階');
         s.linkShown = null;
       }
@@ -128,7 +129,7 @@ export class HandUI {
       if (s.linkShown !== tag) {
         s.linkShown = tag;
         const tier = lvTier(c.lv);
-        s.tag.setText(tag || TIER_NAME[tier]).setColor(tag ? '#a3280f' : TIER_CSS[tier]);
+        fit(s.tag.setText(tag || TIER_NAME[tier]), 61).setColor(tag ? '#a3280f' : TIER_CSS[tier]);
       }
     }
   }

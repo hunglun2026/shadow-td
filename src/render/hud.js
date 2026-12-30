@@ -1,21 +1,22 @@
 // 戰場介面：上方羊皮紙資訊欄（暫停、聲音、波次、經驗、符能、本波倒數）、主角血條、兩個天書鈕、牌桌上緣的補牌條。外觀都在 skin.js。
-import { SHIFT, TOP } from './layout.js?v=11bc6d19';
-import { CFG } from '../core/config.js?v=11bc6d19';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=11bc6d19';
-import { activateTianshu, canActivate } from '../core/game.js?v=11bc6d19';
-import { xpNeed } from '../core/buffs.js?v=11bc6d19';
-import { isMuted, setMuted, initAudio } from './audio.js?v=11bc6d19';
-import { SkillHud } from './skill-hud.js?v=11bc6d19';
-import { TIANSHU_ICON } from '../data/icons.js?v=11bc6d19';
-import { drawChain } from './chainfx.js?v=11bc6d19';
-import { themeOf } from '../data/stages.js?v=11bc6d19';
-import { FONT, bar, makeBtn } from './skin.js?v=11bc6d19';
+import { SHIFT, TOP } from './layout.js?v=38bb2d08';
+import { CFG } from '../core/config.js?v=38bb2d08';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=38bb2d08';
+import { activateTianshu, canActivate } from '../core/game.js?v=38bb2d08';
+import { xpNeed } from '../core/buffs.js?v=38bb2d08';
+import { isMuted, setMuted, initAudio } from './audio.js?v=38bb2d08';
+import { SkillHud } from './skill-hud.js?v=38bb2d08';
+import { TIANSHU_ICON } from '../data/icons.js?v=38bb2d08';
+import { drawChain } from './chainfx.js?v=38bb2d08';
+import { themeOf } from '../data/stages.js?v=38bb2d08';
+import { FONT, bar, makeBtn, fit } from './skin.js?v=38bb2d08';
+import { EN } from '../i18n/index.js?v=38bb2d08';
 
 const DARK = '#3a2a1c', CREAM = '#fff3dc';
 // 羊皮紙上的字用深褐、不描邊；戰場與木桌上的字用米白加深色描邊
 const T = (s, x, y, size, color, o = 0.5, stroke = 0) =>
   s.add.text(x, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b1c10', strokeThickness: stroke }).setOrigin(o, 0.5).setDepth(50).setResolution(1.5);
-const put = (t, s) => { if (t.text !== s) t.setText(s); };
+const put = (t, s, max = 0) => { if (t.src !== s) { t.src = s; t.setText(s); if (max) fit(t, max); } };      // src：比對翻譯前的字；max：超過這個寬就縮
 
 export class Hud {
   constructor(scene, game) {
@@ -55,7 +56,7 @@ export class Hud {
     if (!this.sup) this.sup = T(this.scene, 180, 1027, 17, '#ffffff', 0.5, 4).setDepth(51);
     const full = g.hand.length >= g.mods.handCap, k = full ? 1 : 1 - Math.max(0, g.autoT) / g.cfg.FUN_EVERY;
     bar(b, 20, 1015, 320, 24, k, full ? 0xf0a92c : 0x4fb3e6);
-    put(this.sup, full ? '手牌滿了，再來的牌會讓牌升階' : '下一張符咒');
+    put(this.sup, full ? '手牌滿了，再來的牌會讓牌升階' : '下一張符咒', 306);
   }
 
   sync() {
@@ -80,7 +81,7 @@ export class Hud {
     // 符能：六塊小牌，數字增加時跳一下
     this.chips.forEach((ch, i) => {
       const x = 65 + i * 118, cy = TOP + 70, n = Math.floor(g.energy[ch.el]);
-      if (n !== ch.n) { if (n > ch.n && ch.n >= 0) ch.at = now; ch.n = n; ch.t.setText(`${EL_NAME[ch.el]} ${n}`); }
+      if (n !== ch.n) { if (n > ch.n && ch.n >= 0) ch.at = now; ch.n = n; ch.t.setText(EN ? String(n) : `${EL_NAME[ch.el]} ${n}`); }
       const p = Math.max(0, 1 - (now - ch.at) / 240);
       ch.bg.setPosition(x, cy); ch.t.setPosition(x + 14, cy).setScale(1 + 0.22 * p);
       if (ch.ic) ch.ic.setPosition(x - 34, cy).setScale((30 / ch.ic.frame.height) * (1 + 0.4 * p));
@@ -89,8 +90,8 @@ export class Hud {
     // 天書
     g.tianshu.forEach((s, i) => {
       const ui = this.tsBtns[i], ready = canActivate(g, i);
-      put(ui.t, s.def.name);
-      put(ui.u, s.on ? `自動 ${Math.max(0, s.t).toFixed(0)}秒` : ready ? '點我啟動' : `需要 ${Object.entries(s.def.req).map(([el, n]) => `${EL_NAME[el]}${n}`).join(' ')}`);
+      put(ui.t, s.def.name, 76);
+      put(ui.u, s.on ? `自動 ${Math.max(0, s.t).toFixed(0)}秒` : ready ? '點我啟動' : `需要 ${Object.entries(s.def.req).map(([el, n]) => `${EL_NAME[el]}${n}`).join(' ')}`, 78);
       ui.color(s.on ? 'green' : ready ? 'red' : 'dark');
       ui.box.setScale(ready && !s.on ? 1 + 0.025 * Math.sin(now / 170) : 1);
     });

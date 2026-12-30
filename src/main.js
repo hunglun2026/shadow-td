@@ -1,37 +1,38 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=11bc6d19';
-import { newGame, runResult, snapshot } from './core/game.js?v=11bc6d19';
-import { CFG } from './core/config.js?v=11bc6d19';
-import { BattleScene } from './render/scene.js?v=11bc6d19';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=11bc6d19';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=11bc6d19';
-import { renderAccount } from './ui/account.js?v=11bc6d19';
-import { renderLearn } from './ui/learn.js?v=11bc6d19';
-import { renderAchieve } from './ui/achieve.js?v=11bc6d19';
-import { claimable } from './meta/achieve.js?v=11bc6d19';
-import { TOPIC_BY_ID } from './data/topics.js?v=11bc6d19';
-import { renderHome } from './ui/home.js?v=11bc6d19';
-import { h } from './ui/dom.js?v=11bc6d19';
-import { renderGrow } from './ui/grow.js?v=11bc6d19';
-import { renderQuest } from './ui/quest.js?v=11bc6d19';
-import { renderBag } from './ui/bag.js?v=11bc6d19';
-import { bagTotal } from './meta/skillbook.js?v=11bc6d19';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=11bc6d19';
-import { renderRank } from './ui/rank.js?v=11bc6d19';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=11bc6d19';
-import { renderBackup } from './ui/backup.js?v=11bc6d19';
-import { renderCodex } from './ui/codex.js?v=11bc6d19';
-import { renderAbout } from './ui/about.js?v=11bc6d19';
-import { renderSound } from './ui/sound.js?v=11bc6d19';
-import { startCoach } from './ui/coach.js?v=11bc6d19';
-import { renderStages } from './ui/stages.js?v=11bc6d19';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=11bc6d19';
-import { renderOver } from './ui/over.js?v=11bc6d19';
-import { showPick } from './ui/pick.js?v=11bc6d19';
-import { artUrl, hasArt } from './data/icons.js?v=11bc6d19';
-import { THEMES } from './data/stages.js?v=11bc6d19';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=11bc6d19';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=11bc6d19';
+import { HARD } from './core/boss.js?v=38bb2d08';
+import { EN, initLang } from './i18n/index.js?v=38bb2d08';
+import { newGame, runResult, snapshot } from './core/game.js?v=38bb2d08';
+import { CFG } from './core/config.js?v=38bb2d08';
+import { BattleScene } from './render/scene.js?v=38bb2d08';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=38bb2d08';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=38bb2d08';
+import { renderAccount } from './ui/account.js?v=38bb2d08';
+import { renderLearn } from './ui/learn.js?v=38bb2d08';
+import { renderAchieve } from './ui/achieve.js?v=38bb2d08';
+import { claimable } from './meta/achieve.js?v=38bb2d08';
+import { TOPIC_BY_ID } from './data/topics.js?v=38bb2d08';
+import { renderHome } from './ui/home.js?v=38bb2d08';
+import { h } from './ui/dom.js?v=38bb2d08';
+import { renderGrow } from './ui/grow.js?v=38bb2d08';
+import { renderQuest } from './ui/quest.js?v=38bb2d08';
+import { renderBag } from './ui/bag.js?v=38bb2d08';
+import { bagTotal } from './meta/skillbook.js?v=38bb2d08';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=38bb2d08';
+import { renderRank } from './ui/rank.js?v=38bb2d08';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=38bb2d08';
+import { renderBackup } from './ui/backup.js?v=38bb2d08';
+import { renderCodex } from './ui/codex.js?v=38bb2d08';
+import { renderAbout } from './ui/about.js?v=38bb2d08';
+import { renderSound } from './ui/sound.js?v=38bb2d08';
+import { startCoach } from './ui/coach.js?v=38bb2d08';
+import { renderStages } from './ui/stages.js?v=38bb2d08';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=38bb2d08';
+import { renderOver } from './ui/over.js?v=38bb2d08';
+import { showPick } from './ui/pick.js?v=38bb2d08';
+import { artUrl, hasArt } from './data/icons.js?v=38bb2d08';
+import { THEMES } from './data/stages.js?v=38bb2d08';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=38bb2d08';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=38bb2d08';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -61,6 +62,7 @@ const MODE_KEY = 'shadow-td-fun', PENDING_KEY = 'shadow-td-pending';
 // 完全娛樂模式（不用答題）。2026-12-17 Steve：先以完全娛樂為主，所以全新玩家（還沒選過模式、也沒打過任何一局）預設娛樂；已經選過或打過的人維持原樣
 const savedMode = storage.getItem(MODE_KEY);
 let fun = savedMode === null ? (profile.runs === 0 && profile.cleared === 0 && profile.funCleared === 0) : savedMode === '1';
+if (EN) fun = true;                                          // 英文版只有完全娛樂（題目是中文課綱）
 const HARD_KEY = 'shadow-td-hard';                            // 自選難度（完全娛樂的一般關卡），記住上次選的
 let hard = Math.max(0, Math.min(HARD.length - 1, storage.getItem(HARD_KEY) | 0));
 const clearedOf = () => (fun ? profile.funCleared : profile.cleared);
@@ -292,6 +294,7 @@ function claimPending() {
 }
 
 async function boot() {
+  try { await initLang(); } catch (e) { /* 字典載不到就維持中文，遊戲照玩 */ }
   claimPending();
   if (storageBroken) notice = notice || '這個瀏覽器無法存檔（可能是無痕模式），關掉分頁進度就會消失。請登入帳號，進度才會存在雲端。';
   stage = nextStage();

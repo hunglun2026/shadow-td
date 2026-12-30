@@ -1,8 +1,8 @@
-import { ART_ADD } from '../../assets/art/list.js?v=11bc6d19';
+import { ART_ADD } from '../../assets/art/list.js?v=38bb2d08';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { rockImpact } from './rockfx.js?v=11bc6d19';
-import { inkBoom } from './inkfx.js?v=11bc6d19';
+import { rockImpact } from './rockfx.js?v=38bb2d08';
+import { inkBoom } from './inkfx.js?v=38bb2d08';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
@@ -136,6 +136,8 @@ export class Fx {
     if (!o) return;
     o.setText(str).setPosition(x, y).setOrigin(0.5).setAlpha(1).setDepth(30)
       .setStyle({ fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#2b2622', strokeThickness: 4 });
+    if (o.width > 680) o.setFontSize(Math.floor(size * 680 / o.width));                       // 英文比較長：縮到畫面內，並且不超出左右邊
+    o.x = Math.max(o.width / 2 + 8, Math.min(712 - o.width / 2, x));
     this.nText++;
     this.live.push({ o, g: this.texts, t: 0, dur: 0.7, kind: 'text', y0: y });
   }

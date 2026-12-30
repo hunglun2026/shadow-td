@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=41764df5") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=4f1c769d") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -684,3 +684,22 @@ p { color: #5a4c3e; }
 .hdmark.hd1 { color: #a84e10; } .hdmark.hd2 { color: #a3280f; } .hdmark.hd3 { color: #4b1f63; }
 @media (max-height: 660px) { .hardrow { margin: 2px 0 0; } .hardrow button { min-height: 40px; padding: 1px 2px; } .hardrow b { font-size: 14px; } .hardrow + .go.start { margin-top: 3px; } .hardrow ~ .dailybtn { margin-top: 2px; } }
 @media (max-height: 600px) { .hardrow ~ .go.start small, .hardrow ~ .dailybtn small { line-height: 1.1; } .hardrow ~ .dailybtn { padding: 1px 8px; } .home:has(.hardrow) .tile img { width: 40px; height: 40px; } .home:has(.hardrow) .homefoot { margin-top: 0; } }
+
+/* ---- 英文版：字比中文長，標題縮小、不拉開字距 ---- */
+html[lang=en] .go, html[lang=en] h1, html[lang=en] h2 { letter-spacing: 0; }
+html[lang=en] .card > h1, html[lang=en] .card > h2, html[lang=en] .uptop + h1, html[lang=en] .uptop + h2 { font-size: 21px; white-space: nowrap; }
+html[lang=en] .uptop h1, html[lang=en] .uptop h2 { font-size: 20px; white-space: nowrap; }
+html[lang=en] .card p + h2, html[lang=en] .card div + h2 { white-space: normal; }
+html[lang=en] .grow h2 { white-space: normal; }
+html[lang=en] .eqicon { font-size: 11px; letter-spacing: 0; }
+html[lang=en] .sfxgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } html[lang=en] .sfxgrid button { font-size: 13px; padding-left: 2px; padding-right: 2px; letter-spacing: 0; }
+html[lang=en] .stagegrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html[lang=en] .hdmark { font-size: 9px; letter-spacing: -.3px; } html[lang=en] .stagecell small { font-size: 11px; }
+html[lang=en] .hardrow b { font-size: 13px; }
+html[lang=en] .pager .go { font-size: 14px; }
+
+/* 選關翻頁鈕：小手機上字超出按鈕（中英文都是） */
+.pager { gap: 2px; } .pager .go.sm { padding-left: 2px; padding-right: 2px; font-size: 13px; white-space: nowrap; letter-spacing: 0; }
+html[lang=en] .sfxgrid button { font-size: 12px; }
+html[lang=en] .prows > * { min-width: 0; } html[lang=en] .prows b, html[lang=en] .prows small { overflow-wrap: anywhere; }
+html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-right: 0; }

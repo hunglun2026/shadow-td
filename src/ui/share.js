@@ -1,8 +1,9 @@
 // 戰績圖（2026-12-31）：結算頁按「分享戰績」就在瀏覽器裡畫一張 1080x1350 的圖，手機跳出系統分享，電腦直接下載。
 // 圖只在玩家自己的裝置上產生，不上傳；玩家自己決定要不要傳給別人。
-import { artUrl, hasArt } from '../data/icons.js?v=11bc6d19';
-import { HARD } from '../core/boss.js?v=11bc6d19';
-import { stageInfo } from '../data/stages.js?v=11bc6d19';
+import { artUrl, hasArt } from '../data/icons.js?v=38bb2d08';
+import { HARD } from '../core/boss.js?v=38bb2d08';
+import { stageInfo } from '../data/stages.js?v=38bb2d08';
+import { T } from '../i18n/index.js?v=38bb2d08';
 
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const W = 1080, H = 1350, F = (px) => `900 ${px}px "Noto Sans TC", sans-serif`;
@@ -14,7 +15,7 @@ export async function drawCard(g, name = '') {
   x.fillStyle = '#54603f'; x.fillRect(0, 0, W, H);
   if (bg) { const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
   const put = (im, cx, by, h) => { if (im) { const w = im.width * h / im.height; x.drawImage(im, cx - w / 2, by - h, w, h); } };
-  const text = (s, y, px, color, stroke = '#34180a', cx = W / 2, max = 960) => { x.font = F(px); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = px * 0.22; if (stroke) { x.strokeStyle = stroke; x.strokeText(s, cx, y, max); } x.fillStyle = color; x.fillText(s, cx, y, max); };
+  const text = (s, y, px, color, stroke = '#34180a', cx = W / 2, max = 960) => { s = T(s); x.font = F(px); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = px * 0.22; if (stroke) { x.strokeStyle = stroke; x.strokeText(s, cx, y, max); } x.fillStyle = color; x.fillText(s, cx, y, max); };
   put(boss, 770, 860, 470); put(hero || await art('hero'), 330, 880, 400);
   text('符咒守護者', 105, 104, '#ffd23f');
   if (ribbon) x.drawImage(ribbon, 130, 190, 820, 210);
@@ -32,9 +33,9 @@ export async function drawCard(g, name = '') {
 // 回傳給玩家看的結果文字
 export async function shareResult(g, name) {
   const c = await drawCard(g, name), blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
-  const file = new File([blob], '符咒守護者戰績.jpg', { type: 'image/jpeg' });
+  const file = new File([blob], T('符咒守護者戰績.jpg'), { type: 'image/jpeg' });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ files: [file], text: '符咒守護者 https://shadow.hunglun.com' }); return '分享完成'; } catch (e) { if (e.name === 'AbortError') return ''; }
+    try { await navigator.share({ files: [file], text: `${T('符咒守護者')} https://shadow.hunglun.com` }); return '分享完成'; } catch (e) { if (e.name === 'AbortError') return ''; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   return '戰績圖已經存到下載資料夾';
