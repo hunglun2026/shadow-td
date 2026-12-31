@@ -1,13 +1,13 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=00d86492';
-import { ACT } from '../core/field.js?v=00d86492';
-import { useUlt } from '../core/game.js?v=00d86492';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=00d86492';
-import { CFG } from '../core/config.js?v=00d86492';
-import { makeBtn } from './skin.js?v=00d86492';
-import { inkBoom } from './inkfx.js?v=00d86492';
-import { sfx } from './audio.js?v=00d86492';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=bbd7e2fe';
+import { ACT } from '../core/field.js?v=bbd7e2fe';
+import { useUlt } from '../core/game.js?v=bbd7e2fe';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=bbd7e2fe';
+import { CFG } from '../core/config.js?v=bbd7e2fe';
+import { makeBtn } from './skin.js?v=bbd7e2fe';
+import { inkBoom } from './inkfx.js?v=bbd7e2fe';
+import { sfx } from './audio.js?v=bbd7e2fe';
 
 const INK = '#34241a', FLOOR = 40, BALL = 12;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };
@@ -77,7 +77,7 @@ export class ActView {
     // 珠子：從怪身上彈出來，落在城牆後面；快消失時閃爍
     n = 0;
     for (const p of g.pearls) {
-      const im = this._pool(this.balls, n++, 53), k = Math.min(1, (g.t - p.t0) / (p.land - p.t0)), ys = distY(p.d) - 20, left = p.until - g.t, key = `act_${p.kind}`;
+      const im = this._pool(this.balls, n++, 9.95), k = Math.min(1, (g.t - p.t0) / (p.land - p.t0)), ys = distY(p.d) - 20, left = p.until - g.t, key = `act_${p.kind}`;
       if (im.texture.key !== key) im.setTexture(key);
       const y = ys + ((HERO_POS.y + BALL) - ys) * k - Math.sin(Math.PI * k) * 130 + (k >= 1 ? -Math.abs(Math.sin((g.t - p.land) * 4 + p.id)) * 9 : 0), big = p.kind === 'pearl' ? 0.74 : p.save ? 1.15 : 0.86;
       im.setVisible(k < 1 || left > 1.3 || Math.sin(now / 45) > -0.2).setPosition(p.from + (p.x - p.from) * k, y).setScale(big);

@@ -1,16 +1,16 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=00d86492';
-import { SCROLL, STAR } from '../data/progression.js?v=00d86492';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=00d86492';
-import { GEAR, gearName } from '../data/gear.js?v=00d86492';
-import { CFG } from '../core/config.js?v=00d86492';
-import { stageInfo } from '../data/stages.js?v=00d86492';
-import { HARD } from '../core/boss.js?v=00d86492';
-import { lossTip } from '../core/field.js?v=00d86492';
-import { shareResult } from './share.js?v=00d86492';
-import { SRC_INFO } from '../data/arts.js?v=00d86492';
-import { hasArt, artUrl } from '../data/icons.js?v=00d86492';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=00d86492';
+import { h, mount } from './dom.js?v=bbd7e2fe';
+import { SCROLL, STAR } from '../data/progression.js?v=bbd7e2fe';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=bbd7e2fe';
+import { GEAR, gearName } from '../data/gear.js?v=bbd7e2fe';
+import { CFG } from '../core/config.js?v=bbd7e2fe';
+import { stageInfo } from '../data/stages.js?v=bbd7e2fe';
+import { HARD } from '../core/boss.js?v=bbd7e2fe';
+import { lossTip } from '../core/field.js?v=bbd7e2fe';
+import { shareResult } from './share.js?v=bbd7e2fe';
+import { SRC_INFO } from '../data/arts.js?v=bbd7e2fe';
+import { hasArt, artUrl } from '../data/icons.js?v=bbd7e2fe';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=bbd7e2fe';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -75,7 +75,7 @@ function loss(g) {
   const tip = lossTip(g); if (!tip) return null;
   const b = g.enemies.filter((e) => e.def.boss && !e.dead), left = b.length ? Math.max(1, Math.round(100 * b.reduce((a, e) => a + e.hp, 0) / b.reduce((a, e) => a + e.maxHp, 0))) : 0;
   const last = CFG.STAGE_WAVES - g.wave;
-  return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && last > 0 && last <= 4 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip));
+  return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip));
 }
 
 export function renderOver(root, ctx) {
@@ -111,7 +111,7 @@ export function renderOver(root, ctx) {
     h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
     (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（亮紅光的牌可以打斷）' : ''}`) : null,
-    g.f ? h('div', { class: 'small' }, `閃過落石 ${g.f.dodged}/${g.f.dodged + g.f.hit}　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
+    g.f ? h('div', { class: 'small' }, `閃開落石 ${g.f.dodged} 次　被砸中 ${g.f.hit} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
     g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去變強`),

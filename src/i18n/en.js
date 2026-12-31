@@ -1264,7 +1264,7 @@ Boss 出現|Boss
 選第 {} 種神通|Pick power no. {}
 大招 {}/{}|Ult {}/{}
 補牌|Card!
-閃過落石 {}/{}　珠子 {}/{}|Rocks dodged {}/{} · Pearls {}/{}
+閃開落石 {} 次　被砸中 {} 次　珠子 {}/{}|Rocks dodged {} · Hit {} · Pearls {}/{}
 再撐 {} 波就見到 Boss！|{} more waves to the Boss!
 閃開！|Dodged!
 Boss 只剩 {}% 的血！|Boss had {}% HP left!
