@@ -1,31 +1,31 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=cbb283f8';
-import { makeRng } from './rng.js?v=cbb283f8';
-import { ELEMENTS } from '../data/spells.js?v=cbb283f8';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=cbb283f8';
-import { newProfile, derive } from '../meta/profile.js?v=cbb283f8';
-import { drawCard } from './hand.js?v=cbb283f8';
-import { updateZones, updateSummons } from './cast.js?v=cbb283f8';
-import { lookOf } from '../data/daily.js?v=cbb283f8';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=cbb283f8';
-import { updateHero } from './hero.js?v=cbb283f8';
-import { beastBlock } from './heroes.js?v=cbb283f8';
-import { heroIdOf } from '../data/heroes.js?v=cbb283f8';
-import { modifiersOf } from '../data/modifiers.js?v=cbb283f8';
-import { newQuiz, supply } from './quiz.js?v=cbb283f8';
-import { updateSkills } from './skills.js?v=cbb283f8';
-import { openPickIfAny } from './picks.js?v=cbb283f8';
-import { newLog } from '../meta/learn.js?v=cbb283f8';
-import { newChain, openingEls } from './chain.js?v=cbb283f8';
-import { updateBoss, hardOf } from './boss.js?v=cbb283f8';
-import { newArts, artsWave, updateArts } from './arts.js?v=cbb283f8';
-import { autoCastStep } from './autocast.js?v=cbb283f8';
-import { GEAR } from '../data/gear.js?v=cbb283f8';
-import { ENEMIES } from '../data/enemies.js?v=cbb283f8';
+import { CFG } from './config.js?v=0ff4d845';
+import { makeRng } from './rng.js?v=0ff4d845';
+import { ELEMENTS } from '../data/spells.js?v=0ff4d845';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=0ff4d845';
+import { newProfile, derive } from '../meta/profile.js?v=0ff4d845';
+import { drawCard } from './hand.js?v=0ff4d845';
+import { updateZones, updateSummons } from './cast.js?v=0ff4d845';
+import { lookOf } from '../data/daily.js?v=0ff4d845';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=0ff4d845';
+import { updateHero } from './hero.js?v=0ff4d845';
+import { newBeasts, updateBeasts } from './beasts.js?v=0ff4d845';
+import { heroIdOf } from '../data/heroes.js?v=0ff4d845';
+import { modifiersOf } from '../data/modifiers.js?v=0ff4d845';
+import { newQuiz, supply } from './quiz.js?v=0ff4d845';
+import { updateSkills } from './skills.js?v=0ff4d845';
+import { openPickIfAny } from './picks.js?v=0ff4d845';
+import { newLog } from '../meta/learn.js?v=0ff4d845';
+import { newChain, openingEls } from './chain.js?v=0ff4d845';
+import { updateBoss, hardOf } from './boss.js?v=0ff4d845';
+import { newArts, artsWave, updateArts } from './arts.js?v=0ff4d845';
+import { autoCastStep } from './autocast.js?v=0ff4d845';
+import { GEAR } from '../data/gear.js?v=0ff4d845';
+import { ENEMIES } from '../data/enemies.js?v=0ff4d845';
 
-export { castFromHand, castAuto } from './cast.js?v=cbb283f8';
-export { answerPick } from './quiz.js?v=cbb283f8';
-export { choosePick, rerollPick } from './picks.js?v=cbb283f8';
+export { castFromHand, castAuto } from './cast.js?v=0ff4d845';
+export { answerPick } from './quiz.js?v=0ff4d845';
+export { choosePick, rerollPick } from './picks.js?v=0ff4d845';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -40,14 +40,14 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     stage: Math.max(1, cfg.stage | 0 || 1), won: false, wave: 0, waveT: 8, waveClock: 0, spawns: [], spawnI: 0, hpMul: 1,
     hero: { hp: meta.hp, max: meta.hp, atk: meta.atk, shield: 0, cd: 0.5, volleys: 0 },
     atkMul: 1, overUntil: 0, overFree: false, skillT: {},
-    hand: [], enemies: [], zones: [], summons: [],
+    hand: [], enemies: [], zones: [], summons: [], beasts: [],
     reactions: 0, quiz: null, drawT: cfg.DRAW_EVERY,
     xp: prof.xp || 0, lv: prof.lv || 1, pick: null, rerolls: 2, runPicks: 0,      // 帶進來的只有等級、配點與裝備（derive），神通每關從零開始
     run: { treasure: 0, tSeen: 0, tKilled: 0, scrolls: 0, gear: [], boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.who = cfg.WHO || heroIdOf(prof);                                      // 這局上場的主角（一局只有一位）；cfg.WHO 可強制指定（測試與模擬用）
   g.chain = newChain();
-  g.arts = newArts(cfg);
+  g.arts = newArts(cfg); g.beasts = newBeasts(g);
   g.quiz = newQuiz(rng, prof.learn || null);
   g.learnLog = newLog();                                                  // 這局的答題紀錄，結算時併進存檔的 learn
   const md = modifiersOf(g.stage);                                          // 天象詞綴（第 21 關起）；cfg.ENV／cfg.AFFIX 可強制指定（測試用）
@@ -192,7 +192,7 @@ export function step(g, dt) {
 
   for (const e of g.enemies) e.slow = 1;
   updateZones(g, dt);
-  beastBlock(g);                                   // 召喚師的靈獸拖慢身邊的怪
+  updateBeasts(g, dt);                             // 召喚師的靈獸（要在怪移動之前，水龜才拖得住）
   g.src = 'summon'; updateSummons(g, dt);
   updateSkills(g, dt);
   updateArts(g, dt);                               // 神通（娛樂模式）

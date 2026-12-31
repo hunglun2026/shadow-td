@@ -1,14 +1,14 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=cbb283f8';
-import { SCROLL } from '../data/progression.js?v=cbb283f8';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=cbb283f8';
-import { GEAR, gearName } from '../data/gear.js?v=cbb283f8';
-import { CFG } from '../core/config.js?v=cbb283f8';
-import { HARD } from '../core/boss.js?v=cbb283f8';
-import { shareResult } from './share.js?v=cbb283f8';
-import { SRC_INFO } from '../data/arts.js?v=cbb283f8';
-import { hasArt, artUrl } from '../data/icons.js?v=cbb283f8';
-import { ART_BY_ID } from '../data/arts.js?v=cbb283f8';
+import { h, mount } from './dom.js?v=0ff4d845';
+import { SCROLL } from '../data/progression.js?v=0ff4d845';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=0ff4d845';
+import { GEAR, gearName } from '../data/gear.js?v=0ff4d845';
+import { CFG } from '../core/config.js?v=0ff4d845';
+import { HARD } from '../core/boss.js?v=0ff4d845';
+import { shareResult } from './share.js?v=0ff4d845';
+import { SRC_INFO } from '../data/arts.js?v=0ff4d845';
+import { hasArt, artUrl } from '../data/icons.js?v=0ff4d845';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=0ff4d845';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -77,7 +77,7 @@ export function renderOver(root, ctx) {
     h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
     (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（亮紅光的牌可以打斷）' : ''}`) : null,
-    g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(ART_BY_ID[id].icon) ? h('img', { src: artUrl(ART_BY_ID[id].icon), alt: '' }) : null), ART_BY_ID[id].name))) : null,
+    g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去變強`),
     g.cfg.FUN ? h('button', { class: 'go alt sharebtn', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; let m = ''; try { m = await shareResult(g, profile.name); } catch (err) { m = '這個瀏覽器存不了圖'; } b.disabled = false; b.textContent = m || '分享戰績'; } }, '分享戰績') : null,

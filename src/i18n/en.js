@@ -1147,5 +1147,82 @@ Boss 出現|Boss
 試煉塔里程碑：第一次爬過第 {} 層，送裝備 {} 件|Tower milestone: first time past floor {}, {} gear earned
 升到 Lv{}，點數 +{}|Level {}! +{} points
 相生 {}：{}|Bond {}: {}
-神通：每關約 12 次三選一，最多帶 5 種，出關歸零|Powers: about 12 picks a stage, up to 5 kinds, reset after each stage
+神通：每關約 12 次三選一，最多帶 {} 種，出關歸零|Powers: about 12 picks a stage, up to {} kinds, reset after each stage
+中箭的怪走慢一點|Arrows slow enemies a little
+中箭的怪慢四成|Arrows slow enemies by 40%
+箭的暴擊率多 {}%|+{}% arrow crit chance
+百步穿楊|Bullseye
+箭的暴擊傷害多五成|Arrow crits deal 50% more damage
+火狐|Fire Fox
+小火狐|Fire Kit
+烈焰狐|Blaze Fox
+九尾火神狐|Nine-Tail Fox God
+噴火燒前面一排怪|Breathes fire on a group of foes
+長大了，火噴得更遠|Bigger, and its fire reaches farther
+九條尾巴，燒遍大片怪|Nine tails that burn a huge area
+水龜|Water Turtle
+小水龜|Turtle Hatchling
+鐵甲水龜|Spiked Turtle
+玄武神龜|Fortress Turtle God
+擋在前面拖慢怪|Stands in front and slows foes
+長大了，怪更走不動|Bigger, and slows foes even more
+像一座城，怪幾乎停住|A living castle. Foes barely move
+靈鹿|Forest Deer
+小靈鹿|Little Fawn
+森林靈鹿|Woodland Stag
+百花神鹿|Blossom Deer God
+每 5 秒幫你回血|Heals you every 5 seconds
+長大了，回更多血|Bigger, and heals more
+回很多血，還長出護盾|Big heals, plus a shield
+雷虎|Thunder Tiger
+小雷虎|Thunder Cub
+閃電虎|Lightning Tiger
+雷霆神虎|Storm Tiger God
+專門撲咬最硬的怪|Pounces on the toughest foe
+長大了，咬得更痛|Bigger, with a harder bite
+每次撲咬都放出閃電|Every pounce sparks lightning
+風鷹|Wind Eagle
+小風鷹|Windy Chick
+疾風鷹|Gale Eagle
+天空神鷹|Sky Eagle God
+搧風把怪吹回去|Its wings blow foes back
+長大了，吹得更遠|Bigger, and blows foes farther
+一搧就吹退整片怪|One flap pushes back a whole crowd
+石熊|Stone Bear
+小石熊|Pebble Cub
+岩甲熊|Rockplate Bear
+山岳神熊|Mountain Bear God
+重踏地面，震暈怪|Stomps the ground and stuns foes
+長大了，震得更廣|Bigger, with a wider stomp
+山搖地動，震暈一大片|An earthquake that stuns a crowd
+獸王吼|Beast Roar
+靈獸出手快三成|Beasts attack 30% faster
+靈獸出手快六成|Beasts attack 60% faster
+靈獸出手快一倍|Beasts attack twice as fast
+獸群狂奔|Stampede
+每 9 秒一群靈狐衝過戰場|Every 9s a fox pack charges through
+靈狐更多、更痛|More foxes, more damage
+獸群踏過，還會撞暈怪|The stampede also stuns foes
+萬獸奔騰|Great Stampede
+獸群一次多來一倍|Twice as many foxes each time
+火狐的火範圍加大六成|Fire Fox burns a 60% larger area
+生命之泉|Spring of Life
+靈鹿回血變成兩倍|Forest Deer heals twice as much
+猛獸搭檔|Wild Partners
+打暈的怪被雷虎咬兩倍痛|Tiger bites stunned foes twice as hard
+武藝|Combat
+靈獸|Beast
+獸群|Pack
+神通全是箭與劍，越射越猛|All powers are arrows and blades
+神通全是法術，連招還會多射大法球|All powers are spells. Chains fire a big orb
+養出神獸|Raise a beast god
+帶著靈獸打仗，出牌就是下令|Fight with beasts. Cards are commands
+神通選靈獸，進化三次變神獸|Pick a beast, grow it into a god
+進化|Evolve
+讓靈獸更強|Make your beasts stronger
+召喚靈獸|Call a spirit beast
+同一隻再選就進化，三次變神獸|Pick the same beast again to evolve it
+專屬神通|Own powers
+三位都有|Shared by all heroes
+每出一張牌，連射三箭把怪射退|Each card fires 3 arrows that knock foes back
 `;

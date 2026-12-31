@@ -1,12 +1,12 @@
 // 主角自動射箭：多射幾發、彈射、箭雨都由神通決定（core/arts.js）。
-import { dealDamage, atkOf } from './damage.js?v=cbb283f8';
-import { artsShot, artsVolley, multiOf } from './arts.js?v=cbb283f8';
-import { orbEl, orbHit } from './heroes.js?v=cbb283f8';
-import { HERO_OF } from '../data/heroes.js?v=cbb283f8';
+import { dealDamage, atkOf } from './damage.js?v=0ff4d845';
+import { pctDmg, artsShot, artsVolley, multiOf } from './arts.js?v=0ff4d845';
+import { orbEl, orbHit } from './heroes.js?v=0ff4d845';
+import { HERO_OF } from '../data/heroes.js?v=0ff4d845';
 
 // 射一發到目標：弓箭手是箭，魔法師與召喚師是法球
 function shoot(g, t, base) {
-  if (g.who === 'archer') { g.events.push({ type: 'arrow', tx: t.x, tid: t.id }); dealDamage(g, t, base); }
+  if (g.who === 'archer') { g.events.push({ type: 'arrow', tx: t.x, tid: t.id }); dealDamage(g, t, base + pctDmg(g, t, 0.12)); }
   else orbHit(g, t, orbEl(g), base);
   artsShot(g, t, base);                                                          // 神通：彈射箭
 }

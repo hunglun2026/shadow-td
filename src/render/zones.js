@@ -1,12 +1,12 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=cbb283f8';
-import { EL_COLOR } from '../data/spells.js?v=cbb283f8';
-import { fitArt } from './textures.js?v=cbb283f8';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=cbb283f8';
-import { PAIR_BY_ID } from '../data/arts.js?v=cbb283f8';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=cbb283f8';
-import { FH, GY, NF } from './toon.js?v=cbb283f8';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=0ff4d845';
+import { EL_COLOR } from '../data/spells.js?v=0ff4d845';
+import { fitArt } from './textures.js?v=0ff4d845';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=0ff4d845';
+import { PAIR_BY_ID } from '../data/arts.js?v=0ff4d845';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=0ff4d845';
+import { FH, GY, NF } from './toon.js?v=0ff4d845';
 
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來
 
@@ -116,17 +116,9 @@ export class ZoneView {
       s.setAlpha(0.9 * fade);
     });
     this._syncSet(g.summons, this.sumSprites,
-      (u) => (u.team ? this._beast(u) : null) || fitArt(this.sc.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]), 'beast'),
+      (u) => fitArt(this.sc.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]), 'beast'),
       (u, s) => {                                     // 召喚獸：待機輕輕起伏，出手那一刻換攻擊圖、往前撲一下
         const t = this.sc.time.now, hit = t - (this.beastHit.get(u.x) || -1e4), atk = hit < 220;
-        if (s.pet) {                                  // 召喚師的靈獸：跳出來、待機起伏、撲咬、時間到縮小離開
-          const age = u.dur - (u.until - g.t), pop = Math.min(1, age / 0.25), out = Math.min(1, Math.max(0, u.until - g.t) / 0.3), z = s.petBase * pop * out, m = s.pet;
-          m.setTexture(atk ? 'beast_attack' : 'beast');
-          m.setPosition(atk ? 16 * Math.sin(hit / 220 * Math.PI) : 0, -Math.abs(Math.sin(t / 210 + s.x)) * 5 - (1 - pop) * 60);
-          m.setScale(z * (1 + 0.03 * Math.sin(t / 160 + s.x)), z * (1 + 0.04 * Math.cos(t / 130 + s.x)));
-          s.ring.setScale(pop * out);
-          return;
-        }
         const key = atk ? 'beast_attack' : 'beast';
         if (this.sc.textures.exists(key) && s.texture.key !== key) s.setTexture(key);
         const b = s.base || 1, k = atk ? 1 + 0.22 * Math.sin(hit / 220 * Math.PI) : 1;
@@ -135,13 +127,6 @@ export class ZoneView {
   }
 
   // 召喚師的靈獸：保留原本的白色，元素用腳下的色圈表示（整隻染色會跟怪混在一起），站在那排怪的前面
-  _beast(u) {
-    const n = (this.beastN = (this.beastN || 0) + 1), y = Math.max(250, Math.min(WALL_Y - 8, distY(u.x) + 34)), c = EL_COLOR[u.el];
-    const ring = this.sc.add.ellipse(0, -6, 104, 34, c, 0.4).setStrokeStyle(4, c, 1), pet = this.sc.add.image(0, 0, 'beast').setOrigin(0.5, 1);
-    const box = this.sc.add.container(80 + (n * 0.618 % 1) * 560, y, [ring, pet]).setDepth(11 + y / 1000);
-    box.ring = ring; box.pet = pet; box.petBase = 104 / pet.frame.height;
-    return box;
-  }
 
   // 地面效果（美術 v2）：三條路各放一張；風是站著的龍捲風，其他是貼地的效果
   _art(z) {

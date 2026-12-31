@@ -1,12 +1,12 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { ARTS, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=cbb283f8';
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=cbb283f8';
-import { hitWith } from './reactions.js?v=cbb283f8';
-import { drawCard, upgradeCard } from './hand.js?v=cbb283f8';
+import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=0ff4d845';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=0ff4d845';
+import { hitWith } from './reactions.js?v=0ff4d845';
+import { drawCard, upgradeCard } from './hand.js?v=0ff4d845';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
-const val = (g, id) => { const n = artLv(g, id); return n ? ART_BY_ID[id].v[n - 1] : 0; };
+export const val = (g, id) => { const n = artLv(g, id); return n ? ART_BY_ID[id].v[n - 1] : 0; };
 export const PILL_IDS = PILLS.map((p) => p.id);
 // 裝備對神通的加成：靈符加固定傷害、法冠縮短間隔
 export const artPow = (g) => 1 + g.meta.skillDmg;
@@ -39,10 +39,10 @@ export function artsKill(g, e) {
 }
 
 // 三選一：第一次給看得見、馬上有感的；之後已經有的、跟手上湊得成相生的比較容易出現
-const OPENERS = ['echo', 'storm', 'corpse', 'sword', 'star', 'spark', 'tornado', 'bolt', 'multi'];
+const OPENERS = ['multi', 'storm', 'corpse', 'sword', 'echo', 'star', 'spark', 'tornado', 'bolt', 'fox', 'turtle', 'tiger', 'bear', 'eagle'];
 export function rollArts(g) {
   const a = g.arts, full = a.order.length >= PACE.maxKinds;
-  let pool = ARTS.filter((x) => (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
+  let pool = artsOf(g.who).filter((x) => (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
   if (!a.order.length) pool = pool.filter((x) => OPENERS.includes(x.id));
   const mate = (id) => PAIRS.some((p) => (p.a === id && a.have[p.b]) || (p.b === id && a.have[p.a]));
   const wt = (x) => (a.have[x.id] ? 2 : 1) * (!a.have[x.id] && mate(x.id) ? 2.2 : 1);
@@ -67,7 +67,7 @@ export function takeArt(g, id) {
   }
   if (!a.have[id]) a.order.push(id);
   a.have[id] = (a.have[id] || 0) + 1;
-  g.events.push({ type: 'art', id, lv: a.have[id], name: ART_BY_ID[id].name });
+  g.events.push({ type: 'art', id, lv: a.have[id], name: artName(ART_BY_ID[id], a.have[id]) });
   for (const p of PAIRS) if (a.have[p.a] && a.have[p.b] && !a.pairs[p.name]) { a.pairs[p.name] = true; g.events.push({ type: 'art_pair', name: p.name, t: p.t }); }
 }
 
@@ -77,16 +77,19 @@ export function artsDamage(g, e) {
   let m = 1;
   if (e.def.boss || e.def.mini || e.def.size > 40) m *= val(g, 'giant') || 1;
   const fr = artLv(g, 'frost');
-  if (fr) { if (fr === 3 && e.frostT > g.t) m *= 1.3; e.frostT = g.t + 2.5; }
+  if (fr && (g.src === 'arrow' || e.frostT > g.t)) { if (fr === 3 && e.frostT > g.t) m *= 1.3; if (g.src === 'arrow') e.frostT = g.t + 2.5; }
   return m;
 }
+// 鷹眼：只有箭的暴擊機率與百步穿楊的暴擊傷害
+export const eyeCrit = (g) => (g.src === 'arrow' ? val(g, 'eye') : 0);
+export const eyeDmg = (g) => (g.src === 'arrow' && pairOn(g, '百步穿楊') ? 1.5 : 1);
 // 扣完血之後：斬妖令
 export const artsCull = (g, e) => { const v = val(g, 'cull'); if (v && e.hp > 0 && e.swarm && e.hp < e.maxHp * v) { e.hp = 0; g.events.push({ type: 'cull', x: e.x, id: e.id }); } };
 
 // 照最大血量算的傷害：固定倍率到後面關卡會沒感覺，所以神通與符咒都多一份「小怪幾成、大怪與 Boss 少很多」
 // 試煉塔沒有終點，比例傷害要隨層數變弱，不然怪再硬都一樣好打、永遠爬不完
 export const pctDmg = (g, e, p) => g.cfg.FUN_PCT * e.maxHp * p / (g.cfg.TOWER ? 1 + (g.wave / g.cfg.FUN_TOWER_FADE) ** 2 : 1) * (e.def.boss ? 0.06 : e.def.mini ? 0.1 : e.swarm ? 1 : 0.3);
-const alive = (g) => g.enemies.filter((e) => !e.dead && !e.cloaked && e.x <= g.cfg.ENTER_X);
+export const alive = (g) => g.enemies.filter((e) => !e.dead && !e.cloaked && e.x <= g.cfg.ENTER_X);
 const some = (g, list, n) => { const p = [...list], out = []; while (p.length && out.length < n) out.push(p.splice(g.rng.int(p.length), 1)[0]); return out; };
 
 // 箭射出去之後：彈射與萬箭齊發
@@ -97,7 +100,7 @@ export function artsShot(g, t, base) {
     let from = t;
     for (const o of enemiesNear(g, t.x, 260).filter((x) => x !== t && !x.dead).sort((p, q) => Math.abs(p.x - t.x) - Math.abs(q.x - t.x)).slice(0, n)) {
       g.events.push({ type: 'arrow', tx: o.x, tid: o.id, from: from.x, fromId: from.id });
-      dealDamage(g, o, base * 0.6 + pctDmg(g, o, 0.1)); from = o;
+      dealDamage(g, o, base * 0.7 + pctDmg(g, o, 0.16)); from = o;
     }
   }
 }
@@ -106,7 +109,7 @@ export function artsVolley(g, base) {
   if (!lv || g.hero.volleys % (lv === 3 ? 4 : 5)) return;
   const list = alive(g), n = Math.round(val(g, 'storm') * (pairOn(g, '箭海') ? 1.5 : 1));
   if (!list.length) return;
-  for (let i = 0; i < n; i++) { const e = list[g.rng.int(list.length)]; if (e.dead) continue; g.events.push({ type: 'rain', x: e.x, id: e.id, i }); dealDamage(g, e, base + pctDmg(g, e, 0.12)); }
+  for (let i = 0; i < n; i++) { const e = list[g.rng.int(list.length)]; if (e.dead) continue; g.events.push({ type: 'rain', x: e.x, id: e.id, i }); dealDamage(g, e, base + pctDmg(g, e, 0.2)); }
 }
 
 // 手動或自動出一張牌之後：分身、補牌、引雷。recast(x, 威力) 由 cast.js 提供，避免互相匯入
@@ -128,7 +131,7 @@ export const ultMul = (g) => val(g, 'ult') || 1;
 export const ultNeed = (g, need) => (artLv(g, 'ult') === 3 ? need - 1 : need);
 export const spellScale = (g) => val(g, 'huge') || 1;
 
-function every(g, id, s0, dt) { const c = g.arts.cd, secs = s0 * artCd(g); c[id] = (c[id] ?? secs * 0.35) - dt; if (c[id] > 0) return false; c[id] = secs; return true; }
+export function every(g, id, s0, dt) { const c = g.arts.cd, secs = s0 * artCd(g); c[id] = (c[id] ?? secs * 0.35) - dt; if (c[id] > 0) return false; c[id] = secs; return true; }
 export function updateArts(g, dt) {
   const a = g.arts;
   if (!a) return;

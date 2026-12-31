@@ -1,11 +1,12 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=cbb283f8';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=cbb283f8';
-import { NEXT } from '../core/chain.js?v=cbb283f8';
-import { hasArt, artUrl } from '../data/icons.js?v=cbb283f8';
-import { ENEMIES } from '../data/enemies.js?v=cbb283f8';
-import { BESTIARY } from '../data/bestiary.js?v=cbb283f8';
-import { ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=cbb283f8';
+import { h, mount } from './dom.js?v=0ff4d845';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=0ff4d845';
+import { NEXT } from '../core/chain.js?v=0ff4d845';
+import { hasArt, artUrl } from '../data/icons.js?v=0ff4d845';
+import { ENEMIES } from '../data/enemies.js?v=0ff4d845';
+import { BESTIARY } from '../data/bestiary.js?v=0ff4d845';
+import { HEROES } from '../data/heroes.js?v=0ff4d845';
+import { artIcon, PACE, ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=0ff4d845';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -25,10 +26,12 @@ function monsterTab(ctx) {
 
 // 神通：各三階，加上相生（data/arts.js）
 function artTab() {
-  const rows = ARTS.map((a) => h('div', { class: 'mon artrow', style: `border-left:7px solid ${SCHOOL[a.school][1]}` },
-    h('img', { class: 'monimg', src: artUrl(a.icon), alt: '' }),
-    h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, `${i + 1}　`, h('span', {}, s))))));
-  return [h('h2', {}, '神通：每關約 12 次三選一，最多帶 5 種，出關歸零'), h('div', { class: 'monlist' }, rows),
+  const row = (a) => h('div', { class: 'mon artrow', style: `border-left:7px solid ${SCHOOL[a.school][1]}` },
+    h('img', { class: 'monimg', src: artUrl(artIcon(a, 3)), alt: '' }),
+    h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, `${i + 1}　`, h('span', {}, a.names ? `${a.names[i]}：` : ''), h('span', {}, s)))));
+  const groups = [...HEROES.map((x) => [x.id, x.name, '專屬神通']), ['', '三位都有', '']];
+  return [h('h2', {}, `神通：每關約 12 次三選一，最多帶 ${PACE.maxKinds} 種，出關歸零`),
+    ...groups.flatMap(([id, n, t]) => [h('h2', {}, h('span', {}, n), t ? '　' : '', h('span', {}, t)), h('div', { class: 'monlist' }, ARTS.filter((a) => (a.who || '') === id).map(row))]),
     h('h2', {}, '相生：兩種都有，多一個效果'),
     h('div', { class: 'reacts' }, PAIRS.map((p) => h('div', { class: 'react' }, h('b', {}, p.name), h('span', {}, h('span', {}, ART_BY_ID[p.a].name), '＋', h('span', {}, ART_BY_ID[p.b].name)), h('span', {}, p.t))))];
 }

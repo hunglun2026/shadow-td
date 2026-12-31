@@ -1,7 +1,7 @@
-// 資訊欄下面的神通列：這一關學到的神通，最多 5 格，一開始就把 5 個空格畫出來，看得到還能帶幾種。圖示下方的點是階級（滿三點＝圓滿，金框）。
+// 資訊欄下面的神通列：這一關學到的神通，最多 4 格，一開始就把 4 個空格畫出來，看得到還能帶幾種。圖示下方的點是階級（滿三點＝圓滿，金框）。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。只讀 g.arts，不改規則。
-import { TOP } from './layout.js?v=cbb283f8';
-import { ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=cbb283f8';
+import { TOP } from './layout.js?v=0ff4d845';
+import { artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=0ff4d845';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 14, S = 54, GAP = 8, N = PACE.maxKinds, FLASH_MS = 900, TIP_MS = 4000;
@@ -33,7 +33,7 @@ export class SkillHud {
 
   _drawTip(g, id, i) {
     const a = ART_BY_ID[id], lv = g.arts.have[id], pairs = PAIRS.filter((p) => g.arts.pairs[p.name] && (p.a === id || p.b === id));
-    const text = [`${a.name}　${lv >= 3 ? '圓滿' : `${lv} 階`}`, a.t[lv - 1], ...pairs.map((p) => `相生 ${p.name}：${p.t}`)].join('\n'), x = Math.min(720 - 436, X0 + i * (S + GAP)), y = top() + S + 12;
+    const text = [`${artName(a, lv)}　${lv >= 3 ? '圓滿' : `${lv} 階`}`, a.t[lv - 1], ...pairs.map((p) => `相生 ${p.name}：${p.t}`)].join('\n'), x = Math.min(720 - 436, X0 + i * (S + GAP)), y = top() + S + 12;
     if (text !== this.tipKey) {
       this.tipKey = text;
       this.tipTxt.setText(text);
@@ -47,9 +47,9 @@ export class SkillHud {
   sync(g, gfx) {
     const now = this.scene.time.now, y = top(), order = g.arts ? g.arts.order : [];
     this.slots.forEach((s, i) => {
-      const id = order[i], a = ART_BY_ID[id];
+      const id = order[i], a = ART_BY_ID[id], icon = a && artIcon(a, g.arts.have[id]);
       s.hit.setPosition(s.x, y).setVisible(!!id);
-      s.img.setVisible(!!id && this.scene.textures.exists(a.icon));
+      s.img.setVisible(!!id && this.scene.textures.exists(icon));
       if (!id) { gfx.fillStyle(0x34241a, 0.28).fillRoundedRect(s.x, y, S, S, 12).lineStyle(2, 0xfff3dc, 0.55).strokeRoundedRect(s.x, y, S, S, 12); return; }
       const lv = g.arts.have[id], full = lv >= 3;
       if (this.prev[id] !== lv) this.flash[id] = now + FLASH_MS;
@@ -58,7 +58,7 @@ export class SkillHud {
       gfx.fillStyle(0x34241a, 0.3).fillRoundedRect(s.x + 1, y + 3, S + 1, S + 1, 13).fillStyle(full ? 0xffedb0 : 0xf6eedb, 1).fillRoundedRect(s.x, y, S, S, 12);
       gfx.lineStyle(flashing || full ? 4 : 3, flashing ? 0xffffff : full ? 0xd9a52a : colorOf(a), 1).strokeRoundedRect(s.x, y, S, S, 12);
       for (let k = 0; k < 3; k++) gfx.fillStyle(0x34241a, 1).fillCircle(s.x + S / 2 + (k - 1) * 13, y + S, 6).fillStyle(k < lv ? 0xffc23a : 0x8d7f6c, 1).fillCircle(s.x + S / 2 + (k - 1) * 13, y + S, 4);
-      s.img.setTexture(a.icon);
+      s.img.setTexture(icon);
       const f = s.img.frame;
       s.img.setScale(44 / Math.max(f.width, f.height)).setPosition(s.x + S / 2, y + S / 2 - 2);
     });
