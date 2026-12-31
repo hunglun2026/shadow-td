@@ -1225,4 +1225,5 @@ Boss 出現|Boss
 專屬神通|Own powers
 三位都有|Shared by all heroes
 每出一張牌，連射三箭把怪射退|Each card fires 3 arrows that knock foes back
+{}　降臨|{} descends
 `;

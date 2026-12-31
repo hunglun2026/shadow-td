@@ -1,10 +1,10 @@
 // 召喚師的靈獸（2026-12-31 Steve：依照當下升級，可以召喚更強的）。三選一選到哪一種，就一直帶著那一隻；再選一次就進化成大獸、神獸。
 // 開場先跟一隻小靈狐，不會空手。出牌＝下令：所有靈獸馬上撲向出牌的地方再出手一次；放五行大招時全體怒吼，下一次出手威力加倍。
 // 位置只有一維距離（跟怪同一把尺），左右站位由畫面決定。數字在 BEAST，文字在 data/arts.js。
-import { BEASTS } from '../data/arts.js?v=0ff4d845';
-import { artLv, artPow, val, pctDmg, pairOn, alive, every } from './arts.js?v=0ff4d845';
-import { atkOf, enemiesNear } from './damage.js?v=0ff4d845';
-import { hitWith } from './reactions.js?v=0ff4d845';
+import { BEASTS } from '../data/arts.js?v=950386b6';
+import { artLv, artPow, val, pctDmg, pairOn, alive, every } from './arts.js?v=950386b6';
+import { atkOf, enemiesNear } from './damage.js?v=950386b6';
+import { hitWith } from './reactions.js?v=950386b6';
 
 const L = [1, 1.5, 2.1];                                       // 三階的威力
 export const BEAST = {
@@ -16,6 +16,7 @@ export const BEAST = {
   eagle: { cd: 3.2, r: [120, 170, 240], dmg: 0.9, pct: 0.12, push: [45, 70, 100] },
   bear: { cd: 4.6, r: [120, 165, 230], dmg: 1.4, pct: 0.18, stun: [0.6, 0.9, 1.3] },
   pack: { cd: 9, dmg: 1.2, pct: 0.22 },
+  wind: { spirit: 0.22, tiger: 0.3, fox: 0.34, eagle: 0.36, deer: 0.38, turtle: 0.4, bear: 0.46 },   // 出手前蓄力幾秒：越重的越久，打下去才有份量；冷卻從蓄力開始算，輸出不變
   speed: 620, command: 0.5,                                  // 靈獸跑多快；出牌時各自的冷卻少幾秒
 };
 const near = (list, x) => list.reduce((b, e) => (!b || Math.abs(e.x - x) < Math.abs(b.x - x) ? e : b), null);
@@ -72,12 +73,20 @@ export function updateBeasts(g, dt) {
     const C = BEAST[b.id], i = b.lv - 1;
     const t = !list.length ? null : b.id === 'tiger' ? list.reduce((m, e) => (e.hp > m.hp ? e : m)) : b.id === 'fox' || b.id === 'bear' ? crowd(g, list.slice(0, 40), C.r[i]) : b.id === 'spirit' ? near(list, b.x) : front(list);
     const goal = b.goalT > g.t ? b.goal : t ? Math.max(home, t.x - 45) : home;
-    b.x += Math.max(-BEAST.speed * dt, Math.min(BEAST.speed * dt, goal - b.x));
+    if (!b.wind) b.x += Math.max(-BEAST.speed * dt, Math.min(BEAST.speed * dt, goal - b.x));
     if (b.id === 'turtle') for (const e of enemiesNear(g, b.x, C.r[i])) e.slow = Math.min(e.slow, e.def.boss ? C.boss[i] : C.slow[i]);     // 水龜：身邊的怪一直走不快
+    if (b.wind) {                                                                                  // 蓄力中：時間到才真的打下去；原本盯的那隻死了就換目前的目標
+      if ((b.wind -= dt) > 0) continue;
+      const w = b.aim && !b.aim.dead ? b.aim : t;
+      b.wind = 0; b.aim = null;
+      if (!w || w.dead) { b.cd = 0.1; continue; }
+      if (b.id === 'deer') healDeer(g, b);
+      strike(g, b, w);
+      continue;
+    }
     if (b.cd > 0 || !t || t.dead) continue;
-    if (b.id === 'deer') healDeer(g, b);
-    strike(g, b, t);
-    b.cd = C.cd;
+    b.wind = BEAST.wind[b.id]; b.aim = t; b.cd = C.cd;
+    g.events.push({ type: 'beast_wind', id: b.id, lv: b.lv, tx: t.x, tid: t.id, sec: b.wind });
   }
   const lv = artLv(g, 'pack');
   if (lv && list.length && every(g, 'pack', BEAST.pack.cd, dt)) {                                    // 獸群狂奔：從城牆衝到遠處，掃過全場

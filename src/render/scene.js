@@ -1,31 +1,31 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=0ff4d845';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=0ff4d845';
-import { step } from '../core/game.js?v=0ff4d845';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=0ff4d845';
-import { buildTextures, fitArt } from './textures.js?v=0ff4d845';
-import { THEMES } from '../data/stages.js?v=0ff4d845';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=0ff4d845';
-import { HandUI } from './hand-ui.js?v=0ff4d845';
-import { Hud } from './hud.js?v=0ff4d845';
-import { sfx, music } from './audio.js?v=0ff4d845';
-import { shakeOn } from './prefs.js?v=0ff4d845';
-import { ART, ART_V } from '../../assets/art/list.js?v=0ff4d845';
-import { tierOf } from '../data/arts.js?v=0ff4d845';
-import { PTS_PER_LV } from '../data/progression.js?v=0ff4d845';
-import { TeamMates } from './teammate.js?v=0ff4d845';
-import { ZoneView, SUCKED } from './zones.js?v=0ff4d845';
-import { BeastView } from './beastview.js?v=0ff4d845';
-import { artEvent, rainMs } from './artfx.js?v=0ff4d845';
-import { chainEvent } from './chainfx.js?v=0ff4d845';
-import { BossFx, bossEvent } from './bossfx.js?v=0ff4d845';
-import { rockImpact } from './rockfx.js?v=0ff4d845';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=0ff4d845';
-import { Ambience } from './ambience.js?v=0ff4d845';
-import { makeBtn } from './skin.js?v=0ff4d845';
-import { ribbon, PauseBox } from './panels.js?v=0ff4d845';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=0ff4d845';
+import { CFG } from '../core/config.js?v=950386b6';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=950386b6';
+import { step } from '../core/game.js?v=950386b6';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=950386b6';
+import { buildTextures, fitArt } from './textures.js?v=950386b6';
+import { THEMES } from '../data/stages.js?v=950386b6';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=950386b6';
+import { HandUI } from './hand-ui.js?v=950386b6';
+import { Hud } from './hud.js?v=950386b6';
+import { sfx, music } from './audio.js?v=950386b6';
+import { shakeOn } from './prefs.js?v=950386b6';
+import { ART, ART_V } from '../../assets/art/list.js?v=950386b6';
+import { tierOf } from '../data/arts.js?v=950386b6';
+import { PTS_PER_LV } from '../data/progression.js?v=950386b6';
+import { TeamMates } from './teammate.js?v=950386b6';
+import { ZoneView, SUCKED } from './zones.js?v=950386b6';
+import { BeastView } from './beastview.js?v=950386b6';
+import { artEvent, rainMs } from './artfx.js?v=950386b6';
+import { chainEvent } from './chainfx.js?v=950386b6';
+import { BossFx, bossEvent } from './bossfx.js?v=950386b6';
+import { rockImpact } from './rockfx.js?v=950386b6';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=950386b6';
+import { Ambience } from './ambience.js?v=950386b6';
+import { makeBtn } from './skin.js?v=950386b6';
+import { ribbon, PauseBox } from './panels.js?v=950386b6';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=950386b6';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -44,7 +44,7 @@ export class BattleScene extends Phaser.Scene {
   // 正式美術（手繪墨線風，筆記/美術風格-v2.md）：有的才載入，沒有的由 textures.js 畫佔位圖
   preload() {
     this.load.on('progress', (v) => { if (this.onProgress) this.onProgress(v); });   // 開局載入進度條
-    for (const k of ART) if (k !== 'title' && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+    for (const k of ART) if (k !== 'title' && (!k.startsWith('bm_') || this.g.who === 'summoner') && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
   }
 
   create() {
@@ -595,7 +595,7 @@ export class BattleScene extends Phaser.Scene {
       s.y += 9 * atk;                                                                // 攻擊時往前（往下）撲一下
       this._hold(e, s, q, fade);
       const top = s.y - s.displayHeight - 8;
-      if (fade < 0.6 || (e.swarm && g.enemies.length > 24)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
+      if (fade < 0.6 || (e.swarm && g.enemies.length > 24) || this.bv.covers(q.x, top, q.y)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
       if (e.rs > 0) {                                                              // 元素護盾：元素色的光環＋層數小圓點，Boss 與大怪一眼看得出「要用反應打」
         const c = EL_COLOR[e.rsEl] ?? 0xffffff, rad = Math.max(30, s.displayWidth * 0.55), cy = s.y - s.displayHeight * 0.5;
         const pulse = 0.55 + 0.25 * Math.sin(now / 160 + e.id);
