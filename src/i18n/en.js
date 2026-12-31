@@ -1281,8 +1281,8 @@ Boss 出現|Boss
 站著不動時傷害少兩成|-20% damage while standing still
 完美閃開會炸翻全場小怪|Perfect dodges blast every small foe
 被砸中時痛六成|Rocks hurt 60% more
-手牌四張以上，符咒威力多八成|4+ cards in hand: +80% card power
-三張以下，威力少一成|3 or fewer: -10% card power
+手牌三張以上，符咒威力多六成|3+ cards in hand: +60% card power
+剩兩張以下，威力少一成|2 or fewer: -10% card power
 少接一張牌就能放大招|Ultimate needs one less link
 大招傷害少兩成|-20% ultimate damage
 這局的打法：{}|Playstyle this run: {}

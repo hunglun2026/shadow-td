@@ -1,12 +1,12 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=eb690d77';
-import { FONT, bar, fit } from './skin.js?v=eb690d77';
-import { rays, poof } from './inkfx.js?v=eb690d77';
-import { P, TOP, HERO_POS } from './layout.js?v=eb690d77';
-import { landDust } from './beastfx.js?v=eb690d77';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=eb690d77';
-import { markOn, marksOf } from '../core/marks.js?v=eb690d77';
-import { sfx } from './audio.js?v=eb690d77';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=ce26e547';
+import { FONT, bar, fit } from './skin.js?v=ce26e547';
+import { rays, poof } from './inkfx.js?v=ce26e547';
+import { P, TOP, HERO_POS } from './layout.js?v=ce26e547';
+import { landDust } from './beastfx.js?v=ce26e547';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=ce26e547';
+import { markOn, marksOf } from '../core/marks.js?v=ce26e547';
+import { sfx } from './audio.js?v=ce26e547';
 
 const Y = () => TOP + 262;
 export class BossFx {

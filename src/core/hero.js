@@ -1,8 +1,8 @@
 // 主角自動射箭：多射幾發、彈射、箭雨都由神通決定（core/arts.js）。
-import { dealDamage, atkOf } from './damage.js?v=eb690d77';
-import { pctDmg, artsShot, artsVolley, multiOf } from './arts.js?v=eb690d77';
-import { orbEl, orbHit } from './heroes.js?v=eb690d77';
-import { HERO_OF } from '../data/heroes.js?v=eb690d77';
+import { dealDamage, atkOf } from './damage.js?v=ce26e547';
+import { pctDmg, artsShot, artsVolley, multiOf } from './arts.js?v=ce26e547';
+import { orbEl, orbHit } from './heroes.js?v=ce26e547';
+import { HERO_OF } from '../data/heroes.js?v=ce26e547';
 
 // 射一發到目標：弓箭手是箭，魔法師與召喚師是法球
 function shoot(g, t, base) {

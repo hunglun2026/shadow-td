@@ -1,35 +1,35 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { markBits, markCount, STYLE_AT } from './marks.js?v=eb690d77';
-import { shieldCap } from './damage.js?v=eb690d77';
-import { CFG } from './config.js?v=eb690d77';
-import { makeRng } from './rng.js?v=eb690d77';
-import { ELEMENTS } from '../data/spells.js?v=eb690d77';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=eb690d77';
-import { newProfile, derive } from '../meta/profile.js?v=eb690d77';
-import { drawCard } from './hand.js?v=eb690d77';
-import { updateZones, updateSummons } from './cast.js?v=eb690d77';
-import { lookOf } from '../data/daily.js?v=eb690d77';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=eb690d77';
-import { updateHero } from './hero.js?v=eb690d77';
-import { newBeasts, updateBeasts } from './beasts.js?v=eb690d77';
-import { heroIdOf } from '../data/heroes.js?v=eb690d77';
-import { modifiersOf } from '../data/modifiers.js?v=eb690d77';
-import { newQuiz, supply } from './quiz.js?v=eb690d77';
-import { updateSkills } from './skills.js?v=eb690d77';
-import { openPickIfAny } from './picks.js?v=eb690d77';
-import { newLog } from '../meta/learn.js?v=eb690d77';
-import { newChain, openingEls } from './chain.js?v=eb690d77';
-import { updateBoss, hardOf } from './boss.js?v=eb690d77';
-import { newArts, artsWave, updateArts } from './arts.js?v=eb690d77';
-import { autoCastStep } from './autocast.js?v=eb690d77';
-import { newField, updateField, assignLanes } from './field.js?v=eb690d77';
-import { GEAR } from '../data/gear.js?v=eb690d77';
-import { ENEMIES } from '../data/enemies.js?v=eb690d77';
+import { markBits, markCount, STYLE_AT } from './marks.js?v=ce26e547';
+import { shieldCap } from './damage.js?v=ce26e547';
+import { CFG } from './config.js?v=ce26e547';
+import { makeRng } from './rng.js?v=ce26e547';
+import { ELEMENTS } from '../data/spells.js?v=ce26e547';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=ce26e547';
+import { newProfile, derive } from '../meta/profile.js?v=ce26e547';
+import { drawCard } from './hand.js?v=ce26e547';
+import { updateZones, updateSummons } from './cast.js?v=ce26e547';
+import { lookOf } from '../data/daily.js?v=ce26e547';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=ce26e547';
+import { updateHero } from './hero.js?v=ce26e547';
+import { newBeasts, updateBeasts } from './beasts.js?v=ce26e547';
+import { heroIdOf } from '../data/heroes.js?v=ce26e547';
+import { modifiersOf } from '../data/modifiers.js?v=ce26e547';
+import { newQuiz, supply } from './quiz.js?v=ce26e547';
+import { updateSkills } from './skills.js?v=ce26e547';
+import { openPickIfAny } from './picks.js?v=ce26e547';
+import { newLog } from '../meta/learn.js?v=ce26e547';
+import { newChain, openingEls } from './chain.js?v=ce26e547';
+import { updateBoss, hardOf } from './boss.js?v=ce26e547';
+import { newArts, artsWave, updateArts } from './arts.js?v=ce26e547';
+import { autoCastStep } from './autocast.js?v=ce26e547';
+import { newField, updateField, assignLanes } from './field.js?v=ce26e547';
+import { GEAR } from '../data/gear.js?v=ce26e547';
+import { ENEMIES } from '../data/enemies.js?v=ce26e547';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=eb690d77';
-export { moveTo } from './field.js?v=eb690d77';
-export { answerPick } from './quiz.js?v=eb690d77';
-export { choosePick, rerollPick } from './picks.js?v=eb690d77';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=ce26e547';
+export { moveTo } from './field.js?v=ce26e547';
+export { answerPick } from './quiz.js?v=ce26e547';
+export { choosePick, rerollPick } from './picks.js?v=ce26e547';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
