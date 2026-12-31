@@ -1,15 +1,16 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=e58e400f';
-import { SCROLL, STAR } from '../data/progression.js?v=e58e400f';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=e58e400f';
-import { GEAR, gearName } from '../data/gear.js?v=e58e400f';
-import { CFG } from '../core/config.js?v=e58e400f';
-import { HARD } from '../core/boss.js?v=e58e400f';
-import { lossTip } from '../core/field.js?v=e58e400f';
-import { shareResult } from './share.js?v=e58e400f';
-import { SRC_INFO } from '../data/arts.js?v=e58e400f';
-import { hasArt, artUrl } from '../data/icons.js?v=e58e400f';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=e58e400f';
+import { h, mount } from './dom.js?v=73661d1c';
+import { SCROLL, STAR } from '../data/progression.js?v=73661d1c';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=73661d1c';
+import { GEAR, gearName } from '../data/gear.js?v=73661d1c';
+import { CFG } from '../core/config.js?v=73661d1c';
+import { stageInfo } from '../data/stages.js?v=73661d1c';
+import { HARD } from '../core/boss.js?v=73661d1c';
+import { lossTip } from '../core/field.js?v=73661d1c';
+import { shareResult } from './share.js?v=73661d1c';
+import { SRC_INFO } from '../data/arts.js?v=73661d1c';
+import { hasArt, artUrl } from '../data/icons.js?v=73661d1c';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=73661d1c';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -51,6 +52,24 @@ function studyLine(g, st) {
   return h('div', { class: 'small study' }, `這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}`);
 }
 
+// 跟同一關、同一位主角的上一局比（只記在這次開著的網頁裡，不進存檔）：讓「再一次」有目標
+const last = new Map();
+function versus(g) {
+  if (!g.f || g.cfg.TOWER || g.cfg.DAILY) return null;
+  const k = `${g.stage}|${g.who}|${g.cfg.HARD | 0}`, a = last.get(k), low = Math.round(100 * (g.f.low ?? 1)), b = { won: g.won, wave: g.wave, low, secs: Math.round(g.t) };
+  last.set(k, b);
+  if (!a) return null;
+  const t = b.won && !a.won ? '上一局沒過，這局守住了！' : b.won ? (b.low > a.low ? `比上一局多守住 ${b.low - a.low}% 的血` : b.secs < a.secs ? `比上一局快 ${a.secs - b.secs} 秒` : '')
+    : a.won ? '' : b.wave > a.wave ? `比上一局多撐 ${b.wave - a.wave} 波` : '';
+  return t ? h('div', { class: 'gearget' }, t) : null;
+}
+// 贏了：預告下一關
+function ahead(g) {
+  if (!g.won || g.cfg.DAILY || g.cfg.TOWER || g.stage >= CFG.MAX_STAGE) return null;
+  const n = stageInfo(g.stage + 1);
+  return h('div', { class: 'small' }, `下一關：${n.region}，Boss 是${n.boss}`);
+}
+
 // 輸了：Boss 還剩多少血、這局為什麼輸（親手守牆才有）
 function loss(g) {
   const tip = lossTip(g); if (!tip) return null;
@@ -72,7 +91,7 @@ export function renderOver(root, ctx) {
     sum.tower ? h('div', { class: 'newbest' }, sum.tower.newBest ? `新紀錄！最高第 ${sum.tower.best} 層` : `最高紀錄第 ${sum.tower.best} 層`)
     : g.won && g.cfg.DAILY ? h('div', { class: 'newbest' }, '今日挑戰完成') : g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     g.won && !g.cfg.DAILY ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
-    loss(g),
+    loss(g), versus(g), ahead(g),
     h('div', { class: 'rewards' },
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,

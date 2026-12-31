@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=e58e400f';
-import { dealDamage } from './damage.js?v=e58e400f';
-import { ensureCard } from './hand.js?v=e58e400f';
-import { hurtHero, spawnEnemy } from './enemies.js?v=e58e400f';
+import { NEXT } from './chain.js?v=73661d1c';
+import { dealDamage } from './damage.js?v=73661d1c';
+import { ensureCard } from './hand.js?v=73661d1c';
+import { hurtHero, spawnEnemy } from './enemies.js?v=73661d1c';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -79,6 +79,7 @@ export function updateBoss(g, dt) {
   for (const e of g.enemies) {
     if (e.dead || !(e.def.boss || e.def.mini) || e.x > g.cfg.ENTER_X - 40 || e.stun > g.t || e.freeze > g.t) continue;
     e.chT = (e.chT ?? B.first) - dt;
+    if (e.chT <= 0 && g.dangers && g.dangers.length) continue;                       // 紅圈還在就先不蓄力，一次只考一件事
     if (e.chT <= 0) { e.chT = B.every; begin(g, e); return; }
   }
 }

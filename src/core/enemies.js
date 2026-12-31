@@ -1,9 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=e58e400f';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=e58e400f';
-import { onKill } from './drops.js?v=e58e400f';
-import { hardOf } from './boss.js?v=e58e400f';
-import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=e58e400f';
+import { ENEMIES } from '../data/enemies.js?v=73661d1c';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=73661d1c';
+import { onKill } from './drops.js?v=73661d1c';
+import { hardOf } from './boss.js?v=73661d1c';
+import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=73661d1c';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -106,7 +106,7 @@ export function updateEnemies(g, dt) {
     if (e.def.treasure) { moveTreasure(g, e, dt); continue; }
     if (e.x > e.stop) {
       const rush = !c.FUN ? 1 : e.x > c.ENTER_X ? c.FUN_RUSH : g.f ? c.HANDS_MODE.speed : c.FUN_SPEED;               // 娛樂模式：還沒進場的這段用衝的，不讓人乾等
-      const spd = rush * (g.env === 'wind' ? 1.1 : 1) * (g.f && g.wave === 1 ? 1.25 : 1) * (g.affix === 'berserk' && e.hp < e.maxHp * 0.3 ? 1.4 : 1);   // 疾風補給：怪 +10% 速；狂暴：殘血 +40% 速
+      const spd = rush * (g.env === 'wind' ? 1.1 : 1) * (g.f && g.wave === 1 ? 1.1 : 1) * (g.affix === 'berserk' && e.hp < e.maxHp * 0.3 ? 1.4 : 1);   // 疾風補給：怪 +10% 速；狂暴：殘血 +40% 速
       e.x -= e.def.speed * e.slow * dt * spd * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
       if (e.def.flying) e.y += (c.HERO_Y + 30 - e.y) * Math.min(1, dt * 1.2);
       continue;

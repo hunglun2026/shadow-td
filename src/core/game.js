@@ -1,34 +1,34 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { shieldCap } from './damage.js?v=e58e400f';
-import { CFG } from './config.js?v=e58e400f';
-import { makeRng } from './rng.js?v=e58e400f';
-import { ELEMENTS } from '../data/spells.js?v=e58e400f';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=e58e400f';
-import { newProfile, derive } from '../meta/profile.js?v=e58e400f';
-import { drawCard } from './hand.js?v=e58e400f';
-import { updateZones, updateSummons } from './cast.js?v=e58e400f';
-import { lookOf } from '../data/daily.js?v=e58e400f';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=e58e400f';
-import { updateHero } from './hero.js?v=e58e400f';
-import { newBeasts, updateBeasts } from './beasts.js?v=e58e400f';
-import { heroIdOf } from '../data/heroes.js?v=e58e400f';
-import { modifiersOf } from '../data/modifiers.js?v=e58e400f';
-import { newQuiz, supply } from './quiz.js?v=e58e400f';
-import { updateSkills } from './skills.js?v=e58e400f';
-import { openPickIfAny } from './picks.js?v=e58e400f';
-import { newLog } from '../meta/learn.js?v=e58e400f';
-import { newChain, openingEls } from './chain.js?v=e58e400f';
-import { updateBoss, hardOf } from './boss.js?v=e58e400f';
-import { newArts, artsWave, updateArts } from './arts.js?v=e58e400f';
-import { autoCastStep } from './autocast.js?v=e58e400f';
-import { newField, updateField, assignLanes } from './field.js?v=e58e400f';
-import { GEAR } from '../data/gear.js?v=e58e400f';
-import { ENEMIES } from '../data/enemies.js?v=e58e400f';
+import { shieldCap } from './damage.js?v=73661d1c';
+import { CFG } from './config.js?v=73661d1c';
+import { makeRng } from './rng.js?v=73661d1c';
+import { ELEMENTS } from '../data/spells.js?v=73661d1c';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=73661d1c';
+import { newProfile, derive } from '../meta/profile.js?v=73661d1c';
+import { drawCard } from './hand.js?v=73661d1c';
+import { updateZones, updateSummons } from './cast.js?v=73661d1c';
+import { lookOf } from '../data/daily.js?v=73661d1c';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=73661d1c';
+import { updateHero } from './hero.js?v=73661d1c';
+import { newBeasts, updateBeasts } from './beasts.js?v=73661d1c';
+import { heroIdOf } from '../data/heroes.js?v=73661d1c';
+import { modifiersOf } from '../data/modifiers.js?v=73661d1c';
+import { newQuiz, supply } from './quiz.js?v=73661d1c';
+import { updateSkills } from './skills.js?v=73661d1c';
+import { openPickIfAny } from './picks.js?v=73661d1c';
+import { newLog } from '../meta/learn.js?v=73661d1c';
+import { newChain, openingEls } from './chain.js?v=73661d1c';
+import { updateBoss, hardOf } from './boss.js?v=73661d1c';
+import { newArts, artsWave, updateArts } from './arts.js?v=73661d1c';
+import { autoCastStep } from './autocast.js?v=73661d1c';
+import { newField, updateField, assignLanes } from './field.js?v=73661d1c';
+import { GEAR } from '../data/gear.js?v=73661d1c';
+import { ENEMIES } from '../data/enemies.js?v=73661d1c';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=e58e400f';
-export { moveTo } from './field.js?v=e58e400f';
-export { answerPick } from './quiz.js?v=e58e400f';
-export { choosePick, rerollPick } from './picks.js?v=e58e400f';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=73661d1c';
+export { moveTo } from './field.js?v=73661d1c';
+export { answerPick } from './quiz.js?v=73661d1c';
+export { choosePick, rerollPick } from './picks.js?v=73661d1c';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -147,7 +147,7 @@ function applyShield(g, e) {
 function spawnDue(g) {
   while (g.spawnI < g.spawns.length && g.spawns[g.spawnI].at <= g.waveClock) {
     const sp = g.spawns[g.spawnI++], type = sp.type;
-    const en = spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (type === 'summoner' && g.stage >= 40 ? g.cfg.BOSS_SCALE.pair : 1) : g.hpMul, undefined, sp.swarm);   // 第 40 關起召喚領主 2 隻，各自血量打折
+    const en = spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (g.stage >= 25 ? g.cfg.BOSS_SCALE.pair : g.stage >= 3 ? g.cfg.BOSS_SCALE.solo : 1) : g.hpMul, undefined, sp.swarm);
     applyShield(g, en); en.art = sp.art || 0; if (g.f && !sp.swarm && !en.def.boss) { const k = Math.max(0.55, 0.92 - 0.02 * g.stage); en.hp *= k; en.maxHp *= k; en.sh *= k; }      // 大怪要站到正前方一直打才倒，血少一點才來得及
     if (g.f) { en.lx = en.lx0 = en.def.boss ? 360 : sp.lx ?? en.lx; if (sp.weave !== undefined) en.weave = sp.weave; }
     if (type === 'treasure') g.events.push({ type: 'treasure_in', x: en.x, id: en.id });

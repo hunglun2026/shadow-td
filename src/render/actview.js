@@ -1,13 +1,13 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=e58e400f';
-import { ACT } from '../core/field.js?v=e58e400f';
-import { useUlt } from '../core/game.js?v=e58e400f';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=e58e400f';
-import { CFG } from '../core/config.js?v=e58e400f';
-import { makeBtn } from './skin.js?v=e58e400f';
-import { inkBoom } from './inkfx.js?v=e58e400f';
-import { sfx } from './audio.js?v=e58e400f';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=73661d1c';
+import { ACT } from '../core/field.js?v=73661d1c';
+import { useUlt } from '../core/game.js?v=73661d1c';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=73661d1c';
+import { CFG } from '../core/config.js?v=73661d1c';
+import { makeBtn } from './skin.js?v=73661d1c';
+import { inkBoom } from './inkfx.js?v=73661d1c';
+import { sfx } from './audio.js?v=73661d1c';
 
 const INK = '#34241a', FLOOR = 40;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };
@@ -99,7 +99,9 @@ export class ActView {
     for (const e of g.enemies) if (!e.dead && e.x <= e.stop + 2 && e.atkT < 1.2 && !(e.def.atkEvery >= 50)) gr.fillStyle(0xff2a12, 0.1 + 0.3 * (1 - Math.max(0, e.atkT) / 1.2)).fillEllipse(e.lx, WALL_Y + 12, 96, 34);
     // 啃牆倒數：每一段牆上最快要扣血的那隻，頭上一個慢慢填滿的小圓，填滿就扣血
     const bite = {}; for (const e of g.enemies) if (!e.dead && e.x <= e.stop + 2 && !e.def.boss && !(e.stun > g.t || e.freeze > g.t)) { const k = Math.floor(e.lx / 120); if (!bite[k] || e.atkT < bite[k].atkT) bite[k] = e; }
-    for (const e of Object.values(bite)) { const k = 1 - Math.min(1, Math.max(0, e.atkT) / 2), y = WALL_Y - 74; gr.fillStyle(0x2b1208, 0.8).fillCircle(e.lx, y, 17).fillStyle(k > 0.6 ? 0xff3a1c : 0xffb03a, 1).slice(e.lx, y, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, k)).fillPath(); }
+    const worst = Object.values(bite).sort((a, b) => a.atkT - b.atkT).slice(0, 3);
+    if (worst[0] && g.stage <= 2 && (this.tipN | 0) < 3 && g.t > (this.tipAt || 0)) { this.tipN = (this.tipN | 0) + 1; this.tipAt = g.t + 9; this.sc.fx.text(Math.max(170, Math.min(550, worst[0].lx)), WALL_Y - 118, '圓圈滿了就扣血，快打！', '#ffd9a0', 26); }
+    for (const e of worst) { const k = 1 - Math.min(1, Math.max(0, e.atkT) / 2), y = WALL_Y - 74; gr.fillStyle(0x2b1208, 0.8).fillCircle(e.lx, y, 23).fillStyle(k > 0.6 ? 0xff3a1c : 0xffb03a, 1).slice(e.lx, y, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, k)).fillPath(); }
     const ready = !!g.ultReady && !g.over; this.btn.show(ready); if (ready) this.btn.box.setScale(1 + 0.035 * Math.sin(now / 110));
     const r = f.rage > g.t; this.rage.setVisible(r); if (r) this.rage.setPosition(x, HERO_POS.y + 10).setDisplaySize(230, 260).setAlpha(0.55 + 0.2 * Math.sin(now / 60));
   }
@@ -125,6 +127,7 @@ export class ActView {
         if (hit) { sc.hitstop = Math.max(sc.hitstop, 0.07); fx.text(ev.lx, yy - 150, '被砸中！', '#ff8a7a', 34); }
         return true;
       }
+      case 'flank': fx.text(ev.lx, WALL_Y - 40, '小怪從另一側來了！', '#ffb23a', 28); return true;
       case 'dodge': fx.text(ev.lx, HERO_POS.y - 110, ev.close ? '閃得漂亮！' : '閃開！', '#9ff0ff', ev.close ? 34 : 28); sfx.merge(); return true;
       case 'ult_ready': fx.text(360, HERO_POS.y - 130, '五行大招準備好了！', '#ffd23f', 38); fx.glow(552, 1026, 420, 0xffd23f, 0.5, 0.9, 58); sfx.level(); return true;
       default: return false;

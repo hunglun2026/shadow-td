@@ -22,7 +22,7 @@ export const CFG = {
   HP: { base: 1, wave: 1.03, ramp: 0.055, atkK: 0.95, atkQ: 0.46, hard: 0.27, over: 0.3 },   // 怪血量（公式在 data/waves.js 的 hpMulOf 與 core/game.js）：wave 每波乘多少、ramp 神通變強時怪跟著硬多少、atkK/atkQ 正常玩家各關的攻擊力、hard 每關比玩家多長多少、over 練太高時補多少
   MAX_STAGE: 200,       // 最後一關，通關這一關就是全破
   STAGE_WAVES: 10,      // 一關幾波：前 9 波一般波，最後一波是 Boss 波（Boss 打倒就通關）
-  BOSS_SCALE: { general: 1, summoner: 2.5, warlord: 0.6, pair: 0.7 },   // pair：第 40 關起召喚領主變 2 隻時各自再乘   // 三種 Boss 各自再乘的血量（換 Boss 的關卡難度才不會突然掉下來或跳上去）
+  BOSS_SCALE: { general: 1, summoner: 2.9, warlord: 1.3, solo: 1.75, pair: 1 },   // 三種 Boss 各自再乘的血量（守衛將軍沒被控制時只吃一半傷害，所以基準最低）；solo：第 3～24 關只來一隻，pair：第 25 關起兩隻各自再乘
   BOSS_HP_MUL: 0.3,    // 守衛將軍的血量再乘多少（他是 Boss 波的牆；2026-12-17 Steve：Boss 關過不了，0.3→0.24）
   FUN_DMG: 0.04, FUN_DMG_MAX: 0.8,   // 娛樂與答題模式：第 6 關起怪再痛一點（2026-12-31 拿掉「隊友越多怪越痛」後補回來，不然後期放著不管也會贏）
   STAGE_DMG: 0.012,      // 每多一關，怪打主角的傷害多幾（0.02 = 每關 +2%）

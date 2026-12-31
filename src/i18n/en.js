@@ -572,12 +572,19 @@ Boss 蓄力：{}|Boss charging: {}
 射程夠遠的箭和技能才打得到牠。|Use long-range arrows and skills.
 偶爾出現的金色老鼠，衝進來晃一下就掉頭逃跑，不會攻擊。|A golden rat that runs in, taunts you and flees. Never attacks.
 牠一出現，主角的箭會優先射牠；被打會噴金幣，打倒有一大筆金幣，還可能掉技能書。用冰凍或暈眩把牠留住。|Your arrows target it first. It drops gold when hit, and a big pile when defeated. Freeze or stun it so it cannot flee.
-第 1 到 24 關的大頭目，堅不可摧。|Boss of stages 1 to 24. Nearly unbreakable.
+堅不可摧，血越少砸的範圍越大。|Nearly unbreakable. Hits a wider area as it weakens.
 沒被控制時只吃一半傷害，眩暈或冰凍時吃 1.5 倍，用控制牌破防。|Takes half damage normally, x1.5 when stunned or frozen.
-第 25 到 59 關的大頭目，每 6 秒召喚 3 隻甲蟲。|Boss of stages 25 to 59. Summons 3 beetles every 6s.
-一邊清小怪，一邊集中打牠。|Clear the swarm while focusing the boss.
-第 60 關起的大頭目，血量低於一半就狂暴。|Boss from stage 60. Goes berserk below half HP.
-狂暴後變快又更痛，先把血量磨下去再開大招。|Faster and stronger when berserk. Save an ultimate for it.
+一直叫小怪，還會叫到你沒守的那一側。|Keeps calling foes, even to the side you left.
+先清掉另一側的小怪，再回來打牠。|Clear the far side first, then come back.
+追著你連砸好幾下，血量低於一半就狂暴。|Chases you with several smashes. Berserk below half HP.
+紅圈會跟著一個接一個，往同一邊一直跑就砸不到。|Red rings follow you. Keep running one way to dodge.
+圓圈滿了就扣血，快打！|Full ring = damage. Hit them!
+小怪從另一側來了！|Foes on the other side!
+上一局沒過，這局守住了！|You held the wall this time!
+比上一局多守住 {}% 的血|{}% more HP kept than last run
+比上一局快 {} 秒|{} s faster than last run
+比上一局多撐 {} 波|{} more waves than last run
+下一關：{}，Boss 是{}|Next: {}. Boss: {}
 返回|Back
 關於與隱私|About & privacy
 符咒守護者　版本 v{}|Talisman Guardian  v{}
@@ -794,7 +801,10 @@ Boss 蓄力：{}|Boss charging: {}
 金幣 x{}|Gold x{}
 不用答題，符咒自動補給（進度與排行榜另算）|Cards arrive automatically. Just play!
 開始守護|Play
-第 {} 關　{}　Boss：{}{}|Stage {1} · {3}{4}
+第 {} 關　{}　Boss：{}|Stage {1} · {3}
+守衛將軍、召喚領主|Stone General & Swarm Lord
+召喚領主、狂戰將|Swarm Lord & Berserker
+狂戰將、守衛將軍|Berserker & Stone General
 每日挑戰：{}（已領獎）|Daily: {} (done)
 每日挑戰：{}|Daily: {}
 本週 {}/3 天　{}|{}/3 days · {}
@@ -954,7 +964,7 @@ Boss 出現|Boss
 到第 {} 波|Wave {}
 挑戰|Play
 選擇關卡（完全娛樂模式）|Choose a stage
-目前選的第 {} 關：{}，Boss {}{}|Stage {}: {}, Boss {}{}
+目前選的第 {} 關：{}，Boss {}|Stage {}: {}, Boss {}
 ◀ 前 20 關|◀ Prev
 後 20 關 ▶|Next ▶
 帳號要 3～16 個英文字母、數字或底線|Account must be 3 to 16 letters, digits or underscores

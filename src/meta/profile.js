@@ -1,15 +1,15 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物等級與配點、5 件裝備、金幣、關卡進度與紀錄。神通與符咒只在一關裡有效，不進存檔（2026-12-31 簡化）。
-import { HARD } from '../core/boss.js?v=e58e400f';
-import { normDaily } from './daily.js?v=e58e400f';
-import { normQuest, newQuest } from './quest.js?v=e58e400f';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, starsLow, heroVal, heroLvCost } from '../data/progression.js?v=e58e400f';
-import { heroIdOf } from '../data/heroes.js?v=e58e400f';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=e58e400f';
-import { ELEMENTS } from '../data/spells.js?v=e58e400f';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=e58e400f';
-import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=e58e400f';
-import { CFG } from '../core/config.js?v=e58e400f';
+import { HARD } from '../core/boss.js?v=73661d1c';
+import { normDaily } from './daily.js?v=73661d1c';
+import { normQuest, newQuest } from './quest.js?v=73661d1c';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, starsLow, heroVal, heroLvCost } from '../data/progression.js?v=73661d1c';
+import { heroIdOf } from '../data/heroes.js?v=73661d1c';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=73661d1c';
+import { ELEMENTS } from '../data/spells.js?v=73661d1c';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=73661d1c';
+import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=73661d1c';
+import { CFG } from '../core/config.js?v=73661d1c';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;

@@ -1,6 +1,6 @@
 // 新手帶路（2026-12-17，對標 Brotato、Survivor.io：做完一步才出現下一步，不用先讀一整面字）。只在第一局顯示。
 // 提示是浮在畫面上的小氣泡（不擋操作），靠輪詢遊戲狀態判斷玩家做完沒。
-import { h } from './dom.js?v=e58e400f';
+import { h } from './dom.js?v=73661d1c';
 
 export function startCoach(g, fun, onDone) {
   if (/[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示
