@@ -1,11 +1,11 @@
 // 五行連招的畫面（規則在 core/chain.js）：手牌上方的 5 格計數、連招大字、五行大招演出、第一次看到發亮牌的提示
-import { chainNow, chainLeft } from '../core/chain.js?v=950386b6';
-import { EL_CSS, EL_COLOR } from '../data/spells.js?v=950386b6';
-import { bar } from './skin.js?v=950386b6';
-import { castSpread } from './inkfx.js?v=950386b6';
-import { HERO_POS, WALL_Y } from './layout.js?v=950386b6';
-import { sfx } from './audio.js?v=950386b6';
-import { ultNeed } from '../core/arts.js?v=950386b6';
+import { chainNow, chainLeft } from '../core/chain.js?v=db2bdeb8';
+import { EL_CSS, EL_COLOR } from '../data/spells.js?v=db2bdeb8';
+import { bar } from './skin.js?v=db2bdeb8';
+import { castSpread } from './inkfx.js?v=db2bdeb8';
+import { HERO_POS, WALL_Y } from './layout.js?v=db2bdeb8';
+import { sfx } from './audio.js?v=db2bdeb8';
+import { ultNeed } from '../core/arts.js?v=db2bdeb8';
 
 const FONT = '"Noto Sans TC", sans-serif', TIP_KEY = 'shadow-td-chain-tip';
 const ULT_EL = ['water', 'wood', 'fire', 'earth', 'thunder'];

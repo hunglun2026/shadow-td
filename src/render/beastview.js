@@ -1,17 +1,18 @@
 // 召喚師的靈獸在戰場上的動作（規則在 core/beasts.js，這裡只讀 g.beasts 與事件；特效在 beastfx.js）。
 // 2026-12-31 Steve：太像圖畫、沒攻擊動作、沒威嚴。每隻每階一張六格姿勢表（tools/beast_sheets.py：站、吼、跑、蓄力、爆發、收招），
 // 格與格之間由 warp.js 變形補上：呼吸、甩尾、傾斜回彈。攻擊照動畫原則分四段：蓄力往後縮 → 瞬間撲出 → 命中停一下 → 收招走回來。
-import { distY, WALL_Y, GROUND_Y } from './layout.js?v=950386b6';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=950386b6';
-import { ART_BY_ID } from '../data/arts.js?v=950386b6';
-import { WarpSprite } from './warp.js?v=950386b6';
-import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=950386b6';
-import { sfx } from './audio.js?v=950386b6';
+import { distY, WALL_Y, GROUND_Y } from './layout.js?v=db2bdeb8';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=db2bdeb8';
+import { ART_BY_ID } from '../data/arts.js?v=db2bdeb8';
+import { WarpSprite } from './warp.js?v=db2bdeb8';
+import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=db2bdeb8';
+import { sfx } from './audio.js?v=db2bdeb8';
 
 const IDLE = 0, ROAR = 1, RUN = 2, WIND = 3, HIT = 4, REST = 5;
+const SIZE = [1, 1, 1, 0.9];                               // 神獸略小於 Boss：Boss 才是全場第一眼（2027-01-01）
 const PX = 1 / 1.7;                                        // 動作表是遊戲座標的 1.7 倍
 // 左右站位與前後錯開：先來的站前排，神獸體型大，錯開才不會疊成一團
-const SLOT = [[175, 0], [545, -16], [345, -118], [600, -170], [110, -160]];
+const SLOT = [[140, 0], [580, -14], [262, -172], [478, -190], [110, -300]];
 // 出手方式：reach 撲到目標的幾成距離、hop 跳多高、hold 命中後定住幾秒、back 收招幾秒
 const MOVE = { spirit: [0.9, 26, 0.08, 0.22], fox: [0.3, 14, 0.24, 0.3], turtle: [0.3, 0, 0.2, 0.4], deer: [0.72, 12, 0.14, 0.38], tiger: [0.92, 62, 0.15, 0.32], eagle: [0.94, 0, 0.12, 0.42], bear: [0.55, 34, 0.24, 0.42] };
 const SNAP = 0.1, DROP = 0.3;                              // 蓄力最後 0.1 秒撲出去；登場落下 0.3 秒
@@ -48,7 +49,7 @@ export class BeastView {
       const key = sheetOf(b), m = BEAST_SHEET[key]; if (!m || !sc.textures.exists(key)) return;
       const v = this.map.get(b.id) || this._make(b, i), fly = b.id === 'eagle', stop = sc.hitstop > 0 && v.st !== 'drop' && v.st !== 'roar', d = dt * (v.st === 'drop' || v.st === 'roar' ? 1 : Math.min(2, sc.speed)) * (stop ? 0.12 : 1);
       if (v.key !== key) { v.key = key; for (const o of [v.img, ...v.ghost]) o.setTexture(key, 0).setOrigin(m.ax, m.ay); }
-      const lv = b.lv || 1, H = v.H = m.h * PX, [reach, hop, hold, back] = MOVE[b.id];
+      const lv = b.lv || 1, H = v.H = m.h * PX * SIZE[lv], [reach, hop, hold, back] = MOVE[b.id];
       v.t += d;
       // 站位：跟著規則的距離走，左右固定在自己的位子
       const near = WALL_Y - 10, gy = Math.max(GROUND_Y + 170, Math.min(near, distY(b.x) + 26 + v.slot[1])), half = m.w * PX * 0.4, hx = Math.max(half, Math.min(720 - half, v.slot[0])) + Math.sin(now / 1700 + v.seed * 2) * 16;   // 體型大的往內站，不讓半個身體在畫面外
@@ -78,7 +79,7 @@ export class BeastView {
       // 身體的慣性：移動多快就往後拖多少，停下來會彈回去
       const vx = d > 0 ? (x - v.px) / Math.max(d, 0.004) * v.dir : 0, want = Math.max(-0.22, Math.min(0.22, -vx / 5200)); v.lv2 = (v.lv2 || 0) + ((want - v.lean) * 170 - (v.lv2 || 0) * 13) * Math.min(d, 0.03); v.lean += v.lv2 * Math.min(d, 0.03);
       v.ph += d * (f === RUN ? 11 : 3.1 + (wob > 1 ? 7 : 0)); v.px = x; v.py = y;
-      const beat = Math.sin(v.ph), hov = fly ? 34 + lv * 8 + beat * 7 : 0, s = PX * big * (b.rage ? 1.1 : 1);
+      const beat = Math.sin(v.ph), hov = fly ? 34 + lv * 8 + beat * 7 : 0, s = PX * big * (b.rage ? 1.1 : 1) * SIZE[lv];
       v.img.dir = v.dir; v.img.setFrame(f, false, false).setPosition(x, y - z - hov - (fly ? H * 0.42 : 0)).setScale(s).setRotation(rot).setDepth(v.st === 'drop' || v.st === 'roar' ? (lv === 3 ? 13.2 : 12.8) : 11 + (y + (lunge ? 30 : 0)) / 1000);
       Object.assign(v.img.bend, { breath: 0.016 * (1 + beat) * Math.min(2, wob), tail: 0.05 * wob, tailPh: v.ph * 1.25, head: 0.012 * Math.sin(v.ph - 0.8), lean: v.lean, flap: fly ? 0.1 * beat * (lunge ? 0.3 : 1) : 0, long });
       if (b.rage && beat > 0.2) v.img.setTint(0xffe2a0); else v.img.clearTint();

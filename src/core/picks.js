@@ -1,7 +1,7 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=950386b6';
-import { CFG } from './config.js?v=950386b6';
-import { rollArts, takeArt, PILL_IDS } from './arts.js?v=950386b6';
+import { XP_NEED } from '../data/progression.js?v=db2bdeb8';
+import { CFG } from './config.js?v=db2bdeb8';
+import { rollArts, takeArt, PILL_IDS } from './arts.js?v=db2bdeb8';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
@@ -16,7 +16,7 @@ export function addXp(g, n = 1) {
 
 // 有待選的神通就開一個選擇（遊戲會暫停到玩家選完）
 export function openPickIfAny(g) {
-  if (g.pick || !g.arts || g.arts.due <= 0) return;
+  if (g.pick || !g.arts || g.arts.due <= 0 || g.charge) return;      // Boss 蓄力中不跳三選一：正在限時找牌打斷，不能被面板蓋住（2027-01-01 Muse 試玩抓到）
   g.arts.due--;
   g.pick = { choices: rollArts(g) };
   g.events.push({ type: 'pick' });

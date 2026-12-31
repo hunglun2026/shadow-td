@@ -466,6 +466,9 @@ Boss 蓄力：{}|Boss charging: {}
 打出「{}」打斷牠！|Play {} to interrupt!
 對了！下一個|Good! Next one
 打斷！|BREAK!
+不是這張，要打「{}」|Wrong card! Play {}
+沒打斷！看紅框的牌|Missed! Play the red-framed card
+通關！|VICTORY!
 金幣 +{}|Gold +{}
 {} 連|x{}
 {}！{} 連|{}! x{}
@@ -820,6 +823,8 @@ Boss 蓄力：{}|Boss charging: {}
 星級寶箱　金幣 +{}|Star chest: gold +{}
 過關時血量保留越多，星星越多，寶箱只能領一次|More HP left = more stars. Each chest opens once
 金幣 +|Gold +
+本局金幣 +|Gold this run +
+難度與裝備加成 +{}|Difficulty and gear bonus +{}
 自動補給|Supply
 撐過 {} 波 {}　Boss {}　自動補給 {}　通關 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Supply {} · Clear {} · Treasure and early clears {}
 撐過 {} 波 {}　Boss {}　自動補給 {}　通關 {}|{} waves {} · Boss {} · Supply {} · Clear {}

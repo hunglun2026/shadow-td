@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=37edc77c") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=59a5dda6") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -198,7 +198,7 @@ p { margin: 0 0 16px; color: #5a4a70; font-size: 17px; font-weight: 700; line-he
 }
 html, body { background: linear-gradient(#bcdcec, #f2e8d0); }   /* 戰場上緣是天空、下緣是紙張，露出的邊要接得起來，不要深色黑邊 */
 .screen { background: rgba(43, 38, 34, .5); }
-.screen.homebg { background: #6f8b5c url("assets/art/title.webp?v=a1") center / cover no-repeat; align-items: stretch; padding: 0; }
+.screen.homebg { background: #6f8b5c url("assets/art/title.webp?v=b2") center / cover no-repeat; align-items: stretch; padding: 0; }
 .card {
   background: var(--paper) url("assets/art/ui_paper.webp?v=a1") center / 256px; border: 3px solid var(--ink);
   border-radius: var(--hand); box-shadow: 5px 6px 0 rgba(43, 38, 34, .85);
@@ -306,7 +306,7 @@ p { color: #5a4c3e; }
    ================================================================ */
 .card {
   border: 18px solid transparent; border-image: url("assets/art/ui_panel.webp?v=b1") 48 fill / 18px stretch;
-  background: none; border-radius: 0; box-shadow: none; filter: drop-shadow(4px 6px 0 rgba(43, 38, 34, .55));
+  background: #f6ecd2 padding-box; border-radius: 0; box-shadow: none; filter: drop-shadow(4px 6px 0 rgba(43, 38, 34, .55));   /* 紙色墊底：面板圖還沒載到時，陰影濾鏡會套到文字上變疊影 */
 }
 .go {
   border: 12px solid transparent; border-image: url("assets/art/ui_btn.webp?v=b1") 40 fill / 12px stretch;
@@ -644,7 +644,7 @@ p { color: #5a4c3e; }
   .tilegrid { gap: 2px 4px; margin-top: 4px; }
 }
 /* ---- 質感 v0.49（2026-12-30 Steve：提升整個遊戲質感）：分頁背景改成同一張手繪場景壓暗（原本是一片死灰）；結算頁例外，要看得到後面的戰場 ---- */
-#ui.screen:not(.homebg):not(:has(.card.over)) { background: linear-gradient(rgba(38, 25, 14, .52), rgba(38, 25, 14, .66)), #54603f url("assets/art/title.webp?v=a1") center / cover no-repeat; }
+#ui.screen:not(.homebg):not(:has(.card.over)) { background: linear-gradient(rgba(38, 25, 14, .52), rgba(38, 25, 14, .66)), #54603f url("assets/art/title.webp?v=b2") center / cover no-repeat; }
 .pickscreen { background: rgba(30, 18, 9, .6); }
 .uptop > .go.sm { font-size: 16px; padding: 3px 10px; min-height: 44px; }                     /* 返回鈕：縮成跟標題同一個份量，仍有 44px 可點 */
 .pager .go { flex: 1 1 0; min-width: 0; padding: 4px 0; font-size: 15px; letter-spacing: 0; min-height: 48px; }      /* 翻頁鈕原本會超出紙框 */
@@ -747,3 +747,6 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .heropick .uptop > span { display: none; }
 
 .artcard .atext { text-wrap: balance; }
+
+/* 結算大字不換行 */
+.over .big { white-space: nowrap; font-size: clamp(20px, 6.6vw, 30px); }

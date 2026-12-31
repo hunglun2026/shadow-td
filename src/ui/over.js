@@ -1,14 +1,14 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=950386b6';
-import { SCROLL } from '../data/progression.js?v=950386b6';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=950386b6';
-import { GEAR, gearName } from '../data/gear.js?v=950386b6';
-import { CFG } from '../core/config.js?v=950386b6';
-import { HARD } from '../core/boss.js?v=950386b6';
-import { shareResult } from './share.js?v=950386b6';
-import { SRC_INFO } from '../data/arts.js?v=950386b6';
-import { hasArt, artUrl } from '../data/icons.js?v=950386b6';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=950386b6';
+import { h, mount } from './dom.js?v=db2bdeb8';
+import { SCROLL } from '../data/progression.js?v=db2bdeb8';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=db2bdeb8';
+import { GEAR, gearName } from '../data/gear.js?v=db2bdeb8';
+import { CFG } from '../core/config.js?v=db2bdeb8';
+import { HARD } from '../core/boss.js?v=db2bdeb8';
+import { shareResult } from './share.js?v=db2bdeb8';
+import { SRC_INFO } from '../data/arts.js?v=db2bdeb8';
+import { hasArt, artUrl } from '../data/icons.js?v=db2bdeb8';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=db2bdeb8';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -55,6 +55,10 @@ export function renderOver(root, ctx) {
   const refund = sum.gear.filter((x) => x.refund), gearRows = sum.gear.filter((x) => !x.refund).map((x) => h('div', { class: 'gearget' },
     `獲得　${GEAR[x.id].name}`, x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`));
   if (refund.length) gearRows.push(h('div', { class: 'gearget' }, `重複的裝備 ${refund.length} 件換成金幣 +${refund.reduce((s, x) => s + x.refund, 0)}`));
+  // 大字＝這局真的多了多少金幣（寶箱、首通獎金、重複裝備、寶袋、每日獎勵都算進去），下面各行是明細，加得起來
+  const d = sum.daily, total = sum.ling + (sum.chest | 0) + (sum.hardBonus | 0) + (sum.scrolls | 0) * SCROLL.gold + refund.reduce((a, x) => a + x.refund, 0)
+    + (d && d.won && !d.again ? d.ling + d.scrolls * SCROLL.gold : 0) + (d && d.week.bonus ? d.week.bonus.ling : 0);
+  const fight = Object.values(sum.parts).reduce((a, n) => a + n, 0), extra = Math.round(sum.ling - fight);      // 難度與裝備的金幣加成
   mount(root, h('div', { class: 'card over' },
     h('h1', {}, g.cfg.TOWER ? `試煉塔：到達第 ${g.wave} 層` : g.cfg.DAILY ? (g.won ? '每日挑戰通關！' : `每日挑戰：撐到第 ${g.wave} 波`) : g.won ? `第 ${g.stage} 關通關！` : `第 ${g.stage} 關：撐到第 ${g.wave} 波`),
     sum.tower ? h('div', { class: 'newbest' }, sum.tower.newBest ? `新紀錄！最高第 ${sum.tower.best} 層` : `最高紀錄第 ${sum.tower.best} 層`)
@@ -64,8 +68,9 @@ export function renderOver(root, ctx) {
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
       g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
-      h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '金幣 +', h('span', { id: 'goldnum' }, '0')),
+      h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '本局金幣 +', h('span', { id: 'goldnum' }, '0')),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${!g.cfg.STUDY ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
+      extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
       sum.daily ? h('div', { class: 'gearget dailyget' }, sum.daily.again ? '每日挑戰：今天的獎勵已經領過了' : sum.daily.won ? `每日挑戰獎勵　金幣 +${sum.daily.ling + sum.daily.scrolls * SCROLL.gold}（本週 ${sum.daily.week.n}/${sum.daily.week.need} 天）` : '每日挑戰：這次沒通關，再試一次就能領獎勵') : null,
       sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,
       studyLine(g, sum.study),
@@ -87,6 +92,6 @@ export function renderOver(root, ctx) {
       g.won && !g.cfg.DAILY && g.stage < CFG.MAX_STAGE ? h('button', { class: 'go', onpointerdown: ctx.onNext }, `挑戰第 ${g.stage + 1} 關`)
         : h('button', { class: 'go', onpointerdown: ctx.onAgain }, g.cfg.TOWER ? '再爬一次試煉塔' : g.cfg.DAILY ? '再玩一次每日挑戰' : '再玩一次'),
       h('button', { class: 'go alt', onpointerdown: ctx.onUpgrade }, '去變強'))));
-  countUp(document.getElementById('goldnum'), sum.ling);
+  countUp(document.getElementById('goldnum'), total);
   if (g.won) confetti(root);
 }

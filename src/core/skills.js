@@ -1,9 +1,9 @@
 // 神通裡「自己會放」的五種法術：龍捲風、落雷、冰柱、荊棘叢、巨岩（資料與文字在 data/arts.js，三階）。
 // 2026-12-31 簡化：以前是另一套要撿書、升級、裝備的技能，還有分支、超載、組合技；現在跟其他神通一樣三選一拿、每關歸零。
 // 傷害＝固定倍率（吃攻擊力與靈符）＋怪最大血量的一份（pctDmg），前期後期都有感。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=950386b6';
-import { hitWith } from './reactions.js?v=950386b6';
-import { artLv, pairOn, pctDmg, artPow, artCd } from './arts.js?v=950386b6';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=db2bdeb8';
+import { hitWith } from './reactions.js?v=db2bdeb8';
+import { artLv, pairOn, pctDmg, artPow, artCd } from './arts.js?v=db2bdeb8';
 
 const LOOK = [0, 1, 3, 5];                                    // 三階各用多大的特效（畫面看事件的 lv）
 

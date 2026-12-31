@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=950386b6';
-import { dealDamage } from './damage.js?v=950386b6';
-import { ensureCard } from './hand.js?v=950386b6';
-import { hurtHero, spawnEnemy } from './enemies.js?v=950386b6';
+import { NEXT } from './chain.js?v=db2bdeb8';
+import { dealDamage } from './damage.js?v=db2bdeb8';
+import { ensureCard } from './hand.js?v=db2bdeb8';
+import { hurtHero, spawnEnemy } from './enemies.js?v=db2bdeb8';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -57,7 +57,7 @@ export function chargeCast(g, el, ult) {
   const e = g.enemies.find((x) => x.id === c.id && !x.dead);
   if (!e) { g.charge = null; return; }
   if (ult) { broken(g, e); return; }
-  if (el !== c.need[c.i]) return;                            // 出錯不罰，時間照走
+  if (el !== c.need[c.i]) { g.events.push({ type: 'charge_wrong', id: e.id, x: e.x, need: c.need[c.i] }); return; }      // 出錯不罰，時間照走，但要講清楚該打哪個
   c.i++;
   if (c.i >= c.need.length) broken(g, e); else g.events.push({ type: 'charge_step', id: e.id, x: e.x, el });
 }

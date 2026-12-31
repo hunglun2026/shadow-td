@@ -1,9 +1,10 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=950386b6';
-import { FONT, bar, fit } from './skin.js?v=950386b6';
-import { rays } from './inkfx.js?v=950386b6';
-import { P, TOP, HERO_POS } from './layout.js?v=950386b6';
-import { sfx } from './audio.js?v=950386b6';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=db2bdeb8';
+import { FONT, bar, fit } from './skin.js?v=db2bdeb8';
+import { rays, poof } from './inkfx.js?v=db2bdeb8';
+import { P, TOP, HERO_POS } from './layout.js?v=db2bdeb8';
+import { landDust } from './beastfx.js?v=db2bdeb8';
+import { sfx } from './audio.js?v=db2bdeb8';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -62,19 +63,54 @@ function big(s, text, color, y, size = 72) {
   s.tweens.add({ targets: t, alpha: 0, y: y - 50, delay: 750, duration: 300, onComplete: () => t.destroy() });
 }
 
+const WIND = 3, HIT = 4, HURT = 5;                          // 姿勢表的格子（foeview.js）
+function dim(s, a, hold) {                                 // 背景壓暗，只留怪物與特效；畫在怪的後面
+  if (!s._bossDim) s._bossDim = s.add.rectangle(360, 640, 900, 2600, 0x140608).setDepth(10.95).setAlpha(0);
+  s.tweens.killTweensOf(s._bossDim); s.tweens.add({ targets: s._bossDim, alpha: a, duration: 150, yoyo: true, hold, onComplete: () => s._bossDim.setAlpha(0) });
+}
+
+// 登場：整隻走進畫面的那一刻全場停下，舉起武器、砸地示威、報上名字。中型 Boss 只有短版
+export function bossEnter(s, foes, im, e) {
+  const boss = !!e.def.boss, up = boss ? 420 : 200, y = im.y + (im.m.air ? im.m.bh * 0.5 : 0), fx = s.fx;
+  s.hitstop = Math.max(s.hitstop, boss ? 1.25 : 0.55); dim(s, boss ? 0.62 : 0.4, boss ? 900 : 320);
+  foes.pose(e.id, WIND, up); sfx.boss();
+  s.time.delayedCall(up, () => {
+    if (s.g.over || !foes.get(e.id)) return;
+    foes.pose(e.id, HIT, boss ? 620 : 300); s._shake(boss ? 420 : 200, boss ? 0.011 : 0.005); sfx.hit('boss');
+    if (boss) { rays(fx, im.x, y - 90, 700, 0.9, 10.97); fx.spr('ground_ring', im.x, y, { w: 120, w2: 900, dur: 0.55, a0: 1, a1: 0, tint: 0xff7a4a, depth: 10.98 }); }
+    landDust(fx, im.x, y, boss ? 3 : 2); big(s, e.def.name, boss ? '#ffb08a' : '#ffe0b0', y + 90, boss ? 84 : 54);
+  });
+}
+
+// 倒下：先僵住、身上連爆幾下，再往後倒、炸開。done 要在最後呼叫（圖才會收回去）
+export function bossFall(s, im, done) {
+  const fx = s.fx, boss = im.boss, x = im.x, y = im.y, T = boss ? 820 : 320, H = im.m.bh, mid = im.m.air ? y : y - H * 0.5;
+  s.falling = (s.falling || 0) + 1;
+  im.setFrame(HURT, false, false).clearTint(); flash(s, 0xffffff, boss ? 0.5 : 0.25, 260); s._shake(T, boss ? 0.006 : 0.003); if (boss) dim(s, 0.5, T);
+  s.tweens.add({ targets: im, x: x + 7, duration: 34, yoyo: true, repeat: Math.floor(T / 68) });
+  for (let i = 0; i < (boss ? 5 : 2); i++) s.time.delayedCall(i * T / 5, () => { const a = x + (Math.random() - 0.5) * H * 0.7, b = mid + (Math.random() - 0.5) * H * 0.7; poof(fx, a, b, 54); fx.burst(a, b, 0xffd23f, 7); im.setTintFill(0xfff3d6); s.time.delayedCall(50, () => im.clearTint()); sfx.hit('boss'); });
+  s.time.delayedCall(T, () => {
+    s.tweens.killTweensOf(im); rays(fx, x, mid, boss ? 760 : 360, 0.9, 24.5); poof(fx, x, mid, boss ? 260 : 120, boss); fx.coins(x, mid, boss ? 16 : 6); fx.burst(x, mid, 0xffd23f, boss ? 30 : 10); s._shake(300, boss ? 0.012 : 0.004); sfx.boss();
+    s.tweens.add({ targets: im, rotation: -im.dir * 0.55, y: y + 14, alpha: 0, duration: 300, ease: 'Quad.easeIn', onComplete: () => { done(); if (s.g.over && s.g.won) big(s, '通關！', '#ffd23f', 480, 96); s.time.delayedCall(s.g.over ? 850 : 0, () => { s.falling--; }); } });       // 打贏的那一刻留給玩家看，再進結算
+  });
+}
+
 // 回傳 true＝這個事件由這裡處理
 export function bossEvent(s, ev) {
   const fx = s.fx, q = ev.x === undefined ? null : P(ev.x, ev.id);
   switch (ev.type) {
     case 'charge': fx.glow(q.x, q.y - 60, 340, 0xff5a2a, 0.5, 0.9, 25); s._shake(260, 0.004); sfx.boss(); return true;
     case 'charge_step': fx.boom(ev.el, q.x, q.y - 50, 170); fx.text(360, Y() + 120, '對了！下一個', EL_CSS[ev.el], 28); sfx.merge(); return true;
+    case 'charge_wrong': fx.text(360, Y() + 120, `不是這張，要打「${EL_NAME[ev.need]}」`, '#d8d2c4', 26); sfx.hit('shell'); return true;
     case 'charge_break':
+      s.foes.pose(ev.id, HURT, 900);
       flash(s, 0xffffff, 0.45, 300); rays(fx, q.x, q.y - 60, 620, 0.9, 24.5); fx.glow(q.x, q.y - 60, 420, 0xffd23f, 0.6, 1, 25); fx.burst(q.x, q.y - 60, 0xffd23f, 26); fx.coins(q.x, q.y - 40, 8);
       big(s, '打斷！', '#ffd23f', Y() + 20); fx.text(360, Y() + 95, `金幣 +${ev.v}`, '#ffe9a8', 30);
       s._shake(260, 0.007); s.hitstop = Math.max(s.hitstop, 0.16); sfx.crit(); sfx.level(); return true;
     case 'charge_hit':
+      s.foes.pose(ev.id, HIT, 520);
       flash(s, 0xd81f0c, 0.5, 480); fx.boom('earth', s.heroX ?? 360, HERO_POS.y - 20, 340);
-      big(s, `${ev.name}！`, '#ff8a6a', 560); s._shake(520, 0.013); s.hitstop = Math.max(s.hitstop, 0.12); sfx.boss(); sfx.hurt(); return true;
+      big(s, `${ev.name}！`, '#ff8a6a', 560); fx.text(360, 640, '沒打斷！看紅框的牌', '#ffd9c2', 30); s._shake(520, 0.013); s.hitstop = Math.max(s.hitstop, 0.12); sfx.boss(); sfx.hurt(); return true;
     default: return false;
   }
 }

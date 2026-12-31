@@ -1,12 +1,12 @@
 // 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
-import { SHIFT } from './layout.js?v=950386b6';
-import { THEMES } from '../data/stages.js?v=950386b6';
-import { buildVfxTextures } from './vfxtex.js?v=950386b6';
-import { buildInkTextures } from './inkfx.js?v=950386b6';
-import { buildToon } from './toon.js?v=950386b6';
-import { buildAmbienceTextures } from './ambience.js?v=950386b6';
-import { buildSkin } from './skin.js?v=950386b6';
-import { ART_H } from '../../assets/art/list.js?v=950386b6';
+import { SHIFT } from './layout.js?v=db2bdeb8';
+import { THEMES } from '../data/stages.js?v=db2bdeb8';
+import { buildVfxTextures } from './vfxtex.js?v=db2bdeb8';
+import { buildInkTextures } from './inkfx.js?v=db2bdeb8';
+import { buildToon } from './toon.js?v=db2bdeb8';
+import { buildAmbienceTextures } from './ambience.js?v=db2bdeb8';
+import { buildSkin } from './skin.js?v=db2bdeb8';
+import { ART_H } from '../../assets/art/list.js?v=db2bdeb8';
 
 // 正式美術是 2 倍解析度：依 ART_H 縮到遊戲裡的顯示高度，佔位圖照原尺寸（base 記下縮放倍率，動畫在這個基準上再放大縮小）
 export const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
@@ -61,98 +61,7 @@ export function buildTextures(scene) {
     g.fillStyle(0xa57747, 1).fillRect(0, 872 + S, 720, 6);
   }));
   // ---- 主角（弓箭手）----
-  bake(scene, 'hero', 64, 92, (g) => {
-    g.fillStyle(0x2b2622, 0.18).fillEllipse(32, 88, 44, 8);
-    g.fillStyle(0x4a7de0, 1).fillRoundedRect(14, 38, 36, 46, 10);
-    g.fillStyle(0xffd9b0, 1).fillCircle(32, 26, 18);
-    g.fillStyle(0x2f4aa0, 1).fillEllipse(32, 12, 44, 20);
-    g.fillStyle(0x2b2140, 1).fillCircle(26, 28, 2.5).fillCircle(38, 28, 2.5);
-    g.lineStyle(4, 0x8a5a2b, 1).beginPath().arc(50, 52, 24, -1.3, 1.3).strokePath();
-    g.lineStyle(2, 0xffffff, 1).lineBetween(54, 31, 54, 73);
-  });
-  // ---- 怪 ----
-  bake(scene, 'e_beetle', 56, 44, (g) => { blob(g, 56, 44, 0xff9a4d, 0xffd9a8); eyes(g, 28, 18, 8, 6); });
-  bake(scene, 'e_runner', 48, 36, (g) => {          // 疾衝鼠：小而尖，粉紅色，尾巴往後
-    blob(g, 48, 36, 0xff7aa8, 0xffd0e0); eyes(g, 24, 15, 7, 5);
-    g.fillStyle(0xff7aa8, 1).fillTriangle(8, 12, 14, 0, 20, 12).fillTriangle(40, 12, 34, 0, 28, 12);
-  });
-  bake(scene, 'e_turtle', 112, 84, (g) => {         // 岩龜：灰褐色大殼加岩石尖刺
-    blob(g, 112, 84, 0x8a8f9c, 0xcfd3dc);
-    g.fillStyle(0x6d7280, 1).fillEllipse(56, 34, 86, 50);
-    g.fillStyle(0xb7bcc8, 1).fillTriangle(30, 24, 40, 4, 50, 24).fillTriangle(62, 24, 72, 2, 82, 24);
-    eyes(g, 56, 52, 16, 8);
-  });
-  bake(scene, 'e_splitter', 80, 62, (g) => {        // 分裂蟲：黃綠色，身上有裂紋
-    blob(g, 80, 62, 0xb7d94a, 0xeaf5b0); eyes(g, 40, 24, 12, 7);
-    g.lineStyle(3, 0x5a7a1a, 1).lineBetween(40, 6, 36, 20).lineBetween(36, 20, 44, 30);
-  });
-  bake(scene, 'e_healer', 64, 66, (g) => {          // 補師：白色小圓身，頭上綠色十字
-    blob(g, 64, 66, 0xf4f4ff, 0xffffff); eyes(g, 32, 34, 9, 6);
-    g.fillStyle(0x3fb86a, 1).fillRect(26, 4, 12, 28).fillRect(18, 12, 28, 12);
-  });
-  bake(scene, 'e_bomber', 56, 52, (g) => {          // 自爆蟲：黑紅色圓球，頭上冒引線
-    blob(g, 56, 52, 0x4a3a52, 0xd63a3a); eyes(g, 28, 24, 8, 6);
-    g.lineStyle(3, 0xffc23a, 1).lineBetween(28, 4, 34, 0).fillStyle(0xff7a45, 1).fillCircle(35, 2, 4);
-  });
-  bake(scene, 'e_shielder', 84, 66, (g) => {        // 護盾蟲：藍灰色，前面一面圓盾
-    blob(g, 84, 66, 0x6f8fb8, 0xc9d8ee); eyes(g, 42, 26, 12, 7);
-    g.fillStyle(0xaec7e8, 1).fillCircle(42, 46, 20).lineStyle(4, 0xffffff, 1).strokeCircle(42, 46, 20);
-  });
-  bake(scene, 'e_ghost', 62, 64, (g) => {           // 隱形怪：白色幽靈，下擺是波浪
-    g.fillStyle(0xf2f2ff, 1).fillEllipse(31, 28, 50, 52).fillRect(6, 28, 50, 26);
-    g.fillStyle(0xf2f2ff, 1).fillTriangle(6, 54, 16, 54, 11, 64).fillTriangle(20, 54, 30, 54, 25, 64).fillTriangle(34, 54, 44, 54, 39, 64).fillTriangle(48, 54, 58, 54, 53, 64);
-    eyes(g, 31, 26, 9, 6);
-  });
-  bake(scene, 'e_archer', 64, 58, (g) => {          // 遠程怪：綠色，右邊拿一張弓
-    blob(g, 64, 58, 0x5fbf6a, 0xcdeccf); eyes(g, 28, 24, 9, 6);
-    g.lineStyle(4, 0x8a6035, 1).beginPath().arc(52, 30, 18, -1.2, 1.2).strokePath().lineStyle(2, 0xffffff, 1).lineBetween(52 + Math.cos(-1.2) * 18, 30 + Math.sin(-1.2) * 18, 52 + Math.cos(1.2) * 18, 30 + Math.sin(1.2) * 18);
-  });
-  bake(scene, 'e_summoner', 170, 190, (g) => {      // 召喚領主：紫色長袍，頭上一個法陣
-    g.fillStyle(0x2b2622, 0.2).fillEllipse(85, 184, 110, 12);
-    g.fillStyle(0x7a4fd0, 1).fillTriangle(85, 50, 25, 175, 145, 175);
-    g.fillStyle(0xb99af0, 1).fillCircle(85, 48, 30);
-    g.fillStyle(0x4b2f8a, 1).fillTriangle(85, 0, 55, 30, 115, 30);
-    eyes(g, 85, 52, 12, 8);
-    g.lineStyle(4, 0xffd23f, 1).strokeCircle(85, 100, 20).lineBetween(85, 80, 85, 120).lineBetween(65, 100, 105, 100);
-  });
-  bake(scene, 'e_warlord', 180, 190, (g) => {       // 狂戰將：紅色大身軀，兩把斧
-    g.fillStyle(0x2b2622, 0.2).fillEllipse(90, 184, 120, 12);
-    g.fillStyle(0xc0392b, 1).fillRoundedRect(40, 56, 100, 118, 18);
-    g.fillStyle(0xe8806f, 1).fillRoundedRect(54, 72, 72, 48, 12);
-    g.fillStyle(0xf0c8bd, 1).fillCircle(90, 40, 32);
-    g.fillStyle(0x7a1f16, 1).fillTriangle(60, 22, 52, 0, 72, 14).fillTriangle(120, 22, 128, 0, 108, 14);
-    eyes(g, 90, 44, 13, 8);
-    g.lineStyle(7, 0x8a6035, 1).lineBetween(14, 30, 14, 170).lineBetween(166, 30, 166, 170);
-    g.fillStyle(0xdfe6ee, 1).fillTriangle(14, 30, 0, 56, 30, 56).fillTriangle(166, 30, 150, 56, 180, 56);
-  });
-  bake(scene, 'e_big', 100, 78, (g) => {
-    blob(g, 100, 78, 0x9a6bff, 0xd9c8ff); eyes(g, 50, 30, 14, 9);
-    g.fillStyle(0xffffff, 1).fillTriangle(30, 8, 38, 24, 22, 24).fillTriangle(70, 8, 78, 24, 62, 24);
-  });
-  bake(scene, 'e_crow', 60, 44, (g) => {
-    g.fillStyle(0x3a5fb0, 1).fillEllipse(30, 24, 38, 28);
-    g.fillStyle(0x2b4a8c, 1).fillTriangle(6, 14, 26, 22, 14, 36).fillTriangle(54, 14, 34, 22, 46, 36);
-    g.fillStyle(0xffc23a, 1).fillTriangle(44, 22, 56, 26, 44, 30);
-    eyes(g, 30, 20, 7, 5);
-  });
-  bake(scene, 'e_cat', 130, 106, (g) => {
-    blob(g, 130, 106, 0xffb04d, 0xfff0d0);
-    g.fillStyle(0xffb04d, 1).fillTriangle(16, 40, 34, 4, 50, 34).fillTriangle(114, 40, 96, 4, 80, 34);
-    eyes(g, 65, 44, 20, 12);
-    g.fillStyle(0xff6b8a, 1).fillTriangle(60, 62, 70, 62, 65, 70);
-  });
-  bake(scene, 'e_general', 170, 190, (g) => {
-    g.fillStyle(0x2b2622, 0.2).fillEllipse(85, 184, 110, 12);
-    g.fillStyle(0x4b6cc8, 1).fillRoundedRect(40, 60, 90, 110, 18);
-    g.fillStyle(0x8fa8e8, 1).fillRoundedRect(52, 74, 66, 50, 12);
-    g.fillStyle(0xd8e2ff, 1).fillCircle(85, 40, 30);
-    g.fillStyle(0x4b6cc8, 1).fillRect(55, 20, 60, 16).fillTriangle(85, -2, 70, 20, 100, 20);
-    eyes(g, 85, 44, 12, 8);
-    g.fillStyle(0xe05a5a, 1).fillRoundedRect(0, 84, 46, 76, 10);            // 盾
-    g.lineStyle(4, 0xffffff, 0.9).strokeRoundedRect(4, 88, 38, 68, 8);
-    g.lineStyle(6, 0x8a6035, 1).lineBetween(150, 20, 150, 180);              // 矛
-    g.fillStyle(0xe8eef8, 1).fillTriangle(150, 0, 140, 26, 160, 26);
-  });
+  // ---- 小靈獸（怪物一律用姿勢表，foeview.js）----
   bake(scene, 'beast', 64, 56, (g) => { blob(g, 64, 56, 0xc9a35a, 0xf1dca0); eyes(g, 32, 22, 9, 6); });
   // ---- 特效用的基本形 ----
   bake(scene, 'ring', 256, 256, (g) => { g.lineStyle(10, 0xffffff, 1).strokeCircle(128, 128, 120); });

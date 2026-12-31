@@ -1,38 +1,33 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=950386b6';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=950386b6';
-import { step } from '../core/game.js?v=950386b6';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=950386b6';
-import { buildTextures, fitArt } from './textures.js?v=950386b6';
-import { THEMES } from '../data/stages.js?v=950386b6';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=950386b6';
-import { HandUI } from './hand-ui.js?v=950386b6';
-import { Hud } from './hud.js?v=950386b6';
-import { sfx, music } from './audio.js?v=950386b6';
-import { shakeOn } from './prefs.js?v=950386b6';
-import { ART, ART_V } from '../../assets/art/list.js?v=950386b6';
-import { tierOf } from '../data/arts.js?v=950386b6';
-import { PTS_PER_LV } from '../data/progression.js?v=950386b6';
-import { TeamMates } from './teammate.js?v=950386b6';
-import { ZoneView, SUCKED } from './zones.js?v=950386b6';
-import { BeastView } from './beastview.js?v=950386b6';
-import { artEvent, rainMs } from './artfx.js?v=950386b6';
-import { chainEvent } from './chainfx.js?v=950386b6';
-import { BossFx, bossEvent } from './bossfx.js?v=950386b6';
-import { rockImpact } from './rockfx.js?v=950386b6';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=950386b6';
-import { Ambience } from './ambience.js?v=950386b6';
-import { makeBtn } from './skin.js?v=950386b6';
-import { ribbon, PauseBox } from './panels.js?v=950386b6';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=950386b6';
+import { CFG } from '../core/config.js?v=db2bdeb8';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=db2bdeb8';
+import { step } from '../core/game.js?v=db2bdeb8';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=db2bdeb8';
+import { buildTextures } from './textures.js?v=db2bdeb8';
+import { THEMES } from '../data/stages.js?v=db2bdeb8';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=db2bdeb8';
+import { HandUI } from './hand-ui.js?v=db2bdeb8';
+import { Hud } from './hud.js?v=db2bdeb8';
+import { sfx, music } from './audio.js?v=db2bdeb8';
+import { shakeOn } from './prefs.js?v=db2bdeb8';
+import { ART, ART_V } from '../../assets/art/list.js?v=db2bdeb8';
+import { tierOf } from '../data/arts.js?v=db2bdeb8';
+import { PTS_PER_LV } from '../data/progression.js?v=db2bdeb8';
+import { HeroView } from './heroview.js?v=db2bdeb8';
+import { ZoneView, SUCKED } from './zones.js?v=db2bdeb8';
+import { BeastView } from './beastview.js?v=db2bdeb8';
+import { artEvent, rainMs } from './artfx.js?v=db2bdeb8';
+import { chainEvent } from './chainfx.js?v=db2bdeb8';
+import { BossFx, bossEvent } from './bossfx.js?v=db2bdeb8';
+import { FoeView } from './foeview.js?v=db2bdeb8';
+import { rockImpact } from './rockfx.js?v=db2bdeb8';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=db2bdeb8';
+import { Ambience } from './ambience.js?v=db2bdeb8';
+import { makeBtn } from './skin.js?v=db2bdeb8';
+import { ribbon, PauseBox } from './panels.js?v=db2bdeb8';
 
-const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
-// 打擊感（game-feel 技能：壓扁回彈）。每幀用「距離事件多久」算出大小，時間到一定回到原本大小（不累積）
-const SQUASH_MS = 120, RECOIL_MS = 140, AIM_MS = 360;
-const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
-const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
 const P = (x, id) => SUCKED.get(id) || P0(x, id);
 
@@ -44,11 +39,12 @@ export class BattleScene extends Phaser.Scene {
   // 正式美術（手繪墨線風，筆記/美術風格-v2.md）：有的才載入，沒有的由 textures.js 畫佔位圖
   preload() {
     this.load.on('progress', (v) => { if (this.onProgress) this.onProgress(v); });   // 開局載入進度條
-    for (const k of ART) if (k !== 'title' && (!k.startsWith('bm_') || this.g.who === 'summoner') && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+    for (const k of ART) if (k !== 'title' && (!k.startsWith('bm_') || this.g.who === 'summoner') && !/^(e_|hero|mage_|summoner_)/.test(k) && (!k.startsWith('hm_') || k === 'hm_' + this.g.who) && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel')) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
   }
 
   create() {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
+    this._bossDim = this._dim = null; this.falling = 0;     // 上一局的物件已被銷毀
     this._tornPool = [];                                  // 龍捲風著色器池：重開一局時舊物件已被銷毀，池子要清空
     buildTextures(this);
     const theme = this.g.look ? this.g.look.theme : ((this.g.stage || 1) - 1) % THEMES.length, bgKey = `bg_${theme}`;
@@ -56,25 +52,15 @@ export class BattleScene extends Phaser.Scene {
     this.add.image(0, BG_DY, bgKey).setOrigin(0).setDepth(0);
     this._fillScreen(bgKey);
     if (this.g.look) this.add.rectangle(360, 640, 780, 2400, this.g.look.tint, this.g.look.a).setDepth(5);     // 每日挑戰的場地色調：只蓋背景（角色、怪、手牌都在它上面）
-    // 主角以腳底為原點（壓扁、呼吸時腳不會浮起來）；ghost 是換姿勢時淡出的上一張，讓姿勢交叉淡化不硬切
-    this.heroFeet = HERO_POS.y + 56;                       // 腳底：站姿高 140 的一半。所有主角格共用同一張畫布（腳貼底邊），換格不會跳位
-    this.heroGhost = this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10).setAlpha(0);
-    this.hero = fitArt(this.add.image(HERO_POS.x, this.heroFeet, 'hero').setOrigin(0.5, 1).setDepth(10.1), 'hero');
-    this.heroSwapAt = -1e9;
+    this.hero = new HeroView(this, this.g);              // 主角（heroview.js）：三位共用，一局只有一位
     this.air = new Ambience(this, this.g);                   // 影子、雲影、飄浮物、四周壓暗（ambience.js）
-    this.mates = new TeamMates(this, this.g);                // 魔法師或召喚師當主角時畫在這裡（弓箭手上場就是空的）
     this.fx = new Fx(this);
     this.hand = new HandUI(this, this.g, this.fx);
     this.hud = new Hud(this, this.g);
     this.bossFx = new BossFx(this, this.g);               // Boss 蓄力警告牌（bossfx.js）
-    this.hpg = this.add.graphics().setDepth(12);          // 怪的血條與狀態點
-    this.sprites = new Map();                             // 怪 id -> 圖
-    this.flash = new Map();
-    this.holdUntil = new Map();                           // 怪 id → 畫面上的屍體留到什麼時候（箭還在飛，不能先消失）
-    this.hitAt = new Map(); this.held = new Map(); this.heldPool = [];                               // 怪 id → 最近一次被打的時間（毫秒），壓扁回彈用                               // 怪 id -> 閃白到什麼時候（毫秒）
     this.zv = new ZoneView(this, this.g);                 // 地面效果、龍捲風、召喚獸、吸怪（zones.js）
     this.bv = new BeastView(this, this.g);                // 召喚師的靈獸（beastview.js）
-    this.pool = [];
+    this.foes = new FoeView(this, this.g);               // 怪物（foeview.js）
     this.acc = 0;
     this.hitstop = 0;                                     // 剩下幾秒的畫面停頓
     this.overSent = false;
@@ -111,8 +97,8 @@ export class BattleScene extends Phaser.Scene {
     if (g.pick && !this.picking) { this.picking = true; this.onPick(g, () => { this.picking = false; }); }
     this._events();
     this.air.begin();
-    this._syncHero();
-    this._syncEnemies();
+    this.hero.sync(this.time.now, Math.min(0.05, dt), this.paused); this.heroX = this.hero.x;
+    this.foes.sync();
     this.zv.sync();
     this.bv.sync(this.time.now, Math.min(0.05, this.game.loop.delta / 1000));
     this.fx.update(dt);
@@ -120,14 +106,12 @@ export class BattleScene extends Phaser.Scene {
       this.fpsT = 0;
       this.fx.cap = this.game.loop.actualFps < 45 ? 80 : 150;
     }
-    this.air.shade(this.hero.x, this.heroFeet - 2, 104);
+    this.air.shade(this.hero.x, this.hero.feet - 2, 92);
     this.air.end(this.time.now, this.scale.height);
     this.hand.sync();
-    this.mates.sync(this.time.now, dt, this.paused);
-    this.mates.hurt(this.hurtAt); this.mates.cheer(this.cheerAt);
     this.speedBtn.sit(TOP + 138); this.autoBtn.sit(TOP + 192);
     this.hud.sync(); this.bossFx.sync();
-    if (g.over && !this.overSent) { this.overSent = true; this.onOver(g); }
+    if (g.over && !this.overSent && !(this.falling > 0)) { this.overSent = true; this.onOver(g); }
   }
 
   // 命中聲的材質：Boss 厚重、幽靈與分裂蟲輕脆、其餘（甲殼、岩龜、盾蟲）悶
@@ -226,7 +210,7 @@ export class BattleScene extends Phaser.Scene {
       } else if (ev.type === 'rain') addLag(ev.id, rainMs(ev.i));
       else if (ev.type === 'arrow') addLag(ev.tid, BIG_ARROW_SEC * 1000);
       else if (ev.type === 'pierce') { const b = P(ev.tx, ev.tid); addLag(ev.tid, arrowSec(Math.hypot(b.x - hp.x, b.y - 24 - hp.y)) * 1000); }
-      else if (ev.type === 'orb') { const b = P(ev.tx, ev.tid), f = this.mates.muzzle(); addLag(ev.tid, orbSec(Math.hypot(b.x - f.x, b.y - 24 - f.y)) * 1000); }
+      else if (ev.type === 'orb') { const b = P(ev.tx, ev.tid), f = this.hero.muzzle(); addLag(ev.tid, orbSec(Math.hypot(b.x - f.x, b.y - 24 - f.y)) * 1000); }
       else if (ev.type === 'cast' && (ev.skill === 'meteor' || ev.skill === 'ice' || ev.skill === 'rock')) frameLag = FALL_SEC * 1000;
       else if (ev.type === 'cast' && !ev.arrowBlast && ev.kind !== 'heal') frameLag = Math.max(frameLag, (CAST_FLY_SEC + 0.15) * 1000);   // 主角丟出的符咒要飛過去，傷害字等它到
     }
@@ -234,15 +218,14 @@ export class BattleScene extends Phaser.Scene {
     const late = (id, f) => {
       const q = lagQ.get(id), ms = q && q.length ? q.shift() : frameLag;
       lagOf.set(id, ms);
-      if (ms > 0) { this.holdUntil.set(id, Math.max(this.holdUntil.get(id) || 0, now + ms + 40)); this.time.delayedCall(ms, f); } else f();
+      if (ms > 0) { this.foes.holdUntil.set(id, Math.max(this.foes.holdUntil.get(id) || 0, now + ms + 40)); this.time.delayedCall(ms, f); } else f();
     };
     for (const ev of g.events) {
-      this.mates.onEvent(ev, now);
       if (this.bv.event(ev, P, now) || chainEvent(this, ev) || bossEvent(this, ev) || artEvent(this, ev, P, once)) continue;
       switch (ev.type) {
         case 'orb': {                                     // 元素法球：從法杖飛向目標，命中炸出該元素的爆發
-          const b = P(ev.tx, ev.tid), from = this.mates.muzzle();
-          this.mates.aim(b.x, now);
+          const b = P(ev.tx, ev.tid), from = this.hero.muzzle();
+          this.hero.aim(b.x, now); this.hero.shoot(now);
           if (ev.big) {                                                              // 連招接上時的大法球：更大、爆發更大、會震一下
             fx.glow(from.x, from.y, 200, EL_COLOR[ev.el], 0.35, 0.95, 25);
             const dist = Math.hypot(b.x - from.x, b.y - 24 - from.y);
@@ -265,7 +248,7 @@ export class BattleScene extends Phaser.Scene {
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
           if (!ev.arrowBlast) {                                                      // 符咒：主角丟出一張黃符，落地後才從那裡往兩邊長出去
             this._charm(ev, y, ry, hp, (once.cast = (once.cast || 0) + 1));
-            sfx.cast(ev.el); this.castAt = now; if ((ev.lv || 1) >= 3) this.bigCastAt = now;                    // 3 階以上的符咒：雙手大招姿勢
+            sfx.cast(ev.el); this.hero.cast(now, (ev.lv || 1) >= 3);                    // 3 階以上的符咒：雙手大招姿勢
             break;
           }
           if (!this._castArt(ev, y, ry, once)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環
@@ -278,9 +261,9 @@ export class BattleScene extends Phaser.Scene {
           const q = P(ev.x, ev.id);
           late(ev.id, () => {
             const t = this.time.now;
-            this.hitAt.set(ev.id, t);                     // 壓扁回彈從這時開始
+            this.foes.hitAt.set(ev.id, t);                     // 壓扁回彈從這時開始
             if (ev.crit) {
-              this.flash.set(ev.id, t + 60);                                   // 只有暴擊閃一下白（以前每次扣血整隻變紅，持續傷害時一整排都是暗紅色）
+              this.foes.flash.set(ev.id, t + 60);                                   // 只有暴擊閃一下白（以前每次扣血整隻變紅，持續傷害時一整排都是暗紅色）
               fx.text(q.x, q.y - 70, `${ev.v}!`, '#ffd23f', 29);
               fx.hit(q.x, q.y - 30);
               this.hitstop = Math.max(this.hitstop, 0.04);
@@ -319,9 +302,7 @@ export class BattleScene extends Phaser.Scene {
             else fx.arrow(from.x, from.y, b.x, b.y - 24, true);
           } else fx.arrow(from.x, from.y, b.x, b.y - 24);
           if (ev.fromId === undefined) {                                        // 主角射的才有後座力、出弓火花與弓弦聲
-            this.recoilAt = now; sfx.shoot(this._volley || 1);
-            this.heroGoal = Math.max(130, Math.min(590, 360 + (b.x - 360) * 1.15)); this.goalAt = now;      // 往目標那一側跑過去
-            this.aimLean = Math.max(-1, Math.min(1, (b.x - hp.x) / 300)); this.aimAt = now;   // 身體往目標那一路微傾
+            this.hero.aim(b.x, now); this.hero.shoot(now); sfx.shoot(this._volley || 1);
             fx.muzzle(hp.x, hp.y - 20, b.x - hp.x, b.y - hp.y);
           }
           break;
@@ -330,18 +311,15 @@ export class BattleScene extends Phaser.Scene {
         case 'kill': {
           const q = P(ev.x, ev.id), ms = lagOf.get(ev.id) || 0;
           const done = () => {
-            poof(fx, q.x, q.y - (ev.boss ? 70 : 22), ev.boss ? 260 : 74, ev.boss);
-            fx.burst(q.x, q.y - 20, ev.boss ? 0xffd23f : 0xffffff, ev.boss ? 24 : 4);
-            if (ev.boss) { this.hitstop = Math.max(this.hitstop, 0.12); this._shake(300, 0.008); sfx.boss(); this.cheerAt = this.time.now; } else sfx.kill();
+            if (!ev.boss) { poof(fx, q.x, q.y - 22, 74); fx.burst(q.x, q.y - 20, 0xffffff, 4); }      // Boss 倒下的演出在 bossfx.js
+            if (ev.boss) { this.hitstop = Math.max(this.hitstop, 0.12); this._shake(300, 0.008); sfx.boss(); this.hero.cheer(this.time.now); } else sfx.kill();
             this._streak(q);
           };
-          if (ms > 0) { this.holdUntil.set(ev.id, Math.max(this.holdUntil.get(ev.id) || 0, now + ms + 40)); this.time.delayedCall(ms, done); } else done();
+          if (ms > 0) { this.foes.holdUntil.set(ev.id, Math.max(this.foes.holdUntil.get(ev.id) || 0, now + ms + 40)); this.time.delayedCall(ms, done); } else done();
           break;
         }
         case 'hero_hit':
-          this.hero.setTint(0xff8a8a);
-          this.hurtAt = now;
-          this.time.delayedCall(120, () => this.hero.clearTint());
+          this.hero.hurt(now);
           this._shake(90, 0.002);
           sfx.hurt();
           break;
@@ -430,16 +408,6 @@ export class BattleScene extends Phaser.Scene {
     ribbon(this, `第 ${n} 波`, boss ? '大 Boss 出現！' : mid ? '中型 Boss！' : '', boss);
   }
 
-  _spriteFor(e) {
-    let s = this.sprites.get(e.id);
-    if (!s) {
-      s = this.pool.pop() || this.add.image(0, 0, 'e_beetle').setDepth(11);
-      fitArt(s.setTexture(TYPE_TEX[e.type]).setVisible(true).setOrigin(0.5, 1).clearTint(), TYPE_TEX[e.type]);
-      this.sprites.set(e.id, s);
-    }
-    return s;
-  }
-
   // 施放的手繪特效：技能各有自己的樣子，符咒依元素在三條路上炸開。回傳 false 代表圖還沒載入
   // 法術依階級分三階（data/arts.js 的 tierOf）：1 一般、2 變大、3 進化換圖；同一幀第二個以後只出小爆炸，不再重畫整套
   _castArt(ev, y, ry, once = {}) {
@@ -479,141 +447,5 @@ export class BattleScene extends Phaser.Scene {
       castSpread(fx, el, cx, ty, ry, { lite: nth > 1 });
     };
     if (nth <= 2) throwCharm(fx, el, hp.x, hp.y - 30, cx, ty, CAST_FLY_SEC, land); else this.time.delayedCall(CAST_FLY_SEC * 1000, land);      // 同一幀最多丟 2 張，其餘只畫落地（防卡頓）
-  }
-
-  // 主角：輕微呼吸（站著不會完全靜止）、射箭往下壓一點、受傷橫向壓扁
-  // 主角動作（Steve 2026-12-12：「主角動作一點也不流暢」）
-  // 原本每射一箭就在站姿與拉弓之間硬切一次（每 0.5 秒閃一下）。改成：
-  // 1. 有在射就一直維持拉弓姿勢，每一箭只用小後座力表現；停火 0.9 秒才放下弓
-  // 2. 換姿勢時上一張淡出、新的淡入（0.14 秒），不硬切
-  // 3. 站著時有呼吸、輕微左右擺；施法往前一頓；受傷往後縮（都以腳底為原點）
-  _syncHero() {
-    const now = this.time.now, since = (t) => now - (t ?? -1e9), dt = Math.min(0.1, this.game.loop.delta / 1000);
-    // 跑位：射箭時沿城牆往目標那一側滑，停火 2.5 秒回中間。跑的時候兩張站姿快速交替、身體前傾、一步一彈
-    if (this.heroX === undefined) this.heroX = HERO_POS.x;
-    const lead = this.mates.lead;                                    // 魔法師、召喚師上場：弓箭手整個不畫，位置跟著他們走
-    if (lead) { this.heroX = lead.x; this.hero.setVisible(false); this.heroGhost.setVisible(false); return; }
-    const goal = since(this.goalAt) < 2500 && this.heroGoal !== undefined ? this.heroGoal : HERO_POS.x, gap = goal - this.heroX;
-    const moving = Math.abs(gap) > 5 && !this.paused && !this.g.over;
-    if (moving) this.heroX += Math.sign(gap) * Math.min(Math.abs(gap), (Math.abs(gap) > 40 ? 330 : 200) * dt);
-    const runK = moving ? Math.sign(gap) : 0;
-    // 動作格序列在 data/hero_anim.js；這裡只決定「現在是什麼狀態」再去查表，缺的格由 ex() 擋掉、退回舊姿勢
-    // 狀態優先順序：受傷 > 歡呼 > 大招 > 丟符咒 > 跑位 > 射箭（依冷卻進度）> 待機輪播
-    const ex = (k) => k && this.textures.exists(k);
-    const win = this.g.over && this.g.won;
-    const side = Math.abs(this.aimLean || 0) > 0.2;                                         // 往左右兩側射：用朝右畫的側身格，朝左翻面
-    const cd = this.g.hero.cd, every = Math.max(0.2, this.g.cfg.HERO.shotEvery / (1 + this.g.meta.spd)), p = Math.max(0, Math.min(1, 1 - cd / every));
-    const shooting = since(this.recoilAt) < 1600;
-    let key;
-    if (since(this.hurtAt) < 360) key = HURT[Math.floor(this.hurtAt / 400) % HURT.length];
-    else if (win || since(this.cheerAt) < 1000) key = CHEER[Math.floor(now / 260) % (win ? 2 : CHEER.length)];
-    else if (since(this.bigCastAt) < 700 && ex(atTime(BIGCAST_SEQ, since(this.bigCastAt)))) key = atTime(BIGCAST_SEQ, since(this.bigCastAt));
-    else if (since(this.castAt) < 520 && ex(atTime(CAST_SEQ, since(this.castAt)))) key = atTime(CAST_SEQ, since(this.castAt));
-    else if (since(this.castAt) < 360) key = 'hero_cast';
-    else if (moving && ex(RUN[0])) key = since(this.recoilAt) < 120 && ex('hero_release2') ? 'hero_release2' : RUN[Math.floor(now / (1000 / RUN_FPS)) % RUN.length];
-    else if (shooting) key = side ? atPhase(SHOOT_PHASES, p) : (p < 0.1 ? 'hero_release' : p < 0.55 ? 'hero_draw' : 'hero_shoot');
-    else key = idleAt(now);
-    const use = ex(key) ? key : 'hero';
-    const runArt = RUN.includes(use);
-    const flip = FACES_RIGHT.has(use) ? (runArt ? runK < 0 : (this.aimLean || 0) < 0) : false;
-    const quick = runArt || use === 'hero_release2' || use.startsWith('hero_shoot_ft') || use.startsWith('hero_cast_') || use.startsWith('hero_cheer');   // 動作快的格：淡化縮短，不糊
-    if (this.hero.texture.key !== use) {
-      this.heroGhost.setTexture(this.hero.texture.key).setFlipX(this.hero.flipX).setScale(this.hero.scaleX, this.hero.scaleY).setAlpha(1);
-      fitArt(this.hero.setTexture(use), 'hero');
-      this.heroSwapAt = now;
-      this.heroFadeMs = quick ? 40 : 110;
-    }
-    this.hero.setFlipX(flip);
-    const fade = Math.min(1, since(this.heroSwapAt) / (this.heroFadeMs || 140));
-    this.hero.setAlpha(0.35 + 0.65 * fade);
-    this.heroGhost.setAlpha(1 - fade).setVisible(fade < 1);
-    const b = this.hero.base || 1;
-    const idle = use === 'hero' || use.startsWith('hero_idle');
-    const hop = (win || since(this.cheerAt) < 900) ? Math.abs(Math.sin(now / 130)) * 14 : (moving ? Math.abs(Math.sin(now / 95)) * 9 : 0);      // 歡呼時上下蹦
-    const breath = Math.sin(now / 520) * (idle ? 0.018 : 0.008);
-    const rk = squash(since(this.recoilAt) / RECOIL_MS), hk = squash(since(this.hurtAt) / SQUASH_MS);
-    const lean = (this.aimLean || 0) * Math.max(0, 1 - since(this.aimAt) / AIM_MS);   // 剛射完往目標傾，慢慢回正
-    const ck = squash(Math.min(1, since(this.castAt) / 220));                     // 施法：往前一頓
-    const sway = idle ? Math.sin(now / 900) * 0.02 : 0;                            // 站著輕微左右擺（弧度）
-    this.hero.setScale(b * (1 + 0.07 * rk + 0.12 * hk + 0.05 * ck), b * (1 + breath - 0.1 * rk - 0.1 * hk - 0.04 * ck))
-      .setRotation(sway + Math.sin(now / 410) * (idle ? 0.015 : 0.007) - 0.05 * hk + 0.1 * lean + runK * (runArt ? 0 : 0.13))
-      .setPosition(this.heroX - 3 * hk - 3 * rk * lean + Math.sin(now / 640) * (idle ? 3 : 1.2),         // 重心左右輕晃
-        this.heroFeet + 5 * rk - 6 * ck - hop - Math.abs(Math.sin(now / 330)) * (idle ? 2.5 : 1));     // 腳尖踮一下的小彈跳
-    this.heroGhost.setPosition(this.hero.x, this.hero.y).setRotation(this.hero.rotation);
-  }
-
-  // 被凍住罩一塊冰、被暈眩頭上繞星星（以前是整隻染色，褐色的怪會變成一團黑）
-  _hold(e, s, q, fade) {
-    const t = this.g.t, ice = e.freeze > t, st = !ice && e.stun > t; let h = this.held.get(e.id);
-    if (!ice && !st) { if (h) this._unhold(e.id); return; }
-    if (!h && this.time.now < (this.lagUntil || 0)) return;
-    if (!h) { h = this.heldPool.pop() || { ice: this.add.image(0, 0, 'ice_block').setOrigin(0.5, 1), st: [0, 1, 2].map(() => this.add.image(0, 0, 'toon_star')) }; h.at = t; this.held.set(e.id, h); }
-    const pop = Math.min(1, (t - h.at) / 0.12), w = s.displayWidth, hh = s.displayHeight;
-    h.ice.setVisible(ice).setPosition(q.x, s.y + 5).setDepth(s.depth + 0.0004).setAlpha(fade).setDisplaySize(w * 1.18 * (0.8 + 0.2 * pop), hh * 1.14 * pop);
-    h.st.forEach((im, i) => { const a = t * 5 + i * 2.09; im.setVisible(st).setPosition(q.x + Math.cos(a) * w * 0.36, s.y - hh - 3 + Math.sin(a) * w * 0.1).setDepth(s.depth + (Math.sin(a) > 0 ? 0.0004 : -0.0004)).setScale(0.5 + 0.12 * Math.sin(a)).setAlpha(fade); });
-  }
-  _unhold(id) { const h = this.held.get(id); if (!h) return; h.ice.setVisible(false); h.st.forEach((im) => im.setVisible(false)); this.held.delete(id); this.heldPool.push(h); }
-
-  _syncEnemies() {
-    const g = this.g, seen = new Set(), hp = this.hpg, now = this.time.now;
-    hp.clear();
-    const torn = this.zv.tornadoes(), dt = Math.min(0.05, this.game.loop.delta / 1000);
-    for (const e of g.enemies) {
-      seen.add(e.id);
-      const s = this._spriteFor(e);
-      const a = this.alpha ?? 1, ex = e.px === undefined ? e.x : e.px + (e.x - e.px) * a;   // 新生的怪還沒有上一步位置
-      let q = P0(ex, e.id);
-      const gt = g.t - (1 - a) * CFG.STEP, sk = this.zv.suckPos(e, q, gt, torn, dt);
-      if (sk) q = sk;
-      const bob = e.def.flying ? Math.sin(gt * 9 + e.id) * 5 : Math.abs(Math.sin(gt * 7 + e.id)) * -4;
-      s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(sk ? sk.depth : 11 + q.y / 1000);
-      if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xfff6dc);                // 被打變紅（全白會變成一團看不出是什麼的色塊）
-      else s.clearTint();
-      if (e.def.treasure && Math.random() < 0.3) this.fx.burst(q.x + (Math.random() - 0.5) * 40, q.y - 10 - Math.random() * 40, 0xffd23f, 1);   // 寶藏鼠身上一直冒金光
-      const fade = Math.max(0, Math.min(1, (s.y - 135 - 0.45 * s.displayHeight) / 55));                       // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
-      s.setAlpha((e.cloaked ? 0.22 : 1) * fade);                                     // 隱形中變很淡
-      // 動作（美術 v2）：走路時站姿／走路兩格輪流，到位攻擊時剛出手 0.3 秒換攻擊格；被控住就停在原姿勢
-      const base = TYPE_TEX[e.type];
-      let key = base;
-      const held = e.freeze > g.t || e.stun > g.t;
-      if (!held && e.x > e.stop && this.textures.exists(base + '_walk')) {
-        const w1 = base + '_walk', w2 = base + '_walk2', four = this.textures.exists(w2);          // 有第二步走路格：站、左步、站、右步四格循環
-        const i = Math.floor(now / (four ? 140 : 230) + e.id * 0.37) % (four ? 4 : 2);
-        key = four ? [base, w1, base, w2][i] : (i ? w1 : base);
-      }
-      else if (!held && e.x <= e.stop && this.textures.exists(base + '_attack') && e.atkT > e.def.atkEvery - 0.3) key = base + '_attack';
-      if (s.texture.key !== key) fitArt(s.setTexture(key), base);
-      const up = e.def.flying ? 0.6 : sk ? 0.5 : 1;                                   // 飛行與被捲起的怪：影子留在地上、淡一點小一點
-      this.air.shade(q.x, (sk ? P0(ex, e.id).y : q.y) - 1, s.displayWidth * (e.def.flying ? 0.7 : 1.02), (e.cloaked ? 0.3 : 1) * fade * up);
-      const hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS);
-      const walking = !held && e.x > e.stop, ph = gt * 7 + e.id, atk = !held && e.x <= e.stop ? Math.max(0, Math.min(1, (e.atkT - (e.def.atkEvery - 0.3)) / 0.3)) : 0;   // 剛出手 0.3 秒內由 1 降到 0
-      const st = walking ? Math.sin(ph * 2) * 0.05 : Math.sin(gt * 2.4 + e.id) * 0.018;           // 走路每一步壓縮再伸展；停下來時輕輕呼吸
-      s.setScale((s.base || 1) * (1 + 0.26 * hk - st * 0.6), (s.base || 1) * (1 - 0.22 * hk + st));
-      s.setRotation(walking ? Math.sin(ph) * 0.07 : 0.03 * Math.sin(gt * 3 + e.id) - 0.08 * atk); // 走路左右搖擺；出手前身體前傾
-      if (sk) s.rotation += sk.spin;                                                 // 被龍捲風捲著轉
-      s.y -= 8 * hk;                                                                 // 被打往後頓一下（沿路往上）
-      s.y += 9 * atk;                                                                // 攻擊時往前（往下）撲一下
-      this._hold(e, s, q, fade);
-      const top = s.y - s.displayHeight - 8;
-      if (fade < 0.6 || (e.swarm && g.enemies.length > 24) || this.bv.covers(q.x, top, q.y)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
-      if (e.rs > 0) {                                                              // 元素護盾：元素色的光環＋層數小圓點，Boss 與大怪一眼看得出「要用反應打」
-        const c = EL_COLOR[e.rsEl] ?? 0xffffff, rad = Math.max(30, s.displayWidth * 0.55), cy = s.y - s.displayHeight * 0.5;
-        const pulse = 0.55 + 0.25 * Math.sin(now / 160 + e.id);
-        hp.lineStyle(5, c, pulse).strokeCircle(q.x, cy, rad).lineStyle(2, 0xffffff, pulse * 0.8).strokeCircle(q.x, cy, rad - 4);
-        for (let i = 0; i < e.rs; i++) hp.fillStyle(c, 1).fillCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6);
-      }
-      if (e.hp < e.maxHp) {
-        const w = Math.max(34, e.def.size * 1.4), k = e.hp / e.maxHp;
-        hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * k, 6);
-      }
-      if (e.sh > 0) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - Math.max(34, e.def.size * 1.4) / 2, top - 8, Math.max(34, e.def.size * 1.4), 5).fillStyle(0x6bb8ff, 1).fillRect(q.x - Math.max(34, e.def.size * 1.4) / 2, top - 8, Math.max(34, e.def.size * 1.4) * Math.min(1, e.sh / (e.def.armor * e.maxHp)), 5);
-      let dx = 0;                                                                   // 元素狀態小圓點：濕、燃燒、中毒
-      for (const [k, color] of Object.entries(STATUS_DOT)) {
-        if (e.st[k] > g.t) { hp.fillStyle(color, 1).fillCircle(q.x - 16 + dx, top - 8, 5).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - 16 + dx, top - 8, 5); dx += 13; }
-      }
-    }
-    for (const [id, s] of this.sprites) {
-      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); this.zv.forget(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); this._unhold(id); }
-    }
   }
 }
