@@ -1,8 +1,8 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=765d571d';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap } from './damage.js?v=765d571d';
-import { hitWith } from './reactions.js?v=765d571d';
-import { drawCard, upgradeCard } from './hand.js?v=765d571d';
+import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=e58e400f';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=e58e400f';
+import { hitWith } from './reactions.js?v=e58e400f';
+import { drawCard, upgradeCard } from './hand.js?v=e58e400f';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -32,7 +32,7 @@ export function artsKill(g, e) {
   const n = val(g, 'leech');
   if (n && ++a.kills >= n) {
     a.kills = 0;
-    const h = g.hero, v = h.max * 0.04;
+    const h = g.hero, v = healMul(g) * h.max * 0.04;
     if (pairOn(g, '血盾') && h.hp >= h.max) h.shield = Math.min(shieldCap(g), h.shield + v); else h.hp = Math.min(h.max, h.hp + v);
   }
   if (artLv(g, 'corpse') && !e.def.boss && !e.def.mini && (e.boomed | 0) < (artLv(g, 'corpse') === 3 ? 3 : 1)) a.q.push({ x: e.x, lx: e.lx, id: e.id, gen: (e.boomed | 0) + 1, dmg: e.maxHp * val(g, 'corpse') });
@@ -75,13 +75,13 @@ export function takeArt(g, id) {
 export function artsDamage(g, e) {
   if (!g.arts) return 1;
   let m = 1;
-  if (e.def.boss || e.def.mini || e.def.size > 40) m *= val(g, 'giant') || 1;
+  if (e.def.boss || e.def.mini || e.def.size > 40) m *= g.f ? 1 : val(g, 'giant') || 1;
   const fr = artLv(g, 'frost');
   if (fr && (g.src === 'arrow' || e.frostT > g.t)) { if (fr === 3 && e.frostT > g.t) m *= 1.3; if (g.src === 'arrow') e.frostT = g.t + 2.5; }
   return m;
 }
 // 鷹眼：只有箭的暴擊機率與百步穿楊的暴擊傷害
-export const eyeCrit = (g) => (g.src === 'arrow' ? val(g, 'eye') : 0);
+export const eyeCrit = (g) => (g.src !== 'arrow' ? 0 : g.f ? (g.f.still >= 0.4 ? [0, 0.3, 0.6, 1][artLv(g, 'eye')] : 0) : val(g, 'eye'));      // 親手守牆：站穩才會暴擊，要在安全的時候停下來
 export const eyeDmg = (g) => (g.src === 'arrow' && pairOn(g, '百步穿楊') ? 1.5 : 1);
 // 扣完血之後：斬妖令
 export const artsCull = (g, e) => { const v = val(g, 'cull'); if (v && e.hp > 0 && e.swarm && e.hp < e.maxHp * v) { e.hp = 0; g.events.push({ type: 'cull', x: e.x, id: e.id }); } };
@@ -95,6 +95,12 @@ const some = (g, list, n) => { const p = [...list], out = []; while (p.length &&
 // 箭射出去之後：彈射與萬箭齊發
 export function artsShot(g, t, base, k = 1) {
   if (!g.arts) return;
+  const gi = artLv(g, 'giant');                          // 獵王：同一隻大怪中滿幾箭就炸一次，連旁邊的小怪一起
+  if (g.f && gi && !t.dead && t.def.size > 40 && (t.mk = (t.mk || 0) + 1) >= [0, 12, 9, 6][gi]) {
+    t.mk = 0; g.events.push({ type: 'hunt', x: t.x, id: t.id, lx: t.lx, lv: gi });
+    dealDamage(g, t, base * 5 + pctDmg(g, t, 0.5 + 0.2 * gi));
+    for (const o of inBand(g, t.lx, 70 + gi * 40, () => enemiesNear(g, t.x, 70 + gi * 30))) if (o !== t) dealDamage(g, o, base * 2 + pctDmg(g, o, 0.3));
+  }
   const n = val(g, 'bounce');
   if (n) {
     let from = t;
@@ -147,7 +153,7 @@ export function updateArts(g, dt) {
   if (!list.length) return;
   if (artLv(g, 'sword') && every(g, 'sword', 4, dt)) {
     const by = [...list].sort((p, q) => q.hp - p.hp);                       // 飛劍優先找血最多的
-    for (let i = 0, n = val(g, 'sword'); i < n; i++) { const e = by[i % by.length]; g.events.push({ type: 'sword', x: e.x, id: e.id }); dealDamage(g, e, (atkOf(g) * 2 * artPow(g) + pctDmg(g, e, 0.5)) * (pairOn(g, '劍斬') ? 2 : 1)); }
+    for (let i = 0, n = val(g, 'sword'); i < n; i++) { const e = by[i % by.length]; g.events.push({ type: 'sword', x: e.x, id: e.id }); dealDamage(g, e, (atkOf(g) * 2 * artPow(g) + pctDmg(g, e, 0.85)) * (pairOn(g, '劍斬') ? 2 : 1)); }
   }
   if (artLv(g, 'star') && every(g, 'star', artLv(g, 'star') === 1 ? 7 : 5, dt)) {
     const r = 130 * (pairOn(g, '滅世') ? 1.6 : 1);

@@ -1,10 +1,10 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=765d571d';
-import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=765d571d';
-import { sfx } from '../render/audio.js?v=765d571d';
-import { TOPIC_BY_ID } from '../data/topics.js?v=765d571d';
-import { choosePick, rerollPick, answerPick } from '../core/game.js?v=765d571d';
-import { hasArt, artUrl } from '../data/icons.js?v=765d571d';
+import { h, mount } from './dom.js?v=e58e400f';
+import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=e58e400f';
+import { sfx } from '../render/audio.js?v=e58e400f';
+import { TOPIC_BY_ID } from '../data/topics.js?v=e58e400f';
+import { choosePick, rerollPick, answerPick } from '../core/game.js?v=e58e400f';
+import { hasArt, artUrl } from '../data/icons.js?v=e58e400f';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));

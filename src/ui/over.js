@@ -1,15 +1,15 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=765d571d';
-import { SCROLL } from '../data/progression.js?v=765d571d';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=765d571d';
-import { GEAR, gearName } from '../data/gear.js?v=765d571d';
-import { CFG } from '../core/config.js?v=765d571d';
-import { HARD } from '../core/boss.js?v=765d571d';
-import { lossTip } from '../core/field.js?v=765d571d';
-import { shareResult } from './share.js?v=765d571d';
-import { SRC_INFO } from '../data/arts.js?v=765d571d';
-import { hasArt, artUrl } from '../data/icons.js?v=765d571d';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=765d571d';
+import { h, mount } from './dom.js?v=e58e400f';
+import { SCROLL, STAR } from '../data/progression.js?v=e58e400f';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=e58e400f';
+import { GEAR, gearName } from '../data/gear.js?v=e58e400f';
+import { CFG } from '../core/config.js?v=e58e400f';
+import { HARD } from '../core/boss.js?v=e58e400f';
+import { lossTip } from '../core/field.js?v=e58e400f';
+import { shareResult } from './share.js?v=e58e400f';
+import { SRC_INFO } from '../data/arts.js?v=e58e400f';
+import { hasArt, artUrl } from '../data/icons.js?v=e58e400f';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=e58e400f';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -76,7 +76,7 @@ export function renderOver(root, ctx) {
     h('div', { class: 'rewards' },
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
-      g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
+      g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, g.f ? `這局血量最低掉到 ${Math.round(100 * (g.f.low ?? 1))}%，守在 ${100 * (sum.stars < 2 ? STAR.low[0] : STAR.low[1])}% 以上就有 ${sum.stars + 1} 顆星` : '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '本局金幣 +', h('span', { id: 'goldnum' }, '0')),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${!g.cfg.STUDY ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
       extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
@@ -91,7 +91,7 @@ export function renderOver(root, ctx) {
     h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
     (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（亮紅光的牌可以打斷）' : ''}`) : null,
-    g.f ? h('div', { class: 'small' }, `閃過落石 ${g.f.dodged} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
+    g.f ? h('div', { class: 'small' }, `閃過落石 ${g.f.dodged}/${g.f.reds}　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
     g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去變強`),

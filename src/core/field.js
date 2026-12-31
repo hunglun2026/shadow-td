@@ -2,39 +2,40 @@
 // 以前主角自己跑、自己瞄，站哪裡都一樣。現在：玩家左右拖主角，普攻只打正前方，箭會真的飛、會射空；
 // 怪成群從不同位置衝來；大怪會往主角站的地方砸東西（紅色區塊，要跑開）；怪掉的珠子要跑過去撿，撿到補牌變快。
 // 左右位置用畫面同一把尺（0~720）；前後仍是 e.x（離主角的距離）。這裡只放規則，畫面在 render/actview.js。
-import { atkOf, dealDamage } from './damage.js?v=765d571d';
-import { hitWith } from './reactions.js?v=765d571d';
-import { artsShot, artsVolley, multiOf, pctDmg, val } from './arts.js?v=765d571d';
-import { orbEl } from './heroes.js?v=765d571d';
-import { hurtHero, enrage } from './enemies.js?v=765d571d';
-import { hardOf } from './boss.js?v=765d571d';
+import { atkOf, dealDamage } from './damage.js?v=e58e400f';
+import { hitWith } from './reactions.js?v=e58e400f';
+import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=e58e400f';
+import { orbEl } from './heroes.js?v=e58e400f';
+import { hurtHero, enrage } from './enemies.js?v=e58e400f';
+import { hardOf } from './boss.js?v=e58e400f';
 
 export const ACT = {
-  MIN: 66, MAX: 654, RANGE: 860,
+  MIN: 76, MAX: 644, RANGE: 860,
   AIM: 42, AIM_V: 300,                                     // 箭與法球會自己稍微偏向旁邊的怪：左右差多少以內、每秒偏多少
   KEY: { tap: 74, hold: 0.15, speed: 640 },                // 鍵盤：點一下走多遠、按多久才算按住、按住時最快多快（全速會煞不住）
   // 新手寬限：前兩關怪啃牆扣得少、啃牆前等得久、落石提早一點預警（2027-01-01 Muse：四局都在第 2～4 波就輸，還沒學會就沒了）
-  GRACE: { bite: [[0.45, 0.45, 0.5, 0.6, 0.7, 0.8], [0.6, 0.65, 0.7, 0.8]], wait: [2, 1.6], warn: 1.4 },
+  GRACE: { bite: [[0.45, 0.45, 0.5, 0.6, 0.7, 0.8], [0.45, 0.5, 0.5, 0.55, 0.6, 0.75, 0.9]], wait: [2, 1.6], warn: 1.4 },
   // speed 跑多快；every 幾秒一發；dmg 攻擊力幾倍；pct 小怪血量幾成；r 半寬；v 飛多快；still 站穩幾秒後變強（弓箭手穿透、魔法師炸更大）
   HERO: {
     archer: { speed: 1050, every: 0.13, dmg: 0.27, pct: 0.076, r: 17, v: 1750, still: 0.4, pierce: 3 },
     mage: { speed: 820, every: 0.28, dmg: 0.49, pct: 0.105, r: 24, v: 1200, still: 0.4, splash: [95, 92], splashStill: [130, 128] },
     summoner: { speed: 900, every: 0.21, dmg: 0.41, pct: 0.112, r: 24, v: 1350, still: 0.4 },
   },
+  LATE: 0.04,                                              // 第 6 波起每波啃牆多痛幾成：後段角色成形，要有壓力
   AUTO: 0.42,                                              // 自動出牌開著時主角自己跑，速度只有幾成（看得過去，但比不上親手跑）
   WALL_WAIT: 1.1,                                          // 規則用 wallWait()； 怪到牆邊先啃幾秒才扣血：跑過去救得回來
   KNOCK: 16,                                               // 小怪中箭退多少
   PEARL: { gap: [1.7, 3], fall: 0.65, stay: 4.6, grab: 74, supply: 1.5, bounce: 0.4, side: 210 },
   RAGE: { secs: 5, rate: 2, elite: 0.3 }, HEART: { p: 0.3, under: 0.6, heal: 0.08, low: 0.38, every: 13, save: 0.16 },
-  DANGER: { from: 2, wait: 1.15, w: 176, dmg: 0.13, stun: 0.45, gap: (w) => Math.max(2.4, 6.4 - 0.4 * w), every: 9, boss: 4.4, close: 0.55 },
+  DANGER: { from: 2, wait: 1.15, w: 156, dmg: 0.13, stun: 0.45, gap: (w) => Math.max(2.4, 6.4 - 0.4 * w), every: 9, boss: 4.4, close: 0.55 },
 };
 const clampX = (x) => Math.max(ACT.MIN, Math.min(ACT.MAX, x));
 export const halfOf = (def) => def.size * 0.72;
 
 export const wallWait = (g) => ACT.GRACE.wait[g.stage - 1] ?? ACT.WALL_WAIT;
-export const biteOf = (g) => (g.cfg.TOWER || g.cfg.DAILY ? 1 : (ACT.GRACE.bite[g.stage - 1] || [])[g.wave - 1] ?? 1);
+export const biteOf = (g) => (g.cfg.TOWER || g.cfg.DAILY ? 1 : ((ACT.GRACE.bite[g.stage - 1] || [])[g.wave - 1] ?? 1) * (1 + ACT.LATE * Math.max(0, g.wave - 5)));
 const warnOf = (g) => (g.stage <= 2 && !g.cfg.TOWER ? ACT.GRACE.warn : ACT.DANGER.wait);
-export const newField = () => ({ x: 360, to: 360, v: 0, still: 0, stun: 0, cd: 0.4, vol: 0, dangerCd: 5, pearlAt: 3, rage: 0, dodged: 0, hit: 0, got: 0, lost: 0, shot: 0, land: 0, moved: 0, by: {} });
+export const newField = () => ({ x: 360, to: 360, v: 0, still: 0, stun: 0, cd: 0.4, vol: 0, dangerCd: 5, pearlAt: 3, rage: 0, dodged: 0, hit: 0, got: 0, lost: 0, reds: 0, shot: 0, land: 0, moved: 0, by: {} });
 // 輸了之後一句話講原因：血多半在哪裡掉的、珠子撿了多少（結算頁用）
 export function lossTip(g) {
   const f = g.f; if (!f || g.won) return null;
@@ -154,7 +155,11 @@ function updatePearls(g) {
   g.pearls = g.pearls.filter((p) => {
     if (g.t < p.land) return true;
     if (Math.abs(p.x - f.x) <= grab && f.stun <= g.t) {
-      f.got++;
+      f.got++; const mg = artLv(g, 'magnet');               // 引靈訣：撿到珠子就把那一段牆邊的怪震退
+      if (mg) {
+        g.src = 'art'; g.events.push({ type: 'push', lx: f.x, r: 90 + mg * 50 });
+        for (const e of g.enemies) if (!e.dead && e.x < e.stop + 160 && Math.abs(e.lx - f.x) < 90 + mg * 50) { if (!e.def.boss) { e.x = Math.min(g.cfg.ENTER_X, e.x + (e.def.size > 40 ? 50 : 130)); e.atkT = wallWait(g); if (mg === 3) e.stun = Math.max(e.stun, g.t + 0.8); } dealDamage(g, e, atkOf(g) * 1.5 + pctDmg(g, e, 0.2 + 0.12 * mg)); }
+      }
       if (p.kind === 'rage') f.rage = g.t + ACT.RAGE.secs;
       else if (p.kind === 'heart') g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.hero.max * (p.save ? ACT.HEART.save : ACT.HEART.heal));
       else g.autoT -= ACT.PEARL.supply;
@@ -166,7 +171,7 @@ function updatePearls(g) {
 }
 
 // ---- 紅色危險區：大怪往主角站的地方砸，時間到還在裡面就被打 ----
-export function addDanger(g, x, src, wait = warnOf(g), w = ACT.DANGER.w) { g.dangers.push({ id: g.nextId++, x: clampX(x), w, t0: g.t, at: g.t + wait * Math.min(1.5, g.speed || 1), d: src.x, from: src.lx, el: src.type, near: 0 }); }
+export function addDanger(g, x, src, wait = warnOf(g), w = ACT.DANGER.w) { g.f.reds++; g.dangers.push({ id: g.nextId++, x: clampX(x), w, t0: g.t, at: g.t + wait * Math.min(1.5, g.speed || 1), d: src.x, from: src.lx, el: src.type, near: 0 }); }
 function updateDangers(g, dt) {
   const f = g.f, D = ACT.DANGER;
   f.dangerCd -= dt;
@@ -174,7 +179,7 @@ function updateDangers(g, dt) {
     if (e.dead || e.def.size <= 40 || e.def.treasure || e.x > g.cfg.ENTER_X || e.stun > g.t || e.freeze > g.t) continue;
     e.throwT = (e.throwT ?? (e.def.boss ? 1.6 : g.rng.range(0.6, 3))) - dt;
     if (e.throwT > 0 || (!e.def.boss && f.dangerCd > 0)) continue;
-    e.throwT = e.def.boss ? D.boss : D.every; f.dangerCd = D.gap(g.wave);
+    e.throwT = e.def.boss ? D.boss : D.every; f.dangerCd = Math.max(g.stage <= 2 ? 6 : 0, D.gap(g.wave));
     if (e.def.boss) {                                      // Boss 血越少花樣越多：一塊、兩塊夾擊、從一邊掃到另一邊
       const h = e.hp / e.maxHp, side = f.x > 360 ? 1 : -1;
       if (h > 0.7) addDanger(g, f.x, e);
@@ -193,7 +198,7 @@ function updateDangers(g, dt) {
       hurtHero(g, g.hero.max * D.dmg * Math.sqrt(hardOf(g).dmg) * enrage(g), 'red');
     } else {
       g.events.push({ type: 'danger_miss', lx: z.x, w: z.w });
-      if (g.t - z.near < D.close) { f.dodged++; g.autoT -= ACT.PEARL.supply * 0.6; g.events.push({ type: 'dodge', lx: f.x }); }      // 千鈞一髮：補牌也變快
+      if (z.near) { const close = g.t - z.near < D.close; f.dodged++; if (close) g.autoT -= ACT.PEARL.supply * 0.6; g.events.push({ type: 'dodge', lx: f.x, close }); }      // 從圈裡跑出來就算閃開；最後一刻才閃，補牌也變快
     }
     return false;
   });
@@ -213,7 +218,8 @@ export function updateField(g, dt) {
   f.x += go; f.v = dt > 0 ? go / dt : 0; f.moved += Math.abs(go);
   f.still = Math.abs(f.v) > 60 ? 0 : f.still + dt;
   (f.hist = f.hist || []).push(f.x); if (f.hist.length > 36) f.trail = f.hist.shift();                   // 殘影：0.6 秒前的位置
-  f.cd -= dt * (f.rage > g.t ? ACT.RAGE.rate : 1) * (1 + g.meta.spd);
+  if (artLv(g, 'swift') && Math.abs(f.v) > 60) g.autoT -= dt * 0.3 * artLv(g, 'swift');
+  f.cd -= dt * (f.rage > g.t ? ACT.RAGE.rate : 1) * (1 + g.meta.spd) * (Math.abs(f.v) > 60 ? [1, 1.3, 1.6, 2][artLv(g, 'swift')] : 1);      // 疾風步：邊跑邊射更快
   if (f.cd <= 0 && f.stun <= g.t && g.enemies.some((e) => !e.dead && e.x <= g.cfg.ENTER_X + 60)) { f.cd = Math.max(0, f.cd + H.every); fire(g, H); }
   updateShots(g, dt); updatePearls(g); updateDangers(g, dt);
   f.low = Math.min(f.low ?? 1, g.hero.hp / g.hero.max);                                       // 這局血量最低掉到幾成（結算與調難度用）

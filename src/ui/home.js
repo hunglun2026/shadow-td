@@ -3,15 +3,15 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=765d571d';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=765d571d';
-import { UNLOCK } from '../data/progression.js?v=765d571d';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=765d571d';
-import { VERSION } from '../version.js?v=765d571d';
-import { hasArt, artUrl } from '../data/icons.js?v=765d571d';
-import { stageInfo } from '../data/stages.js?v=765d571d';
-import { HARD } from '../core/boss.js?v=765d571d';
-import { EN, switchLang } from '../i18n/index.js?v=765d571d';
+import { h, mount } from './dom.js?v=e58e400f';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=e58e400f';
+import { UNLOCK } from '../data/progression.js?v=e58e400f';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=e58e400f';
+import { VERSION } from '../version.js?v=e58e400f';
+import { hasArt, artUrl } from '../data/icons.js?v=e58e400f';
+import { stageInfo } from '../data/stages.js?v=e58e400f';
+import { HARD } from '../core/boss.js?v=e58e400f';
+import { EN, switchLang } from '../i18n/index.js?v=e58e400f';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 

@@ -1057,7 +1057,6 @@ Boss 出現|Boss
 每 5 秒砸下一顆隕石|A meteor every 5s
 每 5 秒砸下三顆隕石|3 meteors every 5s
 小怪剩一成血就倒下|Small foes fall at 10% HP
-小怪剩兩成血就倒下|Small foes fall at 20% HP
 小怪剩三成血就倒下|Small foes fall at 30% HP
 被打到的怪走慢一點|Hit foes move 25% slower
 被打到的怪慢四成|Hit foes move 40% slower
@@ -1231,11 +1230,32 @@ Boss 出現|Boss
 三位都有|Shared by all heroes
 每出一張牌，連射三箭把怪射退|Each card fires 3 arrows that knock foes back
 {}　降臨|{} descends
+這局血量最低掉到 {}%，守在 {}% 以上就有 {} 顆星|Lowest HP was {}%. Stay above {}% to earn {} stars
+小怪剩兩成血就倒下|Small foes below 20% HP fall
+小怪剩三成多就倒下|Small foes below 35% HP fall
+小怪剩一半血就倒下|Small foes below half HP fall
+撿珠子時，震退牆邊的怪|Pearls push back foes at the wall
+珠子吸更遠，震得更廣|Longer pull, wider shockwave
+震退之外，還會震暈怪|The shockwave also stuns
+跑動時，射擊和補牌都變快|Shoot and draw faster while running
+跑動時，射得更快、補得更快|Even faster shots and cards while running
+跑動時，射擊快一倍|Shoot twice as fast while running
+獵王一擊！|King Shot!
+站穩射箭，三成會暴擊|Standing still: 30% of arrows crit
+站穩射箭，六成會暴擊|Standing still: 60% of arrows crit
+站穩射箭，每箭都暴擊|Standing still: every arrow crits
+大怪每中 12 箭，炸一次|Every 12 hits on a big foe, it explodes
+大怪每中 9 箭，炸更大|Every 9 hits, a bigger explosion
+每中 6 箭就炸，波及全團|Every 6 hits, blasting the whole group
+跑得更快，邊跑邊射也更快|Run faster and shoot faster on the move
+跑動時，出手再快一截|Shoot even faster while running
+跑動時，出手快一倍|Shoot twice as fast while running
 召喚第 {} 隻靈獸|Call beast no. {}
 選第 {} 種神通|Pick power no. {}
 大招 {}/{}|Ult {}/{}
 補牌|Card!
-閃過落石 {} 次　珠子 {}/{}|Rocks dodged {} · Pearls {}/{}
+閃過落石 {}/{}　珠子 {}/{}|Rocks dodged {}/{} · Pearls {}/{}
+閃開！|Dodged!
 Boss 只剩 {}% 的血！|Boss had {}% HP left!
 血多半是被落石砸掉的，看到紅圈先跑開|Falling rocks did most of the damage. Leave red circles first
 有一顆五行大招存著沒放，下次危險時就按|You still had an ultimate stored. Use it when in danger

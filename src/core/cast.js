@@ -1,13 +1,13 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
-import { spellOf, LV_MUL } from '../data/spells.js?v=765d571d';
-import { aimX } from './aim.js?v=765d571d';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap } from './damage.js?v=765d571d';
-import { hitWith, mark } from './reactions.js?v=765d571d';
-import { chainHit, chainFinish, ultBlast } from './chain.js?v=765d571d';
-import { chargeCast, breakEl } from './boss.js?v=765d571d';
-import { heroCast } from './heroes.js?v=765d571d';
-import { HERO_OF } from '../data/heroes.js?v=765d571d';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=765d571d';
+import { spellOf, LV_MUL } from '../data/spells.js?v=e58e400f';
+import { aimX } from './aim.js?v=e58e400f';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=e58e400f';
+import { hitWith, mark } from './reactions.js?v=e58e400f';
+import { chainHit, chainFinish, ultBlast } from './chain.js?v=e58e400f';
+import { chargeCast, breakEl } from './boss.js?v=e58e400f';
+import { heroCast } from './heroes.js?v=e58e400f';
+import { HERO_OF } from '../data/heroes.js?v=e58e400f';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=e58e400f';
 
 // 這張牌現在的實際強度：階級（合成與手牌滿了的補給升上去）x 連招 x 主角
 function powerOf(g, el, stage, spell) {
@@ -79,7 +79,7 @@ function applyStrike(g, spell, el, pw) {
 
 function applyHeal(g, spell, pw) {
   const h = g.hero, c = spell.heal;
-  const amount = h.max * c.pct * (1 + 0.15 * (pw.stage - 1));
+  const amount = healMul(g) * h.max * c.pct * (1 + 0.15 * (pw.stage - 1));
   h.hp = Math.min(h.max, h.hp + amount);
   h.shield = Math.min(shieldCap(g), h.shield + c.shield * pw.mul);
   g.events.push({ type: 'heal', v: Math.round(amount) });
@@ -206,8 +206,8 @@ export function updateSummons(g, dt) {
       s.healT -= dt;
       if (s.healT <= 0) {
         s.healT += s.heal.every;
-        g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.hero.max * s.heal.pct);
-        g.events.push({ type: 'heal', v: Math.round(g.hero.max * s.heal.pct) });
+        g.hero.hp = Math.min(g.hero.max, g.hero.hp + healMul(g) * g.hero.max * s.heal.pct);
+        g.events.push({ type: 'heal', v: Math.round(healMul(g) * g.hero.max * s.heal.pct) });
       }
     }
     s.atkT -= dt;

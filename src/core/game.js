@@ -1,34 +1,34 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { shieldCap } from './damage.js?v=765d571d';
-import { CFG } from './config.js?v=765d571d';
-import { makeRng } from './rng.js?v=765d571d';
-import { ELEMENTS } from '../data/spells.js?v=765d571d';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=765d571d';
-import { newProfile, derive } from '../meta/profile.js?v=765d571d';
-import { drawCard } from './hand.js?v=765d571d';
-import { updateZones, updateSummons } from './cast.js?v=765d571d';
-import { lookOf } from '../data/daily.js?v=765d571d';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=765d571d';
-import { updateHero } from './hero.js?v=765d571d';
-import { newBeasts, updateBeasts } from './beasts.js?v=765d571d';
-import { heroIdOf } from '../data/heroes.js?v=765d571d';
-import { modifiersOf } from '../data/modifiers.js?v=765d571d';
-import { newQuiz, supply } from './quiz.js?v=765d571d';
-import { updateSkills } from './skills.js?v=765d571d';
-import { openPickIfAny } from './picks.js?v=765d571d';
-import { newLog } from '../meta/learn.js?v=765d571d';
-import { newChain, openingEls } from './chain.js?v=765d571d';
-import { updateBoss, hardOf } from './boss.js?v=765d571d';
-import { newArts, artsWave, updateArts } from './arts.js?v=765d571d';
-import { autoCastStep } from './autocast.js?v=765d571d';
-import { newField, updateField, assignLanes } from './field.js?v=765d571d';
-import { GEAR } from '../data/gear.js?v=765d571d';
-import { ENEMIES } from '../data/enemies.js?v=765d571d';
+import { shieldCap } from './damage.js?v=e58e400f';
+import { CFG } from './config.js?v=e58e400f';
+import { makeRng } from './rng.js?v=e58e400f';
+import { ELEMENTS } from '../data/spells.js?v=e58e400f';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=e58e400f';
+import { newProfile, derive } from '../meta/profile.js?v=e58e400f';
+import { drawCard } from './hand.js?v=e58e400f';
+import { updateZones, updateSummons } from './cast.js?v=e58e400f';
+import { lookOf } from '../data/daily.js?v=e58e400f';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=e58e400f';
+import { updateHero } from './hero.js?v=e58e400f';
+import { newBeasts, updateBeasts } from './beasts.js?v=e58e400f';
+import { heroIdOf } from '../data/heroes.js?v=e58e400f';
+import { modifiersOf } from '../data/modifiers.js?v=e58e400f';
+import { newQuiz, supply } from './quiz.js?v=e58e400f';
+import { updateSkills } from './skills.js?v=e58e400f';
+import { openPickIfAny } from './picks.js?v=e58e400f';
+import { newLog } from '../meta/learn.js?v=e58e400f';
+import { newChain, openingEls } from './chain.js?v=e58e400f';
+import { updateBoss, hardOf } from './boss.js?v=e58e400f';
+import { newArts, artsWave, updateArts } from './arts.js?v=e58e400f';
+import { autoCastStep } from './autocast.js?v=e58e400f';
+import { newField, updateField, assignLanes } from './field.js?v=e58e400f';
+import { GEAR } from '../data/gear.js?v=e58e400f';
+import { ENEMIES } from '../data/enemies.js?v=e58e400f';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=765d571d';
-export { moveTo } from './field.js?v=765d571d';
-export { answerPick } from './quiz.js?v=765d571d';
-export { choosePick, rerollPick } from './picks.js?v=765d571d';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=e58e400f';
+export { moveTo } from './field.js?v=e58e400f';
+export { answerPick } from './quiz.js?v=e58e400f';
+export { choosePick, rerollPick } from './picks.js?v=e58e400f';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -68,7 +68,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
 
 // 打到目前為止可以帶走的東西：每過一波就暫存一次，中途關掉分頁下次補發（不含通關寶箱，也不動亂數）
 export function snapshot(g, gear = [...g.run.gear]) {
-  return { hp: g.hero.hp / g.hero.max, fun: !!g.cfg.FUN && !g.cfg.STUDY, study: !!g.cfg.STUDY, daily: !!g.cfg.DAILY, tower: !!g.cfg.TOWER, hard: g.cfg.HARD | 0, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, gear,
+  return { hp: g.hero.hp / g.hero.max, low: g.f ? g.f.low ?? 1 : undefined, fun: !!g.cfg.FUN && !g.cfg.STUDY, study: !!g.cfg.STUDY, daily: !!g.cfg.DAILY, tower: !!g.cfg.TOWER, hard: g.cfg.HARD | 0, scrolls: g.run.scrolls, wave: g.wave, stage: g.stage, won: g.won, boss: { ...g.run.boss }, correct: g.quiz.correct, gear,
     lv: g.lv, xp: g.xp,
     learn: JSON.parse(JSON.stringify(g.learnLog)), day: g.cfg.today || '', streak: g.quiz.maxStreak, treasure: g.run.treasure };      // today 由 main.js 給（核心不讀時鐘）    // 永久成長（存檔直接用這些值）
 }

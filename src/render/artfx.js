@@ -1,9 +1,9 @@
 // 神通的戰場畫面（規則在 core/arts.js）：箭雨、小怪爆炸、斬妖、護盾，還有拿到神通與湊成相生的提示。只讀事件，不改規則。
-import { WALL_Y } from './layout.js?v=765d571d';
-import { arrowSec } from './fx.js?v=765d571d';
-import { rays, poof } from './inkfx.js?v=765d571d';
-import { ribbon } from './panels.js?v=765d571d';
-import { sfx } from './audio.js?v=765d571d';
+import { WALL_Y } from './layout.js?v=e58e400f';
+import { arrowSec } from './fx.js?v=e58e400f';
+import { rays, poof } from './inkfx.js?v=e58e400f';
+import { ribbon } from './panels.js?v=e58e400f';
+import { sfx } from './audio.js?v=e58e400f';
 
 const RAIN_H = 430, RAIN_MAX = 14;                                // 箭從多高落下；同一波最多畫幾支（其餘只出命中）
 export const rainMs = (i) => arrowSec(RAIN_H) * 1000 + Math.min(i, RAIN_MAX) * 28;   // 傷害字要等這麼久才出
@@ -25,6 +25,8 @@ export function artEvent(s, ev, P, once) {
       if (n === 1) s._shake(70, 0.002);
       return true;
     }
+    case 'hunt': { const q = P(ev.x, ev.id); fx.boom('earth', q.x, Math.min(q.y, WALL_Y - 20) - 10, 110 + ev.lv * 40); fx.spr('fx_hit', q.x, q.y - 40, { w: 60, w2: 170, dur: 0.18, a0: 1, a1: 0, depth: 27 }); fx.text(q.x, q.y - 130, '獵王一擊！', '#ffb23a', 32); s._shake(110, 0.004); sfx.hit('boss'); return true; }
+    case 'push': fx.spr('ground_ring', ev.lx, WALL_Y - 30, { w: 90, w2: ev.r * 2.3, dur: 0.38, a0: 1, a1: 0, tint: 0x9fe4ff, depth: 13.2 }); fx.glow(ev.lx, WALL_Y - 40, ev.r * 2, 0x9fe4ff, 0.3, 0.6, 13); return true;
     case 'cull': { const q = P(ev.x, ev.id); fx.burst(q.x, q.y - 24, 0xe0402a, 6); return true; }
     case 'guard': fx.ring(360, WALL_Y + 40, 380, 0xffd86b, 60); fx.text(360, WALL_Y + 6, '護城罡氣', '#ffe9a0', 24); return true;
     case 'art': {

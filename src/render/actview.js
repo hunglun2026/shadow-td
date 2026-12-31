@@ -1,13 +1,13 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=765d571d';
-import { ACT } from '../core/field.js?v=765d571d';
-import { useUlt } from '../core/game.js?v=765d571d';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=765d571d';
-import { CFG } from '../core/config.js?v=765d571d';
-import { makeBtn } from './skin.js?v=765d571d';
-import { inkBoom } from './inkfx.js?v=765d571d';
-import { sfx } from './audio.js?v=765d571d';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=e58e400f';
+import { ACT } from '../core/field.js?v=e58e400f';
+import { useUlt } from '../core/game.js?v=e58e400f';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=e58e400f';
+import { CFG } from '../core/config.js?v=e58e400f';
+import { makeBtn } from './skin.js?v=e58e400f';
+import { inkBoom } from './inkfx.js?v=e58e400f';
+import { sfx } from './audio.js?v=e58e400f';
 
 const INK = '#34241a', FLOOR = 40;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };
@@ -77,7 +77,7 @@ export class ActView {
     // 珠子：從怪身上彈出來，落在城牆後面；快消失時閃爍
     n = 0;
     for (const p of g.pearls) {
-      const im = this._pool(this.balls, n++, 12.2), k = Math.min(1, (g.t - p.t0) / (p.land - p.t0)), ys = distY(p.d) - 20, left = p.until - g.t, key = `act_${p.kind}`;
+      const im = this._pool(this.balls, n++, 53), k = Math.min(1, (g.t - p.t0) / (p.land - p.t0)), ys = distY(p.d) - 20, left = p.until - g.t, key = `act_${p.kind}`;
       if (im.texture.key !== key) im.setTexture(key);
       const y = ys + (this.floor() - ys) * k - Math.sin(Math.PI * k) * 130 + (k >= 1 ? -Math.abs(Math.sin((g.t - p.land) * 4 + p.id)) * 9 : 0), big = p.kind === 'pearl' ? 0.74 : p.save ? 1.15 : 0.86;
       im.setVisible(k < 1 || left > 1.3 || Math.sin(now / 45) > -0.2).setPosition(p.from + (p.x - p.from) * k, y).setScale(big);
@@ -97,6 +97,9 @@ export class ActView {
     });
     // 怪在啃牆：那一段城牆亮紅光，越快要扣血越亮
     for (const e of g.enemies) if (!e.dead && e.x <= e.stop + 2 && e.atkT < 1.2 && !(e.def.atkEvery >= 50)) gr.fillStyle(0xff2a12, 0.1 + 0.3 * (1 - Math.max(0, e.atkT) / 1.2)).fillEllipse(e.lx, WALL_Y + 12, 96, 34);
+    // 啃牆倒數：每一段牆上最快要扣血的那隻，頭上一個慢慢填滿的小圓，填滿就扣血
+    const bite = {}; for (const e of g.enemies) if (!e.dead && e.x <= e.stop + 2 && !e.def.boss && !(e.stun > g.t || e.freeze > g.t)) { const k = Math.floor(e.lx / 120); if (!bite[k] || e.atkT < bite[k].atkT) bite[k] = e; }
+    for (const e of Object.values(bite)) { const k = 1 - Math.min(1, Math.max(0, e.atkT) / 2), y = WALL_Y - 74; gr.fillStyle(0x2b1208, 0.8).fillCircle(e.lx, y, 17).fillStyle(k > 0.6 ? 0xff3a1c : 0xffb03a, 1).slice(e.lx, y, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, k)).fillPath(); }
     const ready = !!g.ultReady && !g.over; this.btn.show(ready); if (ready) this.btn.box.setScale(1 + 0.035 * Math.sin(now / 110));
     const r = f.rage > g.t; this.rage.setVisible(r); if (r) this.rage.setPosition(x, HERO_POS.y + 10).setDisplaySize(230, 260).setAlpha(0.55 + 0.2 * Math.sin(now / 60));
   }
@@ -104,7 +107,7 @@ export class ActView {
   event(ev, P, now) {
     const sc = this.sc, fx = sc.fx, y = this.floor();
     switch (ev.type) {
-      case 'fire': sc.hero.shoot(now); if (now - (this.sndAt || 0) > 130) { this.sndAt = now; if (this.g.who === 'archer') sfx.shoot(2); else sfx.cast(this.g.shots.length ? this.g.shots[this.g.shots.length - 1].el : 'wind'); } return true;
+      case 'fire': sc.hero.shoot(now); if (now - (this.sndAt || 0) > 230) { this.sndAt = now; if (this.g.who === 'archer') sfx.shoot(2); else sfx.cast(this.g.shots.length ? this.g.shots[this.g.shots.length - 1].el : 'wind'); } return true;
       case 'spark': { const q = P(ev.x, ev.id); if (!fx.busy(0.5)) fx.spr('fx_hit', ev.lx, q.y - 26, { w: 14, w2: 40, dur: 0.12, a0: 0.9, a1: 0, rot: Math.random() * 6, depth: 27 }); return true; }
       case 'pop': if (!fx.busy(0.6)) inkBoom(fx, ev.el, ev.lx, distY(ev.x), Math.min(150, ev.r * 1.25), { lite: true }); return true;
       case 'grab': {
@@ -122,7 +125,7 @@ export class ActView {
         if (hit) { sc.hitstop = Math.max(sc.hitstop, 0.07); fx.text(ev.lx, yy - 150, '被砸中！', '#ff8a7a', 34); }
         return true;
       }
-      case 'dodge': fx.text(ev.lx, HERO_POS.y - 110, '閃得漂亮！', '#9ff0ff', 34); sfx.merge(); return true;
+      case 'dodge': fx.text(ev.lx, HERO_POS.y - 110, ev.close ? '閃得漂亮！' : '閃開！', '#9ff0ff', ev.close ? 34 : 28); sfx.merge(); return true;
       case 'ult_ready': fx.text(360, HERO_POS.y - 130, '五行大招準備好了！', '#ffd23f', 38); fx.glow(552, 1026, 420, 0xffd23f, 0.5, 0.9, 58); sfx.level(); return true;
       default: return false;
     }

@@ -1,9 +1,9 @@
 // 主角在戰場上的樣子（2027-01-01：三位共用一套，取代 scene.js 的 _syncHero、teammate.js、data/hero_anim.js）。只讀 g 與事件，不放規則。
 // 每位一張六格姿勢表 hm_<誰>（tools/hero_sheets.py：備戰、跑一、跑二、蓄力、出手、歡呼），都朝右上畫，往左打就翻面；呼吸、披風、慣性靠 warp.js 變形。
-import { HERO_SHEET } from '../../assets/art/list.js?v=765d571d';
-import { HERO_POS } from './layout.js?v=765d571d';
-import { WarpSprite } from './warp.js?v=765d571d';
-import { squash } from './foeview.js?v=765d571d';
+import { HERO_SHEET } from '../../assets/art/list.js?v=e58e400f';
+import { HERO_POS } from './layout.js?v=e58e400f';
+import { WarpSprite } from './warp.js?v=e58e400f';
+import { squash } from './foeview.js?v=e58e400f';
 
 const READY = 0, RUN = [1, 2], WIND = 3, HIT = 4, CHEER = 5, PX = 1 / 1.7;
 const PATROL = [120, 600], SPEED = 300;                    // 沿城牆跑位的範圍與最高速度；起步與到站都平滑加減速
@@ -17,6 +17,7 @@ export class HeroView {
     this.feet = HERO_POS.y + 56; this.x = this.goal = HERO_POS.x; this.dir = 1; this.vx = this.lean = this.lv2 = 0; this.f = READY;
     this.goalAt = this.shotAt = this.castAt = this.bigAt = this.hurtAt = this.cheerAt = this.turnAt = NONE; this.born = scene.time.now;
     this.img = new WarpSprite(scene, this.key).setOrigin(m.ax, m.ay).setDepth(10.1);
+    this.ghost = null;                                     // 影分身：拿到神通才建，跟在 0.6 秒前的位置
   }
   // 往目標那一側靠過去，停火 2.5 秒回中間；目標位置慢慢跟，不會因為怪換邊就整個人折返
   aim(tx, now) { const g = Math.max(PATROL[0], Math.min(PATROL[1], 360 + (tx - 360) * 0.9)); this.goal += (g - this.goal) * 0.45; this.goalAt = now; this.tx = tx; }
@@ -58,5 +59,11 @@ export class HeroView {
     this.img.setAlpha(pa).setScale(k * (1 + 0.03 * kick + 0.08 * hk), k * (1 - 0.03 * kick - 0.08 * hk)).setPosition(this.x - this.dir * (4 * kick + 7 * big * kick) , this.feet - hop + 3 * kick);
     Object.assign(this.img.bend, { breath: 0.007 * (1 + Math.sin(now / 420)) * (f === WIND ? 1.8 : 1), tail: 0.026 + Math.min(0.03, Math.abs(this.vx) / 9000), tailPh: now / 210, head: 0.005 * Math.sin(now / 420 - 0.8), lean: this.lean, long: 0 });
     if (s(this.hurtAt) < 120) this.img.setTint(0xff8a8a); else this.img.clearTint();
+    if (g.f && g.arts && g.arts.have.shade) this._shade(f, k);
+  }
+  _shade(f, k) {
+    const g = this.g, m = this.m; if (!this.ghost) { this.ghost = this.sc.add.image(0, 0, this.key).setOrigin(m.ax, m.ay).setDepth(10.05); this.gx = this.x; }
+    this.gx += ((g.f.trail ?? this.x) - this.gx) * 0.3; const far = Math.abs(this.gx - this.x) > 16;
+    this.ghost.setVisible(far).setFrame(f, false, false).setFlipX(this.dir < 0).setScale(k * 0.96).setPosition(this.gx, this.feet).setTint(0x5a7cff).setAlpha(0.3 + 0.12 * g.arts.have.shade);
   }
 }

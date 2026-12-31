@@ -1,6 +1,6 @@
 // 傷害與狀態的共用函式（施放、主角射箭、神通、召喚都走這裡）
 // g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／summon／quiz），結算頁用來顯示各來源傷害
-import { artsDamage, artsCull, eyeCrit, eyeDmg } from './arts.js?v=765d571d';
+import { artsDamage, artsCull, eyeCrit, eyeDmg } from './arts.js?v=e58e400f';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul;
 
@@ -51,7 +51,9 @@ function treasureCoins(g, e) {
 }
 
 // 護盾最多疊到幾成血：親手守牆時低一點，不然永遠滿血加盾，沒有危險的感覺
-export const shieldCap = (g) => g.hero.max * (g.f ? 0.4 : 0.75);
+export const shieldCap = (g) => g.hero.max * (g.f ? 0.3 : 0.75);
+// 親手守牆：回血打折，免得後段一路補滿、沒有危險
+export const healMul = (g) => (g.f ? 0.7 : 1);
 // 在左右某一段裡做一件事（親手守牆才有左右之分）
 export function inBand(g, x, w, fn) { const was = g.band; g.band = g.f ? { x, w } : null; try { return fn(); } finally { g.band = was; } }
 // 範圍內還活著的怪（飛行怪的判定範圍小一點）

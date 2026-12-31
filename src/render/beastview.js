@@ -1,12 +1,12 @@
 // 召喚師的靈獸在戰場上的動作（規則在 core/beasts.js，這裡只讀 g.beasts 與事件；特效在 beastfx.js）。
 // 2026-12-31 Steve：太像圖畫、沒攻擊動作、沒威嚴。每隻每階一張六格姿勢表（tools/beast_sheets.py：站、吼、跑、蓄力、爆發、收招），
 // 格與格之間由 warp.js 變形補上：呼吸、甩尾、傾斜回彈。攻擊照動畫原則分四段：蓄力往後縮 → 瞬間撲出 → 命中停一下 → 收招走回來。
-import { distY, WALL_Y, GROUND_Y } from './layout.js?v=765d571d';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=765d571d';
-import { ART_BY_ID } from '../data/arts.js?v=765d571d';
-import { WarpSprite } from './warp.js?v=765d571d';
-import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=765d571d';
-import { sfx } from './audio.js?v=765d571d';
+import { distY, WALL_Y, GROUND_Y } from './layout.js?v=e58e400f';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=e58e400f';
+import { ART_BY_ID } from '../data/arts.js?v=e58e400f';
+import { WarpSprite } from './warp.js?v=e58e400f';
+import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=e58e400f';
+import { sfx } from './audio.js?v=e58e400f';
 
 const IDLE = 0, ROAR = 1, RUN = 2, WIND = 3, HIT = 4, REST = 5;
 const SIZE = [1, 1, 1, 0.9];                               // 神獸略小於 Boss：Boss 才是全場第一眼（2027-01-01）

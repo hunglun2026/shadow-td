@@ -10,10 +10,10 @@ export const ARTS = [
   { id: 'bounce', who: A, name: '彈射箭', school: 'arrow', icon: 'art_bounce', v: [1, 2, 4], t: ['箭會再彈到 1 隻怪', '箭會再彈到 2 隻怪', '箭會再彈到 4 隻怪'] },
   { id: 'corpse', who: A, name: '爆裂箭', school: 'arrow', icon: 'art_blast', v: [0.1, 0.14, 0.17], t: ['小怪倒下會爆炸', '爆炸威力更大', '爆炸會一路連環炸'] },
   { id: 'frost', who: A, name: '寒冰箭', school: 'arrow', icon: 'art_icearrow', v: [0.75, 0.6, 0.6], t: ['中箭的怪走慢一點', '中箭的怪慢四成', '走慢的怪多痛三成'] },
-  { id: 'eye', who: A, name: '鷹眼', school: 'phys', icon: 'art_eye', v: [0.12, 0.24, 0.4], t: ['箭的暴擊率多 12%', '箭的暴擊率多 24%', '箭的暴擊率多 40%'] },
+  { id: 'eye', who: A, name: '鷹眼', school: 'phys', icon: 'art_eye', v: [0.12, 0.24, 0.4], t: ['站穩射箭，三成會暴擊', '站穩射箭，六成會暴擊', '站穩射箭，每箭都暴擊'] },
   { id: 'sword', who: A, name: '御劍術', school: 'phys', icon: 'art_sword', v: [3, 5, 9], t: ['每 4 秒飛出 3 把劍', '每 4 秒飛出 5 把劍', '每 4 秒飛出 9 把劍'] },
-  { id: 'giant', who: A, name: '獵王', school: 'phys', icon: 'art_giant', v: [1.2, 1.4, 1.7], t: ['打大怪和 Boss 多兩成', '打大怪和 Boss 多四成', '打大怪和 Boss 多七成'] },
-  { id: 'cull', who: A, name: '斬妖令', school: 'phys', icon: 'art_cull', v: [0.12, 0.2, 0.3], t: ['小怪剩一成血就倒下', '小怪剩兩成血就倒下', '小怪剩三成血就倒下'] },
+  { id: 'giant', who: A, name: '獵王', school: 'phys', icon: 'art_giant', v: [1.2, 1.4, 1.7], t: ['大怪每中 12 箭，炸一次', '大怪每中 9 箭，炸更大', '每中 6 箭就炸，波及全團'] },
+  { id: 'cull', who: A, name: '斬妖令', school: 'phys', icon: 'art_cull', v: [0.2, 0.35, 0.5], t: ['小怪剩兩成血就倒下', '小怪剩三成多就倒下', '小怪剩一半血就倒下'] },
   // 魔法師：符咒、連招、法術
   { id: 'echo', who: M, name: '分身符', school: 'card', icon: 'art_echo', v: [0.5, 1, 1], t: ['每張符咒再放一次，威力一半', '再放的那次也是全力', '再放兩次，一牌變三牌'] },
   { id: 'huge', who: M, name: '大字符', school: 'card', icon: 'art_huge', v: [1.3, 1.6, 2], t: ['符咒範圍加大三成', '符咒範圍加大六成', '符咒範圍變成兩倍'] },
@@ -36,10 +36,10 @@ export const ARTS = [
   { id: 'roar', who: S, name: '獸王吼', school: 'pack', icon: 'art_roar', v: [1.3, 1.6, 2], t: ['靈獸出手快三成', '靈獸出手快六成', '靈獸出手快一倍'] },
   { id: 'pack', who: S, name: '獸群狂奔', school: 'pack', icon: 'art_pack', v: [1, 1.8, 3], t: ['每 9 秒一群靈狐衝過戰場', '靈狐更多、更痛', '獸群踏過，還會撞暈怪'] },
   // 三位共用：護身
-  { id: 'guard', name: '護城罡氣', school: 'guard', icon: 'art_guard', v: [0.08, 0.12, 0.16], t: ['每 9 秒長出護盾', '每 7 秒長出更厚的護盾', '每 5 秒長盾，順便推開怪'] },
+  { id: 'guard', name: '護城罡氣', school: 'guard', icon: 'art_guard', v: [0.03, 0.04, 0.05], t: ['每 9 秒長出護盾', '每 7 秒長出更厚的護盾', '每 5 秒長盾，順便推開怪'] },
   // 跟走位有關的三種（只有親手守牆才抽得到，規則在 core/field.js）
-  { id: 'swift', hands: true, name: '疾風步', school: 'move', icon: 'art_swift', v: [1.25, 1.5, 1.8], t: ['跑得快兩成五', '跑得快五成', '跑得快八成'] },
-  { id: 'magnet', hands: true, name: '引靈訣', school: 'move', icon: 'art_magnet', v: [1.7, 2.6, 4], t: ['珠子離遠一點也撿得到', '吸珠子的範圍更大', '半個戰場的珠子自己飛來'] },
+  { id: 'swift', hands: true, name: '疾風步', school: 'move', icon: 'art_swift', v: [1.25, 1.5, 1.8], t: ['跑動時，射擊和補牌都變快', '跑動時，射得更快、補得更快', '跑動時，射擊快一倍'] },
+  { id: 'magnet', hands: true, name: '引靈訣', school: 'move', icon: 'art_magnet', v: [1.7, 2.6, 4], t: ['撿珠子時，震退牆邊的怪', '珠子吸更遠，震得更廣', '震退之外，還會震暈怪'] },
   { id: 'shade', hands: true, name: '影分身', school: 'move', icon: 'art_shade', v: [0.5, 0.8, 1.2], t: ['身後多一個影子跟著射', '影子的威力變大', '影子比本人還厲害'] },
   { id: 'leech', name: '吸血符', school: 'guard', icon: 'art_leech', v: [12, 8, 5], t: ['每打倒 12 隻回一次血', '每打倒 8 隻回一次血', '每打倒 5 隻回一次血'] },
 ];
