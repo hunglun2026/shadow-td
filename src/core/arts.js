@@ -1,8 +1,8 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表這個模式沒有神通（答題模式）。
-import { ARTS, ART_BY_ID, PAIRS, FEAST, PACE } from '../data/arts.js?v=80175227';
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=80175227';
-import { hitWith } from './reactions.js?v=80175227';
-import { drawCard } from './hand.js?v=80175227';
+import { ARTS, ART_BY_ID, PAIRS, FEAST, PACE } from '../data/arts.js?v=caebc897';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=caebc897';
+import { hitWith } from './reactions.js?v=caebc897';
+import { drawCard } from './hand.js?v=caebc897';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);

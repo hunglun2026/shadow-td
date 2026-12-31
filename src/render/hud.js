@@ -1,17 +1,17 @@
 // 戰場介面：上方羊皮紙資訊欄（暫停、聲音、波次、經驗、符能、本波倒數）、主角血條、兩個天書鈕、牌桌上緣的補牌條。外觀都在 skin.js。
-import { SHIFT, TOP } from './layout.js?v=80175227';
-import { CFG } from '../core/config.js?v=80175227';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=80175227';
-import { activateTianshu, canActivate } from '../core/game.js?v=80175227';
-import { xpNeed } from '../core/buffs.js?v=80175227';
-import { artProgress } from '../core/arts.js?v=80175227';
-import { isMuted, setMuted, initAudio } from './audio.js?v=80175227';
-import { SkillHud } from './skill-hud.js?v=80175227';
-import { TIANSHU_ICON } from '../data/icons.js?v=80175227';
-import { drawChain } from './chainfx.js?v=80175227';
-import { themeOf } from '../data/stages.js?v=80175227';
-import { FONT, bar, makeBtn, fit } from './skin.js?v=80175227';
-import { EN } from '../i18n/index.js?v=80175227';
+import { SHIFT, TOP } from './layout.js?v=caebc897';
+import { CFG } from '../core/config.js?v=caebc897';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=caebc897';
+import { activateTianshu, canActivate } from '../core/game.js?v=caebc897';
+import { xpNeed } from '../core/buffs.js?v=caebc897';
+import { artProgress } from '../core/arts.js?v=caebc897';
+import { isMuted, setMuted, initAudio } from './audio.js?v=caebc897';
+import { SkillHud } from './skill-hud.js?v=caebc897';
+import { TIANSHU_ICON } from '../data/icons.js?v=caebc897';
+import { drawChain } from './chainfx.js?v=caebc897';
+import { themeOf } from '../data/stages.js?v=caebc897';
+import { FONT, bar, makeBtn, fit } from './skin.js?v=caebc897';
+import { EN } from '../i18n/index.js?v=caebc897';
 
 const DARK = '#3a2a1c', CREAM = '#fff3dc';
 // 羊皮紙上的字用深褐、不描邊；戰場與木桌上的字用米白加深色描邊

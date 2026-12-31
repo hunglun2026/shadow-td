@@ -1,9 +1,9 @@
 // 神通三選一（完全娛樂、每日、試煉塔）：三張直立大卡，圖大、只有一句話，三秒內看得懂。永久升級附在卡片最下面一行。
-import { h, mount } from './dom.js?v=80175227';
-import { ART_BY_ID, FEAST, SCHOOL, PAIRS, TIER_NAME } from '../data/arts.js?v=80175227';
-import { BUFF_BY_ID } from '../data/buffs.js?v=80175227';
-import { choosePick, rerollPick } from '../core/game.js?v=80175227';
-import { hasArt, artUrl } from '../data/icons.js?v=80175227';
+import { h, mount } from './dom.js?v=caebc897';
+import { ART_BY_ID, FEAST, SCHOOL, PAIRS, TIER_NAME } from '../data/arts.js?v=caebc897';
+import { BUFF_BY_ID } from '../data/buffs.js?v=caebc897';
+import { choosePick, rerollPick } from '../core/game.js?v=caebc897';
+import { hasArt, artUrl } from '../data/icons.js?v=caebc897';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
