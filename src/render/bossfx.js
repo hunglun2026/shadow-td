@@ -1,10 +1,10 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=db2bdeb8';
-import { FONT, bar, fit } from './skin.js?v=db2bdeb8';
-import { rays, poof } from './inkfx.js?v=db2bdeb8';
-import { P, TOP, HERO_POS } from './layout.js?v=db2bdeb8';
-import { landDust } from './beastfx.js?v=db2bdeb8';
-import { sfx } from './audio.js?v=db2bdeb8';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=135258d7';
+import { FONT, bar, fit } from './skin.js?v=135258d7';
+import { rays, poof } from './inkfx.js?v=135258d7';
+import { P, TOP, HERO_POS } from './layout.js?v=135258d7';
+import { landDust } from './beastfx.js?v=135258d7';
+import { sfx } from './audio.js?v=135258d7';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -101,6 +101,7 @@ export function bossEvent(s, ev) {
   switch (ev.type) {
     case 'charge': fx.glow(q.x, q.y - 60, 340, 0xff5a2a, 0.5, 0.9, 25); s._shake(260, 0.004); sfx.boss(); return true;
     case 'charge_step': fx.boom(ev.el, q.x, q.y - 50, 170); fx.text(360, Y() + 120, '對了！下一個', EL_CSS[ev.el], 28); sfx.merge(); return true;
+    case 'charge_late': fx.text(360, Y() + 120, '牌對了，慢了一步！', '#ffd9c2', 28); sfx.hit('shell'); return true;
     case 'charge_wrong': fx.text(360, Y() + 120, `不是這張，要打「${EL_NAME[ev.need]}」`, '#d8d2c4', 26); sfx.hit('shell'); return true;
     case 'charge_break':
       s.foes.pose(ev.id, HURT, 900);

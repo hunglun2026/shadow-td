@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=db2bdeb8';
-import { dealDamage } from './damage.js?v=db2bdeb8';
-import { ensureCard } from './hand.js?v=db2bdeb8';
-import { hurtHero, spawnEnemy } from './enemies.js?v=db2bdeb8';
+import { NEXT } from './chain.js?v=135258d7';
+import { dealDamage } from './damage.js?v=135258d7';
+import { ensureCard } from './hand.js?v=135258d7';
+import { hurtHero, spawnEnemy } from './enemies.js?v=135258d7';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -23,15 +23,18 @@ function begin(g, e) {
   const need = [els.length ? g.rng.pick(els) : g.rng.pick(Object.keys(NEXT))];
   while (need.length < n) need.push(g.rng.pick(Object.keys(NEXT[need[need.length - 1]])));
   for (const el of new Set(need)) ensureCard(g, el, need);
-  const dur = (B.time + B.perStep * (n - 1)) * hardOf(g).time * (g.speed || 1);      // 快轉時給一樣的真實時間
+  const dur = (B.time + B.perStep * (n - 1) + (g.stage <= 3 ? 2.5 : 0)) * hardOf(g).time * (g.speed || 1);      // 快轉時給一樣的真實時間
   g.charge = { id: e.id, need, i: 0, until: g.t + dur, dur, name: SKILL[e.type] || '大招' };
   g.events.push({ type: 'charge', id: e.id, x: e.x, name: g.charge.name });
 }
 
+// 三選一先等一下：蓄力的結果（打斷或吃招）要讓玩家看完，才准跳面板（2027-01-01 Muse 兩次都被蓋住，以為沒打斷是面板害的）
+const hush = (g, s = 1.3) => { g.quiet = Math.max(g.quiet || 0, g.t + s * (g.speed || 1)); };
+
 // 打斷：暈眩、掉最大血量的一段、給金幣
 function broken(g, e) {
   const B = g.cfg.BOSS, v = Math.round(B.gold(g.stage) * hardOf(g).gold);
-  g.charge = null; g.breaks = (g.breaks | 0) + 1; g.run.treasure += v;
+  hush(g); g.charge = null; g.breaks = (g.breaks | 0) + 1; g.run.treasure += v;
   e.stun = Math.max(e.stun, g.t + B.stun);
   g.events.push({ type: 'charge_break', id: e.id, x: e.x, v });
   const src = g.src; g.src = 'chain'; dealDamage(g, e, e.maxHp * B.breakPct); g.src = src;
@@ -40,7 +43,7 @@ function broken(g, e) {
 // 沒打斷：吃招
 function land(g, e) {
   const B = g.cfg.BOSS;
-  g.charge = null; g.hits = (g.hits | 0) + 1;
+  g.late = { el: g.charge.need[g.charge.i], until: g.t + 1.5 * (g.speed || 1), id: e.id }; hush(g); g.charge = null; g.hits = (g.hits | 0) + 1;
   g.events.push({ type: 'charge_hit', id: e.id, x: e.x, name: SKILL[e.type] || '大招' });
   if (e.def.summon) {
     for (let i = 0; i < B.horde; i++) spawnEnemy(g, 'beetle', g.hpMul, Math.min(g.cfg.SPAWN_X, e.x + 20 + (i % 5) * 26), true);
@@ -53,7 +56,7 @@ function land(g, e) {
 // 每出一張牌叫一次；ult＝這張剛好放出五行大招
 export function chargeCast(g, el, ult) {
   const c = g.charge;
-  if (!c) return;
+  if (!c) { if (g.late && g.t < g.late.until && el === g.late.el) { g.events.push({ type: 'charge_late', id: g.late.id }); g.late = null; } return; }      // 牌對了但慢一步：說清楚是太晚，不是打錯
   const e = g.enemies.find((x) => x.id === c.id && !x.dead);
   if (!e) { g.charge = null; return; }
   if (ult) { broken(g, e); return; }

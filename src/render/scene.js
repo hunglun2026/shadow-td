@@ -1,31 +1,31 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=db2bdeb8';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=db2bdeb8';
-import { step } from '../core/game.js?v=db2bdeb8';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=db2bdeb8';
-import { buildTextures } from './textures.js?v=db2bdeb8';
-import { THEMES } from '../data/stages.js?v=db2bdeb8';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=db2bdeb8';
-import { HandUI } from './hand-ui.js?v=db2bdeb8';
-import { Hud } from './hud.js?v=db2bdeb8';
-import { sfx, music } from './audio.js?v=db2bdeb8';
-import { shakeOn } from './prefs.js?v=db2bdeb8';
-import { ART, ART_V } from '../../assets/art/list.js?v=db2bdeb8';
-import { tierOf } from '../data/arts.js?v=db2bdeb8';
-import { PTS_PER_LV } from '../data/progression.js?v=db2bdeb8';
-import { HeroView } from './heroview.js?v=db2bdeb8';
-import { ZoneView, SUCKED } from './zones.js?v=db2bdeb8';
-import { BeastView } from './beastview.js?v=db2bdeb8';
-import { artEvent, rainMs } from './artfx.js?v=db2bdeb8';
-import { chainEvent } from './chainfx.js?v=db2bdeb8';
-import { BossFx, bossEvent } from './bossfx.js?v=db2bdeb8';
-import { FoeView } from './foeview.js?v=db2bdeb8';
-import { rockImpact } from './rockfx.js?v=db2bdeb8';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=db2bdeb8';
-import { Ambience } from './ambience.js?v=db2bdeb8';
-import { makeBtn } from './skin.js?v=db2bdeb8';
-import { ribbon, PauseBox } from './panels.js?v=db2bdeb8';
+import { CFG } from '../core/config.js?v=135258d7';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=135258d7';
+import { step } from '../core/game.js?v=135258d7';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=135258d7';
+import { buildTextures } from './textures.js?v=135258d7';
+import { THEMES } from '../data/stages.js?v=135258d7';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=135258d7';
+import { HandUI } from './hand-ui.js?v=135258d7';
+import { Hud } from './hud.js?v=135258d7';
+import { sfx, music } from './audio.js?v=135258d7';
+import { shakeOn } from './prefs.js?v=135258d7';
+import { ART, ART_V } from '../../assets/art/list.js?v=135258d7';
+import { tierOf } from '../data/arts.js?v=135258d7';
+import { PTS_PER_LV } from '../data/progression.js?v=135258d7';
+import { HeroView } from './heroview.js?v=135258d7';
+import { ZoneView, SUCKED } from './zones.js?v=135258d7';
+import { BeastView } from './beastview.js?v=135258d7';
+import { artEvent, rainMs } from './artfx.js?v=135258d7';
+import { chainEvent } from './chainfx.js?v=135258d7';
+import { BossFx, bossEvent } from './bossfx.js?v=135258d7';
+import { FoeView } from './foeview.js?v=135258d7';
+import { rockImpact } from './rockfx.js?v=135258d7';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=135258d7';
+import { Ambience } from './ambience.js?v=135258d7';
+import { makeBtn } from './skin.js?v=135258d7';
+import { ribbon, PauseBox } from './panels.js?v=135258d7';
 
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
@@ -95,7 +95,7 @@ export class BattleScene extends Phaser.Scene {
     if (g.pick) this.acc = 0;                             // 三選一時遊戲暫停，時間不累積
     else if (!g.over && g.arts && g.arts.due > 0) step(g, 0);   // 有待選的神通：開啟選擇
     if (g.pick && !this.picking) { this.picking = true; this.onPick(g, () => { this.picking = false; }); }
-    this._events();
+    this._events(); this._flushDmg(this.time.now);
     this.air.begin();
     this.hero.sync(this.time.now, Math.min(0.05, dt), this.paused); this.heroX = this.hero.x;
     this.foes.sync();
@@ -194,6 +194,15 @@ export class BattleScene extends Phaser.Scene {
     sfx.merge();
   }
 
+  // 小怪一大群時，同一塊區域 0.25 秒內的傷害加總成一個數字，不要每隻都跳（字蓋住怪，看不懂誰被打）
+  _sumDmg(ev, q, t) {
+    const k = Math.floor(q.x / 180), m = this.sums || (this.sums = new Map()), r = m.get(k) || { v: 0, at: t, n: 0, x: 0, y: 1e9 };
+    r.v += ev.v; r.n++; r.x += q.x; r.y = Math.min(r.y, q.y); m.set(k, r);
+  }
+  _flushDmg(t) {
+    for (const [k, r] of this.sums || []) if (t - r.at >= 250) { this.sums.delete(k); this.fx.text(r.x / r.n, r.y - 60, String(Math.round(r.v)), '#ffffff', r.v >= 300 ? 30 : 26, true); }
+  }
+
   _events() {
     const g = this.g, fx = this.fx, now = this.time.now;
     const reacts = {};                                    // 同一幀同名的反應合併顯示，不要字疊字
@@ -269,7 +278,7 @@ export class BattleScene extends Phaser.Scene {
               this.hitstop = Math.max(this.hitstop, 0.04);
               sfx.crit();
             } else {
-              fx.text(q.x, q.y - 60, String(ev.v), '#ffffff', ev.v >= 300 ? 29 : 26, true);   // 一般傷害字：畫面忙時先省
+              this._sumDmg(ev, q, t);   // 一般傷害字：畫面忙時先省
               sfx.hit(this._matOf(ev.id));
             }
           });

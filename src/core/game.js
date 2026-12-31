@@ -1,31 +1,31 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { CFG } from './config.js?v=db2bdeb8';
-import { makeRng } from './rng.js?v=db2bdeb8';
-import { ELEMENTS } from '../data/spells.js?v=db2bdeb8';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=db2bdeb8';
-import { newProfile, derive } from '../meta/profile.js?v=db2bdeb8';
-import { drawCard } from './hand.js?v=db2bdeb8';
-import { updateZones, updateSummons } from './cast.js?v=db2bdeb8';
-import { lookOf } from '../data/daily.js?v=db2bdeb8';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=db2bdeb8';
-import { updateHero } from './hero.js?v=db2bdeb8';
-import { newBeasts, updateBeasts } from './beasts.js?v=db2bdeb8';
-import { heroIdOf } from '../data/heroes.js?v=db2bdeb8';
-import { modifiersOf } from '../data/modifiers.js?v=db2bdeb8';
-import { newQuiz, supply } from './quiz.js?v=db2bdeb8';
-import { updateSkills } from './skills.js?v=db2bdeb8';
-import { openPickIfAny } from './picks.js?v=db2bdeb8';
-import { newLog } from '../meta/learn.js?v=db2bdeb8';
-import { newChain, openingEls } from './chain.js?v=db2bdeb8';
-import { updateBoss, hardOf } from './boss.js?v=db2bdeb8';
-import { newArts, artsWave, updateArts } from './arts.js?v=db2bdeb8';
-import { autoCastStep } from './autocast.js?v=db2bdeb8';
-import { GEAR } from '../data/gear.js?v=db2bdeb8';
-import { ENEMIES } from '../data/enemies.js?v=db2bdeb8';
+import { CFG } from './config.js?v=135258d7';
+import { makeRng } from './rng.js?v=135258d7';
+import { ELEMENTS } from '../data/spells.js?v=135258d7';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=135258d7';
+import { newProfile, derive } from '../meta/profile.js?v=135258d7';
+import { drawCard } from './hand.js?v=135258d7';
+import { updateZones, updateSummons } from './cast.js?v=135258d7';
+import { lookOf } from '../data/daily.js?v=135258d7';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=135258d7';
+import { updateHero } from './hero.js?v=135258d7';
+import { newBeasts, updateBeasts } from './beasts.js?v=135258d7';
+import { heroIdOf } from '../data/heroes.js?v=135258d7';
+import { modifiersOf } from '../data/modifiers.js?v=135258d7';
+import { newQuiz, supply } from './quiz.js?v=135258d7';
+import { updateSkills } from './skills.js?v=135258d7';
+import { openPickIfAny } from './picks.js?v=135258d7';
+import { newLog } from '../meta/learn.js?v=135258d7';
+import { newChain, openingEls } from './chain.js?v=135258d7';
+import { updateBoss, hardOf } from './boss.js?v=135258d7';
+import { newArts, artsWave, updateArts } from './arts.js?v=135258d7';
+import { autoCastStep } from './autocast.js?v=135258d7';
+import { GEAR } from '../data/gear.js?v=135258d7';
+import { ENEMIES } from '../data/enemies.js?v=135258d7';
 
-export { castFromHand, castAuto } from './cast.js?v=db2bdeb8';
-export { answerPick } from './quiz.js?v=db2bdeb8';
-export { choosePick, rerollPick } from './picks.js?v=db2bdeb8';
+export { castFromHand, castAuto } from './cast.js?v=135258d7';
+export { answerPick } from './quiz.js?v=135258d7';
+export { choosePick, rerollPick } from './picks.js?v=135258d7';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {

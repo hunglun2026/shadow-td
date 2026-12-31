@@ -2,7 +2,7 @@
 // 漏斗表面的雲紋用柱面角度取雜訊，角度隨時間增加＝真的在繞圈；高度往上捲＝風在往上吸。只畫不管規則（規則在 core/skills.js）。
 // Shader 每建一個就編譯一次程式，手機會頓，所以用物件池重複使用；Canvas 模式（canShader 為 false）由 scene.js 退回舊畫法。
 
-import { TOP } from './layout.js?v=db2bdeb8';
+import { TOP } from './layout.js?v=135258d7';
 
 const VERT = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH

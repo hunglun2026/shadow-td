@@ -46,5 +46,6 @@ export const fieldX = (id, d) => {
   const x = 360 + (x0 - 360) * (0.8 + 0.2 * t) + Math.sin(d * 0.011 + n * 1.7) * 14;
   return Math.max(44, Math.min(676, x));
 };
-export const P = (d, id) => ({ x: fieldX(id, d), y: distY(d) });
+export const BIG_TOP = new Map();                   // 大怪的編號 → 腳最高可以站到哪（頭才不會被上方資訊列遮住），從那裡一路走到牆前
+export const P = (d, id) => { const y = distY(d), t = BIG_TOP.get(id); return { x: fieldX(id, d), y: t > Y_FAR ? t + (y - Y_FAR) * (Y_NEAR - t) / (Y_NEAR - Y_FAR) : y }; };
 export const BOOM_X = [110, 270, 450, 610];          // 範圍技能橫跨整片場地：沿寬度分幾處炸開

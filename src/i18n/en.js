@@ -467,6 +467,7 @@ Boss 蓄力：{}|Boss charging: {}
 對了！下一個|Good! Next one
 打斷！|BREAK!
 不是這張，要打「{}」|Wrong card! Play {}
+牌對了，慢了一步！|Right card, a bit too late!
 沒打斷！看紅框的牌|Missed! Play the red-framed card
 通關！|VICTORY!
 金幣 +{}|Gold +{}

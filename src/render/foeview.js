@@ -1,12 +1,12 @@
 // 怪物在戰場上的樣子（2027-01-01 從 scene.js 搬出來）。只讀 g.enemies，不放規則；Boss 的登場、倒下在 bossfx.js。
 // 每種怪一張六格姿勢表（tools/foe_sheets.py：站、左步、右步、蓄力、爆發、被打退）。出手前會先擺蓄力姿勢，看得出誰要打人。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=db2bdeb8';
-import { EL_COLOR } from '../data/spells.js?v=db2bdeb8';
-import { FOE_SHEET } from '../../assets/art/list.js?v=db2bdeb8';
-import { P as P0, BIG_HALF } from './layout.js?v=db2bdeb8';
-import { WarpSprite } from './warp.js?v=db2bdeb8';
-import { bossEnter, bossFall } from './bossfx.js?v=db2bdeb8';
+import { CFG } from '../core/config.js?v=135258d7';
+import { EL_COLOR } from '../data/spells.js?v=135258d7';
+import { FOE_SHEET } from '../../assets/art/list.js?v=135258d7';
+import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=135258d7';
+import { WarpSprite } from './warp.js?v=135258d7';
+import { bossEnter, bossFall } from './bossfx.js?v=135258d7';
 
 const STAND = 0, WALK = [1, 0, 2, 0], WIND = 3, HIT = 4, HURT = 5, PX = 1 / 1.7;
 const SQUASH_MS = 120, WIND_S = 0.3, HIT_S = 0.26;
@@ -22,7 +22,7 @@ export class FoeView {
     this.flash = new Map(); this.hitAt = new Map();       // 怪 id → 閃白到什麼時候、最近一次被打的時間（毫秒）
     this.holdUntil = new Map();                           // 怪 id → 畫面上的屍體留到什麼時候（箭還在飛，不能先消失）
     this.act = new Map();                                 // Boss id → { f: 哪一格, until }：吃招、登場時指定姿勢
-    this.held = new Map(); this.heldPool = []; this.pool = []; this.bigPool = []; this.falling = 0; BIG_HALF.clear();
+    this.held = new Map(); this.heldPool = []; this.pool = []; this.bigPool = []; this.falling = 0; BIG_HALF.clear(); BIG_TOP.clear();
     for (const [k, m] of Object.entries(FOE_SHEET)) { const t = scene.textures.exists(k) && scene.textures.get(k); if (t && !t.has(1)) for (let i = 0; i < 6; i++) t.add(i, 0, (i % 3) * m.w, Math.floor(i / 3) * m.h, m.w, m.h); }
   }
   pose(id, f, ms) { this.act.set(id, { f, until: this.sc.time.now + ms }); }
@@ -32,9 +32,9 @@ export class FoeView {
     let s = this.map.get(e.id);
     if (s) return s;
     const key = 'fm_' + e.type, m = FOE_SHEET[key], big = isBig(e);
-    if (big) BIG_HALF.set(e.id, m.w * PX * 0.5);
+    if (big) { BIG_HALF.set(e.id, m.w * PX * 0.5); BIG_TOP.set(e.id, 96 + TOP + m.bh + (m.air ? 20 : 0)); }
     s = (big ? this.bigPool : this.pool).pop() || (big ? new WarpSprite(this.sc, key) : this.sc.add.image(0, 0, key));
-    s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0;
+    s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.born = this.sc.time.now; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0;
     this.map.set(e.id, s);
     return s;
   }
@@ -73,7 +73,7 @@ export class FoeView {
       this._face(s, q.x, e.id);
       const lift = (e.def.flying ? 46 + Math.sin(gt * 9 + e.id) * 5 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : walking ? Math.abs(Math.sin(ph)) * (s.big ? 3 : 4) : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
       const foot = q.y - lift - 8 * hk + (s.big ? 16 : 11) * atk, top = foot - m.bh - 10;
-      const fade = Math.max(0, Math.min(1, (q.y - 135 - 0.45 * m.bh) / 55));             // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
+      const fade = s.big ? Math.min(1, (now - s.born) / 450) : Math.max(0, Math.min(1, (q.y - 135 - 0.45 * m.bh) / 55));             // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
       s.setPosition(q.x, m.air ? foot - m.bh * 0.5 : foot).setDepth(sk ? sk.depth : 11 + q.y / 1000).setAlpha((e.cloaked ? 0.22 : 1) * fade);
       if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xfff6dc); else if (rage && Math.sin(now / 90) > 0.2) s.setTint(0xffb08a); else s.clearTint();
       if (e.def.treasure && Math.random() < 0.3) sc.fx.burst(q.x + (Math.random() - 0.5) * 40, q.y - 10 - Math.random() * 40, 0xffd23f, 1);   // 寶藏鼠身上一直冒金光

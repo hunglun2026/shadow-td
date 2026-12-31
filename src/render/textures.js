@@ -1,12 +1,12 @@
 // 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
-import { SHIFT } from './layout.js?v=db2bdeb8';
-import { THEMES } from '../data/stages.js?v=db2bdeb8';
-import { buildVfxTextures } from './vfxtex.js?v=db2bdeb8';
-import { buildInkTextures } from './inkfx.js?v=db2bdeb8';
-import { buildToon } from './toon.js?v=db2bdeb8';
-import { buildAmbienceTextures } from './ambience.js?v=db2bdeb8';
-import { buildSkin } from './skin.js?v=db2bdeb8';
-import { ART_H } from '../../assets/art/list.js?v=db2bdeb8';
+import { SHIFT } from './layout.js?v=135258d7';
+import { THEMES } from '../data/stages.js?v=135258d7';
+import { buildVfxTextures } from './vfxtex.js?v=135258d7';
+import { buildInkTextures } from './inkfx.js?v=135258d7';
+import { buildToon } from './toon.js?v=135258d7';
+import { buildAmbienceTextures } from './ambience.js?v=135258d7';
+import { buildSkin } from './skin.js?v=135258d7';
+import { ART_H } from '../../assets/art/list.js?v=135258d7';
 
 // 正式美術是 2 倍解析度：依 ART_H 縮到遊戲裡的顯示高度，佔位圖照原尺寸（base 記下縮放倍率，動畫在這個基準上再放大縮小）
 export const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
