@@ -3,6 +3,7 @@
 export const W = 720, H = 1280;
 export const HERO_D = 170, SPAWN_D = 1340;           // 核心距離：主角那端 / 怪出生那端
 const Y_FAR = 130;                                   // 對應的螢幕 y
+export let BG_DY = 0;                                // 背景圖往上移多少：答題模式多一塊答題面板，主角站得比較高，城牆與戰線要一起上移，不然主角會踩在牆上
 export let SHIFT = 0;                                // 娛樂模式沒有答題面板，戰場下緣往下移多少像素
 let Y_NEAR = 745;
 export let PX_PER = (Y_NEAR - Y_FAR) / (SPAWN_D - HERO_D);     // 每 1 單位距離等於幾像素
@@ -19,7 +20,8 @@ export function setScreen(dy, sat = 0, sab = 0) { TOP = -Math.max(0, dy - sat - 
 
 export function setLayout(fun) {
   SHIFT = fun ? 124 : 0;
-  Y_NEAR = fun ? 790 : 745;                          // 娛樂模式的怪停在牆前（y 約 740）；以前是 869，怪會站到牆上，技能也跟著畫到牆上
+  BG_DY = SHIFT - 124; GROUND_Y = fun ? 230 : 160;
+  Y_NEAR = 790 + BG_DY;                              // 怪停在牆前（y 約 740）；以前是 869，怪會站到牆上，技能也跟著畫到牆上
   PX_PER = (Y_NEAR - Y_FAR) / (SPAWN_D - HERO_D);
   HERO_POS.y = 775 + SHIFT;
 }
@@ -27,10 +29,10 @@ export function setLayout(fun) {
 // 城牆頂端的 y（草原、沙漠、雪原、火山的背景圖各不同，換背景圖要重量）。技能圖案的底部不能低於這條線
 const WALL_TOP = [756, 790, 748, 772];
 export let WALL_Y = WALL_TOP[0] - 4;
-export const setWall = (theme) => { WALL_Y = (WALL_TOP[theme] ?? 748) - 4; };
+export const setWall = (theme) => { WALL_Y = (WALL_TOP[theme] ?? 748) - 4 + BG_DY; };
 
 export const distY = (d) => Y_NEAR - (d - HERO_D) * PX_PER;
-export const GROUND_Y = 230;                          // 地面效果最高畫到這裡，再上去是遠山和天空
+export let GROUND_Y = 230;                          // 地面效果最高畫到這裡，再上去是遠山和天空
 export const yDist = (y) => Math.max(HERO_D, Math.min(SPAWN_D, HERO_D + (Y_NEAR - y) / PX_PER));
 export const laneX = (id) => LANES[((id || 0) % 3 + 3) % 3];
 // 核心裡的 (距離, 怪編號) → 螢幕座標

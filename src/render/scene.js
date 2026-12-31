@@ -1,30 +1,30 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=caebc897';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall } from './layout.js?v=caebc897';
-import { step } from '../core/game.js?v=caebc897';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=caebc897';
-import { buildTextures, fitArt } from './textures.js?v=caebc897';
-import { THEMES } from '../data/stages.js?v=caebc897';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=caebc897';
-import { HandUI } from './hand-ui.js?v=caebc897';
-import { QuizUI } from './quiz-ui.js?v=caebc897';
-import { Hud } from './hud.js?v=caebc897';
-import { sfx, music } from './audio.js?v=caebc897';
-import { shakeOn } from './prefs.js?v=caebc897';
-import { ART, ART_V } from '../../assets/art/list.js?v=caebc897';
-import { tierOf } from '../data/buffs.js?v=caebc897';
-import { TeamMates } from './teammate.js?v=caebc897';
-import { ZoneView, SUCKED } from './zones.js?v=caebc897';
-import { artEvent, rainMs } from './artfx.js?v=caebc897';
-import { chainEvent } from './chainfx.js?v=caebc897';
-import { BossFx, bossEvent } from './bossfx.js?v=caebc897';
-import { rockImpact } from './rockfx.js?v=caebc897';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=caebc897';
-import { Ambience } from './ambience.js?v=caebc897';
-import { makeBtn } from './skin.js?v=caebc897';
-import { ribbon, PauseBox } from './panels.js?v=caebc897';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=caebc897';
+import { CFG } from '../core/config.js?v=19bf0a6a';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY } from './layout.js?v=19bf0a6a';
+import { step } from '../core/game.js?v=19bf0a6a';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=19bf0a6a';
+import { buildTextures, fitArt } from './textures.js?v=19bf0a6a';
+import { THEMES } from '../data/stages.js?v=19bf0a6a';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=19bf0a6a';
+import { HandUI } from './hand-ui.js?v=19bf0a6a';
+import { QuizUI } from './quiz-ui.js?v=19bf0a6a';
+import { Hud } from './hud.js?v=19bf0a6a';
+import { sfx, music } from './audio.js?v=19bf0a6a';
+import { shakeOn } from './prefs.js?v=19bf0a6a';
+import { ART, ART_V } from '../../assets/art/list.js?v=19bf0a6a';
+import { tierOf } from '../data/buffs.js?v=19bf0a6a';
+import { TeamMates } from './teammate.js?v=19bf0a6a';
+import { ZoneView, SUCKED } from './zones.js?v=19bf0a6a';
+import { artEvent, rainMs } from './artfx.js?v=19bf0a6a';
+import { chainEvent } from './chainfx.js?v=19bf0a6a';
+import { BossFx, bossEvent } from './bossfx.js?v=19bf0a6a';
+import { rockImpact } from './rockfx.js?v=19bf0a6a';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=19bf0a6a';
+import { Ambience } from './ambience.js?v=19bf0a6a';
+import { makeBtn } from './skin.js?v=19bf0a6a';
+import { ribbon, PauseBox } from './panels.js?v=19bf0a6a';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=19bf0a6a';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -52,7 +52,7 @@ export class BattleScene extends Phaser.Scene {
     buildTextures(this);
     const theme = this.g.look ? this.g.look.theme : ((this.g.stage || 1) - 1) % THEMES.length, bgKey = `bg_${theme}`;
     setWall(theme);
-    this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
+    this.add.image(0, BG_DY, bgKey).setOrigin(0).setDepth(0);
     this._fillScreen(bgKey);
     if (this.g.look) this.add.rectangle(360, 640, 780, 2400, this.g.look.tint, this.g.look.a).setDepth(5);     // 每日挑戰的場地色調：只蓋背景（角色、怪、手牌都在它上面）
     // 主角以腳底為原點（壓扁、呼吸時腳不會浮起來）；ghost 是換姿勢時淡出的上一張，讓姿勢交叉淡化不硬切
@@ -167,16 +167,17 @@ export class BattleScene extends Phaser.Scene {
       return this.add.image(0, 0, name).setOrigin(0).setDepth(0);
     };
     this.bandT = band(`${bgKey}_top`, 0); this.bandB = band(`${bgKey}_bot`, 1240);
-    this.fadeT = this.add.image(0, 0, `${bgKey}_top_fade`).setOrigin(0).setDepth(0.5);
+    this.fadeT = this.add.image(0, BG_DY, `${bgKey}_top_fade`).setOrigin(0).setDepth(0.5);
     this.fadeB = this.add.image(0, 1280 - 90, `${bgKey}_bot_fade`).setOrigin(0).setDepth(0.5);
     const apply = () => {
       const dy = Math.max(0, (this.scale.height - 1280) / 2);
       this.cameras.main.setScroll(0, -dy);
       const css = getComputedStyle(document.documentElement), k = 720 / (this.game.canvas.clientWidth || 720), inset = (n) => (parseFloat(css.getPropertyValue(n)) || 0) * k;
       setScreen(dy, inset('--sat'), inset('--sab'));                                    // 上方資訊欄與手牌依螢幕多出來的高度往外靠，避開瀏海
-      this.bandT.setVisible(dy > 0).setPosition(0, -dy - 2).setScale(1, (dy + 4) / 2);
+      const up = dy + BG_DY;                                                            // 背景往上移的那一段本來就有天空，剩下的才要補
+      this.bandT.setVisible(up > 0).setPosition(0, -dy - 2).setScale(1, (Math.max(0, up) + 4) / 2);
       this.bandB.setVisible(dy > 0).setPosition(0, 1280 - 2).setScale(1, (dy + 4) / 2);
-      this.fadeT.setVisible(dy > 0); this.fadeB.setVisible(dy > 0);
+      this.fadeT.setVisible(up > 0); this.fadeB.setVisible(dy > 0);
     };
     apply();
     this.scale.on('resize', apply);

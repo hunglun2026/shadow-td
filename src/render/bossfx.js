@@ -1,9 +1,9 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=caebc897';
-import { FONT, bar, fit } from './skin.js?v=caebc897';
-import { rays } from './inkfx.js?v=caebc897';
-import { P, TOP, HERO_POS } from './layout.js?v=caebc897';
-import { sfx } from './audio.js?v=caebc897';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=19bf0a6a';
+import { FONT, bar, fit } from './skin.js?v=19bf0a6a';
+import { rays } from './inkfx.js?v=19bf0a6a';
+import { P, TOP, HERO_POS } from './layout.js?v=19bf0a6a';
+import { sfx } from './audio.js?v=19bf0a6a';
 
 const Y = () => TOP + 262;
 export class BossFx {

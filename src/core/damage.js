@@ -1,6 +1,6 @@
 // 傷害與狀態的共用函式（施放、主角射箭、天書、召喚都走這裡）
 // g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／tianshu／summon／quiz），結算頁用來顯示各來源傷害
-import { artsDamage, artsCull } from './arts.js?v=caebc897';
+import { artsDamage, artsCull } from './arts.js?v=19bf0a6a';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul * (g.ovl && g.ovl.vamp && g.hero.hp < g.hero.max * 0.5 ? 1.25 : 1);   // 超載「血怒」
 

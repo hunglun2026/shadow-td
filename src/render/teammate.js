@@ -1,7 +1,7 @@
 // 隊友的畫面（魔法師、召喚師）。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/team.js；這裡只讀 g.team 與事件（orb、summon_call）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=caebc897';
-import { TEAM_CFG } from '../core/team.js?v=caebc897';
+import { HERO_POS } from './layout.js?v=19bf0a6a';
+import { TEAM_CFG } from '../core/team.js?v=19bf0a6a';
 
 const FONT = '"Noto Sans TC", sans-serif';
 
@@ -107,11 +107,12 @@ export class TeamMates {
       const fy = feetY(this.scene) - hop - step, px = t.x + Math.sin(now / 700 + t.id.length) * 1.5;
       t.img.setScale(t.base * (1 + 0.04 * castK) * pop, t.base * (1 + breath - 0.05 * castK) * pop).setRotation(t.vx / RUN_SPEED * 0.12).setPosition(px, fy);
       t.label.setPosition(px, fy - t.m.h * pop - 6).setAlpha(pa);
-      // 充能條：魔法師看法球計時、召喚師看召喚計時；快好了會閃亮
-      const cfg = TEAM_CFG, left = t.id === 'mage' ? this.g.mageT : this.g.summonT, every = t.id === 'mage' ? cfg.MAGE_EVERY : cfg.SUMMON_EVERY;
-      const fill = Math.max(0, Math.min(1, 1 - left / every)), ready = fill > 0.85;
+      if (t.id === 'mage') continue;                                          // 魔法師每秒出手一次，充能條只會一直閃，不畫
+      // 召喚師的充能條（7 秒一輪），固定顏色不閃
+      const left = this.g.summonT, every = TEAM_CFG.SUMMON_EVERY;
+      const fill = Math.max(0, Math.min(1, 1 - left / every));
       this.gfx.fillStyle(0x2b2622, 0.55).fillRoundedRect(px - 24, fy + 6, 48, 6, 3);
-      this.gfx.fillStyle(ready ? 0xffe36b : t.m.bar, 1).fillRoundedRect(px - 24, fy + 6, 48 * fill, 6, 3);
+      this.gfx.fillStyle(t.m.bar, 1).fillRoundedRect(px - 24, fy + 6, 48 * fill, 6, 3);
     }
   }
 }
