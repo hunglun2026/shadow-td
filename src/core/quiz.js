@@ -1,12 +1,12 @@
 // 答題：答對額外補一張牌（時間補牌照常，所以答錯不會卡死）。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=19bf0a6a';
-import { drawCard, upgradeCard } from './hand.js?v=19bf0a6a';
-import { gainEnergy } from './damage.js?v=19bf0a6a';
-import { addXp, onCorrect } from './buffs.js?v=19bf0a6a';
-import { XP_QUIZ } from '../data/progression.js?v=19bf0a6a';
-import { addCard } from './hand.js?v=19bf0a6a';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=19bf0a6a';
+import { ELEMENTS } from '../data/spells.js?v=221fb83f';
+import { drawCard, upgradeCard } from './hand.js?v=221fb83f';
+import { gainEnergy } from './damage.js?v=221fb83f';
+import { addXp, onCorrect } from './buffs.js?v=221fb83f';
+import { XP_QUIZ } from '../data/progression.js?v=221fb83f';
+import { addCard } from './hand.js?v=221fb83f';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=221fb83f';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -39,6 +39,25 @@ function overdrive(g) {
   g.overUntil = g.t + C.overSecs;
   g.overFree = true;
   g.events.push({ type: 'overdrive', lv });
+}
+
+// 答題模式（cfg.STUDY，2026-12-31 改版）：玩法跟完全娛樂一樣，符咒自動補給；選神通前遊戲暫停、出一題，答對這次選的神通高一階，答錯也照樣選。
+// 自動補給不算答題，不動題目也不動答對數
+export function supply(g) {
+  for (let k = 0, n = g.cfg.QUIZ.bonusDraw * (g.speed || 1); k < n; k++) rewardCorrect(g);
+  addXp(g, (XP_QUIZ + g.meta.quizXp) * (g.speed || 1));
+  onCorrect(g);
+}
+export function answerPick(g, i) {
+  const q = g.quiz;
+  if (!g.pick || g.pick.asked) return null;
+  const ok = i === q.cur.ans;
+  logAnswer(g.learnLog, q.cur, ok);
+  g.pick.asked = true; g.pick.boost = ok;
+  if (ok) { q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak); if (q.streak % g.cfg.QUIZ.overEvery === 0) overdrive(g); }
+  else { q.wrong++; q.streak = 0; }
+  q.cur = nextQuestion(q, g.rng);
+  return ok;
 }
 
 // 回傳 true 答對、false 答錯、null 還在鎖定中

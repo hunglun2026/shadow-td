@@ -1,7 +1,7 @@
 // 關於與隱私：遊戲收集什麼、不收集什麼、怎麼刪除，以及美術音樂音效字型的來源與授權。
 // 這裡寫的每一句都要跟程式實際做的一樣：改了後端存什麼、留多久，要回來改這頁（對照 functions/_lib/acct.js、lb.js）。
-import { h, mount } from './dom.js?v=19bf0a6a';
-import { VERSION } from '../version.js?v=19bf0a6a';
+import { h, mount } from './dom.js?v=221fb83f';
+import { VERSION } from '../version.js?v=221fb83f';
 
 const P = (t) => h('p', { class: 'abtext' }, t);
 const LI = (...kids) => h('li', {}, ...kids);
@@ -11,7 +11,7 @@ export function renderAbout(root, ctx) {
     h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回')),
     h('h1', {}, '關於與隱私'),
     P(`符咒守護者　版本 v${VERSION}`),
-    P('鴻綸科技製作。邊答題邊抽符咒，守住村子的大門。'),
+    P('鴻綸科技製作。施放符咒、答題變強，守住村子的大門。'),
 
     h('h2', {}, '我們收集什麼'),
     h('ul', { class: 'ablist' },

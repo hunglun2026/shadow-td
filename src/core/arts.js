@@ -1,8 +1,8 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表這個模式沒有神通（答題模式）。
-import { ARTS, ART_BY_ID, PAIRS, FEAST, PACE } from '../data/arts.js?v=19bf0a6a';
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=19bf0a6a';
-import { hitWith } from './reactions.js?v=19bf0a6a';
-import { drawCard } from './hand.js?v=19bf0a6a';
+import { ARTS, ART_BY_ID, PAIRS, FEAST, PACE } from '../data/arts.js?v=221fb83f';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=221fb83f';
+import { hitWith } from './reactions.js?v=221fb83f';
+import { drawCard } from './hand.js?v=221fb83f';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -36,7 +36,7 @@ export function artsKill(g, e) {
 // 三選一：第一次給看得見、馬上有感的；之後已經有的、跟手上湊得成相生的比較容易出現
 const OPENERS = ['echo', 'storm', 'corpse', 'sword', 'star', 'spark'];
 export function rollArts(g) {
-  const a = g.arts, full = a.order.length >= PACE.maxKinds;
+  const a = g.arts, full = a.order.length >= (g.cfg.STUDY ? PACE.studyKinds : PACE.maxKinds);
   let pool = ARTS.filter((x) => (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
   if (!a.order.length) pool = pool.filter((x) => OPENERS.includes(x.id));
   const mate = (id) => PAIRS.some((p) => (p.a === id && a.have[p.b]) || (p.b === id && a.have[p.a]));

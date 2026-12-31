@@ -3,15 +3,15 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=19bf0a6a';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=19bf0a6a';
-import { UNLOCK } from '../data/progression.js?v=19bf0a6a';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=19bf0a6a';
-import { VERSION } from '../version.js?v=19bf0a6a';
-import { hasArt, artUrl } from '../data/icons.js?v=19bf0a6a';
-import { stageInfo } from '../data/stages.js?v=19bf0a6a';
-import { HARD } from '../core/boss.js?v=19bf0a6a';
-import { EN, switchLang } from '../i18n/index.js?v=19bf0a6a';
+import { h, mount } from './dom.js?v=221fb83f';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=221fb83f';
+import { UNLOCK } from '../data/progression.js?v=221fb83f';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=221fb83f';
+import { VERSION } from '../version.js?v=221fb83f';
+import { hasArt, artUrl } from '../data/icons.js?v=221fb83f';
+import { stageInfo } from '../data/stages.js?v=221fb83f';
+import { HARD } from '../core/boss.js?v=221fb83f';
+import { EN, switchLang } from '../i18n/index.js?v=221fb83f';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -62,7 +62,7 @@ export function renderHome(root, ctx) {
       h('span', { class: 'res lv' }, ico('hero_face', 'avatar'), h('b', {}, `Lv${p.lv}`)),
       h('span', { class: 'res' }, ico('ic_power', 'rico'), h('b', {}, String(power(p)))),
       h('span', { class: 'res' }, ico('ic_coin', 'rico'), h('b', {}, String(p.ling)))),
-    h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目抽符咒，守住村子的大門')),
+    h('div', { class: 'logo' }, h('h1', {}, '符咒守護者'), h('div', { class: 'tagline' }, ctx.fun ? '施放符咒，守住村子的大門' : '答對題目，神通更強，守住村子的大門')),
     h('div', { class: 'card homepanel' },
       ctx.notice ? h('div', { class: 'newbest' }, ctx.notice) : null,
       first ? null : h('div', { class: 'nickrow' }, nameInput, editBtn, okBtn), first ? null : hint,               // 新玩家先不填綽號（排行榜第 3 關才開）。輸入框與按鈕同一列，省高度

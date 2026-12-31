@@ -575,7 +575,6 @@ Boss 蓄力：{}|Boss charging: {}
 返回|Back
 關於與隱私|About & privacy
 符咒守護者　版本 v{}|Talisman Guardian  v{}
-鴻綸科技製作。邊答題邊抽符咒，守住村子的大門。|Made by Hunglun Technology, Taiwan. Cast talismans and hold the village gate.
 我們收集什麼|What we collect
 不登入也能玩：進度只存在你這台裝置的瀏覽器裡，我們收不到。|You can play without an account. Progress stays in your browser and never reaches us.
 排行榜：只公開「綽號」和「通關關數」（試煉塔榜是「最高層數」）。綽號請不要放真名、電話、網址或帳號。綽號建好之後不能修改。|Ranking: only your nickname and stages cleared (or best tower floor) are public. Do not use your real name, phone, links or account in your nickname.
@@ -751,7 +750,7 @@ Boss 蓄力：{}|Boss charging: {}
 {}之後|After {}
 8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。自動出牌不會接連招。|Play the next card within 8s. Save cards, plan the order, then unleash them all. Auto-play never combos.
 六種元素 x 每種 3 張牌|6 elements x 3 cards each
-每張牌有 1~10 階：手牌滿了之後答對題目，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。|Cards go from Lv1 to Lv10. With a full hand, new supply upgrades your lowest card. 3 matching cards merge. Lv10 is 12.5 times as strong as Lv1. Tap a card and it aims itself.
+每張牌有 1~10 階：手牌滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。|Cards go from Lv1 to Lv10. With a full hand, new supply upgrades your lowest card. 3 matching cards merge. Lv10 is 12.5 times as strong as Lv1. Tap a card and it aims itself.
 {}（第 {} 關開放）|{} (opens at stage {})
 {} 點|{} pts
 滿|Max
@@ -1086,4 +1085,19 @@ Boss 出現|Boss
 神通：每關約 12 次三選一，出關歸零，每次都能換一種打法|Powers: about 12 choices per stage, reset every run
 相生：兩種都有，多一個效果|Synergies: own both for a bonus
 打倒怪會出現「神通」三選一，同一種拿三次最強|Beat foes to choose Powers. Take one three times to max it
+弓箭手|Archer
+最好上手|Easiest
+射箭又快又準|Fast, accurate arrows
+自己會清掉靠近的怪|Clears nearby enemies alone
+連招高手|Combo master
+符咒威力 +25%，普攻較慢|Cards deal +25%, slower attacks
+連招每接上一次，多射一顆大法球|Every combo link fires a big orb
+靈獸擋怪|Spirit beasts
+每出一張牌，叫出一隻靈獸|Every card calls a spirit beast
+靈獸會攻擊，還會拖慢身邊的怪|Beasts attack and slow enemies nearby
+正解是綠色那個。提示：{}|The green one is right. Hint: {}
+正解是綠色那個，看懂了再按|The green one is right. Tap when ready
+去選神通|Choose a power
+這一局誰上場？|Pick your hero
+鴻綸科技製作。施放符咒、答題變強，守住村子的大門。|Made by Hunglun Technology. Cast cards, grow stronger and hold the village gate.
 `;

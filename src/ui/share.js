@@ -1,9 +1,9 @@
 // 戰績圖（2026-12-31）：結算頁按「分享戰績」就在瀏覽器裡畫一張 1080x1350 的圖，手機跳出系統分享，電腦直接下載。
 // 圖只在玩家自己的裝置上產生，不上傳；玩家自己決定要不要傳給別人。
-import { artUrl, hasArt } from '../data/icons.js?v=19bf0a6a';
-import { HARD } from '../core/boss.js?v=19bf0a6a';
-import { stageInfo } from '../data/stages.js?v=19bf0a6a';
-import { T } from '../i18n/index.js?v=19bf0a6a';
+import { artUrl, hasArt } from '../data/icons.js?v=221fb83f';
+import { HARD } from '../core/boss.js?v=221fb83f';
+import { stageInfo } from '../data/stages.js?v=221fb83f';
+import { T } from '../i18n/index.js?v=221fb83f';
 
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const W = 1080, H = 1350, F = (px) => `900 ${px}px "Noto Sans TC", sans-serif`;
@@ -11,7 +11,7 @@ const W = 1080, H = 1350, F = (px) => `900 ${px}px "Noto Sans TC", sans-serif`;
 export async function drawCard(g, name = '') {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), art = (k) => (hasArt(k) ? load(artUrl(k)) : null);
-  const [bg, hero, ribbon, boss] = await Promise.all([art(`bg_${g.look ? g.look.theme : (g.stage - 1) % 4}`), art('hero_cheer'), art('ui_ribbon'), art(g.stage < 25 ? 'e_general' : g.stage < 60 ? 'e_summoner' : 'e_warlord')]);
+  const [bg, hero, ribbon, boss] = await Promise.all([art(`bg_${g.look ? g.look.theme : (g.stage - 1) % 4}`), art(g.who === 'archer' ? 'hero_cheer' : g.who + '_cheer'), art('ui_ribbon'), art(g.stage < 25 ? 'e_general' : g.stage < 60 ? 'e_summoner' : 'e_warlord')]);
   x.fillStyle = '#54603f'; x.fillRect(0, 0, W, H);
   if (bg) { const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
   const put = (im, cx, by, h) => { if (im) { const w = im.width * h / im.height; x.drawImage(im, cx - w / 2, by - h, w, h); } };

@@ -26,6 +26,7 @@ export const CFG = {
   STAGE_WAVES: 10,      // 一關幾波：前 9 波一般波，最後一波是 Boss 波（Boss 打倒就通關）
   BOSS_SCALE: { general: 1, summoner: 2.5, warlord: 0.6, pair: 0.7 },   // pair：第 40 關起召喚領主變 2 隻時各自再乘   // 三種 Boss 各自再乘的血量（換 Boss 的關卡難度才不會突然掉下來或跳上去）
   BOSS_HP_MUL: 0.24,    // 守衛將軍的血量再乘多少（他是 Boss 波的牆；2026-12-17 Steve：Boss 關過不了，0.3→0.24）
+  FUN_DMG: 0.04, FUN_DMG_MAX: 0.8,   // 娛樂與答題模式：第 6 關起怪再痛一點（2026-12-31 拿掉「隊友越多怪越痛」後補回來，不然後期放著不管也會贏）
   STAGE_DMG: 0.012,      // 每多一關，怪打主角的傷害多幾（0.02 = 每關 +2%）
   ENRAGE_AT: 100,       // Boss 波打超過幾秒怪開始狂暴，傷害逐步變高（不讓一關拖半小時）
   ENRAGE_EVERY: 20,     // 狂暴後每過幾秒傷害再 +100%
@@ -35,11 +36,11 @@ export const CFG = {
   XP_Q: 0.3,              // 升級經驗的二次項，見 data/progression.js 的 XP_NEED
   STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
   SHIELD: { from: 3, boss: 2, bossLate: 3, lateStage: 25, elite: 1, cut: 0.4, bonusPct: 0.12, stun: 1.5 },   // 元素護盾（2026-12-17 耐玩度討論）：第 3 關起，第 5 波大甲蟲 1 層、Boss 2 層（第 25 關起 3 層）。護盾在時，普通傷害只剩 cut 倍；每觸發一次元素反應就破 1 層，破完暈眩 stun 秒並吃 bonusPct 最大血量的爆傷
-  TEAM_DMG: 1.4,        // 每多一位隊友，怪打主角的傷害乘這個倍率的（人數-1）次方：魔法師、召喚師加入後輸出大增，怪要跟著變兇才不會變無聊（用 tools/team_cal.mjs 量）
   ENEMY_HP_MUL: 3.6, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
   MERGE_NEED: 3,        // 幾張相同自動合成
   ENERGY_MAX: 99,
   QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
+  STUDY: false,         // 答題模式：玩法同 FUN（要一起開），選神通前先答一題
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
   // 五行連招（core/chain.js，只在 FUN）：assist＝連招進行中，補牌補到「接得上」的機率（不幫的話只會點亮牌的人幾乎放不出大招）；need 張接滿放大招；mul＝第 1~5 連的傷害倍率；swarmPct／pct／bossPct＝大招打小怪群、大型怪、Boss 最大血量的幾成（大型怪調高會變必勝，2026-12-30 用 agency_sim 量過）

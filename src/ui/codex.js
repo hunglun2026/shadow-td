@@ -1,11 +1,11 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=19bf0a6a';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=19bf0a6a';
-import { NEXT } from '../core/chain.js?v=19bf0a6a';
-import { hasArt, artUrl } from '../data/icons.js?v=19bf0a6a';
-import { ENEMIES } from '../data/enemies.js?v=19bf0a6a';
-import { BESTIARY } from '../data/bestiary.js?v=19bf0a6a';
-import { ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=19bf0a6a';
+import { h, mount } from './dom.js?v=221fb83f';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=221fb83f';
+import { NEXT } from '../core/chain.js?v=221fb83f';
+import { hasArt, artUrl } from '../data/icons.js?v=221fb83f';
+import { ENEMIES } from '../data/enemies.js?v=221fb83f';
+import { BESTIARY } from '../data/bestiary.js?v=221fb83f';
+import { ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=221fb83f';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -56,5 +56,5 @@ export function renderCodex(root, ctx, tab = 'cards') {
     h('p', { class: 'tip' }, '8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。自動出牌不會接連招。'),
     h('h2', {}, '六種元素 x 每種 3 張牌'),
     h('div', { class: 'cols6' }, groups),
-    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌滿了之後答對題目，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));
+    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));
 }

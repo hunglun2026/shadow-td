@@ -34,4 +34,4 @@ export const PAIRS = [
 ];
 export const FEAST = { id: 'feast', name: '仙丹', school: 'guard', icon: 'art_feast', v: [0.4], t: ['立刻回復四成血'] };   // 能選的不夠三個時補進來
 // 節奏：以「一波的怪」為單位。first＝第一次在第一波打倒幾成時，every＝之後每隔幾波的量；maxKinds＝最多帶幾種（帶滿就只會出升階，流派才會成形）
-export const PACE = { first: 0.35, every: 0.75, maxKinds: 6, slow: 24 };       // slow：打得慢的人最多隔幾秒也會給一次，不然越弱越拿不到
+export const PACE = { first: 0.35, every: 0.75, maxKinds: 6, studyKinds: 9, slow: 24 };       // slow：打得慢的人最多隔幾秒也會給一次，不然越弱越拿不到

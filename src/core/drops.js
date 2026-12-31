@@ -1,13 +1,13 @@
 // 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=19bf0a6a';
-import { DROP } from '../data/progression.js?v=19bf0a6a';
-import { gainEnergy } from './damage.js?v=19bf0a6a';
-import { upgradeCard } from './hand.js?v=19bf0a6a';
-import { addXp } from './buffs.js?v=19bf0a6a';
-import { artsKill } from './arts.js?v=19bf0a6a';
-import { XP_KILL } from '../data/progression.js?v=19bf0a6a';
-import { GEAR } from '../data/gear.js?v=19bf0a6a';
-import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=19bf0a6a';
+import { ELEMENTS } from '../data/spells.js?v=221fb83f';
+import { DROP } from '../data/progression.js?v=221fb83f';
+import { gainEnergy } from './damage.js?v=221fb83f';
+import { upgradeCard } from './hand.js?v=221fb83f';
+import { addXp } from './buffs.js?v=221fb83f';
+import { artsKill } from './arts.js?v=221fb83f';
+import { XP_KILL } from '../data/progression.js?v=221fb83f';
+import { GEAR } from '../data/gear.js?v=221fb83f';
+import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=221fb83f';
 
 function shard(g, e, n) {
   for (let i = 0; i < n; i++) {

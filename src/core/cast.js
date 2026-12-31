@@ -1,18 +1,20 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=19bf0a6a';
-import { aimX } from './aim.js?v=19bf0a6a';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=19bf0a6a';
-import { hitWith, mark } from './reactions.js?v=19bf0a6a';
-import { chainHit, chainFinish } from './chain.js?v=19bf0a6a';
-import { chargeCast } from './boss.js?v=19bf0a6a';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=19bf0a6a';
+import { spellOf, LV_MUL } from '../data/spells.js?v=221fb83f';
+import { aimX } from './aim.js?v=221fb83f';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=221fb83f';
+import { hitWith, mark } from './reactions.js?v=221fb83f';
+import { chainHit, chainFinish } from './chain.js?v=221fb83f';
+import { chargeCast } from './boss.js?v=221fb83f';
+import { heroCast } from './heroes.js?v=221fb83f';
+import { HERO_OF } from '../data/heroes.js?v=221fb83f';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=221fb83f';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
   return {
     stage,
-    mul: LV_MUL[stage - 1] * g.mods.dmg[el] * (g.chainMul || 1),
+    mul: LV_MUL[stage - 1] * g.mods.dmg[el] * (g.chainMul || 1) * HERO_OF[g.who].spell,
     ctrl: 0.1 * (stage - 1),
     radius: (spell.radius || 90) * (1 + 0.03 * (stage - 1)) * spellScale(g),
   };
@@ -128,6 +130,7 @@ export function castFromHand(g, i, x, auto = false) {
   artsCast(g, x, linked, (x2, k) => { g.chainMul = mul * k; g.src = 'spell'; castSpell(g, card.el, card.sp, x2, stage); });   // 神通：分身符等
   g.energy = en; g.nCast = nc;                                     // 分身不另外給符能
   g.chainMul = 1;
+  heroCast(g, card.el, x, linked);                                 // 主角專長：魔法師多射大法球、召喚師叫靈獸
   const ults = g.chain.ults;
   if (!auto) chainFinish(g);
   if (!auto) chargeCast(g, card.el, g.chain.ults > ults);          // Boss 蓄力中：手動出對元素才往打斷推進（自動出牌會碰巧全中，等於放著玩就必勝）

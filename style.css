@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=d5f1d45e") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=553de1ba") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -743,3 +743,27 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 /* 圖鑑三個分頁平分一列，英文字長也不溢出 */
 .codex .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .codex .tabs .go.sm { width: 100%; margin: 0; padding: 8px 2px; min-height: 44px; white-space: nowrap; letter-spacing: 0; font-size: clamp(14px, 4vw, 17px); }
+/* 開局選主角 */
+.heropick { display: grid; gap: 10px; }
+.herocard2 { display: grid; grid-template-columns: clamp(74px, 23vw, 104px) 1fr; align-items: center; gap: 10px; width: 100%; padding: 8px 12px 8px 8px; text-align: left; font: inherit; color: #2b2622; background: #fffaf0; border: 4px solid var(--hc, #c9a227); border-radius: 14px; cursor: pointer; }
+.herocard2.archer { --hc: #3f7fb5; } .herocard2.mage { --hc: #8a5bd0; } .herocard2.summoner { --hc: #4f9d3a; }
+.herocard2:active { transform: scale(.98); }
+.herocard2.last { background: #fff1c9; }
+.herocard2 .hpic { height: clamp(82px, 25vw, 116px); } .herocard2 .hpic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.herocard2 .htext { display: grid; gap: 3px; min-width: 0; } .herocard2 b { font-size: 21px; font-weight: 900; } .herocard2 i { font-style: normal; font-size: 14px; font-weight: 700; margin-left: 8px; padding: 2px 8px; border-radius: 20px; color: #fff; background: var(--hc); white-space: nowrap; display: inline-block; }
+.herocard2 small { font-size: 15px; line-height: 1.35; color: #4a3e34; }
+/* 答題模式：選神通前先答一題 */
+.artquiz { width: min(92vw, 420px); margin: 0 auto; padding: 18px 16px; text-align: center; color: #2b2622; background: #fffaf0; border: 5px solid #7a4b22; border-radius: 16px; }
+.artquiz .qtip { font-size: 16px; font-weight: 700; color: #35507a; } .artquiz .qstem { margin: 14px 0; font-size: clamp(24px, 8vw, 38px); font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; } .artquiz .qstem.long { font-size: clamp(19px, 5.4vw, 24px); }
+.artquiz .qopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .artquiz .qopts.long { grid-template-columns: 1fr; }
+.artquiz .qopts button { min-height: 60px; padding: 6px; font: inherit; font-size: 24px; font-weight: 900; color: #2b2622; background: #f1ddb4; border: 3px solid #7a4b22; border-radius: 12px; cursor: pointer; } .artquiz .qopts.long button { font-size: 18px; min-height: 50px; }
+.artquiz .qopts button.right { background: #a6e08f; border-color: #2f7d1f; } .artquiz .qopts button.wrong { background: #f3b3a8; border-color: #b03324; }
+.artquiz .qres { min-height: 30px; margin-top: 12px; font-size: 18px; font-weight: 900; } .artquiz .go { margin-top: 6px; }
+/* 選主角頁：360x640 一屏放得下 */
+.card.heropick { padding: 22px 20px; align-content: start; }
+.heropick .uptop { flex-wrap: nowrap; }
+.heropick .herocard2 { padding: 4px 10px 4px 6px; grid-template-columns: clamp(70px, 21vw, 104px) 1fr; }
+.heropick .hpic { height: clamp(84px, 24vw, 116px); }
+.card.heropick { grid-template-columns: minmax(0, 1fr); }
+.heropick .uptop h1 { flex: 1 1 auto; min-width: 0; font-size: 18px; padding: 6px 8px 12px; }
+.heropick .uptop > span { display: none; }

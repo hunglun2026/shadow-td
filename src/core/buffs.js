@@ -1,11 +1,11 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=19bf0a6a';
-import { XP_NEED } from '../data/progression.js?v=19bf0a6a';
-import { CFG } from './config.js?v=19bf0a6a';
-import { drawCard } from './hand.js?v=19bf0a6a';
-import { dealDamage, atkOf } from './damage.js?v=19bf0a6a';
-import { rollArts, takeArt } from './arts.js?v=19bf0a6a';
-import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=19bf0a6a';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=221fb83f';
+import { XP_NEED } from '../data/progression.js?v=221fb83f';
+import { CFG } from './config.js?v=221fb83f';
+import { drawCard } from './hand.js?v=221fb83f';
+import { dealDamage, atkOf } from './damage.js?v=221fb83f';
+import { rollArts, takeArt } from './arts.js?v=221fb83f';
+import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=221fb83f';
 
 export function newMods(cfg) {
   return {
@@ -144,6 +144,7 @@ export function choosePick(g, i) {
   if (g.arts) {
     const b = g.pick.perm && g.pick.perm[i];
     takeArt(g, id);
+    if (g.pick.boost && id !== 'feast' && g.arts.have[id] < 3) takeArt(g, id);      // 答題模式答對：高一階
     if (b) { g.buffs[b] = (g.buffs[b] || 0) + 1; applyLevel(g, b, g.buffs[b]); }
     g.runPicks++; g.pick = null;
     return true;

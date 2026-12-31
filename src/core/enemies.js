@@ -1,8 +1,8 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=19bf0a6a';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=19bf0a6a';
-import { onKill } from './drops.js?v=19bf0a6a';
-import { hardOf } from './boss.js?v=19bf0a6a';
+import { ENEMIES } from '../data/enemies.js?v=221fb83f';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=221fb83f';
+import { onKill } from './drops.js?v=221fb83f';
+import { hardOf } from './boss.js?v=221fb83f';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -98,7 +98,7 @@ export function updateEnemies(g, dt) {
   updateHealers(g, dt);
   updateSpecials(g, dt);
   let attacking = 0;
-  const dmgMul = hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * enrage(g) * c.TEAM_DMG ** ((g.team ? g.team.length : 1) - 1);   // 隊伍越多人，怪越兇
+  const dmgMul = hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (e.def.treasure) { moveTreasure(g, e, dt); continue; }
