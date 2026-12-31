@@ -2,19 +2,19 @@
 // 以前主角自己跑、自己瞄，站哪裡都一樣。現在：玩家左右拖主角，普攻只打正前方，箭會真的飛、會射空；
 // 怪成群從不同位置衝來；大怪會往主角站的地方砸東西（紅色區塊，要跑開）；怪掉的珠子要跑過去撿，撿到補牌變快。
 // 左右位置用畫面同一把尺（0~720）；前後仍是 e.x（離主角的距離）。這裡只放規則，畫面在 render/actview.js。
-import { atkOf, dealDamage } from './damage.js?v=73661d1c';
-import { hitWith } from './reactions.js?v=73661d1c';
-import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=73661d1c';
-import { orbEl } from './heroes.js?v=73661d1c';
-import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=73661d1c';
-import { hardOf } from './boss.js?v=73661d1c';
+import { atkOf, dealDamage } from './damage.js?v=00d86492';
+import { hitWith } from './reactions.js?v=00d86492';
+import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=00d86492';
+import { orbEl } from './heroes.js?v=00d86492';
+import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=00d86492';
+import { hardOf } from './boss.js?v=00d86492';
 
 export const ACT = {
   MIN: 76, MAX: 644, RANGE: 860,
   AIM: 66, AIM_V: 430,                                     // 箭與法球會自己稍微偏向旁邊的怪：左右差多少以內、每秒偏多少
   KEY: { tap: 104, hold: 0.15, speed: 640 },                // 鍵盤：點一下走多遠、按多久才算按住、按住時最快多快（全速會煞不住）
   // 新手寬限：前兩關怪啃牆扣得少、啃牆前等得久、落石提早一點預警（2027-01-01 Muse：四局都在第 2～4 波就輸，還沒學會就沒了）
-  GRACE: { bite: [[0.35, 0.35, 0.4, 0.5, 0.6, 0.75], [0.3, 0.32, 0.35, 0.4, 0.5, 0.65, 0.8, 0.9]], wait: [2.4, 2.1, 1.4], warn: 1.4 },
+  GRACE: { bite: [[0.35, 0.35, 0.4, 0.5, 0.6, 0.75], [0.32, 0.35, 0.4, 0.5, 0.6, 0.75, 0.95], [0.55, 0.55, 0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.9, 0.9]], wait: [2.4, 2.1, 1.4], warn: 1.4 },
   // speed 跑多快；every 幾秒一發；dmg 攻擊力幾倍；pct 小怪血量幾成；r 半寬；v 飛多快；still 站穩幾秒後變強（弓箭手穿透、魔法師炸更大）
   HERO: {
     archer: { speed: 1050, every: 0.13, dmg: 0.29, pct: 0.084, r: 17, v: 1750, still: 0.4, pierce: 3 },
@@ -172,7 +172,7 @@ function updatePearls(g) {
 }
 
 // ---- 紅色危險區：大怪往主角站的地方砸，時間到還在裡面就被打 ----
-export function addDanger(g, x, src, wait = warnOf(g), w = ACT.DANGER.w) { g.f.reds++; g.dangers.push({ id: g.nextId++, x: clampX(x), w, t0: g.t, at: g.t + wait * Math.min(1.5, g.speed || 1), d: src.x, from: src.lx, el: src.type, near: 0 }); }
+export function addDanger(g, x, src, wait = warnOf(g), w = ACT.DANGER.w) { g.f.reds++; g.dangers.push({ id: g.nextId++, x: clampX(x), w, t0: g.t, at: g.t + wait * Math.min(1.5, g.speed || 1), d: src.x, from: src.lx, el: src.type, near: Math.abs(clampX(x) - g.f.x) < w ? g.t : 0 }); }
 function updateDangers(g, dt) {
   const f = g.f, D = ACT.DANGER;
   f.dangerCd -= dt; if (g.charge) f.dangerCd = Math.max(f.dangerCd, 2.5); if (g.dangers.length) f.safeAt = g.t + 1;            // 蓄力剛結束不接紅圈；落石落地後 1 秒內不跳三選一

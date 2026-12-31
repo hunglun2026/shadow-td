@@ -1265,6 +1265,7 @@ Boss 出現|Boss
 大招 {}/{}|Ult {}/{}
 補牌|Card!
 閃過落石 {}/{}　珠子 {}/{}|Rocks dodged {}/{} · Pearls {}/{}
+再撐 {} 波就見到 Boss！|{} more waves to the Boss!
 閃開！|Dodged!
 Boss 只剩 {}% 的血！|Boss had {}% HP left!
 血多半是被落石砸掉的，看到紅圈先跑開|Falling rocks did most of the damage. Leave red circles first

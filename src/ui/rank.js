@@ -1,7 +1,7 @@
 // 排行榜畫面：三個榜（完全娛樂、答題、試煉塔），前 50 名，每列可檢舉。檢舉要先選原因、再確認，並說明亂檢舉的後果。
-import { h, mount } from './dom.js?v=73661d1c';
-import { EN } from '../i18n/index.js?v=73661d1c';
-import { fetchTop, reportPlayer, myId, ERR_TEXT } from '../net/rank.js?v=73661d1c';
+import { h, mount } from './dom.js?v=00d86492';
+import { EN } from '../i18n/index.js?v=00d86492';
+import { fetchTop, reportPlayer, myId, ERR_TEXT } from '../net/rank.js?v=00d86492';
 
 const WHY = [['bad', '髒話或不雅的綽號'], ['private', '有電話、網址或帳號'], ['other', '其他不適合的綽號']];
 

@@ -37,7 +37,7 @@ export const CFG = {
   HANDS: false,         // 親手守牆：玩家左右拖主角、普攻只打正前方（規則 core/field.js）。遊戲裡都開，只有舊的單元測試不開
   // 親手守牆時：every 補牌幾秒一次（撿珠子會加快）；ultSwarm／ultPct 手動大招打小怪、大怪幾成血；cardW 符咒打主角正前方左右各多寬；
   // src 各種傷害的倍率（站對位置的普攻是主力，其他是幫手）；hp 怪血量、dmg 怪傷害、swarmDmg 小怪啃牆再幾倍（漏掉一群要會痛）、bossStop Boss 停在哪（不走到牆邊揮拳，改成一直砸紅區，躲得掉才公平）、swarm 小怪隻數、speed 走多快、ease 第 1、2 關怪血打幾折（還在學操作）
-  HANDS_MODE: { every: 7, ultSwarm: 0.8, ultPct: 0.12, cardW: 175, src: { arrow: 1, spell: 0.95, chain: 1, mage: 0.7, beast: 0.8, other: 0.7 }, hp: 1.06, ease: [0.82, 0.84, 0.9, 0.95], dmg: 1.5, swarmDmg: 5, bossStop: 470, swarm: 1.25, speed: 1.55 },
+  HANDS_MODE: { every: 7, ultSwarm: 0.8, ultPct: 0.12, cardW: 175, src: { arrow: 1, spell: 0.95, chain: 1, mage: 0.7, beast: 0.8, other: 0.7 }, hp: 1.06, ease: [0.82, 0.78, 0.9, 0.95], dmg: 1.5, swarmDmg: 5, bossStop: 470, swarm: 1.25, speed: 1.55 },
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
   // 五行連招（core/chain.js，只在 FUN）：assist＝連招進行中，補牌補到「接得上」的機率（不幫的話只會點亮牌的人幾乎放不出大招）；need 張接滿放大招；mul＝第 1~5 連的傷害倍率；swarmPct／pct／bossPct＝大招打小怪群、大型怪、Boss 最大血量的幾成（大型怪調高會變必勝，2026-12-30 用 agency_sim 量過）

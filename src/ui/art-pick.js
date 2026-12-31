@@ -1,10 +1,10 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=73661d1c';
-import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=73661d1c';
-import { sfx } from '../render/audio.js?v=73661d1c';
-import { TOPIC_BY_ID } from '../data/topics.js?v=73661d1c';
-import { choosePick, rerollPick, answerPick } from '../core/game.js?v=73661d1c';
-import { hasArt, artUrl } from '../data/icons.js?v=73661d1c';
+import { h, mount } from './dom.js?v=00d86492';
+import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=00d86492';
+import { sfx } from '../render/audio.js?v=00d86492';
+import { TOPIC_BY_ID } from '../data/topics.js?v=00d86492';
+import { choosePick, rerollPick, answerPick } from '../core/game.js?v=00d86492';
+import { hasArt, artUrl } from '../data/icons.js?v=00d86492';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
@@ -18,7 +18,7 @@ export function showArtPick(root, g, onDone) {
     box.forEach((c, k) => c.classList.add(k === i ? 'chosen' : 'gone'));
     setTimeout(() => { window.removeEventListener('keydown', key); choosePick(g, i); root.classList.remove('show'); onDone(); }, 230);
   };
-  const key = (e) => { const i = ['1', '2', '3'].indexOf(e.key); if (i >= 0) (ask || take)(i); };
+  const key = (e) => { const i = ['1', '2', '3'].indexOf((e.code || '').replace(/^(Digit|Numpad)/, '')); if (i >= 0) (ask || take)(i); };
   // 答題模式：遊戲停著，先答一題再選。答對，這次選的神通高一階；答錯給看正解，按了再選
   const quiz = () => {
     t0 = performance.now();

@@ -1,7 +1,7 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { bossesOf } from './stages.js?v=73661d1c';
-import { CFG } from '../core/config.js?v=73661d1c';
+import { bossesOf } from './stages.js?v=00d86492';
+import { CFG } from '../core/config.js?v=00d86492';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 

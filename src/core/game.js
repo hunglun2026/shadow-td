@@ -1,34 +1,34 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { shieldCap } from './damage.js?v=73661d1c';
-import { CFG } from './config.js?v=73661d1c';
-import { makeRng } from './rng.js?v=73661d1c';
-import { ELEMENTS } from '../data/spells.js?v=73661d1c';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=73661d1c';
-import { newProfile, derive } from '../meta/profile.js?v=73661d1c';
-import { drawCard } from './hand.js?v=73661d1c';
-import { updateZones, updateSummons } from './cast.js?v=73661d1c';
-import { lookOf } from '../data/daily.js?v=73661d1c';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=73661d1c';
-import { updateHero } from './hero.js?v=73661d1c';
-import { newBeasts, updateBeasts } from './beasts.js?v=73661d1c';
-import { heroIdOf } from '../data/heroes.js?v=73661d1c';
-import { modifiersOf } from '../data/modifiers.js?v=73661d1c';
-import { newQuiz, supply } from './quiz.js?v=73661d1c';
-import { updateSkills } from './skills.js?v=73661d1c';
-import { openPickIfAny } from './picks.js?v=73661d1c';
-import { newLog } from '../meta/learn.js?v=73661d1c';
-import { newChain, openingEls } from './chain.js?v=73661d1c';
-import { updateBoss, hardOf } from './boss.js?v=73661d1c';
-import { newArts, artsWave, updateArts } from './arts.js?v=73661d1c';
-import { autoCastStep } from './autocast.js?v=73661d1c';
-import { newField, updateField, assignLanes } from './field.js?v=73661d1c';
-import { GEAR } from '../data/gear.js?v=73661d1c';
-import { ENEMIES } from '../data/enemies.js?v=73661d1c';
+import { shieldCap } from './damage.js?v=00d86492';
+import { CFG } from './config.js?v=00d86492';
+import { makeRng } from './rng.js?v=00d86492';
+import { ELEMENTS } from '../data/spells.js?v=00d86492';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=00d86492';
+import { newProfile, derive } from '../meta/profile.js?v=00d86492';
+import { drawCard } from './hand.js?v=00d86492';
+import { updateZones, updateSummons } from './cast.js?v=00d86492';
+import { lookOf } from '../data/daily.js?v=00d86492';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=00d86492';
+import { updateHero } from './hero.js?v=00d86492';
+import { newBeasts, updateBeasts } from './beasts.js?v=00d86492';
+import { heroIdOf } from '../data/heroes.js?v=00d86492';
+import { modifiersOf } from '../data/modifiers.js?v=00d86492';
+import { newQuiz, supply } from './quiz.js?v=00d86492';
+import { updateSkills } from './skills.js?v=00d86492';
+import { openPickIfAny } from './picks.js?v=00d86492';
+import { newLog } from '../meta/learn.js?v=00d86492';
+import { newChain, openingEls } from './chain.js?v=00d86492';
+import { updateBoss, hardOf } from './boss.js?v=00d86492';
+import { newArts, artsWave, updateArts } from './arts.js?v=00d86492';
+import { autoCastStep } from './autocast.js?v=00d86492';
+import { newField, updateField, assignLanes } from './field.js?v=00d86492';
+import { GEAR } from '../data/gear.js?v=00d86492';
+import { ENEMIES } from '../data/enemies.js?v=00d86492';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=73661d1c';
-export { moveTo } from './field.js?v=73661d1c';
-export { answerPick } from './quiz.js?v=73661d1c';
-export { choosePick, rerollPick } from './picks.js?v=73661d1c';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=00d86492';
+export { moveTo } from './field.js?v=00d86492';
+export { answerPick } from './quiz.js?v=00d86492';
+export { choosePick, rerollPick } from './picks.js?v=00d86492';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -194,7 +194,7 @@ export function step(g, dt) {
   g.drawT -= dt * fr;                              // 時間補牌（保底）
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.drawEvery : 0;
 
-  if (g.cfg.FUN && (g.autoT -= dt * fr) <= 0) { g.autoT = g.cfg.FUN_EVERY * (g.env === 'wind' ? 0.8 : 1); supply(g); }   // 娛樂模式自動補給
+  if (g.cfg.FUN && (g.autoT -= dt * fr * (g.f && g.hand.length < 2 ? 1.8 : 1)) <= 0) { g.autoT = g.cfg.FUN_EVERY * (g.env === 'wind' ? 0.8 : 1); supply(g); }   // 娛樂模式自動補給；親手守牆手上不到兩張時補得更快，不會沒牌可出
   autoCastStep(g, dt);                             // 快轉自動出牌（開關在畫面上）
 
   for (const e of g.enemies) e.slow = 1;
