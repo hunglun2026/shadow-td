@@ -1,9 +1,10 @@
 // 三位主角的專長（資料在 data/heroes.js）。普通攻擊的流程在 hero.js，三位共用，神通誰都吃得到；這裡只管不一樣的地方。
-import { atkOf, enemiesNear, dealDamage } from './damage.js?v=135258d7';
-import { artsShot, pctDmg } from './arts.js?v=135258d7';
-import { hitWith } from './reactions.js?v=135258d7';
-import { commandBeasts } from './beasts.js?v=135258d7';
-import { ELEMENTS } from '../data/spells.js?v=135258d7';
+import { atkOf, enemiesNear, dealDamage } from './damage.js?v=a70fc049';
+import { artsShot, pctDmg } from './arts.js?v=a70fc049';
+import { hitWith } from './reactions.js?v=a70fc049';
+import { commandBeasts } from './beasts.js?v=a70fc049';
+import { ELEMENTS } from '../data/spells.js?v=a70fc049';
+import { fanShot } from './field.js?v=a70fc049';
 
 export const HERO_CFG = {
   QUICK: { n: 3, dmg: 1.8, pct: 0.6, push: 75 },          // 弓箭手出牌連射：幾箭、每箭是普攻幾倍、加小怪幾成血、把怪射退多遠
@@ -28,6 +29,7 @@ export function heroCast(g, el, x, linked) {
     const t = enemiesNear(g, x, 2000).filter((e) => !e.dead && !e.cloaked && e.x <= g.cfg.ENTER_X).sort((a, b) => a.x - b.x)[0];
     if (t) { g.src = 'mage'; orbHit(g, t, el, atkOf(g) * (C.LINK + C.LINK_STEP * g.chain.n), true); }
   } else if (g.who === 'summoner') commandBeasts(g, x);
+  else if (g.f) fanShot(g);
   else quickShot(g, x);
   g.src = src;
 }

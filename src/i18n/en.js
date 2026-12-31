@@ -494,7 +494,9 @@ Boss 蓄力：{}|Boss charging: {}
 繼續|Resume
 離開本局|Leave battle
 快轉 x{}|Speed x{}
-自動出牌 {}|Auto-play {}
+自動 {}|Auto {}
+自動 開|Auto on
+自動 關|Auto off
 開|On
 關|Off
 天罰！|JUDGMENT!
@@ -737,7 +739,6 @@ Boss 蓄力：{}|Boss charging: {}
 打中了！|Nice hit!
 三張一樣的牌會自動合成，階數越高越強|3 matching cards merge into a stronger one
 點「發亮」的牌可以接連招，越接越痛，連 5 張放大招！|Tap GLOWING cards to combo. Each hit is stronger, and 5 in a row unleashes an ultimate!
-右上角「自動出牌」打開，就能放鬆看，但不會接連招|Turn on Auto-play (top right) to relax, but it will not combo
 擊敗怪會升級，升級時選一個強化，選的會永遠留著|Defeat foes to level up. Upgrades you pick are kept forever
 第 {} 關起出現|Appears from stage {}
 打到第 {} 關就會認識牠|Reach stage {} to meet it
@@ -750,9 +751,7 @@ Boss 蓄力：{}|Boss charging: {}
 怪物|Monsters
 元素反應：先上狀態，再用對的元素打，傷害更高|Reactions: apply a status, then hit with the right element
 狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。|Water soaks or freezes, Fire burns, Wood poisons. A reaction uses up the status, so mix your cards.
-五行連招（完全娛樂、試煉塔）：點發亮的牌，連 5 張放大招|Combos: tap glowing cards. 5 in a row = ultimate
 {}之後|After {}
-8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。自動出牌不會接連招。|Play the next card within 8s. Save cards, plan the order, then unleash them all. Auto-play never combos.
 六種元素 x 每種 3 張牌|6 elements x 3 cards each
 每張牌有 1~10 階：手牌最多 5 張，滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。|Cards go from Lv1 to Lv10. Your hand holds 5. When it is full, new supply upgrades your lowest card. 3 matching cards merge. Lv10 is 12.5 times as strong as Lv1. Tap a card and it aims itself.
 {}（第 {} 關開放）|{} (opens at stage {})
@@ -1232,4 +1231,39 @@ Boss 出現|Boss
 三位都有|Shared by all heroes
 每出一張牌，連射三箭把怪射退|Each card fires 3 arrows that knock foes back
 {}　降臨|{} descends
+跑位：只打得到正前方，所以要一直跑|Footwork: you only hit what is in front, so keep running
+手指左右拖就能跑。珠子要自己去撿，藍珠補牌、火珠連射、紅心回血。地上出現紅圈就快離開。|Drag to run. Pick up pearls yourself: blue draws cards, fire speeds up shots, hearts heal. Leave red circles fast.
+五行連招：點發亮的牌，連 5 張存一顆大招|Combos: tap glowing cards, 5 in a row stores an ultimate
+8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。打開「自動」不會接連招。|Play the next card within 8s. Save cards, plan the order, then play them all at once. Auto does not combo.
+射得最快，站穩了箭會穿過整排怪|Fastest shots. Stand still to pierce a whole line
+出牌時順手灑出一大片箭|Every card also sprays a fan of arrows
+法球會炸開，打一整群最划算|Orbs explode, best against crowds
+符咒最痛，連招還會多射大法球|Strongest cards. Chains fire a big orb
+靈獸跟著你跑，先打你正前方的怪|Beasts follow you and hit what you face
+疾風步|Swift Feet
+跑得快兩成五|Run 25% faster
+跑得快五成|Run 50% faster
+跑得快八成|Run 80% faster
+引靈訣|Pearl Magnet
+珠子離遠一點也撿得到|Grab pearls from a bit farther away
+吸珠子的範圍更大|Grab pearls from much farther
+半個戰場的珠子自己飛來|Pearls fly to you from half the field
+影分身|Shadow Twin
+身後多一個影子跟著射|A shadow behind you shoots too
+影子的威力變大|Your shadow hits harder
+影子比本人還厲害|Your shadow hits harder than you
+身法|Footwork
+放五行大招！|Use Ultimate!
+連射！|Rapid fire!
+被砸中！|Smashed!
+閃得漂亮！|Nice dodge!
+五行大招準備好了！|Ultimate ready!
+正前方沒有怪，跑過去再放|No foes in front. Move first
+手指左右拖，主角就跟著跑|Drag left and right to run
+怪在正前方才打得到，對準牠們|You only hit what is in front. Line up
+藍色珠子掉下來了，跑過去撿，補牌會變快|Grab blue pearls to draw cards faster
+地上出現紅圈就快跑開，會被砸|Red circle? Run out before it lands
+點發亮的牌接連招，接滿 5 張就存一顆大招|Tap glowing cards. A 5-chain stores an ultimate
+大招存好了！等怪最多的時候再按|Ultimate stored! Save it for a big crowd
+▼ 點符咒牌，打正前方一大片|▼ Tap a card to blast what is in front
 `;

@@ -1,7 +1,7 @@
 // 點一下施放時的自動瞄準：找最划算的位置。
 // 規則：範圍牌打怪最密的地方；單體牌挑「能觸發元素反應」或「能破 Boss 盾」的怪；回復牌不用瞄準；沒有怪就不放（牌不浪費）。
-import { spellOf } from '../data/spells.js?v=135258d7';
-import { enemiesNear } from './damage.js?v=135258d7';
+import { spellOf } from '../data/spells.js?v=a70fc049';
+import { enemiesNear } from './damage.js?v=a70fc049';
 
 // 這隻怪身上有什麼狀態，讓這張牌打下去能多賺一個反應？
 function bonus(g, e, el, sp) {
@@ -18,7 +18,7 @@ function bonus(g, e, el, sp) {
 // 回傳施放位置（沿路徑的距離），不該放就回傳 null
 export function aimX(g, card) {
   const sp = spellOf(card.el, card.sp);
-  const alive = g.enemies.filter((e) => !e.dead);
+  const alive = g.enemies.filter((e) => !e.dead && (!g.band || (e.x <= g.cfg.ENTER_X && Math.abs(e.lx - g.band.x) <= g.band.w + e.def.size * 0.6)));
   if (sp.kind === 'heal') return g.cfg.HERO_X;
   if (!alive.length) return null;
   if (sp.kind === 'strike') return 600;

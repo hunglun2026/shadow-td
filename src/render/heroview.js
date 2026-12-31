@@ -1,9 +1,9 @@
 // 主角在戰場上的樣子（2027-01-01：三位共用一套，取代 scene.js 的 _syncHero、teammate.js、data/hero_anim.js）。只讀 g 與事件，不放規則。
 // 每位一張六格姿勢表 hm_<誰>（tools/hero_sheets.py：備戰、跑一、跑二、蓄力、出手、歡呼），都朝右上畫，往左打就翻面；呼吸、披風、慣性靠 warp.js 變形。
-import { HERO_SHEET } from '../../assets/art/list.js?v=135258d7';
-import { HERO_POS } from './layout.js?v=135258d7';
-import { WarpSprite } from './warp.js?v=135258d7';
-import { squash } from './foeview.js?v=135258d7';
+import { HERO_SHEET } from '../../assets/art/list.js?v=a70fc049';
+import { HERO_POS } from './layout.js?v=a70fc049';
+import { WarpSprite } from './warp.js?v=a70fc049';
+import { squash } from './foeview.js?v=a70fc049';
 
 const READY = 0, RUN = [1, 2], WIND = 3, HIT = 4, CHEER = 5, PX = 1 / 1.7;
 const PATROL = [120, 600], SPEED = 300;                    // 沿城牆跑位的範圍與最高速度；起步與到站都平滑加減速
@@ -29,21 +29,22 @@ export class HeroView {
 
   // 優先順序：歡呼 > 大招（先蓄力再甩出）> 出牌 > 剛射完 > 快要射（先拉弓、舉杖）> 跑位 > 備戰
   _frame(now, moving, win) {
-    const s = (t) => now - t, cd = this.g.hero.cd;
+    const s = (t) => now - t, cd = this.g.f ? this.g.f.cd : this.g.hero.cd;
     if (win || s(this.cheerAt) < 900) return CHEER;
     if (s(this.bigAt) < 480) return s(this.bigAt) < 190 ? WIND : HIT;
     if (s(this.castAt) < 250) return HIT;
-    if (s(this.shotAt) < (moving ? 90 : 150)) return HIT;
+    if (!(this.g.f && moving) && s(this.shotAt) < (this.g.f ? 105 : moving ? 90 : 150)) return HIT;
     if (moving) return RUN[Math.floor(now / 115) % 2];
     if (s(this.shotAt) < 2600 && cd < 0.34) return WIND;
     return READY;
   }
 
   sync(now, dt, paused) {
+    if (this.g.f) { this.goal = this.g.f.x; this.tx = undefined; }
     const g = this.g, s = (t) => now - t, win = g.over && g.won, goal = s(this.goalAt) < 2500 ? this.goal : HERO_POS.x, stop = paused || g.over;
     const want = stop ? 0 : Math.max(-SPEED, Math.min(SPEED, (goal - this.x) * 3.4));
     this.vx += (want - this.vx) * Math.min(1, dt * 7); if (Math.abs(this.vx) < 4 && Math.abs(goal - this.x) < 3) this.vx = 0;
-    if (!paused) this.x += this.vx * dt;
+    if (g.f) { this.vx = paused ? 0 : g.f.v; this.x += (g.f.x - this.x) * Math.min(1, dt * 40); } else if (!paused) this.x += this.vx * dt;      // 親手守牆：位置由玩家決定
     const moving = Math.abs(this.vx) > 70, f = this._frame(now, moving, win), fight = f === HIT || f === WIND;
     const face = fight && this.tx !== undefined ? Math.sign(this.tx - this.x) : moving ? Math.sign(this.vx) : 0;
     if (face && face !== this.dir && s(this.turnAt) > 160) { this.dir = face; this.turnAt = now; }        // 不連續來回翻面

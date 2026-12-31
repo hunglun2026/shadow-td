@@ -37,6 +37,10 @@ export const ARTS = [
   { id: 'pack', who: S, name: '獸群狂奔', school: 'pack', icon: 'art_pack', v: [1, 1.8, 3], t: ['每 9 秒一群靈狐衝過戰場', '靈狐更多、更痛', '獸群踏過，還會撞暈怪'] },
   // 三位共用：護身
   { id: 'guard', name: '護城罡氣', school: 'guard', icon: 'art_guard', v: [0.08, 0.12, 0.16], t: ['每 9 秒長出護盾', '每 7 秒長出更厚的護盾', '每 5 秒長盾，順便推開怪'] },
+  // 跟走位有關的三種（只有親手守牆才抽得到，規則在 core/field.js）
+  { id: 'swift', hands: true, name: '疾風步', school: 'move', icon: 'art_swift', v: [1.25, 1.5, 1.8], t: ['跑得快兩成五', '跑得快五成', '跑得快八成'] },
+  { id: 'magnet', hands: true, name: '引靈訣', school: 'move', icon: 'art_magnet', v: [1.7, 2.6, 4], t: ['珠子離遠一點也撿得到', '吸珠子的範圍更大', '半個戰場的珠子自己飛來'] },
+  { id: 'shade', hands: true, name: '影分身', school: 'move', icon: 'art_shade', v: [0.5, 0.8, 1.2], t: ['身後多一個影子跟著射', '影子的威力變大', '影子比本人還厲害'] },
   { id: 'leech', name: '吸血符', school: 'guard', icon: 'art_leech', v: [12, 8, 5], t: ['每打倒 12 隻回一次血', '每打倒 8 隻回一次血', '每打倒 5 隻回一次血'] },
 ];
 export const artsOf = (who) => ARTS.filter((a) => !a.who || a.who === who);
@@ -45,7 +49,7 @@ export const BEASTS = ARTS.filter((a) => a.beast);
 export const artName = (a, lv) => (a.names ? a.names[Math.max(1, Math.min(3, lv)) - 1] : a.name);
 export const artIcon = (a, lv) => (a.beast ? `beast_${a.id}_${Math.max(1, Math.min(3, lv || 1))}` : a.icon);
 export const ART_BY_ID = Object.fromEntries(ARTS.map((a) => [a.id, a]));
-export const SCHOOL = { arrow: ['箭術', '#a8741c'], phys: ['武藝', '#d0642a'], card: ['符咒', '#c8452f'], chain: ['連招', '#8a4fc0'], magic: ['法術', '#3a68b0'], beast: ['靈獸', '#3f8a4a'], pack: ['獸群', '#b0702a'], guard: ['護身', '#2f7f8f'] };
+export const SCHOOL = { arrow: ['箭術', '#a8741c'], phys: ['武藝', '#d0642a'], card: ['符咒', '#c8452f'], chain: ['連招', '#8a4fc0'], magic: ['法術', '#3a68b0'], beast: ['靈獸', '#3f8a4a'], pack: ['獸群', '#b0702a'], guard: ['護身', '#2f7f8f'], move: ['身法', '#2f8f6a'] };
 export const TIER_NAME = ['初學', '進階', '圓滿'];
 // 相生：兩種神通都有就多一個效果。卡片上會提示，讓人知道該湊什麼
 // 只有同一位主角湊得到的才列

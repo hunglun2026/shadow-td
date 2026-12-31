@@ -1,9 +1,9 @@
 // 神通裡「自己會放」的五種法術：龍捲風、落雷、冰柱、荊棘叢、巨岩（資料與文字在 data/arts.js，三階）。
 // 2026-12-31 簡化：以前是另一套要撿書、升級、裝備的技能，還有分支、超載、組合技；現在跟其他神通一樣三選一拿、每關歸零。
 // 傷害＝固定倍率（吃攻擊力與靈符）＋怪最大血量的一份（pctDmg），前期後期都有感。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=135258d7';
-import { hitWith } from './reactions.js?v=135258d7';
-import { artLv, pairOn, pctDmg, artPow, artCd } from './arts.js?v=135258d7';
+import { dealDamage, enemiesNear, atkOf, inBand } from './damage.js?v=a70fc049';
+import { hitWith } from './reactions.js?v=a70fc049';
+import { artLv, pairOn, pctDmg, artPow, artCd } from './arts.js?v=a70fc049';
 
 const LOOK = [0, 1, 3, 5];                                    // 三階各用多大的特效（畫面看事件的 lv）
 
@@ -52,8 +52,7 @@ export const SKILLS = {
     if (n > 2) g.zones.push({ x: t.x, r, until: g.t + 5, dps: 1.2 * artPow(g), pct: 0.05, slow: 0.5, pull: 0, tick: 0.5, el: 'water', dur: 5, mul: 1, mark: { wet: 2 }, stun: 0, src: 'ice' });
   } },
   thorn: { every: 10, run(g, n) {                              // 在最靠近主角的怪腳下長出荊棘：減速、中毒、持續傷害
-    let near = null;
-    for (const e of g.enemies) if (!e.dead && (!near || e.x < near.x)) near = e;
+    const near = nearest(g);
     if (!near) return;
     const r = 140 * (n > 1 ? 1.5 : 1), dur = 4 + n, blaze = pairOn(g, '荊棘火海');
     g.zones.push({ x: near.x, r, until: g.t + dur, dps: (0.8 + 0.5 * n) * artPow(g) * (blaze ? 1.4 : 1), pct: 0.06 * (blaze ? 1.4 : 1), slow: 0.55, pull: 0, tick: 0.5, el: 'wood', dur, mul: 1,
@@ -80,12 +79,13 @@ export const SKILLS = {
 };
 const aliveIn = (g) => g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
 
+const nearest = (g) => g.enemies.reduce((b, e) => (e.dead || (b && b.x <= e.x) ? b : e), null);
 // 附近怪最多的那隻（技能會打在最擠的地方）
 function densest(g, ok = () => true) {
   let best = null, bestN = -1;
   for (const e of g.enemies) {
-    if (e.dead || e.x > g.cfg.ENTER_X || !ok(e)) continue;
-    const n = enemiesNear(g, e.x, 120).length;
+    if (e.dead || e.x > g.cfg.ENTER_X || !ok(e) || (g.band && Math.abs(e.lx - g.band.x) > g.band.w)) continue;
+    const n = g.band ? enemiesNear(g, e.x, 120).length : inBand(g, e.lx, 150, () => enemiesNear(g, e.x, 120)).length;
     if (n > bestN) { best = e; bestN = n; }
   }
   return best;
@@ -101,7 +101,8 @@ export function updateSkills(g, dt) {
     g.skillT[id] = s.every * artCd(g) * (id === 'rock' && n > 2 ? 0.7 : 1);
     g.src = id;
     const n0 = g.events.length;
-    s.run(g, n);
+    const aim = g.f && id !== 'tornado' && id !== 'bolt' ? (id === 'thorn' ? nearest(g) : densest(g)) : null, z0 = g.zones.length, w = n > 1 ? 210 : 150;      // 親手守牆：冰柱、荊棘、巨岩只蓋目標附近那一段
+    if (aim) { inBand(g, aim.lx, w, () => s.run(g, n)); for (let i = z0; i < g.zones.length; i++) Object.assign(g.zones[i], { lx: aim.lx, lw: w }); for (let i = n0; i < g.events.length; i++) if (g.events[i].type === 'cast') g.events[i].lx = aim.lx; } else s.run(g, n);
     for (let i = n0; i < g.events.length; i++) { g.events[i].lv = LOOK[n]; g.events[i].sk = id; }   // 畫面依階級挑特效大小，不影響規則
   }
 }

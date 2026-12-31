@@ -1,6 +1,6 @@
 // 新手帶路（2026-12-17，對標 Brotato、Survivor.io：做完一步才出現下一步，不用先讀一整面字）。只在第一局顯示。
-// 提示是浮在畫面上的小氣泡（不擋操作），靠輪詢遊戲狀態判斷玩家做完沒：g.nCast（手動施放次數）、g.nMerge（合成次數）。
-import { h } from './dom.js?v=135258d7';
+// 提示是浮在畫面上的小氣泡（不擋操作），靠輪詢遊戲狀態判斷玩家做完沒。
+import { h } from './dom.js?v=a70fc049';
 
 export function startCoach(g, fun, onDone) {
   if (/[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示
@@ -11,31 +11,30 @@ export function startCoach(g, fun, onDone) {
   document.body.append(bubble);
   const say = (txt) => { msg.textContent = txt; bubble.classList.toggle('show', !!txt); };
   const t0 = performance.now(), age = () => (performance.now() - t0) / 1000;
-  let step = 0, stepAt = 0, done = false, chainDone = false;
+  let step = 0, stepAt = 0, done = false;
   const next = () => { step++; stepAt = age(); };
+  // 親手守牆：每一步都等玩家真的做到才換下一步（講太久就自己跳過）；紅區、大招存好是臨時插進來的
+  const f = g.f;
+  const STEPS = [
+    ['手指左右拖，主角就跟著跑', () => f.moved > 420, 20],
+    ['怪在正前方才打得到，對準牠們', () => g.kills > 8, 14],
+    ['▼ 點符咒牌，打正前方一大片', () => (g.nCast | 0) > 0, 14],
+    ['藍色珠子掉下來了，跑過去撿，補牌會變快', () => f.got > 0, 14, () => g.pearls.length > 0],
+    ['點發亮的牌接連招，接滿 5 張就存一顆大招', () => g.chain.max >= 3 || g.ultReady, 22],
+  ];
+  let told = 0, ultSaid = 0;
   const tick = () => {
     if (g.over) return finish();
+    if (g.pick) return say('');
+    if (g.dangers.length && told < 3) { if (msg.dataset.k !== 'red') { msg.dataset.k = 'red'; told++; } return say('地上出現紅圈就快跑開，會被砸'); }
+    msg.dataset.k = '';
+    if (g.ultReady && ultSaid < 25) { ultSaid++; return say('大招存好了！等怪最多的時候再按'); }
+    const s = STEPS[step];
+    if (!s) { if (told && ultSaid) finish(); else say(''); return; }
     const a = age() - stepAt;
-    if (step === 0) {                                    // 等第一張牌出現，教施放
-      if (age() < 2) return say('');
-      if (g.hand.length === 0) return say('符咒牌會定時自動補給，看下面的倒數條');
-      if ((g.nCast | 0) > 0) return next();
-      return say('▼ 點一下下面的符咒牌，就會施放');
-    }
-    if (step === 1) {                                    // 施放後教合成（最多講 12 秒）
-      if ((g.nMerge | 0) > 0 || a > 5) return next();
-      return say(a < 1.5 ? '打中了！' : '三張一樣的牌會自動合成，階數越高越強');
-    }
-    if (step === 2 && !chainDone) {               // 教五行連招（放出 3 連或講滿 25 秒）
-      if (g.chain.max >= 3 || a > 25) { chainDone = true; stepAt = age(); return; }
-      return say('點「發亮」的牌可以接連招，越接越痛，連 5 張放大招！');
-    }
-    if (step === 2) {                                    // 再教一個省力的功能（講 8 秒）
-      if (a > 8) return next();
-      return say('右上角「自動出牌」打開，就能放鬆看，但不會接連招');
-    }
-    if (step === 3) { say(g.pick ? '' : fun ? '打倒怪會出現「神通」三選一，同一種拿三次最強' : '等一下會先出一題，答對，選到的神通就高一階'); if (a > 6 || g.pick) return next(); return; }
-    finish();
+    if (s[1]() || a > s[2]) { next(); return; }
+    if (s[3] && !s[3]()) { stepAt = age(); return say(''); }
+    say(s[0]);
   };
   const timer = setInterval(tick, 300);
   function finish() { if (done) return; done = true; clearInterval(timer); bubble.remove(); onDone(); }

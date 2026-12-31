@@ -1,8 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=135258d7';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=135258d7';
-import { onKill } from './drops.js?v=135258d7';
-import { hardOf } from './boss.js?v=135258d7';
+import { ENEMIES } from '../data/enemies.js?v=a70fc049';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=a70fc049';
+import { onKill } from './drops.js?v=a70fc049';
+import { hardOf } from './boss.js?v=a70fc049';
+import { laneMove, dropPearl } from './field.js?v=a70fc049';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -19,8 +20,10 @@ export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
     sh: def.armor ? def.armor * def.hp * hpMul * c.ENEMY_HP_MUL : 0, cloaked: false,
     swarm, stun: 0, freeze: 0, stagger: 0, slow: 1, atkT: 0.4, dead: false,
     st: { wet: 0, burn: 0, poison: 0 },      // 元素狀態（到期時間），給元素反應用
+    lx: 360, lx0: 360,                       // 左右位置（親手守牆用，跟畫面同一把尺 0~720）
     rs: 0, rsEl: null, rsHit: -1,            // 元素護盾層數、顏色、最近一次被反應打穿的時間（同一步內的傷害不打折）
   };
+  if (g.f) { e.lx = e.lx0 = g.rng.range(80, 640); e.atkT = 1.1; if (e.def.boss) e.stop = c.HANDS_MODE.bossStop; }          // 到牆邊先啃 1.1 秒才扣血
   g.enemies.push(e);
   return e;
 }
@@ -82,7 +85,7 @@ function updateSpecials(g, dt) {
       e.sumT = (e.sumT ?? sm.every) - dt;
       if (e.sumT <= 0) {
         e.sumT = sm.every;
-        for (let i = 0; i < sm.n; i++) spawnEnemy(g, sm.type, g.hpMul, e.x + 20 + i * 22);
+        for (let i = 0; i < sm.n; i++) { const o = spawnEnemy(g, sm.type, g.hpMul, e.x + 20 + i * 22); if (g.f) o.lx = o.lx0 = Math.max(60, Math.min(660, e.lx + (i - 1) * 90)); }
         g.events.push({ type: 'summon_call', x: e.x, id: e.id });
       }
     }
@@ -94,12 +97,13 @@ export function updateEnemies(g, dt) {
   updateHealers(g, dt);
   updateSpecials(g, dt);
   let attacking = 0;
-  const dmgMul = hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
+  const dmgMul = (g.f ? c.HANDS_MODE.dmg : 1) * hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + (g.f ? 0.4 : 1) * Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
+    if (g.f) laneMove(g, e);
     if (e.def.treasure) { moveTreasure(g, e, dt); continue; }
     if (e.x > e.stop) {
-      const rush = !c.FUN ? 1 : e.x > c.ENTER_X ? c.FUN_RUSH : c.FUN_SPEED;               // 娛樂模式：還沒進場的這段用衝的，不讓人乾等
+      const rush = !c.FUN ? 1 : e.x > c.ENTER_X ? c.FUN_RUSH : g.f ? c.HANDS_MODE.speed : c.FUN_SPEED;               // 娛樂模式：還沒進場的這段用衝的，不讓人乾等
       const spd = rush * (g.env === 'wind' ? 1.1 : 1) * (g.affix === 'berserk' && e.hp < e.maxHp * 0.3 ? 1.4 : 1);   // 疾風補給：怪 +10% 速；狂暴：殘血 +40% 速
       e.x -= e.def.speed * e.slow * dt * spd * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
       if (e.def.flying) e.y += (c.HERO_Y + 30 - e.y) * Math.min(1, dt * 1.2);
@@ -107,15 +111,16 @@ export function updateEnemies(g, dt) {
     }
     if (e.def.bomb) {                                      // 自爆蟲：到位就爆，不佔攻擊名額
       e.dead = true;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? 1 / (c.SWARM * c.SWARM_WEAK) : 1));
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? (g.f ? c.HANDS_MODE.swarmDmg : 1) / (c.SWARM * c.SWARM_WEAK) : 1));
       g.events.push({ type: 'boom', x: e.x, id: e.id });
       continue;
     }
+    if (g.f && e.def.boss) continue;                                                  // Boss 的攻擊在 field.js：砸紅區
     if (attacking++ >= c.MAX_ATTACKERS * (c.FUN ? c.SWARM / 1.5 : 1)) continue;
     e.atkT -= dt;
     if (e.atkT <= 0) {
       e.atkT = e.def.atkEvery;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? 1 / (c.SWARM * c.SWARM_WEAK) : 1) * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1));
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? (g.f ? c.HANDS_MODE.swarmDmg : 1) / (c.SWARM * c.SWARM_WEAK) : 1) * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1));
     }
   }
 }
@@ -139,7 +144,7 @@ export function sweepDead(g) {
     if (!e.dead) continue;
     if (e.def.split && !e.def.bomb) {                                                  // 蜂巢分裂（2026-12-17 Gemini 討論）：越後面的關卡分裂出越多隻，單體弓箭清不完，要留範圍牌
       const n = e.def.split + (g.stage >= 12 ? 2 : 0) + (g.stage >= 30 ? 2 : 0);
-      for (let i = 0; i < n; i++) spawnEnemy(g, 'beetle', g.hpMul, e.x + (i - (n - 1) / 2) * 22);
+      for (let i = 0; i < n; i++) { const o = spawnEnemy(g, 'beetle', g.hpMul, e.x + (i - (n - 1) / 2) * 22); if (g.f) o.lx = o.lx0 = Math.max(60, Math.min(660, e.lx + (i - (n - 1) / 2) * 44)); }
     }
     if (e.def.bomb && e.hp <= 0) {                                                     // 炸藥桶：半路被打死會連環爆炸，炸傷周圍的怪（等牠跑進怪群再引爆最賺）
       g.src = 'spell';
@@ -149,6 +154,7 @@ export function sweepDead(g) {
     if (g.affix === 'deathshield' && !e.def.bomb && !e.escaped) {                                    // 亡語護盾：死亡時給附近 3 隻怪各自 10% 血量的護盾
       for (const o of enemiesNear(g, e.x, 160).filter((x) => x !== e).slice(0, 3)) o.sh += o.maxHp * 0.1;
     }
+    if (g.f && !e.escaped && e.hp <= 0) dropPearl(g, e);
     if (!e.def.bomb && !e.escaped) onKill(g, e);                                                // 自爆蟲自己炸死，不算被打倒（不掉東西）
   }
   g.enemies = g.enemies.filter((e) => !e.dead);

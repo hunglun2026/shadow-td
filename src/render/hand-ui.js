@@ -1,14 +1,14 @@
 // 手牌區（直式）：下方一排，最多 5 張。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=135258d7';
-import { CFG } from '../core/config.js?v=135258d7';
-import { castAuto } from '../core/game.js?v=135258d7';
-import { linkOf, chainNow } from '../core/chain.js?v=135258d7';
-import { ultNeed } from '../core/arts.js?v=135258d7';
-import { breakEl } from '../core/boss.js?v=135258d7';
-import { chainTip } from './chainfx.js?v=135258d7';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=135258d7';
-import { W } from './layout.js?v=135258d7';
-import { fit } from './skin.js?v=135258d7';
+import { HERO_POS, TOP, BOT } from './layout.js?v=a70fc049';
+import { CFG } from '../core/config.js?v=a70fc049';
+import { castAuto } from '../core/game.js?v=a70fc049';
+import { linkOf, chainNow } from '../core/chain.js?v=a70fc049';
+import { ultNeed } from '../core/arts.js?v=a70fc049';
+import { breakEl } from '../core/boss.js?v=a70fc049';
+import { chainTip } from './chainfx.js?v=a70fc049';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=a70fc049';
+import { W } from './layout.js?v=a70fc049';
+import { fit } from './skin.js?v=a70fc049';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -44,21 +44,20 @@ export class HandUI {
   _down(i, p) {
     const c = this.g.hand[i];
     if (this.g.over || !c || this.g.pick) return;
-    this.infoId = c.id;
-    this.infoUntil = this.scene.time.now + 2500;
-    this.down = { id: c.id, x: p.x, y: p.y };
+    this.infoId = c.id; this.infoAt = this.scene.time.now + (this.g.f ? 380 : 0); this.infoUntil = this.g.f ? Infinity : this.scene.time.now + 2500;      // 親手守牆：按住才顯示說明，點一下就出牌不擋畫面
+    this.down = { id: c.id, x: p.x, y: p.y, pid: p.id };
   }
 
   // 手指放開：沒有滑走就算「點一下」，施放這張牌
   _up(p) {
-    if (!this.down) return;
-    const d = this.down;
+    if (!this.down || this.down.pid !== p.id) return;                        // 另一根手指在拖主角，不算
+    const d = this.down; if (this.g.f) this.infoUntil = 0;
     this.down = null;
     if (Math.hypot(p.x - d.x, p.y - d.y) > 30) return;
     const i = this.g.hand.findIndex((c) => c.id === d.id);
     if (i < 0) return;
     const slot = this.slots[i], from = { x: slot.box.x, y: slot.box.y, s: slot.box.scale, key: slot.bg.texture.key, el: this.g.hand[i].el };
-    if (castAuto(this.g, i)) this._throw(from); else this.fx.text(360, HERO_POS.y + 25, '場上沒有怪', '#ffffff', 24);
+    if (castAuto(this.g, i)) this._throw(from); else this.fx.text(360, HERO_POS.y + 25, this.g.f && this.g.enemies.length ? '正前方沒有怪，跑過去再放' : '場上沒有怪', '#ffffff', 24);
   }
 
   // 打出去的牌：往主角的方向飛起、縮小、散成元素光（以前是直接消失）
@@ -71,7 +70,7 @@ export class HandUI {
 
   _drawInfo() {
     const c = this.g.hand.find((x) => x.id === this.infoId);
-    const on = c && this.scene.time.now < this.infoUntil && !this.g.pick;
+    const on = c && this.scene.time.now >= (this.infoAt || 0) && this.scene.time.now < this.infoUntil && !this.g.pick;
     this.infoG.clear();
     this.infoT.forEach((t) => t.setVisible(!!on));
     if (!on) return;

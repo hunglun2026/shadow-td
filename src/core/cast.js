@@ -1,13 +1,13 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
-import { spellOf, LV_MUL } from '../data/spells.js?v=135258d7';
-import { aimX } from './aim.js?v=135258d7';
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=135258d7';
-import { hitWith, mark } from './reactions.js?v=135258d7';
-import { chainHit, chainFinish } from './chain.js?v=135258d7';
-import { chargeCast } from './boss.js?v=135258d7';
-import { heroCast } from './heroes.js?v=135258d7';
-import { HERO_OF } from '../data/heroes.js?v=135258d7';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=135258d7';
+import { spellOf, LV_MUL } from '../data/spells.js?v=a70fc049';
+import { aimX } from './aim.js?v=a70fc049';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap } from './damage.js?v=a70fc049';
+import { hitWith, mark } from './reactions.js?v=a70fc049';
+import { chainHit, chainFinish, ultBlast } from './chain.js?v=a70fc049';
+import { chargeCast, breakEl } from './boss.js?v=a70fc049';
+import { heroCast } from './heroes.js?v=a70fc049';
+import { HERO_OF } from '../data/heroes.js?v=a70fc049';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=a70fc049';
 
 // 這張牌現在的實際強度：階級（合成與手牌滿了的補給升上去）x 連招 x 主角
 function powerOf(g, el, stage, spell) {
@@ -81,25 +81,29 @@ function applyHeal(g, spell, pw) {
   const h = g.hero, c = spell.heal;
   const amount = h.max * c.pct * (1 + 0.15 * (pw.stage - 1));
   h.hp = Math.min(h.max, h.hp + amount);
-  h.shield = Math.min(h.max * 0.75, h.shield + c.shield * pw.mul);
+  h.shield = Math.min(shieldCap(g), h.shield + c.shield * pw.mul);
   g.events.push({ type: 'heal', v: Math.round(amount) });
 }
 
 export function castSpell(g, el, sp, x, stage = 1) {
   g.castStage = stage;                                           // 反應用：2 階以上的牌打出來的反應有質變（見 core/reactions.js）
-  try { castSpellInner(g, el, sp, x, stage); } finally { g.castStage = 0; }
+  const all = !g.f || ['heal', 'strike'].includes(spellOf(el, sp).kind), go = () => castSpellInner(g, el, sp, x, stage);
+  try { if (all) go(); else inBand(g, bandX(g, el), bandW(g), go); } finally { g.castStage = 0; }
 }
+// 親手守牆：符咒只打主角正前方那一段；Boss 蓄力中丟出打斷用的元素會自己飛向 Boss
+export const bandW = (g) => Math.min(340, g.cfg.HANDS_MODE.cardW * spellScale(g));
+export function bandX(g, el) { const b = (g.charge && breakEl(g) === el && g.enemies.find((e) => e.id === g.charge.id)) || (g.late && g.t < g.late.until && el === g.late.el && g.enemies.find((e) => e.id === g.late.id)); return b ? b.lx : g.f.x; }
 function castSpellInner(g, el, sp, x, stage = 1) {
   const spell = spellOf(el, sp);
   const pw = powerOf(g, el, stage, spell);
   g.nCast = (g.nCast | 0) + 1;                                   // 新手帶路用：手動施放了幾次
-  g.events.push({ type: 'cast', el, sp, stage, x, radius: pw.radius, kind: spell.kind });
+  g.events.push({ type: 'cast', el, sp, stage, x, radius: pw.radius, kind: spell.kind, lx: g.band ? g.band.x : undefined, lw: g.band ? g.band.w : undefined });
   if (spell.kind === 'blast') {
     applyBlast(g, spell, el, x, pw);
   } else if (spell.kind === 'zone') {
     if (spell.pct) applyBlast(g, spell, el, x, pw);
     const z = spell.zone;
-    g.zones.push({ x, r: pw.radius, until: g.t + z.dur, dps: z.dps || 0, slow: z.slow || 1, pull: z.pull || 0, tick: 0.5, el, dur: z.dur, mul: pw.mul, mark: spell.mark || null });
+    g.zones.push({ x, r: pw.radius, until: g.t + z.dur, dps: z.dps || 0, slow: z.slow || 1, pull: z.pull || 0, tick: 0.5, el, dur: z.dur, mul: pw.mul, mark: spell.mark || null, lx: g.band ? g.band.x : undefined, lw: g.band ? g.band.w : undefined });
   } else if (spell.kind === 'summon') {
     const s = spell.summon;
     g.summons.push({ x, el, until: g.t + s.dur, every: s.every, range: s.range, pct: spell.pct, mul: pw.mul, atkT: 0.3, dur: s.dur,
@@ -135,11 +139,18 @@ export function castFromHand(g, i, x, auto = false) {
   return true;
 }
 
+// 親手守牆：把存著的五行大招放出去（Boss 蓄力中放也算打斷）
+export function useUlt(g) {
+  if (!g.ultReady || g.over || g.pick) return false;
+  g.ultReady = false; ultBlast(g); chargeCast(g, '', true);
+  return true;
+}
+
 // 點一下就施放：自動瞄準（見 aim.js）。沒有目標就不放，牌留著，回傳 false
 export function castAuto(g, i, auto = false) {
   const card = g.hand[i];
   if (!card || g.over || g.pick) return false;
-  const x = aimX(g, card);
+  const x = g.f && !['heal', 'strike'].includes(spellOf(card.el, card.sp).kind) ? inBand(g, bandX(g, card.el), bandW(g), () => aimX(g, card)) : aimX(g, card);
   if (x === null) return false;
   return castFromHand(g, i, x, auto);
 }
@@ -149,6 +160,7 @@ export function updateZones(g, dt) {
   for (let i = g.zones.length - 1; i >= 0; i--) {
     const z = g.zones[i];
     if (z.until <= g.t) { g.zones.splice(i, 1); continue; }
+    g.band = z.lw ? { x: z.lx, w: z.lw } : null;
     if (z.boltTick && z.tick - dt <= 0) {                          // 雷暴龍捲：每 0.5 秒從龍捲風裡劈一道雷，打一隻捲進去的怪
       const inside = enemiesNear(g, z.x, z.r).filter((e) => !e.dead);
       if (inside.length) {
@@ -178,6 +190,7 @@ export function updateZones(g, dt) {
       if (z.dps) hitWith(g, e, z.el, z.dps * 0.5 * z.mul * atkOf(g) + (z.pct ? pctDmg(g, e, z.pct) : 0));
     }
   }
+  g.band = null;
 }
 
 export function updateSummons(g, dt) {

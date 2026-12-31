@@ -40,7 +40,9 @@ export const laneX = (id) => LANES[((id || 0) % 3 + 3) % 3];
 // 走的時候輕輕左右晃，靠近城牆時稍微往中間收。只是畫面，規則仍是一維距離。
 const frac = (v) => v - Math.floor(v);
 export const BIG_HALF = new Map();                  // Boss 與中型 Boss 的編號 → 半身寬（foeview.js 登記）：體型大的往中間站，武器才不會跑出畫面
+export const LX = new Map();                        // 親手守牆：怪的左右位置由規則決定（scene.js 每幀從 e.lx 抄過來），有登記就用它
 export const fieldX = (id, d) => {
+  if (LX.has(id)) return LX.get(id);
   const n = id || 0, t = Math.max(0, Math.min(1, (d - HERO_D) / (SPAWN_D - HERO_D)));
   const wide = BIG_HALF.get(n), x0 = wide ? 360 + (frac(n * 0.6180339887) - 0.5) * 2 * Math.max(40, 300 - wide) : 56 + frac(n * 0.6180339887) * 608;
   const x = 360 + (x0 - 360) * (0.8 + 0.2 * t) + Math.sin(d * 0.011 + n * 1.7) * 14;

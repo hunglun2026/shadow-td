@@ -2,7 +2,7 @@
 // 為什麼：2026-12-17 的特效是照片質感的火焰、雷電、泥土，疊在水彩墨線的場景上像兩個遊戲。主體改成逐格手繪動畫（toon.js，2026-12-31 起），
 // 動態交給有物理的小粒子（fx.js 的 part：初速、重力、落地彈跳、旋轉）。每個元素的「餘波」都不一樣：火舌往上竄、水滴落地彈開、葉子飄落、電弧跳動、風捲繞圈。
 // 粒子圖全部在這裡用 canvas 畫（2 倍解析度、深褐墨線），巨岩的編排在 rockfx.js。
-import { WALL_Y } from './layout.js?v=135258d7';
+import { WALL_Y } from './layout.js?v=a70fc049';
 const INK = '#34241a';
 const R = (a, b) => a + Math.random() * (b - a);
 const pick = (n) => Math.floor(Math.random() * n);
@@ -90,7 +90,7 @@ export function castSpread(fx, el, cx, y, ry, o = {}) {
   const size = Math.max(112, Math.min(178, ry * 1.75)), f = Math.random() < 0.5 ? -1 : 1, dy = Math.min(1.5, ry / 46);
   let n = 0; y = Math.min(y, WALL_Y - 26 * dy - size * 0.2);                 // 整片往上收，最前面那幾叢才不會全擠在牆邊排成一直線
   for (const [i, [ox, oy, k]] of CLUMPS.entries()) {
-    const x = cx + ox * f + R(-14, 14); if (x < 16 || x > 704 || (el === 'wind' && i % 2)) continue;       // 風帶細長，叢數減半、每叢放大，才看得出在轉
+    const x = cx + ox * f + R(-14, 14); if (Math.abs(ox) > (o.half ?? 999) || x < 16 || x > 704 || (el === 'wind' && i % 2)) continue;       // 風帶細長，叢數減半、每叢放大，才看得出在轉
     inkBoom(fx, el, x, y + oy * dy + R(-5, 5), Math.min(BIG, size * k * (el === 'wind' ? 1.4 : 1)), { delay: (o.delay || 0) + Math.abs(ox) / SPREAD_V, lite: n++ > 3 || o.lite, art: o.art });
   }
 }

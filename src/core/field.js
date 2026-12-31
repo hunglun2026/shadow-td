@@ -1,0 +1,174 @@
+// 親手守牆（2027-01-01，Steve：認真覺得不夠好玩；跟 Muse 辯論後定案，cfg.HANDS 打開）。
+// 以前主角自己跑、自己瞄，站哪裡都一樣。現在：玩家左右拖主角，普攻只打正前方，箭會真的飛、會射空；
+// 怪成群從不同位置衝來；大怪會往主角站的地方砸東西（紅色區塊，要跑開）；怪掉的珠子要跑過去撿，撿到補牌變快。
+// 左右位置用畫面同一把尺（0~720）；前後仍是 e.x（離主角的距離）。這裡只放規則，畫面在 render/actview.js。
+import { atkOf, dealDamage } from './damage.js?v=a70fc049';
+import { hitWith } from './reactions.js?v=a70fc049';
+import { artsShot, artsVolley, multiOf, pctDmg, val } from './arts.js?v=a70fc049';
+import { orbEl } from './heroes.js?v=a70fc049';
+import { hurtHero, enrage } from './enemies.js?v=a70fc049';
+import { hardOf } from './boss.js?v=a70fc049';
+
+export const ACT = {
+  MIN: 48, MAX: 672, RANGE: 860,
+  // speed 跑多快；every 幾秒一發；dmg 攻擊力幾倍；pct 小怪血量幾成；r 半寬；v 飛多快；still 站穩幾秒後變強（弓箭手穿透、魔法師炸更大）
+  HERO: {
+    archer: { speed: 1050, every: 0.13, dmg: 0.27, pct: 0.076, r: 17, v: 1750, still: 0.4, pierce: 3 },
+    mage: { speed: 820, every: 0.28, dmg: 0.49, pct: 0.105, r: 24, v: 1200, still: 0.4, splash: [95, 92], splashStill: [130, 128] },
+    summoner: { speed: 900, every: 0.21, dmg: 0.41, pct: 0.112, r: 24, v: 1350, still: 0.4 },
+  },
+  AUTO: 0.42,                                              // 自動出牌開著時主角自己跑，速度只有幾成（看得過去，但比不上親手跑）
+  WALL_WAIT: 1.1,                                          // 怪到牆邊先啃幾秒才扣血：跑過去救得回來
+  KNOCK: 16,                                               // 小怪中箭退多少
+  PEARL: { gap: [1.7, 3], fall: 0.65, stay: 4.6, grab: 64, supply: 1.5, bounce: 0.4, side: 210 },
+  RAGE: { secs: 5, rate: 2, elite: 0.3 }, HEART: { p: 0.3, under: 0.6, heal: 0.08 },
+  DANGER: { from: 2, wait: 1.15, w: 176, dmg: 0.13, stun: 0.45, gap: (w) => Math.max(2.4, 6.4 - 0.4 * w), every: 9, boss: 4.4, close: 0.5 },
+};
+const clampX = (x) => Math.max(ACT.MIN, Math.min(ACT.MAX, x));
+export const halfOf = (def) => def.size * 0.72;
+
+export const newField = () => ({ x: 360, to: 360, v: 0, still: 0, stun: 0, cd: 0.4, vol: 0, dangerCd: 5, pearlAt: 3, rage: 0, dodged: 0, hit: 0, got: 0, lost: 0, shot: 0, land: 0, moved: 0 });
+export const moveTo = (g, x) => { g.f.to = clampX(x); };
+
+// 每一波怪從哪裡來：同一團站成隊形，相鄰兩團一定換邊，玩家才需要跑位
+export function assignLanes(g) {
+  const R = g.rng; let last = g.f.lane ?? 360;
+  const centers = [0, 1, 2, 3].map(() => { let c, k = 0; do { c = R.range(110, 610); } while (Math.abs(c - last) < 190 && k++ < 20); last = c; return c; });
+  g.f.lane = last;
+  const shape = centers.map(() => R.int(3)), n = [0, 0, 0, 0]; let i = 0;
+  for (const s of g.spawns) {
+    if (!s.swarm) { s.lx = clampX(R.range(90, 630)); continue; }
+    const k = i++ % 4, m = n[k]++, c = centers[k];
+    if (s.type === 'runner') { s.lx = clampX(c + R.range(-26, 26)); continue; }              // 疾衝鼠排成一直線衝
+    if (shape[k] === 0) s.lx = clampX(c + R.range(-62, 62));                                    // 一坨
+    else if (shape[k] === 1) { s.lx = clampX(c + ((m % 9) - 4) * 38); s.at = Math.floor(s.at) + Math.floor(m / 9) * 0.35; }        // 一字排開
+    else { const row = Math.floor(Math.sqrt(m)); s.lx = clampX(c + (m - row * row - row) * 30); s.at = Math.floor(s.at) + row * 0.22; }  // 箭頭
+  }
+  g.spawns.sort((a, b) => a.at - b.at);
+}
+// 怪自己的左右晃動：Boss 慢慢橫移、貓妖左右竄、烏鴉飄
+export function laneMove(g, e) {
+  const a = e.def.boss ? [150, 0.32] : e.def.mini ? [170, 0.85] : e.def.flying ? [46, 2.1] : e.def.treasure ? [120, 1.3] : null;
+  if (a && !(e.stun > g.t || e.freeze > g.t)) { e.lt = (e.lt ?? 0) + g.cfg.STEP; e.lx = clampX(e.lx0 + a[0] * Math.sin(e.lt * a[1] + (e.id % 7))); }
+}
+
+function shotAt(g, H, x, o = {}) { g.shots.push({ id: g.nextId++, x, d: g.cfg.HERO_X + 26, v: H.v, r: H.r, vx: 0, hit: [], left: 1, el: g.who === 'archer' ? '' : orbEl(g), ...o }); g.f.shot++; }
+// 弓箭手出牌：立刻往前灑一片扇形的箭
+export function fanShot(g, n = 7) { const H = ACT.HERO[g.who]; for (let i = 0; i < n; i++) shotAt(g, H, g.f.x, { vx: (i - (n - 1) / 2) * 95, dmg: 1.3, left: 2 }); g.events.push({ type: 'fire', big: true }); }
+
+function fire(g, H) {
+  const f = g.f, n = multiOf(g), still = f.still >= H.still, base = { left: H.pierce && still ? H.pierce : 1, still };
+  if (n >= 4) shotAt(g, H, f.x, { ...base, r: 62, left: 99, dmg: 2.1, big: true });
+  else for (let k = 0; k <= n; k++) shotAt(g, H, clampX(f.x + (k - n / 2) * 40), { ...base, dmg: 1 });
+  const sh = val(g, 'shade'); if (sh && f.trail) shotAt(g, H, f.trail, { dmg: sh, shade: true });          // 殘影：跟在後面的分身也會射
+  g.events.push({ type: 'fire' });
+  f.vol += H.every; if (f.vol >= 0.8) { f.vol -= 0.8; g.hero.volleys++; g.src = 'arrow'; artsVolley(g, atkOf(g) * 0.5); }
+}
+
+function land(g, s, e, H) {
+  const f = g.f, base = atkOf(g) * H.dmg * (s.dmg || 1), amt = (o) => base + pctDmg(g, o, H.pct * (s.dmg || 1));
+  f.land++; g.src = 'arrow'; s.hit.push(e.id); s.left--;
+  const mid = Math.abs(s.x - e.lx) < halfOf(e.def) * 0.45 ? 1.25 : 1;                                       // 正中央多痛一點
+  if (s.el) hitWith(g, e, s.el, amt(e) * mid); else dealDamage(g, e, amt(e) * mid);
+  if (!e.dead && e.swarm && !e.def.noKnock) e.x = Math.min(g.cfg.ENTER_X, e.x + ACT.KNOCK);
+  if (H.splash) {
+    const [rd, rl] = s.still ? H.splashStill : H.splash;
+    g.events.push({ type: 'pop', x: e.x, lx: s.x, el: s.el, r: rl });
+    for (const o of g.enemies) if (o !== e && !o.dead && Math.abs(o.x - e.x) < rd && Math.abs(o.lx - s.x) < rl + halfOf(o.def) * 0.5) hitWith(g, o, s.el, amt(o) * 0.6);
+  } else g.events.push({ type: 'spark', x: e.x, lx: s.x, id: e.id });
+  artsShot(g, e, base, H.every * 1.6);
+}
+
+function updateShots(g, dt) {
+  const H = ACT.HERO[g.who];
+  for (const s of g.shots) {
+    const d0 = s.d; s.d += s.v * dt; s.x += s.vx * dt;
+    for (let k = 0; k < 4 && s.left > 0; k++) {
+      let best = null;
+      for (const e of g.enemies) if (!e.dead && !e.cloaked && e.x <= g.cfg.ENTER_X && e.x >= d0 - 14 && e.x <= s.d + 6 && Math.abs(e.lx - s.x) < s.r + halfOf(e.def) && !s.hit.includes(e.id) && (!best || e.x < best.x)) best = e;
+      if (!best) break;
+      land(g, s, best, H);
+    }
+  }
+  g.shots = g.shots.filter((s) => s.left > 0 && s.d < g.cfg.ENTER_X + 40 && s.x > -20 && s.x < 740);
+}
+
+// ---- 珠子：打倒怪會彈出來，落在城牆後面，過一會兒就消失 ----
+export function dropPearl(g, e) {
+  const f = g.f, P = ACT.PEARL, R = g.rng, big = e.def.size > 40;
+  const add = (kind, x) => g.pearls.push({ id: g.nextId++, kind, x: clampX(x), from: e.lx, d: e.x, t0: g.t, land: g.t + P.fall, until: g.t + P.fall + P.stay });
+  if (big && R.chance(e.def.boss || e.def.mini ? 1 : ACT.RAGE.elite) && !g.pearls.some((p) => p.kind === 'rage')) add('rage', e.lx);
+  if (big && g.hero.hp < g.hero.max * ACT.HEART.under && R.chance(ACT.HEART.p)) add('heart', e.lx + R.range(-120, 120));
+  if (!big && g.t < f.pearlAt) return;
+  f.pearlAt = g.t + R.range(...P.gap);
+  add('pearl', R.chance(P.bounce) ? e.lx + (e.lx > 360 ? -1 : 1) * R.range(P.side * 0.6, P.side * 1.5) : e.lx);
+}
+function updatePearls(g) {
+  const f = g.f, grab = ACT.PEARL.grab * (val(g, 'magnet') || 1);
+  g.pearls = g.pearls.filter((p) => {
+    if (g.t < p.land) return true;
+    if (Math.abs(p.x - f.x) <= grab && f.stun <= g.t) {
+      f.got++;
+      if (p.kind === 'rage') f.rage = g.t + ACT.RAGE.secs;
+      else if (p.kind === 'heart') g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.hero.max * ACT.HEART.heal);
+      else g.autoT -= ACT.PEARL.supply;
+      g.events.push({ type: 'grab', kind: p.kind, lx: p.x }); return false;
+    }
+    if (g.t >= p.until) { f.lost++; return false; }
+    return true;
+  });
+}
+
+// ---- 紅色危險區：大怪往主角站的地方砸，時間到還在裡面就被打 ----
+export function addDanger(g, x, src, wait = ACT.DANGER.wait, w = ACT.DANGER.w) { g.dangers.push({ id: g.nextId++, x: clampX(x), w, t0: g.t, at: g.t + wait * Math.min(1.5, g.speed || 1), d: src.x, from: src.lx, el: src.type, near: 0 }); }
+function updateDangers(g, dt) {
+  const f = g.f, D = ACT.DANGER;
+  f.dangerCd -= dt;
+  if (g.wn >= D.from && !g.charge) for (const e of g.enemies) {
+    if (e.dead || e.def.size <= 40 || e.def.treasure || e.x > g.cfg.ENTER_X || e.stun > g.t || e.freeze > g.t) continue;
+    e.throwT = (e.throwT ?? (e.def.boss ? 1.6 : g.rng.range(0.6, 3))) - dt;
+    if (e.throwT > 0 || (!e.def.boss && f.dangerCd > 0)) continue;
+    e.throwT = e.def.boss ? D.boss : D.every; f.dangerCd = D.gap(g.wave);
+    if (e.def.boss) {                                      // Boss 血越少花樣越多：一塊、兩塊夾擊、從一邊掃到另一邊
+      const h = e.hp / e.maxHp, side = f.x > 360 ? 1 : -1;
+      if (h > 0.7) addDanger(g, f.x, e);
+      else if (h > 0.35) { addDanger(g, f.x, e); addDanger(g, f.x - side * 230, e, D.wait + 0.35); }
+      else for (let i = 0; i < 4; i++) addDanger(g, 360 + side * (270 - i * 180), e, D.wait + i * 0.32, 168);
+    } else addDanger(g, f.x + f.v * 0.12, e);
+    g.events.push({ type: 'danger', id: e.id });
+  }
+  g.dangers = g.dangers.filter((z) => {
+    const inside = Math.abs(z.x - f.x) < z.w / 2 + 6;
+    if (inside) z.near = g.t;
+    if (g.t < z.at) return true;
+    if (inside) {
+      f.hit++; f.stun = g.t + D.stun;
+      g.events.push({ type: 'danger_hit', lx: z.x, w: z.w });
+      hurtHero(g, g.hero.max * D.dmg * Math.sqrt(hardOf(g).dmg) * enrage(g));
+    } else {
+      g.events.push({ type: 'danger_miss', lx: z.x, w: z.w });
+      if (g.t - z.near < D.close) { f.dodged++; g.autoT -= ACT.PEARL.supply * 0.6; g.events.push({ type: 'dodge', lx: f.x }); }      // 千鈞一髮：補牌也變快
+    }
+    return false;
+  });
+}
+
+// 自動模式的主角：慢慢往最靠近城牆的怪那邊走，不會躲
+function autoMove(g) {
+  let b = null, s = -1e9;
+  for (const e of g.enemies) { if (e.dead || e.cloaked || e.x > g.cfg.ENTER_X) continue; const v = -e.x - Math.abs(e.lx - g.f.x) * 0.5; if (v > s) { s = v; b = e; } }
+  if (b) g.f.to = clampX(b.lx);
+}
+
+export function updateField(g, dt) {
+  const f = g.f, H = ACT.HERO[g.who];
+  const auto = g.autoCast && !(f.hand > g.t); if (auto) autoMove(g);
+  const max = H.speed * (auto ? ACT.AUTO : 1) * (val(g, 'swift') || 1), gap = f.to - f.x, go = f.stun > g.t ? 0 : Math.max(-max * dt, Math.min(max * dt, gap));
+  f.x += go; f.v = dt > 0 ? go / dt : 0; f.moved += Math.abs(go);
+  f.still = Math.abs(f.v) > 60 ? 0 : f.still + dt;
+  (f.hist = f.hist || []).push(f.x); if (f.hist.length > 36) f.trail = f.hist.shift();                   // 殘影：0.6 秒前的位置
+  f.cd -= dt * (f.rage > g.t ? ACT.RAGE.rate : 1) * (1 + g.meta.spd);
+  if (f.cd <= 0 && f.stun <= g.t && g.enemies.some((e) => !e.dead && e.x <= g.cfg.ENTER_X + 60)) { f.cd = Math.max(0, f.cd + H.every); fire(g, H); }
+  updateShots(g, dt); updatePearls(g); updateDangers(g, dt);
+  f.low = Math.min(f.low ?? 1, g.hero.hp / g.hero.max);                                       // 這局血量最低掉到幾成（結算與調難度用）
+}

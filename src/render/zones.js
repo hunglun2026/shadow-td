@@ -1,12 +1,12 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=135258d7';
-import { EL_COLOR } from '../data/spells.js?v=135258d7';
-import { fitArt } from './textures.js?v=135258d7';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=135258d7';
-import { PAIR_BY_ID } from '../data/arts.js?v=135258d7';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=135258d7';
-import { FH, GY, NF } from './toon.js?v=135258d7';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=a70fc049';
+import { EL_COLOR } from '../data/spells.js?v=a70fc049';
+import { fitArt } from './textures.js?v=a70fc049';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=a70fc049';
+import { PAIR_BY_ID } from '../data/arts.js?v=a70fc049';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=a70fc049';
+import { FH, GY, NF } from './toon.js?v=a70fc049';
 
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來
 
@@ -174,12 +174,12 @@ export class ZoneView {
   // 地面效果：10 叢左右散在這條帶上，大小與前後不一；底下墊一片淡淡的焦痕或水痕把它們連成一片。站得比較前面的蓋住怪的腳
   _patch(z, y, ry, tier) {
     y = Math.min(WALL_Y - 46, Math.max(GROUND_Y, y));
-    const c = this.sc.add.container(0, 0).setDepth(3.6), el = z.el, water = el === 'water', c0 = 360, f = Math.random() < 0.5 ? -1 : 1, dy = Math.min(1.7, ry / 34);
+    const c = this.sc.add.container(0, 0).setDepth(3.6), el = z.el, water = el === 'water', c0 = z.lx ?? 360, half = z.lw ?? 999, f = Math.random() < 0.5 ? -1 : 1, dy = Math.min(1.7, ry / 34);
     c.art = true; c.patch = PATCH[el]; c.wait = z.src ? 0 : CARD_WAIT; c.clumps = []; c.list = [];
-    c.under = this.sc.add.image(W / 2, y + 8, 'ink_stain').setTint(el === 'fire' ? 0x3a2012 : water ? 0x4f93b8 : 0x4c5a2a).setDisplaySize(820, Math.min((WALL_Y - y - 8) * 2, Math.max(90, ry * 3))).setAlpha(0); c.add(c.under);
+    c.under = this.sc.add.image(c0, y + 8, 'ink_stain').setTint(el === 'fire' ? 0x3a2012 : water ? 0x4f93b8 : 0x4c5a2a).setDisplaySize(z.lw ? z.lw * 2.5 : 820, Math.min((WALL_Y - y - 8) * 2, Math.max(90, ry * 3))).setAlpha(0); c.add(c.under);
     const base = (water ? 0.92 : el === 'wood' ? 0.8 : 0.84) * [1, 1.15, 1.4][tier - 1];
     for (const [ox, oy, k] of CLUMPS) {
-      const x = c0 + ox * f + (Math.random() - 0.5) * 34; if (x < 10 || x > 710) continue;
+      const x = c0 + ox * f + (Math.random() - 0.5) * 34; if (Math.abs(ox) > half || x < 10 || x > 710) continue;
       const py = Math.min(WALL_Y - (water ? 40 : 14), y + oy * dy + (Math.random() - 0.5) * 12), im = this.sc.add.image(x, py + (water ? 26 : 12), PATCH[el]).setOrigin(0.5, GY / FH).setFlipX(Math.random() < 0.5).setVisible(false);
       im.k = base * k * (0.9 + Math.random() * 0.2); im.v = Math.floor(Math.random() * 2); im.lag = Math.abs(ox) / SPREAD_V;
       if (z.combo === 'fire_thorn') im.setTint(0xffb080);                     // 荊棘火海：荊棘染成火色

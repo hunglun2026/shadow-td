@@ -1,8 +1,8 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=135258d7';
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=135258d7';
-import { hitWith } from './reactions.js?v=135258d7';
-import { drawCard, upgradeCard } from './hand.js?v=135258d7';
+import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=a70fc049';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap } from './damage.js?v=a70fc049';
+import { hitWith } from './reactions.js?v=a70fc049';
+import { drawCard, upgradeCard } from './hand.js?v=a70fc049';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -33,16 +33,16 @@ export function artsKill(g, e) {
   if (n && ++a.kills >= n) {
     a.kills = 0;
     const h = g.hero, v = h.max * 0.04;
-    if (pairOn(g, '血盾') && h.hp >= h.max) h.shield = Math.min(h.max * 0.75, h.shield + v); else h.hp = Math.min(h.max, h.hp + v);
+    if (pairOn(g, '血盾') && h.hp >= h.max) h.shield = Math.min(shieldCap(g), h.shield + v); else h.hp = Math.min(h.max, h.hp + v);
   }
-  if (artLv(g, 'corpse') && !e.def.boss && !e.def.mini && (e.boomed | 0) < (artLv(g, 'corpse') === 3 ? 3 : 1)) a.q.push({ x: e.x, id: e.id, gen: (e.boomed | 0) + 1, dmg: e.maxHp * val(g, 'corpse') });
+  if (artLv(g, 'corpse') && !e.def.boss && !e.def.mini && (e.boomed | 0) < (artLv(g, 'corpse') === 3 ? 3 : 1)) a.q.push({ x: e.x, lx: e.lx, id: e.id, gen: (e.boomed | 0) + 1, dmg: e.maxHp * val(g, 'corpse') });
 }
 
 // 三選一：第一次給看得見、馬上有感的；之後已經有的、跟手上湊得成相生的比較容易出現
 const OPENERS = ['multi', 'storm', 'corpse', 'sword', 'echo', 'star', 'spark', 'tornado', 'bolt', 'fox', 'turtle', 'tiger', 'bear', 'eagle'];
 export function rollArts(g) {
   const a = g.arts, full = a.order.length >= PACE.maxKinds;
-  let pool = artsOf(g.who).filter((x) => (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
+  let pool = artsOf(g.who).filter((x) => (g.f || !x.hands) && (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
   if (!a.order.length) pool = pool.filter((x) => OPENERS.includes(x.id));
   const mate = (id) => PAIRS.some((p) => (p.a === id && a.have[p.b]) || (p.b === id && a.have[p.a]));
   const wt = (x) => (a.have[x.id] ? 2 : 1) * (!a.have[x.id] && mate(x.id) ? 2.2 : 1);
@@ -61,7 +61,7 @@ export function takeArt(g, id) {
   if (pill) {
     if (id === 'feast') h.hp = Math.min(h.max, h.hp + h.max * pill.v[0]);
     else if (id === 'pill_atk') g.atkMul += pill.v[0];
-    else h.shield = Math.min(h.max * 0.75, h.shield + h.max * pill.v[0]);
+    else h.shield = Math.min(shieldCap(g), h.shield + h.max * pill.v[0]);
     g.events.push({ type: 'art', id, lv: 1, name: pill.name });
     return;
   }
@@ -93,14 +93,14 @@ export const alive = (g) => g.enemies.filter((e) => !e.dead && !e.cloaked && e.x
 const some = (g, list, n) => { const p = [...list], out = []; while (p.length && out.length < n) out.push(p.splice(g.rng.int(p.length), 1)[0]); return out; };
 
 // 箭射出去之後：彈射與萬箭齊發
-export function artsShot(g, t, base) {
+export function artsShot(g, t, base, k = 1) {
   if (!g.arts) return;
   const n = val(g, 'bounce');
   if (n) {
     let from = t;
-    for (const o of enemiesNear(g, t.x, 260).filter((x) => x !== t && !x.dead).sort((p, q) => Math.abs(p.x - t.x) - Math.abs(q.x - t.x)).slice(0, n)) {
+    for (const o of enemiesNear(g, t.x, 260).filter((x) => x !== t && !x.dead).sort((p, q) => Math.abs(p.x - t.x) + Math.abs(p.lx - t.lx) - Math.abs(q.x - t.x) - Math.abs(q.lx - t.lx)).slice(0, n)) {
       g.events.push({ type: 'arrow', tx: o.x, tid: o.id, from: from.x, fromId: from.id });
-      dealDamage(g, o, base * 0.7 + pctDmg(g, o, 0.16)); from = o;
+      dealDamage(g, o, base * 0.7 + pctDmg(g, o, 0.16 * k)); from = o;
     }
   }
 }
@@ -139,7 +139,7 @@ export function updateArts(g, dt) {
   g.src = 'art';
   for (const b of a.q.splice(0, 6)) {                                      // 爆爆妖：一步最多處理 6 個，連環炸看得出一個接一個
     g.events.push({ type: 'corpse', x: b.x, id: b.id });
-    for (const o of enemiesNear(g, b.x, 95)) { o.boomed = b.gen; dealDamage(g, o, b.dmg); if (!o.dead) { o.boomed = 0; if (pairOn(g, '冰爆') && !o.def.boss) o.freeze = Math.max(o.freeze, g.t + 0.8); } }
+    for (const o of inBand(g, b.lx, 95, () => enemiesNear(g, b.x, 95))) { o.boomed = b.gen; dealDamage(g, o, b.dmg); if (!o.dead) { o.boomed = 0; if (pairOn(g, '冰爆') && !o.def.boss) o.freeze = Math.max(o.freeze, g.t + 0.8); } }
   }
   const fr = val(g, 'frost');
   if (fr) for (const e of g.enemies) if (e.frostT > g.t) e.slow = Math.min(e.slow, e.def.boss ? 1 - (1 - fr) / 2 : fr);
@@ -153,15 +153,15 @@ export function updateArts(g, dt) {
     const r = 130 * (pairOn(g, '滅世') ? 1.6 : 1);
     for (let k = 0; k < val(g, 'star'); k++) {
       let best = null, bn = -1;
-      for (const e of list) { if (e.dead) continue; const n = enemiesNear(g, e.x, r).length * (k ? g.rng.next() : 1); if (n > bn) { bn = n; best = e; } }
+      for (const e of list) { if (e.dead) continue; const n = inBand(g, e.lx, r, () => enemiesNear(g, e.x, r)).length * (k ? g.rng.next() : 1); if (n > bn) { bn = n; best = e; } }
       if (!best) break;
-      g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: best.x, radius: r, kind: 'blast', arrowBlast: true, skill: 'meteor', lv: artLv(g, 'star') === 3 ? 5 : 3, sk: 'meteor' });
-      for (const o of enemiesNear(g, best.x, r)) hitWith(g, o, 'fire', atkOf(g) * 3 * artPow(g) + pctDmg(g, o, 0.6));
+      g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: best.x, radius: r, kind: 'blast', arrowBlast: true, skill: 'meteor', lv: artLv(g, 'star') === 3 ? 5 : 3, sk: 'meteor', lx: g.f ? best.lx : undefined });
+      for (const o of inBand(g, best.lx, r * 1.1, () => enemiesNear(g, best.x, r))) hitWith(g, o, 'fire', atkOf(g) * 3 * artPow(g) + pctDmg(g, o, 0.6));
     }
   }
   const gl = artLv(g, 'guard');
   if (gl && every(g, 'guard', [9, 7, 5][gl - 1], dt)) {
-    const h = g.hero; h.shield = Math.min(h.max * 0.75, h.shield + h.max * val(g, 'guard'));
+    const h = g.hero; h.shield = Math.min(shieldCap(g), h.shield + h.max * val(g, 'guard'));
     g.events.push({ type: 'guard' });
     if (gl === 3) for (const e of list) if (e.x < 460 && !e.def.noKnock && !e.def.boss) { e.x += 90; e.stagger = g.t + 0.25; }
   }

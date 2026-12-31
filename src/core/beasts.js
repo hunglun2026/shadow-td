@@ -1,10 +1,10 @@
 // 召喚師的靈獸（2026-12-31 Steve：依照當下升級，可以召喚更強的）。三選一選到哪一種，就一直帶著那一隻；再選一次就進化成大獸、神獸。
 // 開場先跟一隻小靈狐，不會空手。出牌＝下令：所有靈獸馬上撲向出牌的地方再出手一次；放五行大招時全體怒吼，下一次出手威力加倍。
 // 位置只有一維距離（跟怪同一把尺），左右站位由畫面決定。數字在 BEAST，文字在 data/arts.js。
-import { BEASTS } from '../data/arts.js?v=135258d7';
-import { artLv, artPow, val, pctDmg, pairOn, alive, every } from './arts.js?v=135258d7';
-import { atkOf, enemiesNear } from './damage.js?v=135258d7';
-import { hitWith } from './reactions.js?v=135258d7';
+import { BEASTS } from '../data/arts.js?v=a70fc049';
+import { artLv, artPow, val, pctDmg, pairOn, alive, every } from './arts.js?v=a70fc049';
+import { atkOf, enemiesNear, inBand } from './damage.js?v=a70fc049';
+import { hitWith } from './reactions.js?v=a70fc049';
 
 const L = [1, 1.5, 2.1];                                       // 三階的威力
 export const BEAST = {
@@ -21,7 +21,7 @@ export const BEAST = {
 };
 const near = (list, x) => list.reduce((b, e) => (!b || Math.abs(e.x - x) < Math.abs(b.x - x) ? e : b), null);
 const front = (list) => list.reduce((b, e) => (!b || e.x < b.x ? e : b), null);
-const crowd = (g, list, r) => { let b = null, n = -1; for (const e of list) { const k = enemiesNear(g, e.x, r).length; if (k > n) { n = k; b = e; } } return b; };
+const crowd = (g, list, r) => { let b = null, n = -1; for (const e of list) { const k = inBand(g, e.lx, r * 1.1, () => enemiesNear(g, e.x, r)).length; if (k > n) { n = k; b = e; } } return b; };
 
 export const newBeasts = (g) => (g.who === 'summoner' && g.arts ? [{ id: 'spirit', lv: 1, el: 'wood', x: g.cfg.HERO_X + 120, cd: 1, n: 0 }] : []);
 // 選到靈獸（或進化）之後叫：補進場上、同步階級，並馬上出手一次
@@ -38,7 +38,8 @@ function syncBeasts(g) {
 export function commandBeasts(g, x) { for (const b of g.beasts) { b.cd -= BEAST.command; b.goal = x; b.goalT = g.t + 0.8; } }
 export function rageBeasts(g) { for (const b of g.beasts) { b.rage = true; b.cd = Math.min(b.cd, 0.35); } if (g.beasts.length) g.events.push({ type: 'beast_rage' }); }
 
-function strike(g, b, target) {
+const strike = (g, b, t) => inBand(g, t.lx, 1.15 * (([].concat(BEAST[b.id].r))[b.lv - 1] || 150), () => strikeIn(g, b, t));      // 親手守牆：只打目標附近那一段
+function strikeIn(g, b, target) {
   const C = BEAST[b.id], i = b.lv - 1, k = L[i] * artPow(g) * (b.rage ? 2 : 1), r0 = Array.isArray(C.r) ? C.r[i] : C.r, r = b.id === 'fox' && pairOn(g, '風助火勢') ? r0 * 1.6 : r0;
   const hit = (e, m = 1) => hitWith(g, e, b.el, (C.dmg * atkOf(g) * k + pctDmg(g, e, (C.pct || 0) * k)) * m);
   g.events.push({ type: 'beast_hit', id: b.id, lv: b.lv, x: b.x, tx: target.x, tid: target.id, r, rage: !!b.rage });
@@ -67,14 +68,15 @@ export function updateBeasts(g, dt) {
   if (!g.beasts.length) return;
   syncBeasts(g);
   g.src = 'beast';
-  const list = alive(g), fast = val(g, 'roar') || 1, home = g.cfg.HERO_X + 120;
+  let list = alive(g); if (g.f) { const mine = list.filter((e) => Math.abs(e.lx - g.f.x) < 210 + e.def.size * 0.6); if (mine.length) list = mine; }      // 親手守牆：靈獸跟著主角，優先打主角正前方的
+  const fast = val(g, 'roar') || 1, home = g.cfg.HERO_X + 120;
   for (const b of g.beasts) {
     b.cd -= dt * fast;
     const C = BEAST[b.id], i = b.lv - 1;
     const t = !list.length ? null : b.id === 'tiger' ? list.reduce((m, e) => (e.hp > m.hp ? e : m)) : b.id === 'fox' || b.id === 'bear' ? crowd(g, list.slice(0, 40), C.r[i]) : b.id === 'spirit' ? near(list, b.x) : front(list);
     const goal = b.goalT > g.t ? b.goal : t ? Math.max(home, t.x - 45) : home;
     if (!b.wind) b.x += Math.max(-BEAST.speed * dt, Math.min(BEAST.speed * dt, goal - b.x));
-    if (b.id === 'turtle') for (const e of enemiesNear(g, b.x, C.r[i])) e.slow = Math.min(e.slow, e.def.boss ? C.boss[i] : C.slow[i]);     // 水龜：身邊的怪一直走不快
+    if (b.id === 'turtle') for (const e of inBand(g, g.f ? g.f.x : 0, 230, () => enemiesNear(g, b.x, C.r[i]))) e.slow = Math.min(e.slow, e.def.boss ? C.boss[i] : C.slow[i]);     // 水龜：身邊的怪一直走不快
     if (b.wind) {                                                                                  // 蓄力中：時間到才真的打下去；原本盯的那隻死了就換目前的目標
       if ((b.wind -= dt) > 0) continue;
       const w = b.aim && !b.aim.dead ? b.aim : t;
