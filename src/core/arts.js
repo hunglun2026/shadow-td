@@ -1,8 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=bbd7e2fe';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=bbd7e2fe';
-import { hitWith } from './reactions.js?v=bbd7e2fe';
-import { drawCard, upgradeCard } from './hand.js?v=bbd7e2fe';
+import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=d5af9391';
+import { styleUlt, styleUltNeed } from './styles.js?v=d5af9391';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=d5af9391';
+import { hitWith } from './reactions.js?v=d5af9391';
+import { drawCard, upgradeCard } from './hand.js?v=d5af9391';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -67,6 +68,7 @@ export function takeArt(g, id) {
   }
   if (!a.have[id]) a.order.push(id);
   a.have[id] = (a.have[id] || 0) + 1;
+  if (g.f && a.have[id] === 3 && !a.style) a.styleDue = true;                       // 第一次圓滿：接著選打法（core/styles.js）
   g.events.push({ type: 'art', id, lv: a.have[id], name: artName(ART_BY_ID[id], a.have[id]) });
   for (const p of PAIRS) if (a.have[p.a] && a.have[p.b] && !a.pairs[p.name]) { a.pairs[p.name] = true; g.events.push({ type: 'art_pair', name: p.name, t: p.t }); }
 }
@@ -133,8 +135,8 @@ export function artsCast(g, x, linked, recast) {
     g.src = src;
   }
 }
-export const ultMul = (g) => val(g, 'ult') || 1;
-export const ultNeed = (g, need) => (artLv(g, 'ult') === 3 ? need - 1 : need);
+export const ultMul = (g) => (val(g, 'ult') || 1) * styleUlt(g);
+export const ultNeed = (g, need) => (artLv(g, 'ult') === 3 ? need - 1 : need) - styleUltNeed(g);
 export const spellScale = (g) => val(g, 'huge') || 1;
 
 export function every(g, id, s0, dt) { const c = g.arts.cd, secs = s0 * artCd(g); c[id] = (c[id] ?? secs * 0.35) - dt; if (c[id] > 0) return false; c[id] = secs; return true; }

@@ -1266,6 +1266,28 @@ Boss 出現|Boss
 補牌|Card!
 閃開落石 {} 次　被砸中 {} 次　珠子 {}/{}|Rocks dodged {} · Hit {} · Pearls {}/{}
 再撐 {} 波就見到 Boss！|{} more waves to the Boss!
+圓滿！選這一局的打法|Mastered! Pick a playstyle
+一局只選一次，選了就換一種玩法|One pick per run. It changes how you play
+打法|Style
+代價|Cost
+站樁流|Rooted
+遊走流|Runner
+險招流|Daredevil
+滿手流|Full Hand
+連環流|Chainer
+站穩時，射擊傷害多六成|Standing still: +60% shot damage
+跑動時射得慢三成|Shoot 30% slower while running
+站著不動時傷害少兩成|-20% damage while standing still
+完美閃開會炸翻全場小怪|Perfect dodges blast every small foe
+被砸中時痛六成|Rocks hurt 60% more
+手牌四張以上，符咒威力多八成|4+ cards in hand: +80% card power
+三張以下，威力少一成|3 or fewer: -10% card power
+少接一張牌就能放大招|Ultimate needs one less link
+大招傷害少兩成|-20% ultimate damage
+這局的打法：{}|Playstyle this run: {}
+完美閃開！補一張牌|Perfect dodge! +1 card
+壓秒打斷！補兩張牌|Clutch break! +2 cards
+完美閃開 {} 次　壓秒打斷 {} 次|Perfect dodges {} · Clutch breaks {}
 閃開！|Dodged!
 Boss 只剩 {}% 的血！|Boss had {}% HP left!
 血多半是被落石砸掉的，看到紅圈先跑開|Falling rocks did most of the damage. Leave red circles first
@@ -1312,7 +1334,6 @@ Boss 只剩 {}% 的血！|Boss had {}% HP left!
 放五行大招！|Use Ultimate!
 連射！|Rapid fire!
 被砸中！|Smashed!
-閃得漂亮！|Nice dodge!
 五行大招準備好了！|Ultimate ready!
 正前方沒有怪，跑過去再放|No foes in front. Move first
 手指左右拖，主角就跟著跑|Drag left and right to run

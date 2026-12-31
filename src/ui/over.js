@@ -1,16 +1,17 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=bbd7e2fe';
-import { SCROLL, STAR } from '../data/progression.js?v=bbd7e2fe';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=bbd7e2fe';
-import { GEAR, gearName } from '../data/gear.js?v=bbd7e2fe';
-import { CFG } from '../core/config.js?v=bbd7e2fe';
-import { stageInfo } from '../data/stages.js?v=bbd7e2fe';
-import { HARD } from '../core/boss.js?v=bbd7e2fe';
-import { lossTip } from '../core/field.js?v=bbd7e2fe';
-import { shareResult } from './share.js?v=bbd7e2fe';
-import { SRC_INFO } from '../data/arts.js?v=bbd7e2fe';
-import { hasArt, artUrl } from '../data/icons.js?v=bbd7e2fe';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=bbd7e2fe';
+import { h, mount } from './dom.js?v=d5af9391';
+import { SCROLL, STAR } from '../data/progression.js?v=d5af9391';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=d5af9391';
+import { GEAR, gearName } from '../data/gear.js?v=d5af9391';
+import { CFG } from '../core/config.js?v=d5af9391';
+import { stageInfo } from '../data/stages.js?v=d5af9391';
+import { HARD } from '../core/boss.js?v=d5af9391';
+import { STYLE_BY_ID } from '../core/styles.js?v=d5af9391';
+import { lossTip } from '../core/field.js?v=d5af9391';
+import { shareResult } from './share.js?v=d5af9391';
+import { SRC_INFO } from '../data/arts.js?v=d5af9391';
+import { hasArt, artUrl } from '../data/icons.js?v=d5af9391';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=d5af9391';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -111,7 +112,9 @@ export function renderOver(root, ctx) {
     h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
     (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（亮紅光的牌可以打斷）' : ''}`) : null,
+    g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,
     g.f ? h('div', { class: 'small' }, `閃開落石 ${g.f.dodged} 次　被砸中 ${g.f.hit} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
+    g.arts && g.arts.style ? h('div', { class: 'small' }, `這局的打法：${STYLE_BY_ID[g.arts.style].name}`) : null,
     g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
     h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
     h('p', {}, `現在有金幣 ${profile.ling}，可以去變強`),

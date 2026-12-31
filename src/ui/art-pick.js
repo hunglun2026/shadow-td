@@ -1,10 +1,11 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=bbd7e2fe';
-import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=bbd7e2fe';
-import { sfx } from '../render/audio.js?v=bbd7e2fe';
-import { TOPIC_BY_ID } from '../data/topics.js?v=bbd7e2fe';
-import { choosePick, rerollPick, answerPick } from '../core/game.js?v=bbd7e2fe';
-import { hasArt, artUrl } from '../data/icons.js?v=bbd7e2fe';
+import { h, mount } from './dom.js?v=d5af9391';
+import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=d5af9391';
+import { STYLE_BY_ID } from '../core/styles.js?v=d5af9391';
+import { sfx } from '../render/audio.js?v=d5af9391';
+import { TOPIC_BY_ID } from '../data/topics.js?v=d5af9391';
+import { choosePick, rerollPick, answerPick } from '../core/game.js?v=d5af9391';
+import { hasArt, artUrl } from '../data/icons.js?v=d5af9391';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
@@ -42,6 +43,15 @@ export function showArtPick(root, g, onDone) {
   const draw = () => {
     t0 = performance.now();
     const have = g.arts.have;
+    if (g.pick.style) {                                    // 第一次圓滿：選打法，好處與代價都寫在卡上
+      mount(root, h('div', { class: 'artpick' }, h('h1', {}, '圓滿！選這一局的打法'),
+        h('div', { class: 'artcards' }, g.pick.choices.map((id, i) => { const a = STYLE_BY_ID[id];
+          return h('button', { class: 'artcard tier3', style: `--c:#8a3ab9;animation-delay:${i * 0.07}s`, onpointerdown: () => take(i) },
+            h('div', { class: 'aschool' }, '打法'), h('div', { class: 'apic' }, hasArt(a.icon) ? h('img', { src: artUrl(a.icon), alt: '' }) : null),
+            h('div', { class: 'aname' }, a.name), h('div', { class: 'atext' }, a.t), h('div', { class: 'apair acost' }, h('b', {}, '代價'), h('span', {}, a.bad))); })),
+        h('div', { class: 'artfoot' }, h('div', { class: 'asub' }, '一局只選一次，選了就換一種玩法'))));
+      return;
+    }
     const cards = g.pick.choices.map((id, i) => {
       const pill = PILL_BY_ID[id], a = pill || ART_BY_ID[id], next = Math.min(3, (have[id] || 0) + (g.pick.boost ? 2 : 1)), [sName, color] = SCHOOL[a.school];
       const pair = PAIRS.find((p) => (p.a === id && have[p.b]) || (p.b === id && have[p.a])), made = pair && g.arts.pairs[pair.name];

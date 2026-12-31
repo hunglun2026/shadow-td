@@ -1,13 +1,14 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
-import { spellOf, LV_MUL } from '../data/spells.js?v=bbd7e2fe';
-import { aimX } from './aim.js?v=bbd7e2fe';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=bbd7e2fe';
-import { hitWith, mark } from './reactions.js?v=bbd7e2fe';
-import { chainHit, chainFinish, ultBlast } from './chain.js?v=bbd7e2fe';
-import { chargeCast, breakEl } from './boss.js?v=bbd7e2fe';
-import { heroCast } from './heroes.js?v=bbd7e2fe';
-import { HERO_OF } from '../data/heroes.js?v=bbd7e2fe';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=bbd7e2fe';
+import { spellOf, LV_MUL } from '../data/spells.js?v=d5af9391';
+import { aimX } from './aim.js?v=d5af9391';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=d5af9391';
+import { hitWith, mark } from './reactions.js?v=d5af9391';
+import { chainHit, chainFinish, ultBlast } from './chain.js?v=d5af9391';
+import { chargeCast, breakEl } from './boss.js?v=d5af9391';
+import { heroCast } from './heroes.js?v=d5af9391';
+import { HERO_OF } from '../data/heroes.js?v=d5af9391';
+import { styleSpell } from './styles.js?v=d5af9391';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=d5af9391';
 
 // 這張牌現在的實際強度：階級（合成與手牌滿了的補給升上去）x 連招 x 主角
 function powerOf(g, el, stage, spell) {
@@ -130,7 +131,7 @@ export function castFromHand(g, i, x, auto = false) {
   g.hand.splice(i, 1);
   let stage = card.lv;
   if (g.overFree && g.t < g.overUntil) { stage = Math.min(10, stage + 2); g.overFree = false; g.events.push({ type: 'overcast' }); }
-  g.chainMul = auto ? 1 : chainHit(g, card.el);                    // 五行連招：接得上就越打越痛
+  g.chainMul = (auto ? 1 : chainHit(g, card.el)) * styleSpell(g, g.hand.length);                    // 五行連招：接得上就越打越痛
   const mul = g.chainMul;
   castSpell(g, card.el, card.sp, x, stage);
   const linked = !auto && g.chain.n > 1, nc = g.nCast;

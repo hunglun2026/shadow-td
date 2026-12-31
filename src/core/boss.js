@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=bbd7e2fe';
-import { dealDamage } from './damage.js?v=bbd7e2fe';
-import { ensureCard } from './hand.js?v=bbd7e2fe';
-import { hurtHero, spawnEnemy } from './enemies.js?v=bbd7e2fe';
+import { NEXT } from './chain.js?v=d5af9391';
+import { dealDamage } from './damage.js?v=d5af9391';
+import { ensureCard, drawCard } from './hand.js?v=d5af9391';
+import { hurtHero, spawnEnemy } from './enemies.js?v=d5af9391';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -31,12 +31,15 @@ function begin(g, e) {
 // 三選一先等一下：蓄力的結果（打斷或吃招）要讓玩家看完，才准跳面板（2027-01-01 Muse 兩次都被蓋住，以為沒打斷是面板害的）
 const hush = (g, s = 1.3) => { g.quiet = Math.max(g.quiet || 0, g.t + s * (g.speed || 1)); };
 
+const ensureCards = (g, n) => { while (n-- > 0 && drawCard(g)); };
 // 打斷：暈眩、掉最大血量的一段、給金幣
 function broken(g, e) {
   const B = g.cfg.BOSS, v = Math.round(B.gold(g.stage) * hardOf(g).gold);
+  const clutch = g.f && g.charge && g.charge.until - g.t < 1.3 * (g.speed || 1);                 // 壓秒打斷：剩不到 1.3 秒才打斷，補兩張牌
+  if (clutch) { g.clutch = (g.clutch | 0) + 1; ensureCards(g, 2); }
   hush(g); g.charge = null; g.breaks = (g.breaks | 0) + 1; g.run.treasure += v;
   e.stun = Math.max(e.stun, g.t + B.stun);
-  g.events.push({ type: 'charge_break', id: e.id, x: e.x, v });
+  g.events.push({ type: 'charge_break', id: e.id, x: e.x, v, clutch });
   const src = g.src; g.src = 'chain'; dealDamage(g, e, e.maxHp * B.breakPct); g.src = src;
 }
 

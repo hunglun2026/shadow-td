@@ -1,10 +1,10 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=bbd7e2fe';
-import { FONT, bar, fit } from './skin.js?v=bbd7e2fe';
-import { rays, poof } from './inkfx.js?v=bbd7e2fe';
-import { P, TOP, HERO_POS } from './layout.js?v=bbd7e2fe';
-import { landDust } from './beastfx.js?v=bbd7e2fe';
-import { sfx } from './audio.js?v=bbd7e2fe';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=d5af9391';
+import { FONT, bar, fit } from './skin.js?v=d5af9391';
+import { rays, poof } from './inkfx.js?v=d5af9391';
+import { P, TOP, HERO_POS } from './layout.js?v=d5af9391';
+import { landDust } from './beastfx.js?v=d5af9391';
+import { sfx } from './audio.js?v=d5af9391';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -106,7 +106,7 @@ export function bossEvent(s, ev) {
     case 'charge_break':
       s.foes.pose(ev.id, HURT, 900);
       flash(s, 0xffffff, 0.45, 300); rays(fx, q.x, q.y - 60, 620, 0.9, 24.5); fx.glow(q.x, q.y - 60, 420, 0xffd23f, 0.6, 1, 25); fx.burst(q.x, q.y - 60, 0xffd23f, 26); fx.coins(q.x, q.y - 40, 8);
-      big(s, '打斷！', '#ffd23f', Y() + 20); fx.text(360, Y() + 95, `金幣 +${ev.v}`, '#ffe9a8', 30);
+      big(s, '打斷！', '#ffd23f', Y() + 20); fx.text(360, Y() + 95, `金幣 +${ev.v}`, '#ffe9a8', 30); if (ev.clutch) fx.text(360, Y() + 150, '壓秒打斷！補兩張牌', '#9ff0ff', 40);
       s._shake(260, 0.007); s.hitstop = Math.max(s.hitstop, 0.16); sfx.crit(); sfx.level(); return true;
     case 'charge_hit':
       s.foes.pose(ev.id, HIT, 520);

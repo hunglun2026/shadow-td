@@ -2,12 +2,14 @@
 // 以前主角自己跑、自己瞄，站哪裡都一樣。現在：玩家左右拖主角，普攻只打正前方，箭會真的飛、會射空；
 // 怪成群從不同位置衝來；大怪會往主角站的地方砸東西（紅色區塊，要跑開）；怪掉的珠子要跑過去撿，撿到補牌變快。
 // 左右位置用畫面同一把尺（0~720）；前後仍是 e.x（離主角的距離）。這裡只放規則，畫面在 render/actview.js。
-import { atkOf, dealDamage } from './damage.js?v=bbd7e2fe';
-import { hitWith } from './reactions.js?v=bbd7e2fe';
-import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=bbd7e2fe';
-import { orbEl } from './heroes.js?v=bbd7e2fe';
-import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=bbd7e2fe';
-import { hardOf } from './boss.js?v=bbd7e2fe';
+import { atkOf, dealDamage } from './damage.js?v=d5af9391';
+import { hitWith } from './reactions.js?v=d5af9391';
+import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=d5af9391';
+import { orbEl } from './heroes.js?v=d5af9391';
+import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=d5af9391';
+import { hardOf } from './boss.js?v=d5af9391';
+import { styleRate, styleShot, styleRed, riskOn } from './styles.js?v=d5af9391';
+import { drawCard } from './hand.js?v=d5af9391';
 
 export const ACT = {
   MIN: 76, MAX: 644, RANGE: 860,
@@ -27,7 +29,7 @@ export const ACT = {
   KNOCK: 16,                                               // 小怪中箭退多少
   PEARL: { gap: [1.7, 3], fall: 0.65, stay: 4.6, grab: 88, supply: 1.5, bounce: 0.4, side: 210 },
   RAGE: { secs: 5, rate: 2, elite: 0.3 }, HEART: { p: 0.3, under: 0.6, heal: 0.08, low: 0.38, every: 13, save: 0.16 },
-  DANGER: { from: 2, wait: 1.15, w: 150, dmg: 0.13, stun: 0.45, gap: (w) => Math.max(2.4, 6.4 - 0.4 * w), every: 9, boss: 4.4, close: 0.55 },
+  DANGER: { from: 2, wait: 1.15, w: 150, dmg: 0.13, stun: 0.45, gap: (w) => Math.max(2.4, 6.4 - 0.4 * w), every: 9, boss: 4.4, close: 0.45 },
 };
 const clampX = (x) => Math.max(ACT.MIN, Math.min(ACT.MAX, x));
 export const halfOf = (def) => def.size * 0.72;
@@ -110,7 +112,7 @@ function fire(g, H) {
 }
 
 function land(g, s, e, H) {
-  const f = g.f, base = atkOf(g) * H.dmg * (s.dmg || 1), amt = (o) => base + pctDmg(g, o, H.pct * (s.dmg || 1));
+  const f = g.f, sk = (s.dmg || 1) * styleShot(g), base = atkOf(g) * H.dmg * sk, amt = (o) => base + pctDmg(g, o, H.pct * sk);
   f.land++; g.src = 'arrow'; s.hit.push(e.id); s.left--;
   const mid = Math.abs(s.x - e.lx) < halfOf(e.def) * 0.45 ? 1.25 : 1;                                       // 正中央多痛一點
   if (s.el) hitWith(g, e, s.el, amt(e) * mid); else dealDamage(g, e, amt(e) * mid);
@@ -174,6 +176,15 @@ function updatePearls(g) {
 
 // ---- 紅色危險區：大怪往主角站的地方砸，時間到還在裡面就被打 ----
 export function addDanger(g, x, src, wait = warnOf(g), w = ACT.DANGER.w) { g.f.reds++; g.dangers.push({ id: g.nextId++, x: clampX(x), w, t0: g.t, at: g.t + wait * Math.min(1.5, g.speed || 1), d: src.x, from: src.lx, el: src.type, near: Math.abs(clampX(x) - g.f.x) < w ? g.t : 0 }); }
+// 完美閃開：最後一刻才跑出圈，立刻補一張牌、連招時間重新算；險招流再炸翻全場小怪
+function perfect(g) {
+  const c = g.chain; g.f.perfect = (g.f.perfect || 0) + 1;
+  if (!drawCard(g)) g.autoT -= ACT.PEARL.supply;
+  if (c && c.n && g.t < c.until) c.until = g.t + g.cfg.CHAIN.window * (g.speed || 1);
+  if (!riskOn(g)) return;
+  g.src = 'art'; g.events.push({ type: 'risk', lx: g.f.x });
+  for (const e of g.enemies) if (!e.dead && e.x <= g.cfg.ENTER_X && !e.def.boss) { dealDamage(g, e, atkOf(g) * 3 + pctDmg(g, e, 0.9)); if (!e.dead) e.stun = Math.max(e.stun, g.t + 0.6); }
+}
 function updateDangers(g, dt) {
   const f = g.f, D = ACT.DANGER;
   f.dangerCd -= dt; if (g.charge) f.dangerCd = Math.max(f.dangerCd, 2.5); if (g.dangers.length) f.safeAt = g.t + 1;            // 蓄力剛結束不接紅圈；落石落地後 1 秒內不跳三選一
@@ -203,10 +214,10 @@ function updateDangers(g, dt) {
     if (inside) {
       f.hit++; f.miss = (f.miss || 0) + 1; f.stun = g.t + D.stun;
       g.events.push({ type: 'danger_hit', lx: z.x, w: z.w });
-      hurtHero(g, g.hero.max * D.dmg * Math.sqrt(hardOf(g).dmg) * enrage(g), 'red');
+      hurtHero(g, g.hero.max * D.dmg * styleRed(g) * Math.sqrt(hardOf(g).dmg) * enrage(g), 'red');
     } else {
       g.events.push({ type: 'danger_miss', lx: z.x, w: z.w });
-      if (z.near) { const close = g.t - z.near < D.close; f.dodged++; f.miss = Math.max(0, (f.miss || 0) - 1); if (close) g.autoT -= ACT.PEARL.supply * 0.6; g.events.push({ type: 'dodge', lx: f.x, close }); }      // 從圈裡跑出來就算閃開；最後一刻才閃，補牌也變快
+      if (z.near) { const close = g.t - z.near < D.close; f.dodged++; f.miss = Math.max(0, (f.miss || 0) - 1); if (close) perfect(g); g.events.push({ type: 'dodge', lx: f.x, close }); }      // 從圈裡跑出來就算閃開；最後一刻才閃，補牌也變快
     }
     return false;
   });
@@ -227,7 +238,7 @@ export function updateField(g, dt) {
   f.still = Math.abs(f.v) > 60 ? 0 : f.still + dt;
   (f.hist = f.hist || []).push(f.x); if (f.hist.length > 36) f.trail = f.hist.shift();                   // 殘影：0.6 秒前的位置
   if (artLv(g, 'swift') && Math.abs(f.v) > 60) g.autoT -= dt * 0.3 * artLv(g, 'swift');
-  f.cd -= dt * (f.rage > g.t ? ACT.RAGE.rate : 1) * (1 + g.meta.spd) * (Math.abs(f.v) > 60 ? [1, 1.3, 1.6, 2][artLv(g, 'swift')] : 1);      // 疾風步：邊跑邊射更快
+  f.cd -= dt * (f.rage > g.t ? ACT.RAGE.rate : 1) * (1 + g.meta.spd) * styleRate(g) * (Math.abs(f.v) > 60 ? [1, 1.3, 1.6, 2][artLv(g, 'swift')] : 1);      // 疾風步：邊跑邊射更快
   if (f.cd <= 0 && f.stun <= g.t && g.enemies.some((e) => !e.dead && e.x <= g.cfg.ENTER_X + 60)) { f.cd = Math.max(0, f.cd + H.every); fire(g, H); }
   updateShots(g, dt); updatePearls(g); updateDangers(g, dt);
   f.low = Math.min(f.low ?? 1, g.hero.hp / g.hero.max);                                       // 這局血量最低掉到幾成（結算與調難度用）

@@ -1,5 +1,5 @@
 // 戰場上的緞帶與視窗（2026-12-30 從 scene.js 拆出來重畫）：波次開場的紅緞帶、暫停視窗。
-import { FONT, makeBtn } from './skin.js?v=bbd7e2fe';
+import { FONT, makeBtn } from './skin.js?v=d5af9391';
 
 const T = (s, y, size, color, stroke = 0) => s.add.text(0, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#4a120a', strokeThickness: stroke, align: 'center' }).setOrigin(0.5).setResolution(1.5);
 

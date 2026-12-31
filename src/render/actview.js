@@ -1,13 +1,13 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=bbd7e2fe';
-import { ACT } from '../core/field.js?v=bbd7e2fe';
-import { useUlt } from '../core/game.js?v=bbd7e2fe';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=bbd7e2fe';
-import { CFG } from '../core/config.js?v=bbd7e2fe';
-import { makeBtn } from './skin.js?v=bbd7e2fe';
-import { inkBoom } from './inkfx.js?v=bbd7e2fe';
-import { sfx } from './audio.js?v=bbd7e2fe';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=d5af9391';
+import { ACT } from '../core/field.js?v=d5af9391';
+import { useUlt } from '../core/game.js?v=d5af9391';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=d5af9391';
+import { CFG } from '../core/config.js?v=d5af9391';
+import { makeBtn } from './skin.js?v=d5af9391';
+import { inkBoom } from './inkfx.js?v=d5af9391';
+import { sfx } from './audio.js?v=d5af9391';
 
 const INK = '#34241a', FLOOR = 40, BALL = 12;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };
@@ -130,7 +130,7 @@ export class ActView {
         return true;
       }
       case 'flank': fx.text(ev.lx, WALL_Y - 40, '小怪從另一側來了！', '#ffb23a', 28); return true;
-      case 'dodge': fx.text(ev.lx, HERO_POS.y - 110, ev.close ? '閃得漂亮！' : '閃開！', '#9ff0ff', 44); sfx.merge(); return true;
+      case 'dodge': fx.text(ev.lx, HERO_POS.y - 110, ev.close ? '完美閃開！補一張牌' : '閃開！', '#9ff0ff', 44); sfx.merge(); return true;
       case 'ult_ready': fx.text(360, HERO_POS.y - 130, '五行大招準備好了！', '#ffd23f', 38); fx.glow(552, 1026, 420, 0xffd23f, 0.5, 0.9, 58); sfx.level(); return true;
       default: return false;
     }
