@@ -1,8 +1,8 @@
 // 手牌：抽牌、三張相同自動合成升階。牌長這樣：{ id, el, sp, lv }
 // （元素、第幾種牌 0~2、局內階級 1~10）。答題也會讓牌升階（見 quiz.js）。
-import { ELEMENTS, MAX_LV } from '../data/spells.js?v=f9fc22c5';
-import { gainEnergy } from './damage.js?v=f9fc22c5';
-import { assistEl } from './chain.js?v=f9fc22c5';
+import { ELEMENTS, MAX_LV } from '../data/spells.js?v=80175227';
+import { gainEnergy } from './damage.js?v=80175227';
+import { assistEl } from './chain.js?v=80175227';
 
 function pickSpell(g) {
   const w = g.cfg.RARITY_W;

@@ -53,7 +53,7 @@ export async function initLang() {
   document.documentElement.lang = EN ? 'en' : 'zh-Hant';
   if (!EN) return;
   const miss = globalThis.__miss = new Set();
-  trFn = makeTr((await import('./en.js?v=f9fc22c5')).default, (s) => miss.add(s));
+  trFn = makeTr((await import('./en.js?v=80175227')).default, (s) => miss.add(s));
   document.title = 'Talisman Guardian';
   const ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
   const raw = (el) => el && el.closest && el.closest('[data-raw]');       // 玩家自己打的綽號不翻

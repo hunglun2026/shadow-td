@@ -1,29 +1,30 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=f9fc22c5';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall } from './layout.js?v=f9fc22c5';
-import { step } from '../core/game.js?v=f9fc22c5';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=f9fc22c5';
-import { buildTextures, fitArt } from './textures.js?v=f9fc22c5';
-import { THEMES } from '../data/stages.js?v=f9fc22c5';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=f9fc22c5';
-import { HandUI } from './hand-ui.js?v=f9fc22c5';
-import { QuizUI } from './quiz-ui.js?v=f9fc22c5';
-import { Hud } from './hud.js?v=f9fc22c5';
-import { sfx, music } from './audio.js?v=f9fc22c5';
-import { shakeOn } from './prefs.js?v=f9fc22c5';
-import { ART, ART_V } from '../../assets/art/list.js?v=f9fc22c5';
-import { tierOf } from '../data/buffs.js?v=f9fc22c5';
-import { TeamMates } from './teammate.js?v=f9fc22c5';
-import { ZoneView, SUCKED } from './zones.js?v=f9fc22c5';
-import { chainEvent } from './chainfx.js?v=f9fc22c5';
-import { BossFx, bossEvent } from './bossfx.js?v=f9fc22c5';
-import { rockImpact } from './rockfx.js?v=f9fc22c5';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=f9fc22c5';
-import { Ambience } from './ambience.js?v=f9fc22c5';
-import { makeBtn } from './skin.js?v=f9fc22c5';
-import { ribbon, PauseBox } from './panels.js?v=f9fc22c5';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=f9fc22c5';
+import { CFG } from '../core/config.js?v=80175227';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall } from './layout.js?v=80175227';
+import { step } from '../core/game.js?v=80175227';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=80175227';
+import { buildTextures, fitArt } from './textures.js?v=80175227';
+import { THEMES } from '../data/stages.js?v=80175227';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=80175227';
+import { HandUI } from './hand-ui.js?v=80175227';
+import { QuizUI } from './quiz-ui.js?v=80175227';
+import { Hud } from './hud.js?v=80175227';
+import { sfx, music } from './audio.js?v=80175227';
+import { shakeOn } from './prefs.js?v=80175227';
+import { ART, ART_V } from '../../assets/art/list.js?v=80175227';
+import { tierOf } from '../data/buffs.js?v=80175227';
+import { TeamMates } from './teammate.js?v=80175227';
+import { ZoneView, SUCKED } from './zones.js?v=80175227';
+import { artEvent, rainMs } from './artfx.js?v=80175227';
+import { chainEvent } from './chainfx.js?v=80175227';
+import { BossFx, bossEvent } from './bossfx.js?v=80175227';
+import { rockImpact } from './rockfx.js?v=80175227';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=80175227';
+import { Ambience } from './ambience.js?v=80175227';
+import { makeBtn } from './skin.js?v=80175227';
+import { ribbon, PauseBox } from './panels.js?v=80175227';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=80175227';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -231,7 +232,8 @@ export class BattleScene extends Phaser.Scene {
       if (ev.type === 'arrow' && !ev.big) {
         const from = ev.fromId !== undefined ? P(ev.from, ev.fromId) : hp, b = P(ev.tx, ev.tid);
         addLag(ev.tid, arrowSec(Math.hypot(b.x - from.x, b.y - 24 - from.y)) * 1000 + (ev.fromId === undefined ? vol++ * 60 : 0));
-      } else if (ev.type === 'arrow') addLag(ev.tid, BIG_ARROW_SEC * 1000);
+      } else if (ev.type === 'rain') addLag(ev.id, rainMs(ev.i));
+      else if (ev.type === 'arrow') addLag(ev.tid, BIG_ARROW_SEC * 1000);
       else if (ev.type === 'pierce') { const b = P(ev.tx, ev.tid); addLag(ev.tid, arrowSec(Math.hypot(b.x - hp.x, b.y - 24 - hp.y)) * 1000); }
       else if (ev.type === 'orb') { const b = P(ev.tx, ev.tid), f = this.mates.muzzle('mage'); addLag(ev.tid, orbSec(Math.hypot(b.x - f.x, b.y - 24 - f.y)) * 1000); }
       else if (ev.type === 'cast' && (ev.skill === 'meteor' || ev.skill === 'ice' || ev.skill === 'rock')) frameLag = FALL_SEC * 1000;
@@ -245,7 +247,7 @@ export class BattleScene extends Phaser.Scene {
     };
     for (const ev of g.events) {
       this.mates.onEvent(ev, now);
-      if (chainEvent(this, ev) || bossEvent(this, ev)) continue;
+      if (chainEvent(this, ev) || bossEvent(this, ev) || artEvent(this, ev, P, once)) continue;
       switch (ev.type) {
         case 'orb': {                                     // 魔法師的元素法球：從法杖水晶飛向目標，命中炸出該元素的爆發
           const b = P(ev.tx, ev.tid), from = this.mates.muzzle('mage');
@@ -390,7 +392,7 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'treasure_escape': fx.text(360, 250, '寶藏鼠逃走了⋯', '#d8cdb8', 26); break;
-        case 'levelup': rays(fx, this.heroX ?? 360, HERO_POS.y - 10, 420, 0.8, 9.8); fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
+        case 'levelup': if (g.arts) { fx.text(this.heroX ?? 360, HERO_POS.y - 96, '永久升級 +1', '#9be8a0', 24); break; } rays(fx, this.heroX ?? 360, HERO_POS.y - 10, 420, 0.8, 9.8); fx.text(360, 300, '強化升級！', '#9be8a0', 34); sfx.level(); this.cheerAt = now - 300; break;
         case 'upgrade': fx.text(360, HERO_POS.y - 75, `升到 ${ev.lv} 階！`, '#ffe36b', 30); sfx.level(); break;
         case 'overload': fx.text(360, HERO_POS.y - 120, `本局超載：${ev.name}`, '#ffd23f', 28); break;
         case 'modifiers': {                              // 第 21 關起的天象詞綴：進關時在畫面上方顯示兩行，停久一點讓人看得到

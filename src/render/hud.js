@@ -1,16 +1,17 @@
 // 戰場介面：上方羊皮紙資訊欄（暫停、聲音、波次、經驗、符能、本波倒數）、主角血條、兩個天書鈕、牌桌上緣的補牌條。外觀都在 skin.js。
-import { SHIFT, TOP } from './layout.js?v=f9fc22c5';
-import { CFG } from '../core/config.js?v=f9fc22c5';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=f9fc22c5';
-import { activateTianshu, canActivate } from '../core/game.js?v=f9fc22c5';
-import { xpNeed } from '../core/buffs.js?v=f9fc22c5';
-import { isMuted, setMuted, initAudio } from './audio.js?v=f9fc22c5';
-import { SkillHud } from './skill-hud.js?v=f9fc22c5';
-import { TIANSHU_ICON } from '../data/icons.js?v=f9fc22c5';
-import { drawChain } from './chainfx.js?v=f9fc22c5';
-import { themeOf } from '../data/stages.js?v=f9fc22c5';
-import { FONT, bar, makeBtn, fit } from './skin.js?v=f9fc22c5';
-import { EN } from '../i18n/index.js?v=f9fc22c5';
+import { SHIFT, TOP } from './layout.js?v=80175227';
+import { CFG } from '../core/config.js?v=80175227';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=80175227';
+import { activateTianshu, canActivate } from '../core/game.js?v=80175227';
+import { xpNeed } from '../core/buffs.js?v=80175227';
+import { artProgress } from '../core/arts.js?v=80175227';
+import { isMuted, setMuted, initAudio } from './audio.js?v=80175227';
+import { SkillHud } from './skill-hud.js?v=80175227';
+import { TIANSHU_ICON } from '../data/icons.js?v=80175227';
+import { drawChain } from './chainfx.js?v=80175227';
+import { themeOf } from '../data/stages.js?v=80175227';
+import { FONT, bar, makeBtn, fit } from './skin.js?v=80175227';
+import { EN } from '../i18n/index.js?v=80175227';
 
 const DARK = '#3a2a1c', CREAM = '#fff3dc';
 // 羊皮紙上的字用深褐、不描邊；戰場與木桌上的字用米白加深色描邊
@@ -68,9 +69,14 @@ export class Hud {
     // 本波倒數：沿著羊皮紙下緣一整條
     bar(b, 14, TOP + 92, 692, 7, g.waveT / c.WAVE_LEN, g.bossWave ? 0xe0503a : 0xf2b632);
     // 局內經驗（滿了三選一強化）
-    const need = xpNeed(g.lv, g.cfg.XP_Q);
-    bar(b, 566, TOP + 36, 138, 9, g.xp / need, 0x58b878);
-    put(this.xpTxt.setY(TOP + 19), `Lv${g.lv}  ${Math.floor(g.xp)}/${need}`);
+    if (g.arts) {                                        // 娛樂模式：離下一次神通還差多少
+      bar(b, 566, TOP + 36, 138, 9, artProgress(g), 0xf2a52c);
+      put(this.xpTxt.setY(TOP + 19), '下一種神通', 138);
+    } else {
+      const need = xpNeed(g.lv, g.cfg.XP_Q);
+      bar(b, 566, TOP + 36, 138, 9, g.xp / need, 0x58b878);
+      put(this.xpTxt.setY(TOP + 19), `Lv${g.lv}  ${Math.floor(g.xp)}/${need}`);
+    }
     this.supply(b);
     drawChain(this, b);
     // 主角血條：數字寫在條上；護盾疊在上緣

@@ -2,7 +2,7 @@
 // 為什麼：2026-12-17 的特效是照片質感的火焰、雷電、泥土，疊在水彩墨線的場景上像兩個遊戲。主體改成逐格手繪動畫（toon.js，2026-12-31 起），
 // 動態交給有物理的小粒子（fx.js 的 part：初速、重力、落地彈跳、旋轉）。每個元素的「餘波」都不一樣：火舌往上竄、水滴落地彈開、葉子飄落、電弧跳動、風捲繞圈。
 // 粒子圖全部在這裡用 canvas 畫（2 倍解析度、深褐墨線），巨岩的編排在 rockfx.js。
-import { WALL_Y } from './layout.js?v=f9fc22c5';
+import { WALL_Y } from './layout.js?v=80175227';
 const INK = '#34241a';
 const R = (a, b) => a + Math.random() * (b - a);
 const pick = (n) => Math.floor(Math.random() * n);

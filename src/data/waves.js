@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=f9fc22c5';
+import { CFG } from '../core/config.js?v=80175227';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -8,11 +8,11 @@ const SWARM_TYPES = new Set(['beetle', 'runner', 'crow']);   // 小怪：成群�
 
 // 回傳 [{at: 這波第幾秒出現, type, swarm}]，at 已排序
 // n 是「關內第幾波」（1~STAGE_WAVES），stage 是第幾關。最後一波（n = STAGE_WAVES）是 Boss 波：Boss 加一群小怪
-export function waveSpec(n, rng, stage = 1, last = CFG.STAGE_WAVES) {      // last：這一局總共幾波（每日挑戰只有 5 波）
+export function waveSpec(n, rng, stage = 1, last = CFG.STAGE_WAVES, SWARM = CFG.SWARM, SPREAD = CFG.SPAWN_SPREAD) {      // last：這一局總共幾波（每日挑戰只有 5 波）
   const list = [];
-  const add = (type, count, from = 0, to = CFG.SPAWN_SPREAD) => {
-    const sw = CFG.SWARM > 1 && SWARM_TYPES.has(type);
-    for (let i = 0, k = sw ? Math.round(count * CFG.SWARM) : count; i < k; i++) list.push({ at: rng.range(from, to), type, swarm: sw });
+  const add = (type, count, from = 0, to = SPREAD) => {
+    const sw = SWARM > 1 && SWARM_TYPES.has(type);
+    for (let i = 0, k = sw ? Math.round(count * SWARM) : count; i < k; i++) list.push({ at: rng.range(from, to), type, swarm: sw });
   };
   const more = Math.min(stage - 1, 10);                  // 後面的關卡怪更多（最多多 10 級，不然第 100 關會有幾百隻）
   if (n === last) {                                      // Boss 波：守衛將軍（第 1 關 1 隻，第 3 關起 2 隻）加小怪、護衛
@@ -39,7 +39,7 @@ export function waveSpec(n, rng, stage = 1, last = CFG.STAGE_WAVES) {      // la
   if (n >= 5) add('big', 1 + Math.floor((n - 5) * 0.8));
   if (rowWave) add('big', 4, 2, 9);
   if (n >= 3) add('crow', Math.min(1 + Math.floor((n - 3) / 2), 6));
-  if (stage >= 2 && n >= 2) add('runner', Math.min(2 + Math.floor(n / 2), 6) + Math.min(stage - 2, 6));       // 第 2 關起，疾衝鼠
+  if ((stage >= 2 || SWARM > 2) && n >= 2) add('runner', Math.min(2 + Math.floor(n / 2), 6) + Math.min(stage - 2, 6));       // 第 2 關起，疾衝鼠
   if (stage >= 3 && n >= 4 && n % 2 === 0) add('turtle', 1 + Math.min(Math.floor((stage - 3) / 2), 4));       // 第 3 關起，岩龜
   if (stage >= 5 && n >= 3) add('splitter', Math.min(1 + Math.floor((n - 3) / 3) + Math.floor(stage / 20), 5));        // 第 5 關起：分裂蟲
   if (stage >= 8 && n >= 4 && n % 2 === 0) add('healer', 1 + Math.min(Math.floor((stage - 8) / 15), 2));            // 第 8 關起：補師

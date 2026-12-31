@@ -3,7 +3,9 @@
 // 規則：每張手動打出的牌，下一張只要接得上（NEXT，每個元素接 2 種）就 +1 連，傷害越來越高；接滿 CHAIN.need 張放「五行大招」打全場，然後重新算。
 // 接錯不會被罰，只是從 1 重新開始；超過 CHAIN.window 秒沒出牌就斷。自動出牌（autocast.js）不算連招，也不會打斷連招。
 // 大招用「最大血量的百分比」，所以後面的關卡也一樣有感，不會像固定倍率那樣被自動技能稀釋。
-import { dealDamage } from './damage.js?v=f9fc22c5';
+import { dealDamage } from './damage.js?v=80175227';
+import { ultMul, ultNeed, pairOn } from './arts.js?v=80175227';
+import { drawCard } from './hand.js?v=80175227';
 
 export const NEXT = {
   water: { thunder: '感電', wood: '滋養' },
@@ -45,14 +47,15 @@ export function chainHit(g, el) {
 // 出牌後呼叫：接滿了就放大招（全場，打最大血量的百分比並暈眩），連數歸零
 export function chainFinish(g) {
   const C = g.cfg.CHAIN, c = g.chain;
-  if (!g.cfg.FUN || !C || c.n < C.need) return;
+  if (!g.cfg.FUN || !C || c.n < ultNeed(g, C.need)) return;
   c.n = 0; c.ults++;
   g.events.push({ type: 'chain_ult' });
   const src = g.src; g.src = 'chain';
   for (const e of [...g.enemies]) {
     if (e.dead || e.x > g.cfg.ENTER_X) continue;
-    dealDamage(g, e, e.maxHp * (e.def.boss ? C.bossPct : e.swarm ? C.swarmPct : C.pct));
+    dealDamage(g, e, ultMul(g) * e.maxHp * (e.def.boss ? C.bossPct : e.swarm ? C.swarmPct : C.pct));
     if (!e.dead && !e.def.boss) e.stun = Math.max(e.stun, g.t + C.stun);
   }
   g.src = src;
+  if (pairOn(g, '周而復始')) { drawCard(g); drawCard(g); }
 }

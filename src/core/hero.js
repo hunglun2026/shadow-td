@@ -1,6 +1,7 @@
 // 主角自動射箭：連珠、穿透、爆裂、元素附魔都由 buff 疊出來（整局永久）。
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=f9fc22c5';
-import { hitWith, mark } from './reactions.js?v=f9fc22c5';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=80175227';
+import { hitWith, mark } from './reactions.js?v=80175227';
+import { artsShot, artsVolley } from './arts.js?v=80175227';
 
 const ENCH_MARK = { fire: 'burn', water: 'wet', wood: 'poison' };
 
@@ -21,6 +22,7 @@ function hit(g, t, amount) {
 function shoot(g, t, alive, base) {
   g.events.push({ type: 'arrow', tx: t.x, tid: t.id });
   hit(g, t, base);
+  artsShot(g, t, base);                                                          // 神通：彈射箭
   const m = g.mods;
   if (m.pierceArrow) {                                                          // 穿透：箭繼續射穿後面的怪
     for (const o of alive.filter((x) => x.x > t.x).slice(0, m.pierceArrow)) {
@@ -53,6 +55,7 @@ export function updateHero(g, dt) {
   if (g.ovl.multi_shot && g.rng.chance(0.2)) for (let k = 0; k < 3; k++) shoot(g, alive[(k + 1) % alive.length], alive, base);   // 超載「箭雨」
   if (m.multi >= 4) bigShot(g, alive, base);
   else for (let k = 0; k <= m.multi; k++) shoot(g, alive[k % alive.length], alive, base);   // 連珠：每次多射 N 支，優先打不同的怪
+  artsVolley(g, base);                                                           // 神通：萬箭齊發
   if (m.blast && h.volleys % (m.blast >= 2 ? 3 : 5) === 0) {                             // 爆裂：每幾次射擊，目標爆炸
     const t = alive[0];
     for (const o of enemiesNear(g, t.x, 110)) dealDamage(g, o, base * 1.2);

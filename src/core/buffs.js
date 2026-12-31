@@ -1,10 +1,11 @@
 // 局內 buff：答題累積經驗，升級或打倒 Boss 時暫停，三選一。效果只改 g.mods 的參數。
-import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=f9fc22c5';
-import { XP_NEED } from '../data/progression.js?v=f9fc22c5';
-import { CFG } from './config.js?v=f9fc22c5';
-import { drawCard } from './hand.js?v=f9fc22c5';
-import { dealDamage, atkOf } from './damage.js?v=f9fc22c5';
-import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=f9fc22c5';
+import { BUFFS, BUFF_BY_ID, RARITY_WEIGHT, FILLER, EXTRA_POWER } from '../data/buffs.js?v=80175227';
+import { XP_NEED } from '../data/progression.js?v=80175227';
+import { CFG } from './config.js?v=80175227';
+import { drawCard } from './hand.js?v=80175227';
+import { dealDamage, atkOf } from './damage.js?v=80175227';
+import { rollArts, takeArt } from './arts.js?v=80175227';
+import { OVERLOAD, TAGS, DEFINING, tagsOf } from '../data/overloads.js?v=80175227';
 
 export function newMods(cfg) {
   return {
@@ -86,6 +87,7 @@ export function addXp(g, n = 1) {
 function rollChoices(g) {
   // 分支要先學會該技能、且技能書等級夠才出現；已學會的技能不再出現「學習」，只會出現升級用的同名選項
   let pool = BUFFS.filter((b) => b !== FILLER && !b.learn && (g.buffs[b.id] || 0) < b.max          // 「學新技能」不再出現在三選一（改成撿書）
+    && !(g.arts && b.cat === 'quiz')                                            // 娛樂模式沒有答題，不出答題類
     && (!b.skill || (g.skills[b.skill] > 0 && (g.skillFull[b.skill] || 0) >= Math.max(1, b.book))));       // 分支：技能有裝備、且技能等級夠
   const out = [];
   if (pool.length < 3) out.push(FILLER.id);                    // 快疊滿了：補一個「修為」
@@ -116,7 +118,18 @@ function rollChoices(g) {
 
 // 有待選的升級就開一個選擇（遊戲會暫停到玩家選完）
 export function openPickIfAny(g) {
-  if (g.pick || g.pendingPicks <= 0) return;
+  if (g.pick) return;
+  if (g.arts) {                                              // 娛樂模式：神通三選一；有攢著的永久升級就各附一個在卡片下面
+    if (g.arts.due <= 0) return;
+    g.arts.due--;
+    const arts = rollArts(g);
+    if (arts[0] === 'feast' && g.pendingPicks <= 0) { takeArt(g, 'feast'); return; }      // 全部圓滿又沒有永久升級：直接給仙丹，不打斷
+    g.pick = { choices: arts, perm: g.pendingPicks > 0 ? rollChoices(g) : null };
+    if (g.pick.perm) g.pendingPicks--;
+    g.events.push({ type: 'pick' });
+    return;
+  }
+  if (g.pendingPicks <= 0) return;
   const choices = rollChoices(g);
   if (!choices.length) { g.pendingPicks = 0; return; }       // 全部疊滿了
   g.pendingPicks--;
@@ -128,6 +141,13 @@ export function choosePick(g, i) {
   if (!g.pick) return false;
   const id = g.pick.choices[i];
   if (!id) return false;
+  if (g.arts) {
+    const b = g.pick.perm && g.pick.perm[i];
+    takeArt(g, id);
+    if (b) { g.buffs[b] = (g.buffs[b] || 0) + 1; applyLevel(g, b, g.buffs[b]); }
+    g.runPicks++; g.pick = null;
+    return true;
+  }
   g.buffs[id] = (g.buffs[id] || 0) + 1;
   applyLevel(g, id, g.buffs[id]);
   g.runPicks = (g.runPicks || 0) + 1;                      // 本局已經選了幾次（第一次是定調）
@@ -145,7 +165,7 @@ export function choosePick(g, i) {
 export function rerollPick(g) {
   if (!g.pick || g.rerolls <= 0) return false;
   g.rerolls--;
-  g.pick.choices = rollChoices(g);
+  if (g.arts) g.pick.choices = rollArts(g); else g.pick.choices = rollChoices(g);
   return true;
 }
 

@@ -1,11 +1,12 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
 // 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=f9fc22c5';
-import { aimX } from './aim.js?v=f9fc22c5';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=f9fc22c5';
-import { hitWith, mark } from './reactions.js?v=f9fc22c5';
-import { chainHit, chainFinish } from './chain.js?v=f9fc22c5';
-import { chargeCast } from './boss.js?v=f9fc22c5';
+import { spellOf, LV_MUL } from '../data/spells.js?v=80175227';
+import { aimX } from './aim.js?v=80175227';
+import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=80175227';
+import { hitWith, mark } from './reactions.js?v=80175227';
+import { chainHit, chainFinish } from './chain.js?v=80175227';
+import { chargeCast } from './boss.js?v=80175227';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=80175227';
 
 // 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
 function powerOf(g, el, stage, spell) {
@@ -13,10 +14,12 @@ function powerOf(g, el, stage, spell) {
     stage,
     mul: LV_MUL[stage - 1] * g.mods.dmg[el] * (g.chainMul || 1),
     ctrl: 0.1 * (stage - 1),
-    radius: (spell.radius || 90) * (1 + 0.03 * (stage - 1)),
+    radius: (spell.radius || 90) * (1 + 0.03 * (stage - 1)) * spellScale(g),
   };
 }
 
+// 娛樂模式的符咒多一份照最大血量算的傷害，連招越長越痛（後期關卡出牌才有份量）
+const share = (g, e, spell) => (g.cfg.FUN ? pctDmg(g, e, g.cfg.FUN_CARD_PCT * spell.pct * (g.chainMul || 1)) : 0);
 function applyMarks(g, e, spell) {
   for (const [k, secs] of Object.entries(spell.mark || {})) mark(g, e, k, secs);
 }
@@ -29,7 +32,7 @@ function applyBlast(g, spell, el, x, pw) {
     targets = targets.slice(0, 1);
   }
   for (const e of targets) {
-    if (spell.pct) hitWith(g, e, el, spell.pct * atk * pw.mul);
+    if (spell.pct) hitWith(g, e, el, spell.pct * atk * pw.mul + share(g, e, spell));
     if (e.dead) continue;
     applyMarks(g, e, spell);
     if (spell.freeze) e.freeze = Math.max(e.freeze, g.t + spell.freeze + pw.ctrl);
@@ -51,12 +54,12 @@ function applyChain(g, spell, el, x, pw) {
   const atk = atkOf(g);
   const first = enemiesNear(g, x, pw.radius).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
   if (!first) return;
-  hitWith(g, first, el, spell.pct * atk * pw.mul);
+  hitWith(g, first, el, spell.pct * atk * pw.mul + share(g, first, spell));
   const c = spell.chain;
   const others = enemiesNear(g, first.x, c.range).filter((o) => o !== first)
     .sort((a, b) => Math.abs(a.x - first.x) - Math.abs(b.x - first.x)).slice(0, c.n);
   for (const o of others) {
-    dealDamage(g, o, spell.pct * atk * pw.mul * c.falloff);
+    dealDamage(g, o, (spell.pct * atk * pw.mul + share(g, o, spell)) * c.falloff);
     g.events.push({ type: 'bolt', x1: first.x, i1: first.id, x2: o.x, i2: o.id });
   }
 }
@@ -67,7 +70,7 @@ function applyStrike(g, spell, el, pw) {
   const alive = g.enemies.filter((e) => !e.dead && e.x <= g.cfg.ENTER_X);
   for (let i = 0; i < spell.strike.n && alive.length; i++) {
     const e = alive.splice(g.rng.int(alive.length), 1)[0];
-    hitWith(g, e, el, spell.pct * atk * pw.mul);
+    hitWith(g, e, el, spell.pct * atk * pw.mul + share(g, e, spell));
     if (!e.dead && spell.strike.stun) e.stun = Math.max(e.stun, g.t + spell.strike.stun + pw.ctrl);
     g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
   }
@@ -119,7 +122,11 @@ export function castFromHand(g, i, x, auto = false) {
   let stage = card.lv;
   if (g.overFree && g.t < g.overUntil) { stage = Math.min(10, stage + 2); g.overFree = false; g.events.push({ type: 'overcast' }); }
   g.chainMul = auto ? 1 : chainHit(g, card.el);                    // 五行連招：接得上就越打越痛
+  const mul = g.chainMul;
   castSpell(g, card.el, card.sp, x, stage);
+  const linked = !auto && g.chain.n > 1, en = { ...g.energy }, nc = g.nCast;
+  artsCast(g, x, linked, (x2, k) => { g.chainMul = mul * k; g.src = 'spell'; castSpell(g, card.el, card.sp, x2, stage); });   // 神通：分身符等
+  g.energy = en; g.nCast = nc;                                     // 分身不另外給符能
   g.chainMul = 1;
   const ults = g.chain.ults;
   if (!auto) chainFinish(g);

@@ -1,5 +1,6 @@
 // 傷害與狀態的共用函式（施放、主角射箭、天書、召喚都走這裡）
 // g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／tianshu／summon／quiz），結算頁用來顯示各來源傷害
+import { artsDamage, artsCull } from './arts.js?v=80175227';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul * (g.ovl && g.ovl.vamp && g.hero.hp < g.hero.max * 0.5 ? 1.25 : 1);   // 超載「血怒」
 
@@ -7,8 +8,8 @@ export const isDisabled = (g, e) => e.stun > g.t || e.freeze > g.t || e.stagger 
 
 export function dealDamage(g, e, amount) {
   if (e.dead || e.x > g.cfg.ENTER_X) return;                              // 還在出生區：不受傷
-  let mul = 1;
-  if (e.def.shield) mul = e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
+  let mul = artsDamage(g, e);                                            // 神通：獵王、寒霜印
+  if (e.def.shield) mul *= e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
   const cc = g.meta.crit + g.mods.crit;                                  // 暴擊：箭與符咒都會（局外加鷹眼 buff）
   const crit = cc > 0 && g.rng.next() < Math.min(1, cc);
   let d = amount * mul * (crit ? g.meta.cdmg + g.mods.cdmg : 1) * (1 + g.mods.power);   // power：修為
@@ -35,6 +36,7 @@ export function dealDamage(g, e, amount) {
   }
   g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit });
   if (e.def.treasure) treasureCoins(g, e);
+  artsCull(g, e);                                                        // 神通：斬妖令
   if (e.hp <= 0) {
     e.dead = true;
     g.kills++;

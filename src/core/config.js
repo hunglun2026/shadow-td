@@ -47,9 +47,10 @@ export const CFG = {
   // Boss 蓄力大招（core/boss.js，只在 FUN）：first／every＝進場後幾秒、之後每幾秒蓄力；time＋perStep＝打斷時間；dmg＋dmgPer x 關（上限 dmgMax）＝沒打斷時扣最大血量幾成（減傷與護盾照算）；breakPct、stun、gold＝打斷的回報
   BOSS: { first: 3, every: 12, time: 5.5, perStep: 1.5, dmg: 0.08, dmgPer: 0.004, dmgMax: 0.2, breakPct: 0.015, stun: 0.3, gold: (stage) => 15 + 5 * stage, horde: 10, heal: 0.05 },
   HARD: 0,              // 自選難度 0~3（倍率在 core/boss.js 的 HARD）
-  FUN_START: { cards: 4, wait: 3 },      // 娛樂模式開局：先發幾張牌、第一波幾秒後來（原本空手等 8 秒）
-  EARLY: { wait: 1.2, gold: (stage) => 3 + stage },   // 娛樂模式提早清場：場上清空就只等 wait 秒，省下的每一秒給 gold 金幣
-  FUN_EVERY: 4,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
+  FUN_SWARM: (stage) => Math.max(3.2, 9.5 - 0.9 * stage), FUN_CLUMPS: [0, 3.6, 7.2, 10.8], FUN_SPREAD: 13, FUN_RUSH: 4.5, FUN_ENTER_X: 840, FUN_RAMP: 0.2, FUN_TOWER_Q: 2, FUN_TOWER_FADE: 15, FUN_RAMP_STAGE: 0.2, FUN_CARD_PCT: 0.1, FUN_PCT: 0.12, FUN_SPEED: 1.3,   // 娛樂模式節奏（tools/pace_sim.mjs 量）：群聚倍率、一波的怪幾秒內出完、進場前跑多快、每波怪再硬多少、符咒照最大血量算的那份
+  FUN_START: { cards: 4, wait: 1 },      // 娛樂模式開局：先發幾張牌、第一波幾秒後來（原本空手等 8 秒）
+  EARLY: { wait: 0.8, gold: (stage) => 3 + stage },   // 娛樂模式提早清場：場上清空就只等 wait 秒，省下的每一秒給 gold 金幣
+  FUN_EVERY: 3,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
   FUN_ATK_REF: 100, FUN_ATK_PER: 0.05, FUN_POW_Q: 0.6,   // 娛樂模式依戰力加難（Steve 2026-12-16：成長累積後怪太弱）：怪血量 x (主角攻擊 / (REF x (1 + PER x 關卡)))^Q，只增不減
   STEP: 1 / 60,
 };

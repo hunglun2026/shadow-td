@@ -1,13 +1,14 @@
 // 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=f9fc22c5';
-import { CFG } from '../core/config.js?v=f9fc22c5';
-import { castAuto } from '../core/game.js?v=f9fc22c5';
-import { linkOf, chainNow } from '../core/chain.js?v=f9fc22c5';
-import { breakEl } from '../core/boss.js?v=f9fc22c5';
-import { chainTip } from './chainfx.js?v=f9fc22c5';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=f9fc22c5';
-import { W } from './layout.js?v=f9fc22c5';
-import { fit } from './skin.js?v=f9fc22c5';
+import { HERO_POS, TOP, BOT } from './layout.js?v=80175227';
+import { CFG } from '../core/config.js?v=80175227';
+import { castAuto } from '../core/game.js?v=80175227';
+import { linkOf, chainNow } from '../core/chain.js?v=80175227';
+import { ultNeed } from '../core/arts.js?v=80175227';
+import { breakEl } from '../core/boss.js?v=80175227';
+import { chainTip } from './chainfx.js?v=80175227';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=80175227';
+import { W } from './layout.js?v=80175227';
+import { fit } from './skin.js?v=80175227';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -117,7 +118,7 @@ export class HandUI {
         s.lv.setText(c.lv + '階');
         s.linkShown = null;
       }
-      const last = link && chainNow(this.g) === this.g.cfg.CHAIN.need - 1;       // 五行連招：接得上就發亮、往上浮，標籤寫連招名稱（不只靠顏色）
+      const last = link && chainNow(this.g) === ultNeed(this.g, this.g.cfg.CHAIN.need) - 1;       // 五行連招：接得上就發亮、往上浮，標籤寫連招名稱（不只靠顏色）
       const brk = breakEl(this.g) === c.el;                                        // Boss 蓄力中，這張可以打斷：紅光，優先於連招提示
       s.glow.setVisible(!!link || brk);
       if (brk) s.glow.setAlpha(0.8 + 0.2 * Math.sin(now / 70)).setTint(0xff3a1a);

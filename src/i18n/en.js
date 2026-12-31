@@ -988,4 +988,102 @@ Boss 出現|Boss
 通關|Clear
 進|★
 自動|Auto
+神通|Powers
+補給|Supply
+新　{}|New  {}
+進階　{}|Lv 2  {}
+圓滿　{}|MAX  {}
+相生：{}|Synergy: {}
+永久　{} +1|Forever: {} +1
+永久升級 +1|Permanent upgrade +1
+選一種神通|Choose a power
+只在這一關有效，同一種拿三次就圓滿|This stage only. Take 3 of a kind to max
+{}　圓滿！|{} MAX!
+下一種神通|Next power
+初學|Novice
+進階|Adept
+圓滿|MAX
+連招|Combo
+掃怪|Area
+護身|Defense
+分身符|Echo
+大字符|Giant Script
+生生不息|Endless Hand
+引雷訣|Thunder Call
+五行歸一|Unity
+萬箭齊發|Arrow Storm
+彈射箭|Ricochet
+爆爆妖|Pop Goes the Foe
+御劍術|Flying Blades
+天降隕石|Meteor
+斬妖令|Executioner
+寒霜印|Frostmark
+護城罡氣|Aegis
+吸血符|Bloodleaf
+獵王|Kingslayer
+仙丹|Elixir
+每張符咒再放一次，威力一半|Every card casts again at half power
+再放的那次也是全力|The repeat cast is full power
+再放兩次，一牌變三牌|Casts twice more. One card, three spells
+符咒範圍加大三成|Card area +30%
+符咒範圍加大六成|Card area +60%
+符咒範圍變成兩倍|Card area doubled
+每出 5 張牌，補一張|Draw 1 for every 5 cards played
+每出 4 張牌，補一張|Draw 1 for every 4 cards played
+每出 3 張牌就補一張|Draw 1 for every 3 cards played
+連招接上就劈 2 道雷|Each combo link calls 2 bolts
+連招接上就劈 4 道雷|Each combo link calls 4 bolts
+連招接上就劈 7 道雷|Each combo link calls 7 bolts
+五行大招威力 x1.6|Ultimate power x1.6
+五行大招威力 x2.2|Ultimate power x2.2
+只要四連就放大招|Ultimate fires at 4 links
+每射 5 次，落下 8 支箭|Every 5 shots, 8 arrows rain down
+每射 5 次，落下 14 支箭|Every 5 shots, 14 arrows rain down
+每射 4 次，落下 24 支箭|Every 4 shots, 24 arrows rain down
+箭會再彈到 1 隻怪|Arrows bounce to 1 more foe
+箭會再彈到 2 隻怪|Arrows bounce to 2 more foes
+箭會再彈到 4 隻怪|Arrows bounce to 4 more foes
+小怪倒下會爆炸|Small foes explode when beaten
+爆炸威力更大|Bigger explosions
+爆炸會一路連環炸|Explosions chain on and on
+每 4 秒飛出 3 把劍|3 flying swords every 4s
+每 4 秒飛出 5 把劍|5 flying swords every 4s
+每 4 秒飛出 9 把劍|9 flying swords every 4s
+每 7 秒砸下一顆隕石|A meteor every 7s
+每 5 秒砸下一顆隕石|A meteor every 5s
+每 5 秒砸下三顆隕石|3 meteors every 5s
+小怪剩一成血就倒下|Small foes fall at 10% HP
+小怪剩兩成血就倒下|Small foes fall at 20% HP
+小怪剩三成血就倒下|Small foes fall at 30% HP
+被打到的怪走慢一點|Hit foes move 25% slower
+被打到的怪慢四成|Hit foes move 40% slower
+走慢的怪多痛三成|Slowed foes take +30% damage
+每 9 秒長出護盾|Gain a shield every 9s
+每 7 秒長出更厚的護盾|Gain a thicker shield every 7s
+每 5 秒長盾，順便推開怪|Shield every 5s, and push foes back
+每打倒 12 隻回一次血|Heal once per 12 foes beaten
+每打倒 8 隻回一次血|Heal once per 8 foes beaten
+每打倒 5 隻回一次血|Heal once per 5 foes beaten
+打大怪和 Boss 多兩成|+20% damage to big foes and bosses
+打大怪和 Boss 多四成|+40% damage to big foes and bosses
+打大怪和 Boss 多七成|+70% damage to big foes and bosses
+立刻回復四成血|Heal 40% now
+冰爆|Ice Blast
+爆炸會凍住旁邊的怪|Explosions freeze nearby foes
+雙重引雷|Double Thunder
+引雷訣多劈一倍的雷|Thunder Call strikes twice the bolts
+劍斬|Blade Verdict
+飛劍傷害變兩倍|Flying swords deal double damage
+滅世|Cataclysm
+隕石範圍加大六成|Meteor area +60%
+血盾|Blood Shield
+滿血時，回血變成護盾|At full HP, healing becomes shield
+箭海|Sea of Arrows
+落下的箭多一半|50% more falling arrows
+周而復始|Full Circle
+放完大招補 2 張牌|Draw 2 after an ultimate
+重複的裝備 {} 件換成金幣 +{}|{} duplicate items sold for +{} gold
+神通：每關約 12 次三選一，出關歸零，每次都能換一種打法|Powers: about 12 choices per stage, reset every run
+相生：兩種都有，多一個效果|Synergies: own both for a bonus
+打倒怪會出現「神通」三選一，同一種拿三次最強|Beat foes to choose Powers. Take one three times to max it
 `;

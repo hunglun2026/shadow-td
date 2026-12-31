@@ -1,10 +1,11 @@
 // 五行連招的畫面（規則在 core/chain.js）：手牌上方的 5 格計數、連招大字、五行大招演出、第一次看到發亮牌的提示
-import { chainNow, chainLeft } from '../core/chain.js?v=f9fc22c5';
-import { EL_CSS, EL_COLOR } from '../data/spells.js?v=f9fc22c5';
-import { bar } from './skin.js?v=f9fc22c5';
-import { castSpread } from './inkfx.js?v=f9fc22c5';
-import { HERO_POS, WALL_Y } from './layout.js?v=f9fc22c5';
-import { sfx } from './audio.js?v=f9fc22c5';
+import { chainNow, chainLeft } from '../core/chain.js?v=80175227';
+import { EL_CSS, EL_COLOR } from '../data/spells.js?v=80175227';
+import { bar } from './skin.js?v=80175227';
+import { castSpread } from './inkfx.js?v=80175227';
+import { HERO_POS, WALL_Y } from './layout.js?v=80175227';
+import { sfx } from './audio.js?v=80175227';
+import { ultNeed } from '../core/arts.js?v=80175227';
 
 const FONT = '"Noto Sans TC", sans-serif', TIP_KEY = 'shadow-td-chain-tip';
 const ULT_EL = ['water', 'wood', 'fire', 'earth', 'thunder'];
@@ -14,7 +15,7 @@ const seenTip = () => { try { return localStorage.getItem(TIP_KEY) === '1'; } ca
 export function drawChain(hud, b) {
   const g = hud.g, s = hud.scene;
   if (!g.cfg.FUN) return;
-  const need = g.cfg.CHAIN.need, n = chainNow(g), now = s.time.now, X = (i) => 470 + i * 52, Y = 1024;
+  const need = g.cfg.CHAIN.need, full = ultNeed(g, need), n = chainNow(g), now = s.time.now, X = (i) => 470 + i * 52, Y = 1024;
   if (!hud.chainT) {
     hud.chainT = s.add.text(398, Y + 2, '', { fontFamily: FONT, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2b1c10', strokeThickness: 5 }).setOrigin(0.5).setDepth(51);
     hud.gems = Array.from({ length: need }, (_, i) => ({ glow: s.add.image(X(i), Y, 'glow').setDepth(48).setBlendMode(Phaser.BlendModes.ADD).setVisible(false), hole: s.add.image(X(i), Y, 'socket').setScale(0.5).setDepth(50), ic: s.add.image(X(i), Y, 'el_fire').setDepth(51).setVisible(false), at: 0 }));
@@ -26,7 +27,8 @@ export function drawChain(hud, b) {
   if (hud.chainT.text !== label) hud.chainT.setText(label);
   b.fillStyle(0x1c0f05, 0.55).fillRoundedRect(X(0), Y - 4, X(need - 1) - X(0), 8, 4);
   hud.gems.forEach((q, i) => {
-    const on = i < n, last = i === need - 1 && n === need - 1, el = hud.hist[i];
+    const on = i < n, last = i === full - 1 && n === full - 1, el = hud.hist[i];
+    q.hole.setVisible(i < full);
     q.ic.setVisible(on && s.textures.exists(`el_${el}`));
     if (q.ic.visible) { if (q.ic.texture.key !== `el_${el}`) q.ic.setTexture(`el_${el}`); q.ic.setScale((29 / q.ic.frame.height) * (1 + 0.8 * Math.max(0, 1 - (now - q.at) / 200))); }
     q.glow.setVisible(on || last);
@@ -39,7 +41,7 @@ export function drawChain(hud, b) {
 export function chainEvent(scene, ev) {
   const fx = scene.fx;
   if (ev.type === 'chain') {
-    if (ev.n < scene.g.cfg.CHAIN.need) fx.text(360, HERO_POS.y - 100, `${ev.name}！${ev.n} 連`, EL_CSS[ev.el], 28 + ev.n * 3);
+    if (ev.n < ultNeed(scene.g, scene.g.cfg.CHAIN.need)) fx.text(360, HERO_POS.y - 100, `${ev.name}！${ev.n} 連`, EL_CSS[ev.el], 28 + ev.n * 3);
     sfx.merge();
     return true;
   }

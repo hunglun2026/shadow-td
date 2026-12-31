@@ -1,10 +1,11 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=f9fc22c5';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=f9fc22c5';
-import { NEXT } from '../core/chain.js?v=f9fc22c5';
-import { hasArt, artUrl } from '../data/icons.js?v=f9fc22c5';
-import { ENEMIES } from '../data/enemies.js?v=f9fc22c5';
-import { BESTIARY } from '../data/bestiary.js?v=f9fc22c5';
+import { h, mount } from './dom.js?v=80175227';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=80175227';
+import { NEXT } from '../core/chain.js?v=80175227';
+import { hasArt, artUrl } from '../data/icons.js?v=80175227';
+import { ENEMIES } from '../data/enemies.js?v=80175227';
+import { BESTIARY } from '../data/bestiary.js?v=80175227';
+import { ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=80175227';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -22,6 +23,16 @@ function monsterTab(ctx) {
   return [h('h2', {}, `怪物圖鑑　已認識 ${open} / ${BESTIARY.length}`), h('div', { class: 'monlist' }, rows)];
 }
 
+// 神通：15 種各三階，加上相生（data/arts.js）
+function artTab() {
+  const rows = ARTS.map((a) => h('div', { class: 'mon artrow', style: `border-left:7px solid ${SCHOOL[a.school][1]}` },
+    h('img', { class: 'monimg', src: artUrl(a.icon), alt: '' }),
+    h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, `${i + 1}　`, h('span', {}, s))))));
+  return [h('h2', {}, '神通：每關約 12 次三選一，出關歸零，每次都能換一種打法'), h('div', { class: 'monlist' }, rows),
+    h('h2', {}, '相生：兩種都有，多一個效果'),
+    h('div', { class: 'reacts' }, PAIRS.map((p) => h('div', { class: 'react' }, h('b', {}, p.name), h('span', {}, h('span', {}, ART_BY_ID[p.a].name), '＋', h('span', {}, ART_BY_ID[p.b].name)), h('span', {}, p.t))))];
+}
+
 export function renderCodex(root, ctx, tab = 'cards') {
   const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
     h('b', {}, r.name), h('span', {}, `${r.how} → ${r.effect}`)));
@@ -35,8 +46,9 @@ export function renderCodex(root, ctx, tab = 'cards') {
     h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '圖鑑'), h('span', {})),
     h('div', { class: 'tabs' },
       h('button', { class: 'go alt sm' + (tab === 'cards' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'cards') }, '符咒牌'),
-      h('button', { class: 'go alt sm' + (tab === 'mon' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'mon') }, '怪物')),
-    ...(tab === 'mon' ? monsterTab(ctx) : [h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
+      h('button', { class: 'go alt sm' + (tab === 'mon' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'mon') }, '怪物'),
+      h('button', { class: 'go alt sm' + (tab === 'art' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'art') }, '神通')),
+    ...(tab === 'mon' ? monsterTab(ctx) : tab === 'art' ? artTab() : [h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
     h('div', { class: 'reacts' }, reactions),
     h('p', { class: 'tip' }, '狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。'),
     h('h2', {}, '五行連招（完全娛樂、試煉塔）：點發亮的牌，連 5 張放大招'),

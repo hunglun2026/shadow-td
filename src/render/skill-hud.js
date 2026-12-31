@@ -1,10 +1,11 @@
 // 戰場上方天空帶的技能圖示列（像《甘道夫醒醒啦》）：主角現在學會的技能，一個技能一個圖示，右下角是等級。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。
 // 圖示先用程式畫的佔位圖（元素色圓底加一個字），正式美術之後用 Gemini 圖換。只讀 g.buffs，不改規則。
-import { EL_COLOR } from '../data/spells.js?v=f9fc22c5';
-import { BUFFS, SKILL_EVO_NAME } from '../data/buffs.js?v=f9fc22c5';
-import { iconOfBuff } from '../data/icons.js?v=f9fc22c5';
-import { TOP } from './layout.js?v=f9fc22c5';
+import { EL_COLOR } from '../data/spells.js?v=80175227';
+import { BUFFS, SKILL_EVO_NAME } from '../data/buffs.js?v=80175227';
+import { iconOfBuff } from '../data/icons.js?v=80175227';
+import { TOP } from './layout.js?v=80175227';
+import { ART_BY_ID, SCHOOL } from '../data/arts.js?v=80175227';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 12, X1 = 564, S = 42, GAP = 5;                   // 圖示 42x42，資訊欄下方由左排到快轉鈕前面
@@ -59,12 +60,14 @@ export class SkillHud {
   // 要顯示的列：自動技能在前，其他強化依拿到的順序。
   // 強化永久累積後會超過一排（MAX 格），這時自動技能照舊一格一個，其他強化依種類合成一格（點開看裡面每一項）
   rows(g) {
-    const owned = BUFFS.filter((b) => g.buffs[b.id] && !(b.skill && !b.learn));
+    let owned = BUFFS.filter((b) => g.buffs[b.id] && !(b.skill && !b.learn));
+    if (g.arts) owned = owned.filter((b) => b.learn);                  // 娛樂模式：這排留給本局的神通與自動技能，永久強化到「背包」看
     owned.sort((a, b) => (b.learn ? 1 : 0) - (a.learn ? 1 : 0));
     const one = (b) => {
       const branches = b.learn ? BUFFS.filter((x) => x.skill === b.skill && !x.learn && g.buffs[x.id]) : [];
       return { id: b.id, def: b, cat: b.cat, name: b.name, lv: g.buffs[b.id], max: b.max, branches };
     };
+    if (g.arts) return [...g.arts.order.map((id) => { const a = ART_BY_ID[id], lv = g.arts.have[id]; return { id: 'art_' + id, art: true, icon: a.icon, color: parseInt(SCHOOL[a.school][1].slice(1), 16), def: { desc: a.t[lv - 1] }, name: a.name, lv, max: 3, branches: [] }; }), ...owned.map(one)];
     if (owned.length <= MAX) return owned.map(one);
     const out = owned.filter((b) => b.learn).map(one), groups = {};
     for (const b of owned) {
@@ -105,7 +108,7 @@ export class SkillHud {
       this.tipTxt.setText(lines.join('\n').replace(/ (?=[一-鿿])/g, '').replace(/([一-鿿\d]) /g, '$1'));      // 中文旁的空格會害斷行斷在「每 8｜秒」
       const w = 354, h = this.tipTxt.height + 20;
       this.tipBg.clear().fillStyle(0x2b2622, 0.94).fillRoundedRect(x, top() + S + 10, w, h, 12)
-        .lineStyle(3, colorOf(r.cat), 1).strokeRoundedRect(x, top() + S + 10, w, h, 12);
+        .lineStyle(3, r.color ?? colorOf(r.cat), 1).strokeRoundedRect(x, top() + S + 10, w, h, 12);
     }
     this.tipBg.setVisible(true); this.tipTxt.setVisible(true);
   }
@@ -114,22 +117,22 @@ export class SkillHud {
     const now = this.scene.time.now;
     const rows = this.rows(g).slice(0, MAX);
     rows.forEach((r, i) => {
-      const x = X0 + i * (S + GAP), c = colorOf(r.cat), s = this._slot(i);
+      const x = X0 + i * (S + GAP), c = r.color ?? colorOf(r.cat), s = this._slot(i);
       if (this.prev[r.id] !== undefined && r.lv > this.prev[r.id]) this.flash[r.id] = now + FLASH_MS;
       if (this.prev[r.id] === undefined && g.t > 1) this.flash[r.id] = now + FLASH_MS;      // 新學會
       this.prev[r.id] = r.lv;
       const flashing = (this.flash[r.id] || 0) > now && Math.floor(now / 150) % 2 === 0;
-      const icon = r.group ? r.id : iconOfBuff(r.def), art = this.scene.textures.exists(icon);
+      const icon = r.icon || (r.group ? r.id : iconOfBuff(r.def)), art = this.scene.textures.exists(icon);
       gfx.fillStyle(0x34241a, 0.3).fillRoundedRect(x + 1, top() + 3, S + 1, S + 1, 11).fillStyle(art ? 0xf6eedb : 0x2b2622, art ? 1 : 0.82).fillRoundedRect(x, top(), S, S, 10);      // 有圖：紙色底；沒圖：深色底＋元素色圓
       if (!art) gfx.fillStyle(c, 1).fillCircle(x + S / 2, top() + S / 2 - 1, 15);
       s.img.setVisible(art);
-      if (art) s.img.setTexture(icon).setDisplaySize(36, 36).setPosition(x + S / 2, top() + S / 2);
-      const evo = !r.group && ((r.def.learn && r.lv >= 5) || (r.def.evo && r.lv >= r.def.evo));      // 進化了：金色粗框
+      if (art) { s.img.setTexture(icon); const f = s.img.frame; s.img.setScale(37 / Math.max(f.width, f.height)).setPosition(x + S / 2, top() + S / 2); }
+      const evo = r.art ? r.lv >= 3 : !r.group && ((r.def.learn && r.lv >= 5) || (r.def.evo && r.lv >= r.def.evo));      // 進化了：金色粗框
       gfx.lineStyle(flashing || evo ? 4 : 2, flashing ? 0xffffff : evo ? 0xd9a52a : c, 1).strokeRoundedRect(x, top(), S, S, 10);
       for (let k = 0; k < r.branches.length; k++) gfx.fillStyle(0xffffff, 1).fillCircle(x + 7 + k * 8, top() + 6, 3);   // 分支學會幾個，左上角幾顆白點
       s.hit.setPosition(x, top()).setData('id', r.id);
       s.glyph.setPosition(x + S / 2, top() + S / 2 - 1).setText(art ? '' : r.name[0]).setVisible(!art);
-      s.lv.setPosition(x + S - 2, top() + S - 1).setText(evo ? '進' : r.lv >= r.max && r.max > 1 ? '滿' : String(r.lv)).setVisible(true);
+      s.lv.setPosition(x + S - 2, top() + S - 1).setText(r.art ? (evo ? '滿' : String(r.lv)) : evo ? '進' : r.lv >= r.max && r.max > 1 ? '滿' : String(r.lv)).setVisible(true);
       s.hit.setVisible(true).setActive(true);
     });
     for (let i = rows.length; i < this.slots.length; i++) {
