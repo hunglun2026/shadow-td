@@ -2,6 +2,7 @@
 // 為什麼：2026-12-17 的特效是照片質感的火焰、雷電、泥土，疊在水彩墨線的場景上像兩個遊戲。主體改成逐格手繪動畫（toon.js，2026-12-31 起），
 // 動態交給有物理的小粒子（fx.js 的 part：初速、重力、落地彈跳、旋轉）。每個元素的「餘波」都不一樣：火舌往上竄、水滴落地彈開、葉子飄落、電弧跳動、風捲繞圈。
 // 粒子圖全部在這裡用 canvas 畫（2 倍解析度、深褐墨線），巨岩的編排在 rockfx.js。
+import { WALL_Y } from './layout.js?v=f9fc22c5';
 const INK = '#34241a';
 const R = (a, b) => a + Math.random() * (b - a);
 const pick = (n) => Math.floor(Math.random() * n);
@@ -67,6 +68,7 @@ const TALL = { fire: 1.1, water: 0.95, earth: 0.9, wind: 1, thunder: 1, wood: 0.
 // 圖只用在原尺寸附近：放大會讓墨線變粗、又變回貼紙。要更大的爆發就多長幾叢，不放大單張圖
 const BIG = 190, RING = [[0, 0.1, 1], [-0.42, 0.02, 0.82], [0.44, 0, 0.86], [-0.2, -0.2, 0.74], [0.24, -0.22, 0.78], [-0.72, 0.1, 0.66], [0.74, 0.1, 0.62]];
 export function inkBoom(fx, el, x, y, size, o = {}) {
+  y = Math.min(y, WALL_Y - size * 0.2);
   if (size > BIG) { RING.slice(0, size > 260 ? 7 : 5).forEach(([ox, oy, k], i) => inkBoom(fx, el, x + ox * size * 0.95, y + size * 0.12 + oy * size * 0.6, 165 * k, { ...o, delay: (o.delay || 0) + Math.abs(ox) * 0.14, lite: i > 2 || o.lite })); return true; }
   const w = size * 1.3, d = o.delay || 0, L = fx.busy(0.5) || o.lite, art = o.art || el;
   fx.flip(art, x, y + size * 0.2, w, { dur: DUR[art] * R(0.92, 1.08), tall: TALL[art] * R(0.92, 1.1), delay: d, depth: o.depth, v: o.v });
@@ -86,7 +88,7 @@ export const SPREAD_V = 1500;                               // 往外擴的速�
 export const CLUMPS = [[0, 0, 1.22], [-104, -14, 0.92], [98, 16, 1], [-214, 20, 1.06], [206, -18, 0.84], [-322, -6, 0.8], [312, 10, 1.02], [-430, 14, 0.94], [420, -10, 0.8], [-540, 0, 0.9], [530, 8, 0.96]];
 export function castSpread(fx, el, cx, y, ry, o = {}) {
   const size = Math.max(112, Math.min(178, ry * 1.75)), f = Math.random() < 0.5 ? -1 : 1, dy = Math.min(1.5, ry / 46);
-  let n = 0;
+  let n = 0; y = Math.min(y, WALL_Y - 26 * dy - size * 0.2);                 // 整片往上收，最前面那幾叢才不會全擠在牆邊排成一直線
   for (const [i, [ox, oy, k]] of CLUMPS.entries()) {
     const x = cx + ox * f + R(-14, 14); if (x < 16 || x > 704 || (el === 'wind' && i % 2)) continue;       // 風帶細長，叢數減半、每叢放大，才看得出在轉
     inkBoom(fx, el, x, y + oy * dy + R(-5, 5), Math.min(BIG, size * k * (el === 'wind' ? 1.4 : 1)), { delay: (o.delay || 0) + Math.abs(ox) / SPREAD_V, lite: n++ > 3 || o.lite, art: o.art });
@@ -99,7 +101,7 @@ export function throwCharm(fx, el, x1, y1, x2, y2, sec, then) {
     then: () => fx.spr(`charm_${el}`, mx, my, { x2, y2, w: 50, w2: 30, dur: sec * 0.45, a1: 1, ease: 'in', rot: R(-0.5, 0.5), spin: 13, depth: 26, then }) });
 }
 // 回血：葉子繞著人往上飄
-export function healLeaves(fx, x, y) { fx.flip('wind', x, y + 34, 170, { tint: 0xd8f0a0, dur: 0.9, depth: 12.6 }); for (let i = 0; i < 8; i++) fx.part(LEAF[i % 2], x + R(-60, 60), y + R(0, 40), { w: 22, w2: 14, vy: -R(90, 170), vx: R(-40, 40), drag: 0.8, dur: R(0.8, 1.2), delay: i * 0.05, spin: R(-4, 4), rot: R(0, 6), fadeAt: 0.85, depth: 13 }); }
+export function healLeaves(fx, x, y) { fx.flip('wind', x, y + 34, 170, { free: true, tint: 0xd8f0a0, dur: 0.9, depth: 12.6 }); for (let i = 0; i < 8; i++) fx.part(LEAF[i % 2], x + R(-60, 60), y + R(0, 40), { w: 22, w2: 14, vy: -R(90, 170), vx: R(-40, 40), drag: 0.8, dur: R(0.8, 1.2), delay: i * 0.05, spin: R(-4, 4), rot: R(0, 6), fadeAt: 0.85, depth: 13 }); }
 
 // 怪被打倒：原地噴一小團墨煙加幾顆碎點，Boss 用大一號、多一圈光芒（以前是直接消失）
 export function poof(fx, x, y, size, boss = false) {

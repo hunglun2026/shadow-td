@@ -19,10 +19,15 @@ export function setScreen(dy, sat = 0, sab = 0) { TOP = -Math.max(0, dy - sat - 
 
 export function setLayout(fun) {
   SHIFT = fun ? 124 : 0;
-  Y_NEAR = 745 + SHIFT;
+  Y_NEAR = fun ? 790 : 745;                          // 娛樂模式的怪停在牆前（y 約 740）；以前是 869，怪會站到牆上，技能也跟著畫到牆上
   PX_PER = (Y_NEAR - Y_FAR) / (SPAWN_D - HERO_D);
   HERO_POS.y = 775 + SHIFT;
 }
+
+// 城牆頂端的 y（草原、沙漠、雪原、火山的背景圖各不同，換背景圖要重量）。技能圖案的底部不能低於這條線
+const WALL_TOP = [756, 790, 748, 772];
+export let WALL_Y = WALL_TOP[0] - 4;
+export const setWall = (theme) => { WALL_Y = (WALL_TOP[theme] ?? 748) - 4; };
 
 export const distY = (d) => Y_NEAR - (d - HERO_D) * PX_PER;
 export const GROUND_Y = 230;                          // 地面效果最高畫到這裡，再上去是遠山和天空

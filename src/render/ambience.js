@@ -1,7 +1,7 @@
 // 戰場的光影與氣氛（2026-12-30 Steve：提升整個遊戲質感）：角色與怪腳下的影子、慢慢飄過的雲影、依場景不同的飄浮物、四周壓暗。
 // 只畫，不碰規則。全部物件開局建好、每幀只搬位置（防卡頓）；換主題只改這裡的 AIR 表。
-import { THEMES } from '../data/stages.js?v=65e105af';
-import { W } from './layout.js?v=65e105af';
+import { THEMES } from '../data/stages.js?v=f9fc22c5';
+import { W } from './layout.js?v=f9fc22c5';
 
 // 每個場景飄什麼：k 貼圖、tint、n 幾個、w 寬度範圍、vx vy 每秒移動、sway 左右擺幅、a 透明度、add 疊加發光
 const AIR = {

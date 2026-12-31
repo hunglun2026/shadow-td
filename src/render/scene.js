@@ -1,29 +1,29 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=65e105af';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y } from './layout.js?v=65e105af';
-import { step } from '../core/game.js?v=65e105af';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=65e105af';
-import { buildTextures, fitArt } from './textures.js?v=65e105af';
-import { THEMES } from '../data/stages.js?v=65e105af';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=65e105af';
-import { HandUI } from './hand-ui.js?v=65e105af';
-import { QuizUI } from './quiz-ui.js?v=65e105af';
-import { Hud } from './hud.js?v=65e105af';
-import { sfx, music } from './audio.js?v=65e105af';
-import { shakeOn } from './prefs.js?v=65e105af';
-import { ART, ART_V } from '../../assets/art/list.js?v=65e105af';
-import { tierOf } from '../data/buffs.js?v=65e105af';
-import { TeamMates } from './teammate.js?v=65e105af';
-import { ZoneView, SUCKED } from './zones.js?v=65e105af';
-import { chainEvent } from './chainfx.js?v=65e105af';
-import { BossFx, bossEvent } from './bossfx.js?v=65e105af';
-import { rockImpact } from './rockfx.js?v=65e105af';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=65e105af';
-import { Ambience } from './ambience.js?v=65e105af';
-import { makeBtn } from './skin.js?v=65e105af';
-import { ribbon, PauseBox } from './panels.js?v=65e105af';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=65e105af';
+import { CFG } from '../core/config.js?v=f9fc22c5';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall } from './layout.js?v=f9fc22c5';
+import { step } from '../core/game.js?v=f9fc22c5';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=f9fc22c5';
+import { buildTextures, fitArt } from './textures.js?v=f9fc22c5';
+import { THEMES } from '../data/stages.js?v=f9fc22c5';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=f9fc22c5';
+import { HandUI } from './hand-ui.js?v=f9fc22c5';
+import { QuizUI } from './quiz-ui.js?v=f9fc22c5';
+import { Hud } from './hud.js?v=f9fc22c5';
+import { sfx, music } from './audio.js?v=f9fc22c5';
+import { shakeOn } from './prefs.js?v=f9fc22c5';
+import { ART, ART_V } from '../../assets/art/list.js?v=f9fc22c5';
+import { tierOf } from '../data/buffs.js?v=f9fc22c5';
+import { TeamMates } from './teammate.js?v=f9fc22c5';
+import { ZoneView, SUCKED } from './zones.js?v=f9fc22c5';
+import { chainEvent } from './chainfx.js?v=f9fc22c5';
+import { BossFx, bossEvent } from './bossfx.js?v=f9fc22c5';
+import { rockImpact } from './rockfx.js?v=f9fc22c5';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=f9fc22c5';
+import { Ambience } from './ambience.js?v=f9fc22c5';
+import { makeBtn } from './skin.js?v=f9fc22c5';
+import { ribbon, PauseBox } from './panels.js?v=f9fc22c5';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=f9fc22c5';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -49,7 +49,8 @@ export class BattleScene extends Phaser.Scene {
     setLayout(this.g.cfg.FUN);                            // 要在畫背景之前
     this._tornPool = [];                                  // 龍捲風著色器池：重開一局時舊物件已被銷毀，池子要清空
     buildTextures(this);
-    const bgKey = `bg_${this.g.look ? this.g.look.theme : ((this.g.stage || 1) - 1) % THEMES.length}`;
+    const theme = this.g.look ? this.g.look.theme : ((this.g.stage || 1) - 1) % THEMES.length, bgKey = `bg_${theme}`;
+    setWall(theme);
     this.add.image(0, 0, bgKey).setOrigin(0).setDepth(0);
     this._fillScreen(bgKey);
     if (this.g.look) this.add.rectangle(360, 640, 780, 2400, this.g.look.tint, this.g.look.a).setDepth(5);     // 每日挑戰的場地色調：只蓋背景（角色、怪、手牌都在它上面）
@@ -465,6 +466,7 @@ export class BattleScene extends Phaser.Scene {
   _castArt(ev, y, ry, once = {}) {
     const fx = this.fx, lane = () => 90 + Math.random() * 540;
     if (!fx.has('toon_fire')) return false;
+    y = Math.min(y, WALL_Y - 30);                                                         // 掉落點與爆發不越過城牆
     const size = Math.min(260, Math.max(120, ry * 2.4)), tier = tierOf(ev.lv || 1);
     const first = !once[ev.skill]; once[ev.skill] = true;
     const big = (k) => (tier === 3 && fx.has(k + '_big') ? k + '_big' : k);

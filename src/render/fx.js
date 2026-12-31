@@ -1,8 +1,9 @@
-import { ART_ADD } from '../../assets/art/list.js?v=65e105af';
+import { ART_ADD } from '../../assets/art/list.js?v=f9fc22c5';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { inkBoom } from './inkfx.js?v=65e105af';
-import { FW, FH, GY, NF } from './toon.js?v=65e105af';
+import { WALL_Y } from './layout.js?v=f9fc22c5';
+import { inkBoom } from './inkfx.js?v=f9fc22c5';
+import { FW, FH, GY, NF } from './toon.js?v=f9fc22c5';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
@@ -81,6 +82,7 @@ export class Fx {
     if (!this.has(key)) return false;
     const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
     if (!img) return false;
+    if (!o.free) y = Math.min(y, WALL_Y - w * 0.12);                                     // 所有技能圖案都從這裡畫：底部不越過城牆（free＝主角身上的回血）
     const v = o.v ?? Math.floor(Math.random() * 2);
     img.setTexture(key, v * NF).setOrigin(0.5, GY / FH).setPosition(x, y).setScale(w / FW, (w / FW) * (o.tall ?? 1)).setRotation(0).setAlpha(o.a ?? 1).setFlipX(o.flip ?? Math.random() < 0.5)
       .setBlendMode(Phaser.BlendModes.NORMAL).setDepth(o.depth ?? 11 + (y + 6) / 1000).setVisible(!o.delay);
@@ -98,7 +100,7 @@ export class Fx {
     if (o.tint != null) img.setTint(o.tint); else img.clearTint();
     const fw = img.frame.width, w = o.w ?? fw;
     img.setScale(w / fw);
-    this.live.push({ o: img, g: this.sprs, t: -(o.delay || 0), dur: o.dur ?? 0.8, kind: 'part', vx: o.vx || 0, vy: o.vy || 0, gy: o.gy || 0, drag: o.drag || 0, floor: o.floor, bounce: o.bounce ?? 0.38,
+    this.live.push({ o: img, g: this.sprs, t: -(o.delay || 0), dur: o.dur ?? 0.8, kind: 'part', vx: o.vx || 0, vy: o.vy || 0, gy: o.gy || 0, drag: o.drag || 0, floor: y < WALL_Y && o.gy > 0 ? Math.min(o.floor ?? WALL_Y, WALL_Y) : o.floor, bounce: o.bounce ?? 0.38,
       s0: w / fw, s1: (o.w2 ?? w) / fw, a: o.a ?? 1, fadeIn: o.fadeIn ?? 0.06, fadeAt: o.fadeAt ?? 0.55, rot: o.rot || 0, spin: o.spin || 0 });
     return true;
   }
