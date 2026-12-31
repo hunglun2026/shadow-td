@@ -1,10 +1,10 @@
 // 答題與自動補給。符咒定時自動來；答題模式在選神通前出一題。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=db4f59cf';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=db4f59cf';
-import { addXp } from './picks.js?v=db4f59cf';
-import { XP_QUIZ } from '../data/progression.js?v=db4f59cf';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=db4f59cf';
+import { ELEMENTS } from '../data/spells.js?v=eb690d77';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=eb690d77';
+import { addXp } from './picks.js?v=eb690d77';
+import { XP_QUIZ } from '../data/progression.js?v=eb690d77';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=eb690d77';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -36,9 +36,9 @@ function overdrive(g) {
 
 // 答題模式（cfg.STUDY，2026-12-31 改版）：玩法跟完全娛樂一樣，符咒自動補給；選神通前遊戲暫停、出一題，答對這次選的神通高一階，答錯也照樣選。
 // 兩種模式共用；補給不算答題，不動題目也不動答對數
-export function supply(g) {
+export function supply(g, r = 1) {      // r：補得多快（手牌越少越快），經驗照比例給，不會因為常空手就升得快
   for (let k = 0, n = g.cfg.QUIZ.bonusDraw * (g.speed || 1); k < n; k++) giveCard(g);
-  addXp(g, (XP_QUIZ + g.meta.quizXp) * (g.speed || 1));
+  addXp(g, (XP_QUIZ + g.meta.quizXp) * (g.speed || 1) / r);
 }
 export function answerPick(g, i) {
   const q = g.quiz;

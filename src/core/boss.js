@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=db4f59cf';
-import { dealDamage } from './damage.js?v=db4f59cf';
-import { ensureCard, drawCard } from './hand.js?v=db4f59cf';
-import { hurtHero, spawnEnemy } from './enemies.js?v=db4f59cf';
+import { NEXT } from './chain.js?v=eb690d77';
+import { dealDamage } from './damage.js?v=eb690d77';
+import { ensureCard, drawCard } from './hand.js?v=eb690d77';
+import { hurtHero, spawnEnemy } from './enemies.js?v=eb690d77';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -15,6 +15,9 @@ export const HARD = [                                      // 自選難度：怪
 ];
 export const hardOf = (g) => HARD[g.cfg.HARD | 0] || HARD[0];
 export const CLUTCH = 1.8;                                  // 蓄力條最後幾秒算「壓秒」，畫面把這一段畫成金色
+const SLACK = 0.25;                                         // 畫面上的條子空了之後還有這麼久才真的吃招，看著條子出手不會差一點點
+export const chargeLeft = (g) => Math.max(0, (g.charge.until - g.t) / (g.speed || 1) - (g.f ? SLACK : 0));      // 玩家看到的剩餘秒數
+export const inGold = (g) => !!(g.f && g.charge && chargeLeft(g) < CLUTCH);
 const SKILL = { general: '震地重擊', warlord: '狂暴重斬', summoner: '蟲群召喚', cat: '飛撲' };
 
 const stepsOf = (g, e) => (e.def.mini ? 1 : Math.min(3, 1 + (g.stage >= 6 ? 1 : 0) + (g.stage >= 25 ? 1 : 0)));
@@ -36,13 +39,13 @@ const ensureCards = (g, n) => { while (n-- > 0 && drawCard(g)); };
 // 打斷：暈眩、掉最大血量的一段、給金幣
 function broken(g, e) {
   const B = g.cfg.BOSS, v = Math.round(B.gold(g.stage) * hardOf(g).gold);
-  const left = g.charge ? (g.charge.until - g.t) / (g.speed || 1) : 99, clutch = g.f && left < CLUTCH;       // 壓秒打斷：進了金色段才打斷，補兩張牌
+  const left = g.f && g.charge ? chargeLeft(g) : 99, clutch = g.f && left < CLUTCH;       // 壓秒打斷：進了金色段才打斷，補兩張牌
   if (g.f && g.charge) g.bestClutch = Math.min(g.bestClutch ?? 99, left);
   if (clutch) { g.clutch = (g.clutch | 0) + 1; ensureCards(g, 2); }
   hush(g); g.charge = null; g.breaks = (g.breaks | 0) + 1; g.run.treasure += v;
   e.stun = Math.max(e.stun, g.t + B.stun);
   g.events.push({ type: 'charge_break', id: e.id, x: e.x, v, clutch });
-  const src = g.src; g.src = 'chain'; dealDamage(g, e, e.maxHp * B.breakPct); g.src = src;
+  const src = g.src; g.src = 'brk'; dealDamage(g, e, e.maxHp * B.breakPct); g.src = src;
 }
 
 // 沒打斷：吃招

@@ -3,7 +3,7 @@
 const near = (t) => (Number.isFinite(t) ? t : 0);
 export const MARKS = [
   { id: 'perfect', name: '完美閃開 3 次', n: 3, v: (g) => near(g.f.perfect) },
-  { id: 'ult', name: '放 6 次五行大招', n: 6, v: (g) => near(g.chain && g.chain.ults) },
+  { id: 'ult', name: '放 4 次五行大招', n: 4, v: (g) => near(g.chain && g.chain.ults) },
   { id: 'nohit', name: '沒被落石砸中', keep: (g) => !g.f.hit },
   { id: 'clutch', name: '壓秒打斷 2 次', n: 2, v: (g) => near(g.clutch) },
   { id: 'low', name: '血量沒掉到一半以下', keep: (g) => (g.f.low ?? 1) >= 0.5 },

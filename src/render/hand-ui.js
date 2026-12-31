@@ -1,14 +1,14 @@
 // 手牌區（直式）：下方一排，最多 5 張。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=db4f59cf';
-import { CFG } from '../core/config.js?v=db4f59cf';
-import { castAuto } from '../core/game.js?v=db4f59cf';
-import { linkOf, chainNow } from '../core/chain.js?v=db4f59cf';
-import { ultNeed } from '../core/arts.js?v=db4f59cf';
-import { breakEl } from '../core/boss.js?v=db4f59cf';
-import { chainTip } from './chainfx.js?v=db4f59cf';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=db4f59cf';
-import { W } from './layout.js?v=db4f59cf';
-import { fit } from './skin.js?v=db4f59cf';
+import { HERO_POS, TOP, BOT } from './layout.js?v=eb690d77';
+import { CFG } from '../core/config.js?v=eb690d77';
+import { castAuto } from '../core/game.js?v=eb690d77';
+import { linkOf, chainNow } from '../core/chain.js?v=eb690d77';
+import { ultNeed } from '../core/arts.js?v=eb690d77';
+import { breakEl, inGold } from '../core/boss.js?v=eb690d77';
+import { chainTip } from './chainfx.js?v=eb690d77';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=eb690d77';
+import { W } from './layout.js?v=eb690d77';
+import { fit } from './skin.js?v=eb690d77';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -108,7 +108,7 @@ export class HandUI {
       if (!c) { s.box.setVisible(false); s.cardId = -1; continue; }
       const x = X(this.cell.get(c.id));
       const pressed = this.down && this.down.id === c.id;
-      const link = linkOf(this.g, c.el), ty = (a0 + a1) / 2 - (link || breakEl(this.g) === c.el ? 9 : 0) + (pressed ? 6 : 0), old = was.get(c.id);
+      const link = linkOf(this.g, c.el), ty = (a0 + a1) / 2 - (link || breakEl(this.g) === c.el ? 9 : 0) - (breakEl(this.g) === c.el && inGold(this.g) ? 8 + 8 * Math.abs(Math.sin(now / 90)) : 0) + (pressed ? 6 : 0), old = was.get(c.id);
       const q = old ? { x: old.x + (x - old.x) * ease, y: old.y + (ty - old.y) * ease, born: old.born } : { x, y: ty + 70, born: now };      // 新牌從下面滑上來
       at.set(c.id, q); s.bornAt = q.born;
       s.box.setVisible(true).setDepth(40 + i).setPosition(q.x, q.y).setScale((pressed ? scale * 0.94 : scale) * pop(now - q.born));
@@ -128,12 +128,13 @@ export class HandUI {
       const last = link && chainNow(this.g) === ultNeed(this.g, this.g.cfg.CHAIN.need) - 1;       // 五行連招：接得上就發亮、往上浮，標籤寫連招名稱（不只靠顏色）
       const brk = breakEl(this.g) === c.el;                                        // Boss 蓄力中，這張可以打斷：紅光，優先於連招提示
       s.glow.setVisible(!!link || brk);
-      if (brk) s.glow.setAlpha(0.8 + 0.2 * Math.sin(now / 70)).setTint(0xff3a1a);
+      const gold = brk && inGold(this.g);                                                        // 蓄力條進了金色段：這張牌換金框、一直跳，現在打最賺
+      if (brk) s.glow.setAlpha(0.8 + 0.2 * Math.sin(now / 70)).setTint(gold ? 0xffe03a : 0xff3a1a);
       else if (link) {
         s.glow.setAlpha(0.72 + 0.28 * Math.sin(now / 130)).setTint(last ? 0xff6a2a : 0xffd23f);
         chainTip(this.scene);
       }
-      const tag = brk ? '打斷！' : last ? '放大招' : link;
+      const tag = gold ? '現在！' : brk ? '打斷！' : last ? '放大招' : link;
       if (s.linkShown !== tag) {
         s.linkShown = tag;
         const tier = lvTier(c.lv);

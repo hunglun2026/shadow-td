@@ -1302,7 +1302,9 @@ Boss 出現|Boss
 這局失手了|Missed this run
 ◆ 印記達成：{}|◆ Mark: {}
 完美閃開 3 次|3 perfect dodges
-放 6 次五行大招|Use 6 ultimates
+放 4 次五行大招|Use 4 ultimates
+現在！|NOW!
+壓秒打斷 {}/{}！補兩張牌|Clutch break {}/{}! +2 cards
 沒被落石砸中|Never hit by a rock
 壓秒打斷 2 次|2 clutch breaks
 血量沒掉到一半以下|Never drop below half HP
