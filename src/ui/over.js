@@ -1,14 +1,14 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=221fb83f';
-import { SCROLL } from '../data/progression.js?v=221fb83f';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=221fb83f';
-import { GEAR, gearName } from '../data/gear.js?v=221fb83f';
-import { CFG } from '../core/config.js?v=221fb83f';
-import { HARD } from '../core/boss.js?v=221fb83f';
-import { shareResult } from './share.js?v=221fb83f';
-import { SRC_INFO } from '../data/buffs.js?v=221fb83f';
-import { hasArt, artUrl } from '../data/icons.js?v=221fb83f';
-import { ART_BY_ID } from '../data/arts.js?v=221fb83f';
+import { h, mount } from './dom.js?v=cbb283f8';
+import { SCROLL } from '../data/progression.js?v=cbb283f8';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=cbb283f8';
+import { GEAR, gearName } from '../data/gear.js?v=cbb283f8';
+import { CFG } from '../core/config.js?v=cbb283f8';
+import { HARD } from '../core/boss.js?v=cbb283f8';
+import { shareResult } from './share.js?v=cbb283f8';
+import { SRC_INFO } from '../data/arts.js?v=cbb283f8';
+import { hasArt, artUrl } from '../data/icons.js?v=cbb283f8';
+import { ART_BY_ID } from '../data/arts.js?v=cbb283f8';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -50,11 +50,8 @@ function studyLine(g, st) {
   return h('div', { class: 'small study' }, `這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}`);
 }
 
-const SK_NAME = { tornado: '龍捲風', bolt: '落雷', ice: '冰柱', meteor: '流星火雨', thorn: '荊棘叢', rock: '巨岩', super: '超級魔法書' };
-const bookText = (list) => { const n = {}; for (const id of list) n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, c]) => `${SK_NAME[id]} x${c}`).join('、'); };
 export function renderOver(root, ctx) {
   const { g, sum, profile } = ctx;
-  const shardTxt = sum.shardGold ? `怪物掉的符片換成金幣 +${sum.shardGold}` : '';
   const refund = sum.gear.filter((x) => x.refund), gearRows = sum.gear.filter((x) => !x.refund).map((x) => h('div', { class: 'gearget' },
     `獲得　${GEAR[x.id].name}`, x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`));
   if (refund.length) gearRows.push(h('div', { class: 'gearget' }, `重複的裝備 ${refund.length} 件換成金幣 +${refund.reduce((s, x) => s + x.refund, 0)}`));
@@ -69,13 +66,11 @@ export function renderOver(root, ctx) {
       g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '金幣 +', h('span', { id: 'goldnum' }, '0')),
       h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${!g.cfg.STUDY ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
-      shardTxt ? h('div', { class: 'small' }, shardTxt) : null,
       sum.daily ? h('div', { class: 'gearget dailyget' }, sum.daily.again ? '每日挑戰：今天的獎勵已經領過了' : sum.daily.won ? `每日挑戰獎勵　金幣 +${sum.daily.ling + sum.daily.scrolls * SCROLL.gold}（本週 ${sum.daily.week.n}/${sum.daily.week.need} 天）` : '每日挑戰：這次沒通關，再試一次就能領獎勵') : null,
       sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,
       studyLine(g, sum.study),
       sum.scrolls ? h('div', { class: 'gearget' }, `掉到幸運寶袋！金幣 +${sum.scrolls * SCROLL.gold}`) : null,
-      sum.tower && sum.tower.books.length ? h('div', { class: 'gearget' }, `試煉塔里程碑：第一次爬過第 ${sum.tower.floors.join('、')} 層，送技能書 ${sum.tower.books.length} 本`) : null,
-      sum.books && sum.books.length ? h('div', { class: 'gearget' }, `獲得技能書　${bookText(sum.books)}（到「背包」使用）`) : null,
+      sum.tower && sum.tower.floors.length ? h('div', { class: 'gearget' }, `試煉塔里程碑：第一次爬過第 ${sum.tower.floors.join('、')} 層，送裝備 ${sum.tower.floors.length} 件`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
       null),
     h('div', { class: 'small', id: 'rankline' }, ''),

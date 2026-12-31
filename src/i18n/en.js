@@ -750,7 +750,7 @@ Boss 蓄力：{}|Boss charging: {}
 {}之後|After {}
 8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。自動出牌不會接連招。|Play the next card within 8s. Save cards, plan the order, then unleash them all. Auto-play never combos.
 六種元素 x 每種 3 張牌|6 elements x 3 cards each
-每張牌有 1~10 階：手牌滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。|Cards go from Lv1 to Lv10. With a full hand, new supply upgrades your lowest card. 3 matching cards merge. Lv10 is 12.5 times as strong as Lv1. Tap a card and it aims itself.
+每張牌有 1~10 階：手牌最多 5 張，滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。|Cards go from Lv1 to Lv10. Your hand holds 5. When it is full, new supply upgrades your lowest card. 3 matching cards merge. Lv10 is 12.5 times as strong as Lv1. Tap a card and it aims itself.
 {}（第 {} 關開放）|{} (opens at stage {})
 {} 點|{} pts
 滿|Max
@@ -1100,4 +1100,52 @@ Boss 出現|Boss
 去選神通|Choose a power
 這一局誰上場？|Pick your hero
 鴻綸科技製作。施放符咒、答題變強，守住村子的大門。|Made by Hunglun Technology. Cast cards, grow stronger and hold the village gate.
+改版：每一關的神通都從零開始，等級和裝備照舊累積。你以前的永久強化和技能書，已經換成 {} 金幣。{}|New rules: powers now start fresh every stage, while levels and gear still carry over. Your old boosts and skill books were turned into {} gold. {}
+爬塔高手|Tower climber
+試煉塔到過第 30 層|Reach floor 30 of the Trial Tower
+每次多射 1 發|Shoot 1 more each time
+每次多射 2 發|Shoot 2 more each time
+變成一發射穿整排的大箭|One huge shot through the whole row
+每 7 秒一道龍捲風捲住怪|A tornado traps foes every 7s
+龍捲風更大、更痛|Bigger, stronger tornado
+一次兩道，來回交叉掃|Two tornadoes sweep back and forth
+每 5 秒劈 3 道落雷|3 lightning bolts every 5s
+每 5 秒劈 6 道落雷|6 lightning bolts every 5s
+落雷還會跳到旁邊的怪|Bolts also jump to nearby foes
+每 8 秒砸冰柱，凍住怪|Ice pillars freeze foes every 8s
+冰柱範圍加大五成|Ice pillars hit a 50% wider area
+落地後留下一片冰原|Leaves a field of ice behind
+每 10 秒長出荊棘拖慢怪|Thorns slow foes every 10s
+荊棘範圍加大五成|Thorns cover a 50% wider area
+荊棘長出來還會回血|Growing thorns also heal you
+每 11 秒砸巨岩，擊退怪|A boulder knocks foes back every 11s
+砸得更快，還會砸暈怪|Faster boulders that also stun
+普攻|Basic attack
+法術|Spells
+龍捲風著火，傷害多五成|Burning tornado, 50% more damage
+龍捲風裡不停劈雷|Lightning keeps striking inside
+冰柱之後馬上落兩顆火球|Two fireballs follow the ice
+巨岩落地放出閃電|Boulders burst into lightning
+荊棘又毒又燒，多痛四成|Thorns poison and burn, 40% stronger
+虎力丹|Tiger pill
+這一關攻擊多 8%|8% more attack this stage
+金剛丹|Iron pill
+立刻得到三成血的護盾|Gain a shield worth 30% health
+其他神通|Other powers
+牠一出現，主角的箭會優先射牠；被打會噴金幣，打倒有一大筆金幣，還可能掉裝備。用冰凍或暈眩把牠留住。|Your hero aims at it first. It drops gold when hit, a big pile when beaten, and sometimes gear. Freeze or stun it to stop it from running.
+開局三神通|Three powers to start
+一開始就能選 3 次神通|Pick 3 powers right at the start
+神通傷害提高|More power damage
+神通更快再放一次（最多快 50%）|Powers recharge faster (up to 50%)
+丹藥　吃兩份|Pill, double dose
+丹藥|Pill
+讓神通更強|Makes your powers stronger
+神通間隔縮短|Faster powers
+強化到 {}：{}（一定成功，不會壞）|Upgrade to {}: {} (never fails)
+點一下看說明，點兩下強化一次|Tap for details, double-tap to upgrade
+進階：詳細數值（可以不看）|Advanced: all the numbers (optional)
+試煉塔里程碑：第一次爬過第 {} 層，送裝備 {} 件|Tower milestone: first time past floor {}, {} gear earned
+升到 Lv{}，點數 +{}|Level {}! +{} points
+相生 {}：{}|Bond {}: {}
+神通：每關約 12 次三選一，最多帶 5 種，出關歸零|Powers: about 12 picks a stage, up to 5 kinds, reset after each stage
 `;

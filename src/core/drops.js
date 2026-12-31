@@ -1,32 +1,20 @@
-// 打怪掉落：局內珠（當局有效）與元素符片（結算時帶回存檔）。掉出後立刻自動吸收，不用玩家去點。
-import { ELEMENTS } from '../data/spells.js?v=221fb83f';
-import { DROP } from '../data/progression.js?v=221fb83f';
-import { gainEnergy } from './damage.js?v=221fb83f';
-import { upgradeCard } from './hand.js?v=221fb83f';
-import { addXp } from './buffs.js?v=221fb83f';
-import { artsKill } from './arts.js?v=221fb83f';
-import { XP_KILL } from '../data/progression.js?v=221fb83f';
-import { GEAR } from '../data/gear.js?v=221fb83f';
-import { SCROLL, SKILL_IDS, BOOK_DROP } from '../data/progression.js?v=221fb83f';
+// 打怪掉落：攻擊珠、回血、升階（當局有效）、金幣與裝備（帶回家）。掉出後立刻自動吸收，不用玩家去點。
+import { DROP } from '../data/progression.js?v=cbb283f8';
+import { upgradeCard } from './hand.js?v=cbb283f8';
+import { addXp } from './picks.js?v=cbb283f8';
+import { artsKill } from './arts.js?v=cbb283f8';
+import { XP_KILL, SHARD_EXCHANGE } from '../data/progression.js?v=cbb283f8';
+import { GEAR } from '../data/gear.js?v=cbb283f8';
+import { SCROLL } from '../data/progression.js?v=cbb283f8';
 
-function shard(g, e, n) {
-  for (let i = 0; i < n; i++) {
-    const el = g.rng.pick(ELEMENTS);
-    g.run.shards[el]++;
-    g.events.push({ type: 'drop', kind: 'shard', el, x: e.x, id: e.id });
-  }
+// 小怪偶爾掉金幣（以前是符片，結算再換成一樣多的金幣）
+function coin(g, e, n) {
+  const v = n * SHARD_EXCHANGE.lingEach;
+  g.run.treasure += v;
+  g.events.push({ type: 'drop', kind: 'coin', v, x: e.x, id: e.id });
 }
 
 // 幸運卷軸：機率很低，掉到畫面上有特別提示
-// 技能書：掉哪種完全隨機；超級魔法書另外算（2026-12-17）
-function bookDrop(g, e, p, pSuper) {
-  const id = g.rng.chance(p) ? SKILL_IDS[g.rng.int(SKILL_IDS.length)] : g.rng.chance(pSuper) ? 'super' : '';
-  if (!id) return;
-  const crit = id !== 'super' && g.rng.chance(BOOK_DROP.crit);                 // 金光暴擊：一次噴出 3 本（隨機種類）
-  g.run.books.push(id);
-  if (crit) for (let i = 0; i < 2; i++) g.run.books.push(SKILL_IDS[g.rng.int(SKILL_IDS.length)]);
-  g.events.push({ type: 'drop', kind: id === 'super' ? 'superbook' : crit ? 'bookcrit' : 'book', x: e.x, id: e.id });
-}
 function scrollDrop(g, e, p) {
   if (!g.rng.chance(p)) return;
   g.run.scrolls++;
@@ -54,7 +42,6 @@ function woodOrb(g, e) {
 }
 
 function purpleOrb(g, e) {
-  gainEnergy(g, g.rng.pick(ELEMENTS), 1);
   upgradeCard(g);
   g.events.push({ type: 'drop', kind: 'purple', x: e.x, id: e.id });
 }
@@ -63,31 +50,27 @@ export function onKill(g, e) {
   const def = e.def;
   artsKill(g, e);
   addXp(g, (XP_KILL[e.type] || 1) / (e.swarm ? g.cfg.SWARM : 1));
-  if (g.ovl.spd_up && ++g.ovKills % 5 === 0) g.ovHasteUntil = g.t + 3;               // 超載「疾風連射」
-  if (g.mods.killHeal) g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.mods.killHeal);   // 嗜血
-  if (def.treasure) {                                   // 寶藏怪：一大筆金幣，有機會掉技能書
+  if (def.treasure) {                                   // 寶藏怪：一大筆金幣，有機會掉裝備
     const T = g.cfg.TREASURE, v = T.gold(g.stage);
     g.run.treasure += v; g.run.tKilled++;
     g.events.push({ type: 'treasure_kill', x: e.x, id: e.id, v });
-    bookDrop(g, e, T.book, 0);
+    if (g.rng.chance(T.gear)) gearDrop(g, e);
     return;
   }
   if (def.mini || def.boss) {
     const big = !!def.boss;
-    shard(g, e, big ? DROP.bigShards : DROP.miniShards);
+    coin(g, e, big ? DROP.bigShards : DROP.miniShards);
     gearDrop(g, e);                                     // Boss 必掉一件裝備
     for (let i = 0; i < (big ? 2 : 1); i++) { purpleOrb(g, e); woodOrb(g, e); }
     g.run.boss[big ? 'big' : 'mini']++;
     scrollDrop(g, e, big ? SCROLL.drop.big : SCROLL.drop.mini);
-    bookDrop(g, e, big ? BOOK_DROP.big : BOOK_DROP.mini, BOOK_DROP.superBoss);
     return;
   }
   if (e.swarm && (e.id % 10) / 10 >= 1 / g.cfg.SWARM) return;              // 群聚小怪：只有每 SWARM 隻裡的一隻會掉東西，總掉落不變
   g.run.sinceShard++;
   scrollDrop(g, e, SCROLL.drop.small);
-  bookDrop(g, e, BOOK_DROP.small, BOOK_DROP.superSmall);
   if (g.rng.chance(0.01)) gearDrop(g, e);
-  if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard * (1 + g.meta.shardPct))) { shard(g, e, 1); g.run.sinceShard = 0; }
+  if (g.run.sinceShard >= DROP.pity || g.rng.chance(DROP.shard * (1 + g.meta.shardPct))) { coin(g, e, 1); g.run.sinceShard = 0; }
   if (g.rng.chance(DROP.fireOrb)) fireOrb(g, e);
   if (g.rng.chance(DROP.woodOrb)) woodOrb(g, e);
 }

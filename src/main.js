@@ -1,39 +1,38 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=221fb83f';
-import { EN, initLang } from './i18n/index.js?v=221fb83f';
-import { renderHeroes } from './ui/hero-select.js?v=221fb83f';
-import { newGame, runResult, snapshot } from './core/game.js?v=221fb83f';
-import { CFG } from './core/config.js?v=221fb83f';
-import { BattleScene } from './render/scene.js?v=221fb83f';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=221fb83f';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=221fb83f';
-import { renderAccount } from './ui/account.js?v=221fb83f';
-import { renderLearn } from './ui/learn.js?v=221fb83f';
-import { renderAchieve } from './ui/achieve.js?v=221fb83f';
-import { claimable } from './meta/achieve.js?v=221fb83f';
-import { TOPIC_BY_ID } from './data/topics.js?v=221fb83f';
-import { renderHome } from './ui/home.js?v=221fb83f';
-import { h } from './ui/dom.js?v=221fb83f';
-import { renderGrow } from './ui/grow.js?v=221fb83f';
-import { renderQuest } from './ui/quest.js?v=221fb83f';
-import { renderBag } from './ui/bag.js?v=221fb83f';
-import { bagTotal } from './meta/skillbook.js?v=221fb83f';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=221fb83f';
-import { renderRank } from './ui/rank.js?v=221fb83f';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=221fb83f';
-import { renderBackup } from './ui/backup.js?v=221fb83f';
-import { renderCodex } from './ui/codex.js?v=221fb83f';
-import { renderAbout } from './ui/about.js?v=221fb83f';
-import { renderSound } from './ui/sound.js?v=221fb83f';
-import { startCoach } from './ui/coach.js?v=221fb83f';
-import { renderStages } from './ui/stages.js?v=221fb83f';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=221fb83f';
-import { renderOver } from './ui/over.js?v=221fb83f';
-import { showPick } from './ui/pick.js?v=221fb83f';
-import { artUrl, hasArt } from './data/icons.js?v=221fb83f';
-import { THEMES } from './data/stages.js?v=221fb83f';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=221fb83f';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=221fb83f';
+import { HARD } from './core/boss.js?v=cbb283f8';
+import { EN, initLang } from './i18n/index.js?v=cbb283f8';
+import { renderHeroes } from './ui/hero-select.js?v=cbb283f8';
+import { newGame, runResult, snapshot } from './core/game.js?v=cbb283f8';
+import { CFG } from './core/config.js?v=cbb283f8';
+import { BattleScene } from './render/scene.js?v=cbb283f8';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=cbb283f8';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=cbb283f8';
+import { renderAccount } from './ui/account.js?v=cbb283f8';
+import { renderLearn } from './ui/learn.js?v=cbb283f8';
+import { renderAchieve } from './ui/achieve.js?v=cbb283f8';
+import { claimable } from './meta/achieve.js?v=cbb283f8';
+import { TOPIC_BY_ID } from './data/topics.js?v=cbb283f8';
+import { renderHome } from './ui/home.js?v=cbb283f8';
+import { h } from './ui/dom.js?v=cbb283f8';
+import { renderGrow } from './ui/grow.js?v=cbb283f8';
+import { renderQuest } from './ui/quest.js?v=cbb283f8';
+import { renderBag } from './ui/bag.js?v=cbb283f8';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=cbb283f8';
+import { renderRank } from './ui/rank.js?v=cbb283f8';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=cbb283f8';
+import { renderBackup } from './ui/backup.js?v=cbb283f8';
+import { renderCodex } from './ui/codex.js?v=cbb283f8';
+import { renderAbout } from './ui/about.js?v=cbb283f8';
+import { renderSound } from './ui/sound.js?v=cbb283f8';
+import { startCoach } from './ui/coach.js?v=cbb283f8';
+import { renderStages } from './ui/stages.js?v=cbb283f8';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=cbb283f8';
+import { renderOver } from './ui/over.js?v=cbb283f8';
+import { showArtPick } from './ui/art-pick.js?v=cbb283f8';
+import { artUrl, hasArt } from './data/icons.js?v=cbb283f8';
+import { THEMES } from './data/stages.js?v=cbb283f8';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=cbb283f8';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=cbb283f8';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -102,7 +101,6 @@ const ctx = () => ({
   onUpgrade: showGrow,
   onQuest: showQuest,
   onSkills: showSkills,
-  skillBooks: bagTotal(profile),
   questDot: questClaimable(profile, todayStr()) || !loginState(profile, todayStr()).signed,
   onHero: showGrow,
   onRank: showRank,
@@ -119,7 +117,12 @@ const ctx = () => ({
   account: loggedIn() ? user() : '',
 });
 
-function showHome() { stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); music.play('bgm_home'); }
+function showHome() {
+  if (profile.refund) {                                          // 舊的永久強化與技能書剛換成金幣：告訴玩家一次
+    notice = `改版：每一關的神通都從零開始，等級和裝備照舊累積。你以前的永久強化和技能書，已經換成 ${profile.refund} 金幣。${notice}`;
+    delete profile.refund; save();
+  }
+  stopGame(); ui.classList.add('show'); renderHome(ui, ctx()); music.play('bgm_home'); }
 function showStages() {
   stopGame(); ui.classList.add('show');
   renderStages(ui, { profile, stage, fun, onBack: showHome, onPickStage: (n) => { stage = n; showHome(); } });
@@ -249,7 +252,7 @@ function startRun(kind = '') {
     onReady: hideLoading,                                        // 戰場第一幀畫好才拿掉「準備中」
     onWave: savePending,                                         // 每過一波暫存
     onLoot: savePending,                                         // 撿到符片、裝備、卷軸、打倒 Boss 當下暫存
-    onPick: (game, done) => showPick(pickUi, game, done),
+    onPick: (game, done) => showArtPick(pickUi, game, done),
     onLeave: () => { stopGame(); claimPending(); showHome(); },     // 中途離開：暫存的獎勵立刻結算，回首頁會顯示補發了什麼
     onOver: (game) => {
       liveGame = null;
@@ -286,15 +289,13 @@ document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.targ
 function claimPending() {
   try {
     const run = JSON.parse(storage.getItem(PENDING_KEY) || 'null');
-    const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || run.treasure > 0 || (run.gear || []).length > 0 || (run.books || []).length > 0
-      || Object.values(run.shards || {}).some((n) => n > 0) || (run.boss?.mini || 0) + (run.boss?.big || 0) > 0
-      || (run.lv && (run.lv !== profile.lv || run.xp !== profile.xp || run.picks !== profile.picks
-        || JSON.stringify(run.buffs) !== JSON.stringify(profile.buffs))));      // 永久成長有變（剛開局就升級、選強化）也要補
+    const got = run && (run.wave > 1 || run.correct > 0 || run.scrolls > 0 || run.treasure > 0 || (run.gear || []).length > 0
+      || (run.boss?.mini || 0) + (run.boss?.big || 0) > 0
+      || (run.lv && (run.lv !== profile.lv || run.xp !== profile.xp)));      // 等級或經驗有變也要補
     if (!got) return;                                            // 第 1 波什麼都還沒拿到就離開：沒東西可補
     const sum = settleRun(profile, run);
     save();
-    const extra = [sum.gear.length && `裝備 ${sum.gear.length} 件`, sum.scrolls && `卷軸 ${sum.scrolls}`,
-      Object.values(sum.shards).reduce((a, b) => a + b, 0) && `符片 ${Object.values(sum.shards).reduce((a, b) => a + b, 0)}`].filter(Boolean);
+    const extra = [sum.gear.length && `裝備 ${sum.gear.length} 件`].filter(Boolean);
     notice = `上次第 ${run.stage} 關${run.wave > 0 ? `打到第 ${run.wave} 波` : '剛開始'}就離開了，進度已保留（人物 Lv${profile.lv}），補發金幣 ${sum.ling}${extra.length ? '、' + extra.join('、') : ''}`;
   } catch (e) { /* 暫存壞掉就丟掉 */ }
   storage.setItem(PENDING_KEY, '');

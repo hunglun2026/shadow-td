@@ -38,8 +38,8 @@ export const GEAR = [
   G('w_atk', 0, '烈陽弓', 'atkPct', 0.06, 'pct', '攻擊力提高'),
   G('a_hp', 1, '鐵甲', 'hpPct', 0.08, 'pct', '最大血量提高'),
   G('r_xp', 2, '經驗戒', 'xpPct', 0.06, 'pct', '局內經驗獲得提高（升級更快）'),
-  G('c_skill', 3, '靈符', 'skillDmg', 0.06, 'pct', '自動技能傷害提高'),
-  G('h_cdr', 4, '法冠', 'cdr', 0.012, 'pct', '自動技能冷卻縮短（所有來源合計最多縮短 50%）'),
+  G('c_skill', 3, '靈符', 'skillDmg', 0.06, 'pct', '神通傷害提高'),
+  G('h_cdr', 4, '法冠', 'cdr', 0.012, 'pct', '神通更快再放一次（最多快 50%）'),
 ];
 export const GEAR_BY_SLOT = GEAR_SLOTS.map((_, s) => GEAR.filter((g) => g.slot === s));
 export const fmtStat = (g, v) => (g.fmt === 'pct' ? `${Math.round(v * 1000) / 10}%` : String(Math.round(v * 10) / 10));

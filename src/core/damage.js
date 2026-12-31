@@ -1,8 +1,8 @@
-// 傷害與狀態的共用函式（施放、主角射箭、天書、召喚都走這裡）
-// g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／tianshu／summon／quiz），結算頁用來顯示各來源傷害
-import { artsDamage, artsCull } from './arts.js?v=221fb83f';
+// 傷害與狀態的共用函式（施放、主角射箭、神通、召喚都走這裡）
+// g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／summon／quiz），結算頁用來顯示各來源傷害
+import { artsDamage, artsCull } from './arts.js?v=cbb283f8';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
-export const atkOf = (g) => g.hero.atk * g.atkMul * (g.ovl && g.ovl.vamp && g.hero.hp < g.hero.max * 0.5 ? 1.25 : 1);   // 超載「血怒」
+export const atkOf = (g) => g.hero.atk * g.atkMul;
 
 export const isDisabled = (g, e) => e.stun > g.t || e.freeze > g.t || e.stagger > g.t;
 
@@ -10,9 +10,9 @@ export function dealDamage(g, e, amount) {
   if (e.dead || e.x > g.cfg.ENTER_X) return;                              // 還在出生區：不受傷
   let mul = artsDamage(g, e);                                            // 神通：獵王、寒霜印
   if (e.def.shield) mul *= e.stun > g.t || e.freeze > g.t ? 1.5 : 0.5;   // 堅不可摧：被控制才破防
-  const cc = g.meta.crit + g.mods.crit;                                  // 暴擊：箭與符咒都會（局外加鷹眼 buff）
+  const cc = g.meta.crit;                                                // 暴擊：箭與符咒都會
   const crit = cc > 0 && g.rng.next() < Math.min(1, cc);
-  let d = amount * mul * (crit ? g.meta.cdmg + g.mods.cdmg : 1) * (1 + g.mods.power);   // power：修為
+  let d = amount * mul * (crit ? g.meta.cdmg : 1);
   if (e.cloaked && (g.src === 'arrow' || g.src === 'quiz')) return;      // 隱形中：箭和單體技打不到，範圍技可以
   if (e.sh > 0) {                                                        // 護盾：先吃護盾，被眩暈或冰凍直接破盾
     if (isDisabled(g, e)) e.sh = 0;
@@ -29,11 +29,6 @@ export function dealDamage(g, e, amount) {
   const dealt = Math.max(0, Math.min(d, e.hp));                          // 傷害統計不算超出血量的部分
   g.stats[g.src] = (g.stats[g.src] || 0) + dealt;
   e.hp -= d;
-  if (crit && g.ovl && g.ovl.crit_up && g.src === 'arrow' && g.rng.chance(0.25)) {         // 超載「暴擊落雷」：用 src='bolt' 避免遞迴
-    const x = Math.min(Math.max(0, e.hp), atkOf(g) * 1.2);                                  // 只補打還剩的血量，不會讓血量變多
-    e.hp -= x; g.stats.bolt = (g.stats.bolt || 0) + x;
-    g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
-  }
   g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit });
   if (e.def.treasure) treasureCoins(g, e);
   artsCull(g, e);                                                        // 神通：斬妖令
@@ -64,8 +59,4 @@ export function enemiesNear(g, x, radius) {
     if (Math.abs(e.x - x) <= r) out.push(e);
   }
   return out;
-}
-
-export function gainEnergy(g, el, n = 1) {
-  g.energy[el] = Math.min(g.cfg.ENERGY_MAX, g.energy[el] + n);
 }

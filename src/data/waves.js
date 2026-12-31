@@ -1,6 +1,6 @@
 // 每一波出什麼。節奏照原版第 1 章：前 6 波輕鬆，第 7 波中型 Boss，
 // 第 8、9 波一整排大甲蟲，第 10 波大 Boss，第 13 波兩隻中型 Boss，第 15 波兩隻大 Boss。
-import { CFG } from '../core/config.js?v=221fb83f';
+import { CFG } from '../core/config.js?v=cbb283f8';
 
 // 每波血量成長：第 15 波以前每波 x GROW[0]，之後每波 x GROW[1]（指數成長，局外養成才不會一路碾壓）
 
@@ -61,24 +61,7 @@ export function waveSpec(n, rng, stage = 1, last = CFG.STAGE_WAVES, SWARM = CFG.
   return list;
 }
 
-// 關卡血量倍率：前 STEEP 關每關乘 stageGrow（陡），之後改成緩升（冪次），這樣第 100 關還打得到
-const STEEP = 5, TAIL_K = 0.55, TAIL_Q = 1;
-// 第 LATE_FROM 關以後怪血量再逐關複利加成：玩家後期成長是滾雪球的，不加這段會越打越快
-const LATE_FROM = 80, LATE_G = 1.006;
-// 第 1~11 關新手期放寬（Steve 2026-12-09 實玩偏難；第 8 關補師出現所以多折一點）：怪血量再打折
-const EARLY_EASE = [0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.85, 0.8, 0.85, 0.9, 0.95];
-export const stageMul = (stage, stageGrow, tk = TAIL_K, tq = TAIL_Q, ease = EARLY_EASE) => stageGrow ** (Math.min(stage, STEEP) - 1) * (stage > STEEP ? (1 + tk * (stage - STEEP)) ** tq : 1) * LATE_G ** Math.max(0, stage - LATE_FROM) * (ease[stage - 1] ?? 1);
-// 中段加強：永久成長在第 13~42 關長得最快（強化陸續疊滿），這段怪血量再乘一條折線，不然一路一次就過
-// pts 是 [[關, 倍率], ...]，中間線性內插，範圍外是 1
-export function bumpOf(stage, pts = []) {
-  if (!pts.length || stage <= pts[0][0] || stage >= pts[pts.length - 1][0]) return 1;
-  for (let i = 1; i < pts.length; i++) {
-    const [s1, m1] = pts[i - 1], [s2, m2] = pts[i];
-    if (stage <= s2) return m1 + (m2 - m1) * (stage - s1) / (s2 - s1);
-  }
-  return 1;
-}
-export function hpMulOf(n, grow, stage = 1, stageGrow = 1, tail = []) {
-  const [a] = grow;
-  return a ** (n - 1) * stageMul(stage, stageGrow, tail[0], tail[1], tail[2]) * bumpOf(stage, tail[3]);
-}
+// 怪血量倍率（2026-12-31 簡化後重訂）：玩家每一關都從零開始，跨關只有等級與裝備會長，所以血量照「那一關正常等級與裝備的攻擊力」走，再乘一點點關卡難度。
+// atkRef：第 n 關正常玩家的攻擊力是 100 的幾倍；hard：怪比玩家多長多少（越大後面越難）
+export const atkRef = (stage, c) => 1 + c.atkK * (stage - 1) ** c.atkQ;
+export const hpMulOf = (n, stage, c) => c.wave ** (n - 1) * atkRef(stage, c) * stage ** c.hard;

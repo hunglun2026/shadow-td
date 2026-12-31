@@ -14,7 +14,7 @@ export const DAILY_RULES = [
   { id: 'overload', name: '元素過載', desc: '元素反應 +40%、箭變弱', cfg: { ENV: 'overload' }, look: { theme: 3, tint: 0x8a3cd0, a: 0.26 } },
   { id: 'berserk', name: '狂暴之日', desc: '殘血的怪會加速衝刺', cfg: { AFFIX: 'berserk' }, look: { theme: 1, tint: 0xc02020, a: 0.3 } },
   { id: 'split', name: '分裂潮', desc: '第 5 波多出一群分裂蟲', cfg: { AFFIX: 'splitwave' }, look: { theme: 0, tint: 0x2fb85a, a: 0.26 } },
-  { id: 'picks3', name: '開局三強化', desc: '一開始就能選 3 次強化', cfg: { START_PICKS: 3 }, look: { theme: 2, tint: 0xffe9a0, a: 0.16 } },
+  { id: 'picks3', name: '開局三神通', desc: '一開始就能選 3 次神通', cfg: { START_PICKS: 3 }, look: { theme: 2, tint: 0xffe9a0, a: 0.16 } },
 ];
 // 這個規則的場地外觀（沒有就回 null）：給核心記在 g.look，畫面用來換背景、蓋色調、寫標題
 export const lookOf = (id) => { const r = DAILY_RULES.find((x) => x.id === id); return r ? { ...r.look, name: r.name, desc: r.desc } : null; };

@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=553de1ba") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=ca0e562d") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -554,7 +554,7 @@ p { color: #5a4c3e; }
 .supbook small { grid-column: 1; } .supbook .buy { grid-row: 1 / 3; grid-column: 2; min-height: 44px; }
 .tip.warn { background: #ffe1e1; border-radius: 8px; padding: 6px 8px; font-weight: 900; }
 
-/* 背包頁（2026-12-18 Steve：要像天堂）：深棕底＋金邊的遊戲視窗，左人物裝備欄、右物品格，最下面說明框 */
+/* 背包頁（2026-12-18 Steve：要像天堂）：深棕底＋金邊的遊戲視窗，人物裝備欄，最下面說明框（2026-12-31 起只剩裝備） */
 .lw { --lw-gold: #c9a46a; --lw-line: #5a4630; --lw-slot: #120e0a; width: 100%; max-width: 780px; padding: 6px; color: #e9dcc3;
   background: linear-gradient(#2b2219, #1b1510); border: 3px solid var(--lw-gold); border-radius: 6px;
   box-shadow: 0 0 0 2px #120d08, inset 0 0 0 2px #3d2f20, 0 10px 24px rgba(0, 0, 0, .55); }
@@ -563,7 +563,6 @@ p { color: #5a4c3e; }
 .lw-bar span { margin-left: auto; font-weight: 900; color: #e8c47a; }
 .lw-x { width: 44px; height: 44px; font: 900 20px/1 inherit; color: #f3d9a0; background: #3a2b1c; border: 2px solid var(--lw-gold); border-radius: 4px; cursor: pointer; }
 .lw-body { display: grid; gap: 6px; padding-top: 6px; }
-@media (min-width: 700px) { .lw-body { grid-template-columns: 300px 1fr; } }
 .lw-doll { position: relative; aspect-ratio: 1 / 1.05; max-height: 340px; width: 100%; margin: 0 auto; max-width: 320px;
   background: radial-gradient(ellipse at 50% 55%, #3d3226, #171210 70%); border: 2px solid var(--lw-line); box-shadow: inset 0 0 18px #000; }
 .lw-me { position: absolute; left: 50%; top: 8%; height: 80%; transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; }
@@ -575,42 +574,21 @@ p { color: #5a4c3e; }
 .lw-cell img { width: 78%; height: 78%; object-fit: contain; }
 .lw-cell small { position: absolute; left: 0; right: 0; bottom: 1px; font-size: 11px; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .lw-cell em { font-style: normal; font-size: 13px; color: #6f5c45; font-weight: 900; }
-.lw-cell.blank { cursor: default; }
 .lw-cell.sel { border-color: #ffe08a; box-shadow: inset 0 0 10px rgba(255, 224, 138, .45), 0 0 0 2px #ffe08a; }
-.lw-n { position: absolute; right: 2px; bottom: 1px; font: 900 11px/1 system-ui; font-style: normal; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .lw-eq { position: absolute; width: 21%; transform: translate(-50%, 0); }
 .lw-eq4 { left: 50%; top: 2%; } .lw-eq3 { left: 14%; top: 20%; } .lw-eq0 { left: 14%; top: 50%; } .lw-eq1 { left: 86%; top: 20%; } .lw-eq2 { left: 86%; top: 50%; }
 .lw-cell.empty img { opacity: .3; }
-.lw-cell.worn { border-color: #49c46a; } .lw-cell.super { border-color: #e0a21a; }
-.lw-cell.tier1 { box-shadow: inset 0 2px 6px #000, 0 0 6px #3fb86a; } .lw-cell.tier2 { box-shadow: inset 0 2px 6px #000, 0 0 10px #3b82f6; }
-.lw-cell.tier3 { box-shadow: inset 0 2px 6px #000, 0 0 14px #e0a21a; } .lw-cell.tier4 { box-shadow: inset 0 2px 6px #000, 0 0 18px #ff2fa0; }
-.lw-inv { display: grid; gap: 4px; align-content: start; }
-.lw-tabs { display: flex; gap: 4px; }
-.lw-tab { flex: 1; min-height: 44px; font: inherit; font-weight: 900; color: #b9a383; background: #241b13; border: 2px solid var(--lw-line); border-bottom: none; border-radius: 4px 4px 0 0; cursor: pointer; }
-.lw-tab.on { color: #ffe9b8; background: #3e2f1f; border-color: var(--lw-gold); }
-.lw-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 4px; background: #0c0907; border: 2px solid var(--lw-line); }
 .lw-foot { display: flex; align-items: center; gap: 6px; padding: 2px 4px; font-size: 13px; }
 .lw-foot img { width: 22px; height: 22px; } .lw-foot b { color: #ffd76a; } .lw-foot span { margin-left: auto; color: #9c8a6e; }
 .lw-detail { margin-top: 6px; padding: 10px; min-height: 96px; display: grid; gap: 6px; align-content: start; background: #120e0a; border: 2px solid var(--lw-line); box-shadow: inset 0 0 10px #000; }
 .lw-detail b { color: #f3d9a0; } .lw-detail .tip { color: #cdbd9f; margin: 0; }
 .lw-detail .buy { min-height: 44px; } .lw-detail .link { color: #e8c47a; }
-.lw-note { font-weight: 900; color: #7be38f; }
 
 /* 2026-12-17 手機補強：全螢幕浮層內容比螢幕高時不被切掉、可以捲；載入重試鈕 */
 .screen { align-items: flex-start; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
 .screen > * { margin-top: auto; margin-bottom: auto; }
 #ldretry { margin-top: 8px; }
 .lw { position: relative; }
-.lw-tip { display: none; position: absolute; z-index: 5; width: 230px; padding: 8px 10px; pointer-events: none; background: rgba(12, 9, 6, .96); border: 2px solid var(--lw-gold); border-radius: 4px; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
-.lw-tip b { display: block; color: #ffe08a; font-size: 14px; margin-bottom: 4px; }
-.lw-tip p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: #e3d5b8; }
-.lw-combos { display: grid; gap: 3px; padding: 6px; background: #0c0907; border: 2px solid var(--lw-line); }
-.lw-combos > b { color: #f3d9a0; font-size: 13px; margin-bottom: 2px; }
-.lw-combo { display: grid; grid-template-columns: 7.5em 5em 1fr; gap: 6px; align-items: center; padding: 4px 6px; font-size: 12px; color: #7d6d58; border: 1px solid #2e241a; border-radius: 3px; }
-.lw-combo b { color: #8f7d63; } .lw-combo small { font-size: 12px; }
-.lw-combo.on { color: #f1e4c8; background: linear-gradient(90deg, rgba(224, 162, 26, .25), transparent); border-color: #c9a46a; }
-.lw-combo.on b { color: #ffd76a; }
-@media (max-width: 420px) { .lw-combo { grid-template-columns: 1fr auto; } .lw-combo small { grid-column: 1 / -1; } }
 .modeswitch.three { grid-template-columns: repeat(3, 1fr); }   /* 排行榜三個榜（2026-12-18 加試煉塔榜） */
 .modeswitch.three button { font-size: 14px; padding: 7px 2px; }
 .lw-toast { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); z-index: 60; max-width: 86vw; padding: 9px 16px; text-align: center; pointer-events: none;

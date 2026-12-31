@@ -2,16 +2,16 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=221fb83f';
-import { dealDamage } from './damage.js?v=221fb83f';
-import { drawCard } from './hand.js?v=221fb83f';
-import { hurtHero, spawnEnemy } from './enemies.js?v=221fb83f';
+import { NEXT } from './chain.js?v=cbb283f8';
+import { dealDamage } from './damage.js?v=cbb283f8';
+import { ensureCard } from './hand.js?v=cbb283f8';
+import { hurtHero, spawnEnemy } from './enemies.js?v=cbb283f8';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
-  { name: '困難', hp: 1.7, dmg: 1.6, gold: 1.4, time: 0.9 },
-  { name: '惡夢', hp: 2.8, dmg: 2.6, gold: 2, time: 0.8 },
-  { name: '地獄', hp: 4.5, dmg: 4, gold: 3, time: 0.7 },
+  { name: '困難', hp: 1.25, dmg: 1.3, gold: 1.4, time: 0.9 },
+  { name: '惡夢', hp: 1.6, dmg: 1.7, gold: 2, time: 0.8 },
+  { name: '地獄', hp: 2.1, dmg: 2.2, gold: 3, time: 0.7 },
 ];
 export const hardOf = (g) => HARD[g.cfg.HARD | 0] || HARD[0];
 const SKILL = { general: '震地重擊', warlord: '狂暴重斬', summoner: '蟲群召喚', cat: '飛撲' };
@@ -22,7 +22,7 @@ function begin(g, e) {
   const B = g.cfg.BOSS, n = stepsOf(g, e), els = [...new Set(g.hand.map((c) => c.el))];
   const need = [els.length ? g.rng.pick(els) : g.rng.pick(Object.keys(NEXT))];
   while (need.length < n) need.push(g.rng.pick(Object.keys(NEXT[need[need.length - 1]])));
-  for (const el of new Set(need)) if (!g.hand.some((c) => c.el === el) && g.hand.length < g.cfg.HAND_HARD) drawCard(g, true, el);
+  for (const el of new Set(need)) ensureCard(g, el, need);
   const dur = (B.time + B.perStep * (n - 1)) * hardOf(g).time * (g.speed || 1);      // 快轉時給一樣的真實時間
   g.charge = { id: e.id, need, i: 0, until: g.t + dur, dur, name: SKILL[e.type] || '大招' };
   g.events.push({ type: 'charge', id: e.id, x: e.x, name: g.charge.name });

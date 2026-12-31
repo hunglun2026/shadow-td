@@ -6,40 +6,33 @@ export const CFG = {
   ENTER_X: 1080,        // 怪走過這條線才算進場、才能被打也才會被技能選中（出生區在畫面最上面還在淡入；不然範圍技能在出生點把整群清光）
   SPAWN_X: 1340,        // 怪從畫面右外側出現
   STOP_X: 255,          // 怪走到這裡停下打主角（再依編號錯開）
-  HAND_MAX: 8,
-  HAND_HARD: 12,        // 手牌絕對上限（畫面只排得下兩排 12 張），任何來源都不能超過
+  HAND_MAX: 5,          // 手牌上限（2026-12-31 簡化：8→5，一排大牌看得清楚）；滿了之後的補給改成讓最低階的牌升一階
   DRAW_EVERY: 7.0,      // 時間補牌的保底秒數
   WAVE_LEN: 22,         // 每波秒數，一波接一波
   SWARM: 1.5,             // 群聚小怪（甲蟲、跑者、烏鴉）：隻數 x SWARM，每隻血量、傷害、經驗與掉落 / SWARM，總強度不變但畫面更密；1＝關閉
   // 寶藏怪（2026-12-18 Steve 同意的娛樂功能）：每波（第 2 波到 Boss 前）有機率出現一隻，衝進來、停一下、掉頭逃跑，跑回出怪處就消失。
-  // 被打每掉 10% 血噴一次金幣，打死給一大筆金幣、有機會掉技能書。不會攻擊主角。主角的箭優先射牠
-  TREASURE: { chance: 0.3, perStage: 2, dash: 150, stopAt: 520, taunt: 1.2, flee: 150, gold: (stage) => 300 + 40 * stage, coin: 0.04, book: 0.3 },
+  // 被打每掉 10% 血噴一次金幣，打死給一大筆金幣、有機會掉裝備。不會攻擊主角。主角的箭優先射牠
+  TREASURE: { chance: 0.3, perStage: 2, dash: 150, stopAt: 520, taunt: 1.2, flee: 150, gold: (stage) => 300 + 40 * stage, coin: 0.04, gear: 0.3 },
   TOWER: null,          // 試煉塔模式（main.js 開塔時給 { floorsPerStage }）；null＝一般關卡
   SWARM_WEAK: 1.3,      // 群聚小怪再弱一點的補償：血少的怪被一箭打死會浪費溢出的傷害，總強度要再降才打得平
   SPAWN_SPREAD: 15,     // 一波的怪在前幾秒內陸續出現
   RARITY_W: [55, 30, 15],// 抽到每個元素第 1、2、3 種牌的機率
   HERO: { hp: 120, atk: 100, shotEvery: 0.8, shotPct: 0.5, range: 900 },
   MAX_ATTACKERS: 4,     // 同時最多幾隻怪能打高台（其餘排隊），血量才會慢慢掉而不是瞬間被圍死
-  HP_BASE: 1.57,                       // 關內血量底（2026-12-16 Steve：前幾波怪有跟沒有一樣）：配合下面壓平的成長，第 9 波血量不變、第 1 波變成約 1.6 倍
-  HP_GROW: [1.03, 1.03],               // 每波血量成長倍率（關內，第二個數字目前沒用到）
+  HP: { base: 1, wave: 1.03, ramp: 0.055, atkK: 0.95, atkQ: 0.46, hard: 0.27, over: 0.3 },   // 怪血量（公式在 data/waves.js 的 hpMulOf 與 core/game.js）：wave 每波乘多少、ramp 神通變強時怪跟著硬多少、atkK/atkQ 正常玩家各關的攻擊力、hard 每關比玩家多長多少、over 練太高時補多少
   MAX_STAGE: 200,       // 最後一關，通關這一關就是全破
   STAGE_WAVES: 10,      // 一關幾波：前 9 波一般波，最後一波是 Boss 波（Boss 打倒就通關）
   BOSS_SCALE: { general: 1, summoner: 2.5, warlord: 0.6, pair: 0.7 },   // pair：第 40 關起召喚領主變 2 隻時各自再乘   // 三種 Boss 各自再乘的血量（換 Boss 的關卡難度才不會突然掉下來或跳上去）
-  BOSS_HP_MUL: 0.24,    // 守衛將軍的血量再乘多少（他是 Boss 波的牆；2026-12-17 Steve：Boss 關過不了，0.3→0.24）
+  BOSS_HP_MUL: 0.3,    // 守衛將軍的血量再乘多少（他是 Boss 波的牆；2026-12-17 Steve：Boss 關過不了，0.3→0.24）
   FUN_DMG: 0.04, FUN_DMG_MAX: 0.8,   // 娛樂與答題模式：第 6 關起怪再痛一點（2026-12-31 拿掉「隊友越多怪越痛」後補回來，不然後期放著不管也會贏）
   STAGE_DMG: 0.012,      // 每多一關，怪打主角的傷害多幾（0.02 = 每關 +2%）
   ENRAGE_AT: 100,       // Boss 波打超過幾秒怪開始狂暴，傷害逐步變高（不讓一關拖半小時）
   ENRAGE_EVERY: 20,     // 狂暴後每過幾秒傷害再 +100%
-  STAGE_TAIL_K: 0.2, STAGE_TAIL_Q: 2.3,   // 第 5 關以後怪血量 (1 + K x (關 - 5))^Q（永久成長要配這條一起調）
-  STAGE_BUMP: [[12, 1], [18, 1.4], [26, 1.6], [44, 1.5], [60, 1.25], [90, 1]],       // 中段加強折線 [[關, 倍率], ...]，見 data/waves.js 的 bumpOf
-  EARLY_EASE: undefined, // 新手期血量折扣（不填就用 data/waves.js 的 EARLY_EASE）
   XP_Q: 0.3,              // 升級經驗的二次項，見 data/progression.js 的 XP_NEED
-  STAGE_GROW: 1.6,      // 每多一關，怪的血量再乘多少
   SHIELD: { from: 3, boss: 2, bossLate: 3, lateStage: 25, elite: 1, cut: 0.4, bonusPct: 0.12, stun: 1.5 },   // 元素護盾（2026-12-17 耐玩度討論）：第 3 關起，第 5 波大甲蟲 1 層、Boss 2 層（第 25 關起 3 層）。護盾在時，普通傷害只剩 cut 倍；每觸發一次元素反應就破 1 層，破完暈眩 stun 秒並吃 bonusPct 最大血量的爆傷
-  ENEMY_HP_MUL: 3.6, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
+  ENEMY_HP_MUL: 2.2, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
   MERGE_NEED: 3,        // 幾張相同自動合成
-  ENERGY_MAX: 99,
-  QUIZ: { lock: 1.5, bonusDraw: 1, softCap: 12, upgrades: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // 答題牌可超出 8 張到 softCap，再多改升級；mode 'energy' 是舊做法
+  QUIZ: { bonusDraw: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // bonusDraw：每次自動補給幾張；pick：升階挑哪張；overEvery：連對幾題送一張高階牌
   STUDY: false,         // 答題模式：玩法同 FUN（要一起開），選神通前先答一題
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
@@ -48,10 +41,9 @@ export const CFG = {
   // Boss 蓄力大招（core/boss.js，只在 FUN）：first／every＝進場後幾秒、之後每幾秒蓄力；time＋perStep＝打斷時間；dmg＋dmgPer x 關（上限 dmgMax）＝沒打斷時扣最大血量幾成（減傷與護盾照算）；breakPct、stun、gold＝打斷的回報
   BOSS: { first: 3, every: 12, time: 5.5, perStep: 1.5, dmg: 0.08, dmgPer: 0.004, dmgMax: 0.2, breakPct: 0.015, stun: 0.3, gold: (stage) => 15 + 5 * stage, horde: 10, heal: 0.05 },
   HARD: 0,              // 自選難度 0~3（倍率在 core/boss.js 的 HARD）
-  FUN_SWARM: (stage) => Math.max(3.2, 9.5 - 0.9 * stage), FUN_CLUMPS: [0, 3.6, 7.2, 10.8], FUN_SPREAD: 13, FUN_RUSH: 4.5, FUN_ENTER_X: 840, FUN_RAMP: 0.2, FUN_TOWER_Q: 2, FUN_TOWER_FADE: 15, FUN_RAMP_STAGE: 0.2, FUN_CARD_PCT: 0.1, FUN_PCT: 0.12, FUN_SPEED: 1.3,   // 娛樂模式節奏（tools/pace_sim.mjs 量）：群聚倍率、一波的怪幾秒內出完、進場前跑多快、每波怪再硬多少、符咒照最大血量算的那份
+  FUN_SWARM: (stage) => Math.max(3.2, 9.5 - 0.9 * stage), FUN_CLUMPS: [0, 3.6, 7.2, 10.8], FUN_SPREAD: 13, FUN_RUSH: 4.5, FUN_ENTER_X: 840, FUN_TOWER_FADE: 15, FUN_CARD_PCT: 0.1, FUN_PCT: 0.12, FUN_SPEED: 1.3,   // 娛樂模式節奏（tools/pace_sim.mjs 量）：群聚倍率、一波的怪幾秒內出完、進場前跑多快、每波怪再硬多少、符咒照最大血量算的那份
   FUN_START: { cards: 4, wait: 1 },      // 娛樂模式開局：先發幾張牌、第一波幾秒後來（原本空手等 8 秒）
-  EARLY: { wait: 0.8, gold: (stage) => 3 + stage },   // 娛樂模式提早清場：場上清空就只等 wait 秒，省下的每一秒給 gold 金幣
+  EARLY: { wait: 0.8, left: 2, gold: (stage) => 3 + stage },   // 娛樂模式提早清場：場上清空就只等 wait 秒，省下的每一秒給 gold 金幣
   FUN_EVERY: 3,        // 娛樂模式幾秒自動給一次（用 campaign.mjs --fun 對照答題模式調過）
-  FUN_ATK_REF: 100, FUN_ATK_PER: 0.05, FUN_POW_Q: 0.6,   // 娛樂模式依戰力加難（Steve 2026-12-16：成長累積後怪太弱）：怪血量 x (主角攻擊 / (REF x (1 + PER x 關卡)))^Q，只增不減
   STEP: 1 / 60,
 };

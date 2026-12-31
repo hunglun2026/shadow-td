@@ -1,15 +1,14 @@
 // 變強頁（2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備，裝備可到 +99）。
 // 取代舊的修煉、角色狀態與裝備、商店三頁；技能書、符石、幸運卷軸都已取消。
 // 玩家只需要懂：①上面有「可用點數」②每種能力按 +1 或 +5 ③不知道怎麼配就按「一鍵變強」。規則在 meta/profile.js（addPoints、autoUpgrade…）。
-import { h, remount } from './dom.js?v=221fb83f';
-import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=221fb83f';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=221fb83f';
-import { BUFFS } from '../data/buffs.js?v=221fb83f';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=221fb83f';
-import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=221fb83f';
+import { h, remount } from './dom.js?v=cbb283f8';
+import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=cbb283f8';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=cbb283f8';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=cbb283f8';
+import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=cbb283f8';
 
 const SLOT_ICON = ['弓', '甲', '戒', '符', '冠'];
-const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '技能傷害' };
+import { STAT_NAME } from './bag.js?v=cbb283f8';
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 const num = (v) => String(Math.round(v));
 const fmtVal = (u, v) => (u.fmt === 'pct' ? pct(v) : num(v));
@@ -45,7 +44,7 @@ export function renderGrow(root, ctx) {
     });
 
     const stats = [['攻擊', num(d.atk)], ['血量', num(d.hp)], ['攻擊速度', `+${pct(d.spd)}`], ['暴擊率', pct(d.crit)], ['暴擊傷害', `x${Math.round(d.cdmg * 100) / 100}`],
-      ['防禦', pct(d.def)], ['每波回血', num(d.regen)], ['每 3 波護盾', num(d.shield)], ['技能傷害', `+${pct(d.skillDmg + 0)}`], ['經驗加成', `+${pct(d.xpPct)}`]];
+      ['防禦', pct(d.def)], ['每波回血', num(d.regen)], ['每 3 波護盾', num(d.shield)], ['神通傷害', `+${pct(d.skillDmg)}`], ['經驗加成', `+${pct(d.xpPct)}`]];
 
     remount(root, 'grow', h('div', { class: 'card wide upg grow' },
       h('div', { class: 'uptop' },
@@ -60,10 +59,8 @@ export function renderGrow(root, ctx) {
       h('h2', {}, '裝備（金幣強化，一定成功，最高 +99）'), h('div', { class: 'gslots' }, slotView),
       h('p', { class: 'tip' }, '打倒中型或大型 Boss 會掉裝備，掉到會自動穿上。'),
       h('details', { class: 'adv', open: advOpen ? true : null, ontoggle: (e) => { advOpen = e.target.open; } },
-        h('summary', {}, '進階：詳細數值、永久強化清單（可以不看）'),
-        h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))),
-        h('h3', {}, '局內升級選過的永久強化'),
-        h('div', { class: 'statgrid' }, BUFFS.filter((b) => p.buffs[b.id]).map((b) => h('div', { class: 'stcell' }, h('span', {}, b.name), h('b', {}, b.max === Infinity ? `+${2 * p.buffs[b.id]}%` : `${p.buffs[b.id]}/${b.max}`)))))));
+        h('summary', {}, '進階：詳細數值（可以不看）'),
+        h('div', { class: 'statgrid' }, stats.map(([k, v]) => h('div', { class: 'stcell' }, h('span', {}, k), h('b', {}, v)))))));
   };
   function act(fn) {
     const before = power(p);

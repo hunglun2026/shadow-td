@@ -1,6 +1,6 @@
 // 魔法師、召喚師上場當主角時的畫面。只負責畫：站位、待機輪播（呼吸、眨眼）、出手動畫、受傷、歡呼。
 // 規則在 core/heroes.js；這裡只讀 g.who 與事件（orb、cast）。弓箭手在 scene.js 的 _syncHero，不放這裡。
-import { HERO_POS } from './layout.js?v=221fb83f';
+import { HERO_POS } from './layout.js?v=cbb283f8';
 
 // 每個隊友：站位 x、圖片前綴、顯示高（畫布高，與 build_art.py 的 TEAM_H 對應）、待機輪播（[格, 停留毫秒]）
 export const MATES = {

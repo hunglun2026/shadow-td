@@ -1,8 +1,7 @@
 // 手牌：抽牌、三張相同自動合成升階。牌長這樣：{ id, el, sp, lv }
 // （元素、第幾種牌 0~2、局內階級 1~10）。答題也會讓牌升階（見 quiz.js）。
-import { ELEMENTS, MAX_LV } from '../data/spells.js?v=221fb83f';
-import { gainEnergy } from './damage.js?v=221fb83f';
-import { assistEl } from './chain.js?v=221fb83f';
+import { ELEMENTS, MAX_LV } from '../data/spells.js?v=cbb283f8';
+import { assistEl } from './chain.js?v=cbb283f8';
 
 function pickSpell(g) {
   const w = g.cfg.RARITY_W;
@@ -34,7 +33,6 @@ function mergeCheck(g) {
           const first = take[0];
           for (let k = take.length - 1; k >= 0; k--) g.hand.splice(take[k], 1);
           g.hand.splice(first, 0, { id: g.nextId++, el, sp, lv: lv + 1 });
-          gainEnergy(g, el, g.mods.mergeEnergy);
           g.nMerge = (g.nMerge | 0) + 1;                           // 新手帶路用
           g.events.push({ type: 'merge', el, lv: lv + 1 });
           merged = true;
@@ -45,11 +43,10 @@ function mergeCheck(g) {
 }
 
 // 抽一張隨機牌；手牌滿了就不抽，回傳 false
-export function drawCard(g, ignoreCap = false, want = '') {
-  if (!ignoreCap && g.hand.length >= g.mods.handCap) return false;
+export function drawCard(g, want = '') {
+  if (g.hand.length >= g.cfg.HAND_MAX) return false;
   const el = want || assistEl(g) || g.rng.pick(ELEMENTS);
-  const lv = g.mods.blueChance && g.rng.chance(g.mods.blueChance) ? 2 : 1;       // 點石成金：直接 2 階
-  addCard(g, el, pickSpell(g), lv);
+  addCard(g, el, pickSpell(g));
   g.events.push({ type: 'draw' });
   return true;
 }
@@ -65,4 +62,12 @@ export function upgradeCard(g) {
   g.events.push({ type: 'upgrade', el: card.el, lv: card.lv });
   mergeCheck(g);
   return true;
+}
+
+// 手上一定要有這個元素（Boss 蓄力要打斷時用）：有空位就補一張，滿了就把最低階、又不是現在要用的那張換成這個元素
+export function ensureCard(g, el, keep = []) {
+  if (g.hand.some((c) => c.el === el) || drawCard(g, el)) return;
+  const c = g.hand.filter((x) => !keep.includes(x.el)).sort((a, b) => a.lv - b.lv)[0] || g.hand[g.hand.length - 1];
+  c.el = el; c.id = g.nextId++;
+  mergeCheck(g);
 }

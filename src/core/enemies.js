@@ -1,8 +1,8 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=221fb83f';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=221fb83f';
-import { onKill } from './drops.js?v=221fb83f';
-import { hardOf } from './boss.js?v=221fb83f';
+import { ENEMIES } from '../data/enemies.js?v=cbb283f8';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=cbb283f8';
+import { onKill } from './drops.js?v=cbb283f8';
+import { hardOf } from './boss.js?v=cbb283f8';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -27,7 +27,7 @@ export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
 
 export function hurtHero(g, dmg) {
   const h = g.hero;
-  dmg *= (1 - g.meta.def) * (1 - g.mods.dr);   // 防禦：局外百分比減傷 x 鐵壁 buff
+  dmg *= 1 - g.meta.def;                       // 防禦：等級配點的減傷
   if (h.shield > 0) {                          // 護盾先擋
     const absorb = Math.min(h.shield, dmg);
     h.shield -= absorb;
@@ -36,10 +36,6 @@ export function hurtHero(g, dmg) {
   }
   g.hero.hp -= dmg;
   g.events.push({ type: 'hero_hit', v: dmg });
-  if (g.ovl.iron_wall && g.rng.chance(0.2)) {                                // 超載「反震」：反擊最近的怪
-    const t = g.enemies.filter((x) => !x.dead).sort((a, b) => a.x - b.x)[0];
-    if (t) { const s = g.src; g.src = 'bolt'; dealDamage(g, t, g.hero.atk * 1.5); g.src = s; g.events.push({ type: 'bolt', x1: t.x, i1: t.id, sky: true, x2: t.x, i2: t.id }); }
-  }
   if (g.hero.hp <= 0) {
     g.hero.hp = 0;
     g.over = true;

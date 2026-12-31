@@ -1,13 +1,12 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=221fb83f';
-import { EL_COLOR } from '../data/spells.js?v=221fb83f';
-import { tierOf } from '../data/buffs.js?v=221fb83f';
-import { fitArt } from './textures.js?v=221fb83f';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=221fb83f';
-import { COMBO_BY_ID } from '../data/combos.js?v=221fb83f';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=221fb83f';
-import { FH, GY, NF } from './toon.js?v=221fb83f';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=cbb283f8';
+import { EL_COLOR } from '../data/spells.js?v=cbb283f8';
+import { fitArt } from './textures.js?v=cbb283f8';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=cbb283f8';
+import { PAIR_BY_ID } from '../data/arts.js?v=cbb283f8';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=cbb283f8';
+import { FH, GY, NF } from './toon.js?v=cbb283f8';
 
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來
 
@@ -147,7 +146,7 @@ export class ZoneView {
   // 地面效果（美術 v2）：三條路各放一張；風是站著的龍捲風，其他是貼地的效果
   _art(z) {
     const y = distY(z.x), ry = Math.max(30, z.r * PX_PER);
-    const tier = z.src && this.g.skills[z.src] ? tierOf(this.g.skills[z.src]) : 1;
+    const tier = (z.src && this.g.arts && this.g.arts.have[z.src]) || 1;                  // 神通的階級（1~3）就是外觀階級
     const sk = { tornado: 'tornado', thorn: 'thorn' }[z.src], seqOn = !!sk && this.sc.textures.exists(`fxs_${sk}_15`);      // 15 格動畫：龍捲風循環、荊棘長出→搖擺→枯萎
     if (z.src !== 'tornado' && PATCH[z.el] && this.sc.textures.exists(PATCH[z.el])) return this._patch(z, y, ry, tier);
     const evo = { tornado: 'fx_tornado_big', thorn: 'fx_vine_big' }[z.src];
@@ -156,12 +155,12 @@ export class ZoneView {
     if (!this.sc.textures.exists(key)) return this.sc.add.image(W / 2, y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126));
     const c = this.sc.add.container(0, 0).setDepth(z.el === 'wind' ? 12 : 5);
     c.art = true; c.tornado = seqOn || z.el === 'wind' || key === 'fx_vine_big'; c.seqSk = seqOn ? sk : null;      // 站著的（龍捲風、進化巨藤）
-    const tall = [150, 185, 240][tier - 1] * (sk === 'tornado' ? 3.1 : seqOn ? 1.7 : 1), flatK = [1, 1.2, 1.2][tier - 1];
+    const tall = sk === 'tornado' ? [330, 400, 400][tier - 1] : [150, 185, 240][tier - 1] * (seqOn ? 1.7 : 1), flatK = [1, 1.2, 1.2][tier - 1];
     const roam = sk === 'tornado';                                   // 龍捲風：只畫一隻大的，隨核心裡的位置在整片場地遊走（不再是固定三隻）
     c.roam = roam; c.phase = Math.random() * 6.28;
     if (roam) c.setPosition(W / 2, y);
     if (roam && canShader(this.sc)) {                                             // WebGL：著色器版（tornado.js）；容器只負責位置，容器拆掉時把著色器收回池子
-      c.sh = makeTornado(this.sc, Math.min(tall, 560) * 1.15, tier, COMBO_BY_ID[z.combo]);
+      c.sh = makeTornado(this.sc, Math.min(tall, 560) * 1.15, tier, PAIR_BY_ID[z.combo]);
       c.once('destroy', () => releaseTornado(this.sc, c.sh));
       return c;
     }

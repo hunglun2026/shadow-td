@@ -1,16 +1,15 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
-// 內容：人物 8 項屬性、3 本技能書、16 件裝備（含穿戴）、金幣與符片。符咒不再有局外等級（局內靠答題升階）。
-import { HARD } from '../core/boss.js?v=221fb83f';
-import { normDaily } from './daily.js?v=221fb83f';
-import { normQuest, newQuest } from './quest.js?v=221fb83f';
-import { newSk, migrateSkills, addBooks } from './skillbook.js?v=221fb83f';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, scrollPrice, heroVal, heroLvCost, SKILL_IDS } from '../data/progression.js?v=221fb83f';
-import { heroIdOf } from '../data/heroes.js?v=221fb83f';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=221fb83f';
-import { ELEMENTS } from '../data/spells.js?v=221fb83f';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=221fb83f';
-import { BUFF_BY_ID, BUFFS } from '../data/buffs.js?v=221fb83f';
-import { CFG } from '../core/config.js?v=221fb83f';
+// 內容：人物等級與配點、5 件裝備、金幣、關卡進度與紀錄。神通與符咒只在一關裡有效，不進存檔（2026-12-31 簡化）。
+import { HARD } from '../core/boss.js?v=cbb283f8';
+import { normDaily } from './daily.js?v=cbb283f8';
+import { normQuest, newQuest } from './quest.js?v=cbb283f8';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, heroVal, heroLvCost } from '../data/progression.js?v=cbb283f8';
+import { heroIdOf } from '../data/heroes.js?v=cbb283f8';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=cbb283f8';
+import { ELEMENTS } from '../data/spells.js?v=cbb283f8';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=cbb283f8';
+import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=cbb283f8';
+import { CFG } from '../core/config.js?v=cbb283f8';
 
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
@@ -30,7 +29,7 @@ export function newProfile() {
     gear: { lv: new Array(GEAR.length).fill(0), eq: new Array(GEAR_SLOTS.length).fill(NONE) },
     hard: {}, stars: {}, funCleared: 0, towerBest: 0, waves: {},                              // 娛樂模式通關到第幾關；waves：還沒通關的關卡最遠打到第幾波
     runs: 0, best: 0, correct: 0, cleared: 0, scrolls: 0, bought: 0,   // scrolls：幸運卷軸數量；bought：商店買過幾張（決定價格）
-    lv: 1, xp: 0, buffs: {}, picks: 0, learn: newLearn(), ach: {}, bosses: 0, bestStreak: 0, fixed: 0, quest: newQuest(), sk: newSk(),   // ach：領過的成就；其餘三個是成就用的累計   // learn：學習紀錄（meta/learn.js）
+    lv: 1, xp: 0, buffs: {}, picks: 0, learn: newLearn(), ach: {}, bosses: 0, bestStreak: 0, fixed: 0, quest: newQuest(),   // ach：領過的成就；其餘三個是成就用的累計   // learn：學習紀錄（meta/learn.js）
                                     // v8 永久成長：人物等級、經驗、選過的強化（id→層數）、還沒選的升級次數
            // cleared：已通關到第幾關
   };
@@ -68,8 +67,8 @@ export function derive(p) {
 // 戰力：只是給學生看「變強了多少」的數字
 export function power(p) {
   const d = derive(p);
-  const books = Object.values(p.book).reduce((a, b) => a + b, 0), gears = p.gear.lv.reduce((a, b) => a + b, 0);
-  return Math.round(d.atk + d.hp / 2 + d.shield + d.spd * 200 + d.crit * 300 + (d.cdmg - 1.5) * 100 + d.def * 300 + d.regen * 5 + books * 10 + gears * 8);
+  const gears = p.gear.lv.reduce((a, b) => a + b, 0);
+  return Math.round(d.atk + d.hp / 2 + d.shield + d.spd * 200 + d.crit * 300 + (d.cdmg - 1.5) * 100 + d.def * 300 + d.regen * 5 + gears * 8);
 }
 
 // ---- 人物屬性升級 ----
@@ -108,14 +107,13 @@ export function autoPoints(p) {
   }
   return n;
 }
-export function syncBooks(p) { const b = bookFromLv(p.lv); for (const id of Object.keys(BOOK.skills)) p.book[id] = b; }
 // 舊存檔與外來咒語整理成新規則：①分組內各項拉齊到最低的那項（多的折金幣）②配的點超過可用點數就全部洗掉、金幣退還③技能書等級改跟人物等級④符片、卷軸換金幣
 export function normGrowth(p) {
   const back = (key, from, to) => { for (let l = from; l < to; l++) p.ling += heroLvCost(key, l); };
   for (const g of HERO_GROUPS) { const m = groupLv(p, g.id); for (const k of g.keys) { back(k, m, p.hero[k]); p.hero[k] = m; } }
   if (ptsSpent(p) > ptsEarned(p)) { for (const k of HERO_KEYS) { back(k, 0, p.hero[k]); p.hero[k] = 0; } }
   for (const id of Object.keys(BOOK.skills)) if ((p.book[id] | 0) !== bookFromLv(p.lv)) for (let l = 0; l < (p.book[id] | 0); l++) p.ling += BOOK.ling(l);   // 技能書等級已經跟人物等級一致就不是舊購買，不退（整理兩次結果要一樣）
-  syncBooks(p);
+  for (const id of Object.keys(BOOK.skills)) p.book[id] = 0;
   const sh = ELEMENTS.reduce((a, el) => a + (p.shards[el] | 0), 0);
   if (sh) { p.ling += sh * SHARD_EXCHANGE.lingEach; for (const el of ELEMENTS) p.shards[el] = 0; }
   if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }
@@ -134,35 +132,6 @@ export function autoUpgrade(p) {
     enhanceGear(p, ids[0]); n++;
   }
   return n;
-}
-
-// ---- 符片：全部元素算在一起用（優先扣該技能對應的元素） ----
-export const totalShards = (p) => ELEMENTS.reduce((a, el) => a + p.shards[el], 0);
-function spendShards(p, n, prefer) {
-  const order = [prefer, ...ELEMENTS.filter((e) => e !== prefer)];
-  for (const el of order) {
-    const take = Math.min(n, p.shards[el]);
-    p.shards[el] -= take;
-    n -= take;
-  }
-}
-
-// ---- 技能書 ----
-export function bookCost(p, id) {
-  const lv = p.book[id];
-  return lv >= BOOK.max ? null : { ling: BOOK.ling(lv), shards: BOOK.shards(lv), el: BOOK.skills[id] };
-}
-export function canBook(p, id) {
-  const c = bookCost(p, id);
-  return !!c && p.ling >= c.ling && totalShards(p) >= c.shards;
-}
-export function upgradeBook(p, id) {
-  if (!canBook(p, id)) return false;
-  const c = bookCost(p, id);
-  p.ling -= c.ling;
-  spendShards(p, c.shards, c.el);
-  p.book[id] += 1;
-  return true;
 }
 
 // ---- 裝備 ----
@@ -195,24 +164,6 @@ export function enhanceGear(p, id) {
   return { ok: true, result: 'up', lv: p.gear.lv[id] };
 }
 
-// ---- 符片兌換金幣：每次換 SHARD_EXCHANGE.batch 片 ----
-export function exchangeShards(p) {
-  const n = SHARD_EXCHANGE.batch;
-  if (totalShards(p) < n) return false;
-  spendShards(p, n, ELEMENTS[0]);
-  p.ling += n * SHARD_EXCHANGE.lingEach;
-  return true;
-}
-
-// ---- 商店：幸運卷軸，很貴，越買越貴 ----
-export const scrollCost = (p) => (p.bought >= SCROLL.shopMax || p.scrolls >= 255 ? null : scrollPrice(p.bought));
-export function buyScroll(p) {
-  const c = scrollCost(p);
-  if (c === null || p.ling < c) return false;
-  p.ling -= c; p.scrolls++; p.bought++;
-  return true;
-}
-
 // ---- 結算：一局結束把獎勵寫進存檔 ----
 export const HARD_BONUS = (stage, k) => (100 + 30 * stage) * k;
 export function settleRun(p, run) {
@@ -240,7 +191,15 @@ export function settleRun(p, run) {
     p.stars[sk] = Math.max(had, stars);
     p.ling += chest;
   }
-  for (const el of ELEMENTS) p.shards[el] += run.shards[el] || 0;
+  let tower = null;
+  if (tw) {                                                                // 試煉塔：到達的樓層＝撐到的波（倒在那層，算到達但沒通過）；破紀錄經過 10 的倍數層送裝備
+    const old = p.towerBest | 0, reach = Math.max(0, run.wave - 1), gifts = [], floors = [];
+    for (let f = old + 1; f <= reach; f++) if (f % 10 === 0) { gifts.push((f / 10 - 1) % GEAR.length); floors.push(f); }
+    p.towerBest = Math.max(old, reach);
+    run = { ...run, gear: [...(run.gear || []), ...gifts] };
+    tower = { reach, best: p.towerBest, newBest: reach > old, floors };
+  }
+  p.ling += (run.books || []).length * REFUND.book + Object.values(run.shards || {}).reduce((a, n) => a + n, 0) * SHARD_EXCHANGE.lingEach;      // 改版前打到一半的那局：書與符片換金幣
   const gear = (run.gear || []).map((id) => addGear(p, id));
   const gotScrolls = run.scrolls || 0;
   p.ling += gotScrolls * SCROLL.gold;                                      // 卷軸改成直接換金幣
@@ -249,19 +208,7 @@ export function settleRun(p, run) {
   p.bosses = (p.bosses | 0) + ((run.boss && run.boss.mini) | 0) + ((run.boss && run.boss.big) | 0);
   if (!run.fun) p.bestStreak = Math.max(p.bestStreak | 0, run.streak | 0);
   p.fixed = (p.fixed | 0) + study.fixed;
-  if (run.lv) { p.lv = run.lv; p.xp = run.xp; p.buffs = { ...run.buffs }; p.picks = run.picks || 0; for (const k of Object.keys(p.buffs)) if (k.endsWith('_skill')) delete p.buffs[k]; }   // xxx_skill 只是技能列顯示用，不存
-  let tower = null;
-  if (tw) {                                                                // 試煉塔：到達的樓層＝撐到的波（倒在那層，算到達但沒通過）；破紀錄經過 10 的倍數層送技能書
-    const old = p.towerBest | 0, reach = Math.max(0, run.wave - 1), books = [], floors = [];
-    for (let f = old + 1; f <= reach; f++) if (f % 10 === 0) { books.push(SKILL_IDS[(f / 10 - 1) % SKILL_IDS.length]); floors.push(f); }
-    p.towerBest = Math.max(old, reach);
-    run = { ...run, books: [...(run.books || []), ...books] };
-    tower = { reach, best: p.towerBest, newBest: reach > old, books, floors };
-  }
-  addBooks(p, run.books);
-  const shardGold = ELEMENTS.reduce((a, el) => a + p.shards[el], 0) * SHARD_EXCHANGE.lingEach;     // 符片沒有用途了（技能書取消），直接換金幣
-  if (shardGold) { p.ling += shardGold; for (const el of ELEMENTS) p.shards[el] = 0; }
-  syncBooks(p);   // 局內升的等級與強化永久留著
+  if (run.lv) { p.lv = run.lv; p.xp = run.xp; }                            // 局內升的等級永久留著；神通不帶走
   if (!run.fun) p.correct += run.correct;
   const newBest = run.wave > p.best;
   p.best = Math.max(p.best, run.wave);
@@ -270,7 +217,7 @@ export function settleRun(p, run) {
   if (run.won && !dly) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
   const wk = (run.fun ? 'f' : 'n') + run.stage;
   if (!dly && !tw) { if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave); }
-  return { hard, hardBonus, tower, books: [...(run.books || [])], shardGold, study, stars, chest, ling, parts, shards: { ...run.shards }, gear, cleared, newBest, newStage, scrolls: gotScrolls };
+  return { hard, hardBonus, tower, study, stars, chest, ling, parts, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
 // ---- 存取 ----
@@ -293,7 +240,7 @@ export function parseProfile(obj) {
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
     if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }                                    // 舊存檔的卷軸換成金幣
     p.ach = p.ach && typeof p.ach === 'object' ? p.ach : {}; p.bosses = p.bosses | 0; p.bestStreak = p.bestStreak | 0; p.fixed = p.fixed | 0;   // 舊存檔沒有成就欄位
-    migrateSkills(p); normGrowth(p); p.quest = normQuest(p.quest);                                                                                             // 配點、技能等級、符片、卷軸（2026-12-17 簡化）
+    normGrowth(p); retireSkills(p); p.quest = normQuest(p.quest);                                                                                             // 配點、技能等級、符片、卷軸（2026-12-17 簡化）
     p.daily = normDaily(p.daily);                                                                              // 舊存檔沒有每日挑戰紀錄
     p.renames = Math.max(0, Math.min(NAME_CHANGES, p.renames | 0)) || (p.name ? 1 : 0);                        // 舊存檔沒有改名次數：已經有綽號的算用掉 1 次
     return p;
@@ -338,7 +285,7 @@ function validate(p) {
   if (!p.book || Object.keys(BOOK.skills).some((k) => !(p.book[k] >= 0 && p.book[k] <= BOOK.max))) return false;
   for (const el of ELEMENTS) if (!(p.shards[el] >= 0)) return false;
   if (!(p.lv >= 1) || !(p.xp >= 0) || !(p.picks >= 0) || !p.buffs || typeof p.buffs !== 'object') return false;
-  for (const [id, n] of Object.entries(p.buffs)) if (!BUFF_BY_ID[id] || !(n >= 0 && n <= BUFF_BY_ID[id].max)) return false;
+  for (const [id, n] of Object.entries(p.buffs)) if (!(id === 'cultivate' ? n >= 0 : LEGACY_BUFFS.includes(id) && n >= 0 && n <= 99)) return false;
   const g = p.gear;
   if (!g || g.lv.length !== GEAR.length || g.eq.length !== GEAR_SLOTS.length) return false;
   if (g.lv.some((lv) => !(lv >= 0 && lv <= GEAR_MAX))) return false;
@@ -350,8 +297,8 @@ const ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = [115, 104, 97, 100, 111, 119, 45, 116, 100];            // 檢查碼的鹽，只擋隨手亂改
 const CODE_GEAR = 4;                                                   // 備份咒語只存前 4 件裝備與前 4 個欄位（第 5 格「法冠」2026-12-17 才加，不在咒語裡，還原後是空的）
 const BODY = 1 + HERO_KEYS.length + 4 + ELEMENTS.length * 2 + 5 + 1 + 2 + 3 + CODE_GEAR + CODE_GEAR;   // v7 的位元組數
-// 備份咒語裡強化的順序：照 BUFFS 的順序（修為另外存）。之後新增強化只能加在 BUFFS 最後面，不然舊咒語會對錯
-const BUF_ORDER = BUFFS.filter((x) => x.max !== Infinity);
+// 已取消的永久強化：新咒語一律存 0，舊咒語讀出來換成金幣（data/legacy.js）
+const BUF_ORDER = LEGACY_BUFFS;
 const EXT = 1 + 2 + 3 + 1 + 2 + Math.ceil(BUF_ORDER.length / 2);       // v8 咒語：每個強化半個位元組（最多 15 層）
 const EXT9 = 1 + 2 + 3 + 1 + 2 + BUF_ORDER.length;                       // v9 咒語：每個強化一個位元組（強化上限提高到 99 層）
 const CODE_V = 9;
@@ -380,13 +327,13 @@ export function exportCode(p) {
   b.push((xp >> 16) & 255, (xp >> 8) & 255, xp & 255, Math.min(255, p.picks));
   const cul = Math.min(0xffff, p.buffs.cultivate || 0);
   b.push(cul >> 8, cul & 255);
-  for (const x of BUF_ORDER) b.push(Math.min(255, p.buffs[x.id] || 0));
+  for (const x of BUF_ORDER) b.push(Math.min(255, p.buffs[x] || 0));
   const c = crc16(b);
   b.push(c >> 8, c & 255);
   return encode(b).match(/.{1,4}/g).join('-');
 }
 
-export function importCode(text) { const p = importCodeRaw(text); if (p) delete p.sk; return p ? migrateSkills(normGrowth(p)) : p; }
+export function importCode(text) { const p = importCodeRaw(text); if (p) { normGrowth(p); retireSkills(p); } return p; }
 function importCodeRaw(text) {
   const s = String(text || '').toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   if (!s.length || [...s].some((ch) => !ALPHA.includes(ch))) return null;
@@ -444,7 +391,7 @@ function importV8(bytes, bits, wide) {
   const cul = (body[i] << 8) | body[i + 1]; i += 2;
   p.buffs = {};
   if (cul) p.buffs.cultivate = cul;
-  BUF_ORDER.forEach((x, k) => { const n = wide ? body[i + k] : (body[i + (k >> 1)] >> (k % 2 ? 0 : 4)) & 15; if (n) p.buffs[x.id] = n; });
+  BUF_ORDER.forEach((x, k) => { const n = wide ? body[i + k] : (body[i + (k >> 1)] >> (k % 2 ? 0 : 4)) & 15; if (n) p.buffs[x] = n; });
   lockStars(p);
   return validate(p) ? p : null;
 }

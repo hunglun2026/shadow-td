@@ -1,20 +1,19 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
-// 局外 Lv（g.meta.spellLv）與局內 buff（g.mods）在這裡轉成傷害倍率、控場秒數、範圍。
-import { spellOf, LV_MUL } from '../data/spells.js?v=221fb83f';
-import { aimX } from './aim.js?v=221fb83f';
-import { dealDamage, enemiesNear, gainEnergy, atkOf } from './damage.js?v=221fb83f';
-import { hitWith, mark } from './reactions.js?v=221fb83f';
-import { chainHit, chainFinish } from './chain.js?v=221fb83f';
-import { chargeCast } from './boss.js?v=221fb83f';
-import { heroCast } from './heroes.js?v=221fb83f';
-import { HERO_OF } from '../data/heroes.js?v=221fb83f';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=221fb83f';
+import { spellOf, LV_MUL } from '../data/spells.js?v=cbb283f8';
+import { aimX } from './aim.js?v=cbb283f8';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=cbb283f8';
+import { hitWith, mark } from './reactions.js?v=cbb283f8';
+import { chainHit, chainFinish } from './chain.js?v=cbb283f8';
+import { chargeCast } from './boss.js?v=cbb283f8';
+import { heroCast } from './heroes.js?v=cbb283f8';
+import { HERO_OF } from '../data/heroes.js?v=cbb283f8';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=cbb283f8';
 
-// 這張牌現在的實際強度：局內階級（答題與合成升上去）x 局內 buff（元素增幅）
+// 這張牌現在的實際強度：階級（合成與手牌滿了的補給升上去）x 連招 x 主角
 function powerOf(g, el, stage, spell) {
   return {
     stage,
-    mul: LV_MUL[stage - 1] * g.mods.dmg[el] * (g.chainMul || 1) * HERO_OF[g.who].spell,
+    mul: LV_MUL[stage - 1] * (g.chainMul || 1) * HERO_OF[g.who].spell,
     ctrl: 0.1 * (stage - 1),
     radius: (spell.radius || 90) * (1 + 0.03 * (stage - 1)) * spellScale(g),
   };
@@ -112,7 +111,6 @@ function castSpellInner(g, el, sp, x, stage = 1) {
   } else if (spell.kind === 'heal') {
     applyHeal(g, spell, pw);
   }
-  gainEnergy(g, el, 1);
 }
 
 // 玩家把第 i 張牌放到 x 位置。auto＝系統自動出牌，不算連招
@@ -126,9 +124,9 @@ export function castFromHand(g, i, x, auto = false) {
   g.chainMul = auto ? 1 : chainHit(g, card.el);                    // 五行連招：接得上就越打越痛
   const mul = g.chainMul;
   castSpell(g, card.el, card.sp, x, stage);
-  const linked = !auto && g.chain.n > 1, en = { ...g.energy }, nc = g.nCast;
+  const linked = !auto && g.chain.n > 1, nc = g.nCast;
   artsCast(g, x, linked, (x2, k) => { g.chainMul = mul * k; g.src = 'spell'; castSpell(g, card.el, card.sp, x2, stage); });   // 神通：分身符等
-  g.energy = en; g.nCast = nc;                                     // 分身不另外給符能
+  g.nCast = nc;
   g.chainMul = 1;
   heroCast(g, card.el, x, linked);                                 // 主角專長：魔法師多射大法球、召喚師叫靈獸
   const ults = g.chain.ults;
@@ -155,7 +153,7 @@ export function updateZones(g, dt) {
       const inside = enemiesNear(g, z.x, z.r).filter((e) => !e.dead);
       if (inside.length) {
         const e = inside[g.rng.int(inside.length)]; g.src = z.src;
-        hitWith(g, e, 'thunder', z.boltTick * atkOf(g));
+        hitWith(g, e, 'thunder', z.boltTick * atkOf(g) + pctDmg(g, e, 0.3));
         g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id });
       }
     }
@@ -176,9 +174,8 @@ export function updateZones(g, dt) {
       }
       if (!doTick) continue;
       if (z.stun && !e.def.boss) e.stun = Math.max(e.stun, g.t + z.stun);
-      if (z.freezeTick && !e.def.boss) e.freeze = Math.max(e.freeze, g.t + z.freezeTick);   // 冰霜龍捲：捲進去的怪凍住
       if (z.mark) for (const [k, secs] of Object.entries(z.mark)) mark(g, e, k, secs);
-      if (z.dps) hitWith(g, e, z.el, z.dps * 0.5 * z.mul * atkOf(g));
+      if (z.dps) hitWith(g, e, z.el, z.dps * 0.5 * z.mul * atkOf(g) + (z.pct ? pctDmg(g, e, z.pct) : 0));
     }
   }
 }

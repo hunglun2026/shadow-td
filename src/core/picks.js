@@ -1,0 +1,40 @@
+// 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
+import { XP_NEED } from '../data/progression.js?v=cbb283f8';
+import { CFG } from './config.js?v=cbb283f8';
+import { rollArts, takeArt, PILL_IDS } from './arts.js?v=cbb283f8';
+
+export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
+
+export function addXp(g, n = 1) {
+  g.xp += n * (1 + g.meta.xpPct);
+  while (g.xp >= xpNeed(g.lv, g.cfg.XP_Q)) {
+    g.xp -= xpNeed(g.lv, g.cfg.XP_Q);
+    g.lv++;
+    g.events.push({ type: 'levelup', lv: g.lv });
+  }
+}
+
+// 有待選的神通就開一個選擇（遊戲會暫停到玩家選完）
+export function openPickIfAny(g) {
+  if (g.pick || !g.arts || g.arts.due <= 0) return;
+  g.arts.due--;
+  g.pick = { choices: rollArts(g) };
+  g.events.push({ type: 'pick' });
+}
+
+export function choosePick(g, i) {
+  const id = g.pick && g.pick.choices[i];
+  if (!id) return false;
+  takeArt(g, id);
+  if (g.pick.boost && (PILL_IDS.includes(id) || g.arts.have[id] < 3)) takeArt(g, id);      // 答題模式答對：高一階（丹藥就吃兩份）
+  g.runPicks++;
+  g.pick = null;
+  return true;
+}
+
+export function rerollPick(g) {
+  if (!g.pick || g.rerolls <= 0) return false;
+  g.rerolls--;
+  g.pick.choices = rollArts(g);
+  return true;
+}

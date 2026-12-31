@@ -1,11 +1,11 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=221fb83f';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=221fb83f';
-import { NEXT } from '../core/chain.js?v=221fb83f';
-import { hasArt, artUrl } from '../data/icons.js?v=221fb83f';
-import { ENEMIES } from '../data/enemies.js?v=221fb83f';
-import { BESTIARY } from '../data/bestiary.js?v=221fb83f';
-import { ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=221fb83f';
+import { h, mount } from './dom.js?v=cbb283f8';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=cbb283f8';
+import { NEXT } from '../core/chain.js?v=cbb283f8';
+import { hasArt, artUrl } from '../data/icons.js?v=cbb283f8';
+import { ENEMIES } from '../data/enemies.js?v=cbb283f8';
+import { BESTIARY } from '../data/bestiary.js?v=cbb283f8';
+import { ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=cbb283f8';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -23,12 +23,12 @@ function monsterTab(ctx) {
   return [h('h2', {}, `怪物圖鑑　已認識 ${open} / ${BESTIARY.length}`), h('div', { class: 'monlist' }, rows)];
 }
 
-// 神通：15 種各三階，加上相生（data/arts.js）
+// 神通：各三階，加上相生（data/arts.js）
 function artTab() {
   const rows = ARTS.map((a) => h('div', { class: 'mon artrow', style: `border-left:7px solid ${SCHOOL[a.school][1]}` },
     h('img', { class: 'monimg', src: artUrl(a.icon), alt: '' }),
     h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, `${i + 1}　`, h('span', {}, s))))));
-  return [h('h2', {}, '神通：每關約 12 次三選一，出關歸零，每次都能換一種打法'), h('div', { class: 'monlist' }, rows),
+  return [h('h2', {}, '神通：每關約 12 次三選一，最多帶 5 種，出關歸零'), h('div', { class: 'monlist' }, rows),
     h('h2', {}, '相生：兩種都有，多一個效果'),
     h('div', { class: 'reacts' }, PAIRS.map((p) => h('div', { class: 'react' }, h('b', {}, p.name), h('span', {}, h('span', {}, ART_BY_ID[p.a].name), '＋', h('span', {}, ART_BY_ID[p.b].name)), h('span', {}, p.t))))];
 }
@@ -56,5 +56,5 @@ export function renderCodex(root, ctx, tab = 'cards') {
     h('p', { class: 'tip' }, '8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。自動出牌不會接連招。'),
     h('h2', {}, '六種元素 x 每種 3 張牌'),
     h('div', { class: 'cols6' }, groups),
-    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));
+    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌最多 5 張，滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));
 }

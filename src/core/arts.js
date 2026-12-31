@@ -1,12 +1,17 @@
-// 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表這個模式沒有神通（答題模式）。
-import { ARTS, ART_BY_ID, PAIRS, FEAST, PACE } from '../data/arts.js?v=221fb83f';
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=221fb83f';
-import { hitWith } from './reactions.js?v=221fb83f';
-import { drawCard } from './hand.js?v=221fb83f';
+// 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
+import { ARTS, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=cbb283f8';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=cbb283f8';
+import { hitWith } from './reactions.js?v=cbb283f8';
+import { drawCard, upgradeCard } from './hand.js?v=cbb283f8';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
 const val = (g, id) => { const n = artLv(g, id); return n ? ART_BY_ID[id].v[n - 1] : 0; };
+export const PILL_IDS = PILLS.map((p) => p.id);
+// 裝備對神通的加成：靈符加固定傷害、法冠縮短間隔
+export const artPow = (g) => 1 + g.meta.skillDmg;
+export const artCd = (g) => 1 - g.meta.cdr;
+export const multiOf = (g) => val(g, 'multi');
 export const pairOn = (g, name) => !!(g.arts && g.arts.pairs[name]);
 // 距離下一次抉擇還差多少（0~1，畫面的進度條用）
 export const artProgress = (g) => { const a = g.arts, from = a.next - (a.next === PACE.first ? PACE.first : PACE.every); return a.due > 0 ? 1 : Math.max(0, Math.min(1, (a.got - from) / (a.next - from))); };
@@ -34,9 +39,9 @@ export function artsKill(g, e) {
 }
 
 // 三選一：第一次給看得見、馬上有感的；之後已經有的、跟手上湊得成相生的比較容易出現
-const OPENERS = ['echo', 'storm', 'corpse', 'sword', 'star', 'spark'];
+const OPENERS = ['echo', 'storm', 'corpse', 'sword', 'star', 'spark', 'tornado', 'bolt', 'multi'];
 export function rollArts(g) {
-  const a = g.arts, full = a.order.length >= (g.cfg.STUDY ? PACE.studyKinds : PACE.maxKinds);
+  const a = g.arts, full = a.order.length >= PACE.maxKinds;
   let pool = ARTS.filter((x) => (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
   if (!a.order.length) pool = pool.filter((x) => OPENERS.includes(x.id));
   const mate = (id) => PAIRS.some((p) => (p.a === id && a.have[p.b]) || (p.b === id && a.have[p.a]));
@@ -47,12 +52,19 @@ export function rollArts(g) {
     for (; i < pool.length - 1; i++) { r -= wt(pool[i]); if (r <= 0) break; }
     out.push(pool.splice(i, 1)[0].id);
   }
-  while (out.length < 3) out.push(FEAST.id);
+  for (const p of PILLS) if (out.length < 3) out.push(p.id);
   return out;
 }
 export function takeArt(g, id) {
   const a = g.arts;
-  if (id === FEAST.id) { g.hero.hp = Math.min(g.hero.max, g.hero.hp + g.hero.max * FEAST.v[0]); g.events.push({ type: 'art', id, lv: 1, name: FEAST.name }); return; }
+  const pill = PILL_BY_ID[id], h = g.hero;
+  if (pill) {
+    if (id === 'feast') h.hp = Math.min(h.max, h.hp + h.max * pill.v[0]);
+    else if (id === 'pill_atk') g.atkMul += pill.v[0];
+    else h.shield = Math.min(h.max * 0.75, h.shield + h.max * pill.v[0]);
+    g.events.push({ type: 'art', id, lv: 1, name: pill.name });
+    return;
+  }
   if (!a.have[id]) a.order.push(id);
   a.have[id] = (a.have[id] || 0) + 1;
   g.events.push({ type: 'art', id, lv: a.have[id], name: ART_BY_ID[id].name });
@@ -105,10 +117,10 @@ export function artsCast(g, x, linked, recast) {
     const far = alive(g).filter((e) => Math.abs(e.x - x) > 60), t = far.length ? far[g.rng.int(far.length)].x : x + (k ? -80 : 80);
     recast(t, val(g, 'echo'));
   }
-  if (rf && ++g.arts.casts >= rf) { g.arts.casts = 0; drawCard(g); }
+  if (rf && ++g.arts.casts >= rf) { g.arts.casts = 0; if (!drawCard(g)) upgradeCard(g); }
   if (linked && artLv(g, 'spark')) {
     const src = g.src; g.src = 'art';
-    for (const e of some(g, alive(g), val(g, 'spark') * (pairOn(g, '雙重引雷') ? 2 : 1))) { hitWith(g, e, 'thunder', atkOf(g) * 1.6 + pctDmg(g, e, 0.35)); g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id }); }
+    for (const e of some(g, alive(g), val(g, 'spark') * (pairOn(g, '雙重引雷') ? 2 : 1))) { hitWith(g, e, 'thunder', atkOf(g) * 1.6 * artPow(g) + pctDmg(g, e, 0.35)); g.events.push({ type: 'bolt', x1: e.x, i1: e.id, sky: true, x2: e.x, i2: e.id }); }
     g.src = src;
   }
 }
@@ -116,7 +128,7 @@ export const ultMul = (g) => val(g, 'ult') || 1;
 export const ultNeed = (g, need) => (artLv(g, 'ult') === 3 ? need - 1 : need);
 export const spellScale = (g) => val(g, 'huge') || 1;
 
-function every(g, id, secs, dt) { const c = g.arts.cd; c[id] = (c[id] ?? secs * 0.35) - dt; if (c[id] > 0) return false; c[id] = secs; return true; }
+function every(g, id, s0, dt) { const c = g.arts.cd, secs = s0 * artCd(g); c[id] = (c[id] ?? secs * 0.35) - dt; if (c[id] > 0) return false; c[id] = secs; return true; }
 export function updateArts(g, dt) {
   const a = g.arts;
   if (!a) return;
@@ -132,7 +144,7 @@ export function updateArts(g, dt) {
   if (!list.length) return;
   if (artLv(g, 'sword') && every(g, 'sword', 4, dt)) {
     const by = [...list].sort((p, q) => q.hp - p.hp);                       // 飛劍優先找血最多的
-    for (let i = 0, n = val(g, 'sword'); i < n; i++) { const e = by[i % by.length]; g.events.push({ type: 'sword', x: e.x, id: e.id }); dealDamage(g, e, (atkOf(g) * 2 + pctDmg(g, e, 0.5)) * (pairOn(g, '劍斬') ? 2 : 1)); }
+    for (let i = 0, n = val(g, 'sword'); i < n; i++) { const e = by[i % by.length]; g.events.push({ type: 'sword', x: e.x, id: e.id }); dealDamage(g, e, (atkOf(g) * 2 * artPow(g) + pctDmg(g, e, 0.5)) * (pairOn(g, '劍斬') ? 2 : 1)); }
   }
   if (artLv(g, 'star') && every(g, 'star', artLv(g, 'star') === 1 ? 7 : 5, dt)) {
     const r = 130 * (pairOn(g, '滅世') ? 1.6 : 1);
@@ -141,7 +153,7 @@ export function updateArts(g, dt) {
       for (const e of list) { if (e.dead) continue; const n = enemiesNear(g, e.x, r).length * (k ? g.rng.next() : 1); if (n > bn) { bn = n; best = e; } }
       if (!best) break;
       g.events.push({ type: 'cast', el: 'fire', sp: 0, stage: 1, x: best.x, radius: r, kind: 'blast', arrowBlast: true, skill: 'meteor', lv: artLv(g, 'star') === 3 ? 5 : 3, sk: 'meteor' });
-      for (const o of enemiesNear(g, best.x, r)) hitWith(g, o, 'fire', atkOf(g) * 3 + pctDmg(g, o, 0.6));
+      for (const o of enemiesNear(g, best.x, r)) hitWith(g, o, 'fire', atkOf(g) * 3 * artPow(g) + pctDmg(g, o, 0.6));
     }
   }
   const gl = artLv(g, 'guard');

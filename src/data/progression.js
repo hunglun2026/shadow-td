@@ -32,25 +32,9 @@ export const HERO_GROUPS = [
   { id: 'crit', name: '暴擊', keys: ['crit', 'cdmg'], tip: '更常暴擊，暴擊更痛' },
   { id: 'guard', name: '守護', keys: ['def', 'regen', 'shield'], tip: '減傷、每波回血、定時護盾' },
 ];
-// 技能書（2026-12-17，像天堂）：怪物掉書、玩家自己用書升級與轉換，規則在 meta/skillbook.js
-export const SKILL_IDS = ['tornado', 'bolt', 'ice', 'meteor', 'thorn', 'rock'];
-export const SKILL_CAP = 999, SKILL_SLOTS = 3, SKILL_CONVERT = 3000;     // 每級固定 1 本；轉換一本 3000 金幣
-export const SUPER_ID = 'doom';                                         // 超級魔法書：學會獨一無二的超強技能「天罰」（Steve 2026-12-17：不是升級用的）；不佔技能欄，學會就一直帶著；再拿到的書讓它升 1 級
-export const BOOK_DROP = { small: 0.005, mini: 0.03, big: 1, superSmall: 0.0005, superBoss: 0.01, crit: 0.05 };      // crit：掉書時 5% 金光暴擊，一次 3 本   // 小怪 0.5%、中型 Boss 3%、大 Boss 必掉；超級魔法書小怪 0.05%、Boss 1%
-// 技能等級的傷害加成：20 級以前每級 +10%，之後每級 +1.5%（999 級約 +17 倍）；形狀（顆數、持續時間、進化）只看前 5 級（見 core/game.js）
-export const skillDmgMul = (lv) => (lv <= 20 ? 0.1 * lv : 2 + 0.015 * (lv - 20));
-// 技能里程碑（2026-12-17 Gemini 討論）：到 10、30、50、100 級改名並放大視覺（主角看得出「這個技能我養了很久」）
-export const SKILL_MILES = [10, 30, 50, 100];
-export const SKILL_TITLES = {
-  tornado: ['龍捲風', '颶風', '天柱風暴', '滅世龍捲', '九天颶神'], bolt: ['落雷', '轟雷', '紫霄神雷', '天雷滅世', '九霄雷帝'], ice: ['冰柱', '寒冰刺', '冰川', '萬年玄冰', '絕對零度'],
-  meteor: ['流星火雨', '隕石雨', '天火隕石', '焚世流星', '星墜滅世'], thorn: ['荊棘叢', '毒藤', '巨藤', '世界之樹', '萬木之王'], rock: ['巨岩', '崩岩', '崩山巨岩', '大地之怒', '山河崩裂'],
-  doom: ['天罰', '天罰', '天罰', '天罰', '天罰'],
-};
-export const skillTier = (lv) => SKILL_MILES.filter((m) => lv >= m).length;          // 0~4
-export const skillTitle = (id, lv) => (SKILL_TITLES[id] || [id])[skillTier(lv)];
 export const PTS_PER_LV = 5;                                   // 2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備
 export const AUTO_ORDER = ['atk', 'hp', 'spd', 'crit', 'guard'];     // 「一鍵加點」輪流加的順序
-export const bookFromLv = (lv) => Math.min(BOOK.max, Math.floor(lv / 5));     // 技能書不用練了：技能等級跟著人物等級走（每 5 級 +1，分支在第 5、25、45 級解鎖）
+export const bookFromLv = (lv) => Math.min(BOOK.max, Math.floor(lv / 5));     // 舊存檔才用：那時的技能書等級跟著人物等級走（每 5 級 +1，分支在第 5、25、45 級解鎖）
 
 export const REWARD = {
   perWave: 70, mini: 80, big: 150,                            // 撐過每波、中型 Boss、大 Boss
@@ -70,12 +54,10 @@ export const BADGE = { atk: 0.02, hp: 0.01 };
 // 幸運卷軸：很難拿。掉落機率（每隻怪）與商店價格（固定）
 export const SCROLL = {
   drop: { big: 0.02, mini: 0.006, small: 0.00004 },           // 大 Boss、中型 Boss、一般怪；一關約 8% 掉 1 張，約 12 關才 1 張
-  shopBase: 200000, shopStep: 0, shopMax: 255,
   gold: 20000,                                                // 2026-12-17 起卷軸不再有用途（裝備強化改成不會爆炸），掉到或領到的卷軸一律換成這麼多金幣                // 每張固定 20 萬金幣，不會越買越貴（Steve 2026-12-09）
 };
-// 符片兌換金幣：技能書滿了之後，多的符片不會浪費。每片 100 金幣（比直接打怪賺的少很多）
-export const SHARD_EXCHANGE = { batch: 50, lingEach: 100 };
-export const scrollPrice = (bought) => SCROLL.shopBase + SCROLL.shopStep * bought;
+// 小怪掉的金幣一份多少；舊存檔剩下的符片也照這個價換
+export const SHARD_EXCHANGE = { lingEach: 100 };
 
 export const DROP = {
   fireOrb: 0.05, woodOrb: 0.04, shard: 0.04, pity: 25,         // 小怪掉落率；每 25 隻保底 1 片符片
@@ -89,15 +71,9 @@ export const XP_NEED = (lv, q = 0) => Math.round(8 + 3 * (lv - 1) + q * (lv - 1)
 export const XP_QUIZ = 1;
 export const XP_KILL = { shielder: 3, ghost: 3, archer: 2, summoner: 30, warlord: 30, splitter: 2, healer: 4, bomber: 1, beetle: 1, crow: 1, runner: 1, turtle: 4, big: 3, cat: 12, general: 30 };
 
-// 技能書（局外）：每個自動技能一本，用金幣＋該元素符片升級；等級達到門檻才解鎖局內分支選項
-// 技能書 lv 級的技能傷害加成（0.09 = +9%）
-export const bookDmg = (lv) => (lv <= 10 ? BOOK.dmgPer * lv : BOOK.dmgPer * 10 + BOOK.dmgPerLate * (lv - 10));
+// 2026-12-17 以前買的技能書：讀舊存檔時退金幣用
 export const BOOK = {
-  max: 99,                                                          // 技能書最高 99 級：10 級以前是「新手路」，之後是後期金幣與符片的出口
-  skills: { tornado: 'wind', bolt: 'thunder', ice: 'water' },       // 技能 → 要用哪種符片
-  ling: (lv) => (lv < 10 ? 100 + 60 * lv : 700 + 1000 * (lv - 9)),  // 目前 lv 升到 lv+1 的金幣；10 級起每級再多 1000
-  shards: (lv) => 2 + lv,
-  dmgPer: 0.09,                                                     // 10 級以前每級技能傷害 +9%
-  dmgPerLate: 0.03,                                                 // 10 級以後每級 +3%（99 級共 +360%）
-  unlock: [1, 5, 9],                                                // 三個分支的解鎖等級
+  max: 99,
+  skills: { tornado: 'wind', bolt: 'thunder', ice: 'water' },
+  ling: (lv) => (lv < 10 ? 100 + 60 * lv : 700 + 1000 * (lv - 9)),  // 當時 lv 升到 lv+1 的金幣
 };

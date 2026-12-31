@@ -1,7 +1,7 @@
-// 三位主角的專長（資料在 data/heroes.js）。普通攻擊的流程在 hero.js，三位共用，永久強化與神通誰都吃得到；這裡只管不一樣的地方。
-import { atkOf, enemiesNear } from './damage.js?v=221fb83f';
-import { hitWith } from './reactions.js?v=221fb83f';
-import { ELEMENTS } from '../data/spells.js?v=221fb83f';
+// 三位主角的專長（資料在 data/heroes.js）。普通攻擊的流程在 hero.js，三位共用，神通誰都吃得到；這裡只管不一樣的地方。
+import { atkOf, enemiesNear } from './damage.js?v=cbb283f8';
+import { hitWith } from './reactions.js?v=cbb283f8';
+import { ELEMENTS } from '../data/spells.js?v=cbb283f8';
 
 export const HERO_CFG = {
   SPLASH_R: 90, SPLASH: 0.5,                 // 法球落地炸到旁邊的怪
@@ -25,11 +25,11 @@ export function heroCast(g, el, x, linked) {
   const src = g.src;
   if (g.who === 'mage' && linked) {
     const t = enemiesNear(g, x, 2000).filter((e) => !e.dead && !e.cloaked && e.x <= g.cfg.ENTER_X).sort((a, b) => a.x - b.x)[0];
-    if (t) { g.src = 'mage'; orbHit(g, t, el, atkOf(g) * (C.LINK + C.LINK_STEP * g.chain.n) * (1 + g.mods.power), true); }
+    if (t) { g.src = 'mage'; orbHit(g, t, el, atkOf(g) * (C.LINK + C.LINK_STEP * g.chain.n), true); }
   } else if (g.who === 'summoner') {
     const mine = g.summons.filter((s) => s.team);
     if (mine.length >= C.BEAST_MAX) mine[0].until = g.t;                       // 滿了就換掉最早的那隻
-    g.summons.push({ x, el, until: g.t + C.BEAST_DUR, every: C.BEAST_EVERY, range: C.BEAST_R, pct: C.BEAST_PCT, mul: 1 + g.mods.power, atkT: 0.3, dur: C.BEAST_DUR, heal: null, healT: 0, team: true });
+    g.summons.push({ x, el, until: g.t + C.BEAST_DUR, every: C.BEAST_EVERY, range: C.BEAST_R, pct: C.BEAST_PCT, mul: 1, atkT: 0.3, dur: C.BEAST_DUR, heal: null, healT: 0, team: true });
     g.events.push({ type: 'summon_call', x, el, n: 1, team: true });
   }
   g.src = src;

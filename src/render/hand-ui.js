@@ -1,14 +1,14 @@
-// 手牌區（直式）：下方兩排，4 張一排（超過 8 張變 6 張一排）。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=221fb83f';
-import { CFG } from '../core/config.js?v=221fb83f';
-import { castAuto } from '../core/game.js?v=221fb83f';
-import { linkOf, chainNow } from '../core/chain.js?v=221fb83f';
-import { ultNeed } from '../core/arts.js?v=221fb83f';
-import { breakEl } from '../core/boss.js?v=221fb83f';
-import { chainTip } from './chainfx.js?v=221fb83f';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=221fb83f';
-import { W } from './layout.js?v=221fb83f';
-import { fit } from './skin.js?v=221fb83f';
+// 手牌區（直式）：下方一排，最多 5 張。點一下就施放（自動瞄準），按住會顯示說明。
+import { HERO_POS, TOP, BOT } from './layout.js?v=cbb283f8';
+import { CFG } from '../core/config.js?v=cbb283f8';
+import { castAuto } from '../core/game.js?v=cbb283f8';
+import { linkOf, chainNow } from '../core/chain.js?v=cbb283f8';
+import { ultNeed } from '../core/arts.js?v=cbb283f8';
+import { breakEl } from '../core/boss.js?v=cbb283f8';
+import { chainTip } from './chainfx.js?v=cbb283f8';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=cbb283f8';
+import { W } from './layout.js?v=cbb283f8';
+import { fit } from './skin.js?v=cbb283f8';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -20,7 +20,7 @@ export class HandUI {
     this.scene = scene; this.g = game; this.fx = fx;
     this.slots = [];
     this.down = null;                       // 手指按下的那張牌 { id, x, y }
-    for (let i = 0; i < CFG.QUIZ.softCap + 4; i++) this.slots.push(this._makeSlot(i));
+    for (let i = 0; i < CFG.HAND_MAX; i++) this.slots.push(this._makeSlot(i));
     this.infoId = -1; this.infoUntil = 0;
     this.infoG = scene.add.graphics().setDepth(70);
     this.infoT = [0, 1, 2].map((i) => scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: i === 0 ? '18px' : '14px', fontStyle: i === 0 ? '900' : '700', color: '#2b2622', wordWrap: { width: 680 } }).setDepth(71).setVisible(false));
@@ -87,26 +87,20 @@ export class HandUI {
   sync() {
     const hand = this.g.hand, n = hand.length;
     this._drawInfo();
-    // 一排、兩排、三排各算一次牌能放多大，挑最大的（矮螢幕牌多時一排反而比兩排大）
-    const [a0, a1] = area(this.g.cfg.FUN);
-    let cols = 4, cellW = 178, rowH = a1 - a0, scale = 0;
-    for (let r = 1; r <= 3; r++) {
-      const c = Math.max(4, Math.ceil(n / r)), w = Math.min(178, 704 / c), hh = (a1 - a0) / r, k = Math.min(1.72, (hh - 8) / 114, (w - 6) / 78);
-      if (n <= c * r && k > scale + 0.02) { cols = c; cellW = w; rowH = hh; scale = k; }
-    }
+    const [a0, a1] = area(this.g.cfg.FUN), cellW = 704 / CFG.HAND_MAX, scale = Math.min(1.72, (a1 - a0 - 8) / 114, (cellW - 6) / 78);
     const now = this.scene.time.now, ease = 1 - Math.pow(0.0001, Math.min(0.05, this.scene.game.loop.delta / 1000) * 2.2);
     const was = this.posOf || new Map(), at = this.posOf = new Map();      // 牌 id → 目前位置：前面的牌打掉後，後面的牌滑過去補位，不用跳的
     for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i], c = hand[i];
       if (!c) { s.box.setVisible(false); s.cardId = -1; continue; }
-      const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
-      const x = W / 2 + (col - (inRow - 1) / 2) * cellW;
+      const x = W / 2 + (i - (n - 1) / 2) * cellW;
       const pressed = this.down && this.down.id === c.id;
-      const link = linkOf(this.g, c.el), ty = a0 + rowH * (row + 0.5) - (link || breakEl(this.g) === c.el ? 9 : 0) + (pressed ? 6 : 0), old = was.get(c.id);
+      const link = linkOf(this.g, c.el), ty = (a0 + a1) / 2 - (link || breakEl(this.g) === c.el ? 9 : 0) + (pressed ? 6 : 0), old = was.get(c.id);
       const q = old ? { x: old.x + (x - old.x) * ease, y: old.y + (ty - old.y) * ease, born: old.born } : { x, y: ty + 70, born: now };      // 新牌從下面滑上來
       at.set(c.id, q); s.bornAt = q.born;
       s.box.setVisible(true).setDepth(40 + i).setPosition(q.x, q.y).setScale((pressed ? scale * 0.94 : scale) * pop(now - q.born));
       if (s.cardId !== c.id || s.lvShown !== c.lv) {
+        if (s.cardId === c.id) q.born = now;                 // 同一張牌升階：跳一下
         s.cardId = c.id; s.lvShown = c.lv;
         const tier = lvTier(c.lv);
         s.bg.setTexture(`card_${c.el}_${tier}`);

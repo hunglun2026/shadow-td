@@ -1,7 +1,7 @@
 // 開局前選主角（一局一位）。三張卡直排，點一張就直接開打，記住上次選的。
-import { h, mount } from './dom.js?v=221fb83f';
-import { HEROES, heroIdOf } from '../data/heroes.js?v=221fb83f';
-import { artUrl } from '../data/icons.js?v=221fb83f';
+import { h, mount } from './dom.js?v=cbb283f8';
+import { HEROES, heroIdOf } from '../data/heroes.js?v=cbb283f8';
+import { artUrl } from '../data/icons.js?v=cbb283f8';
 
 export function renderHeroes(root, { profile, onPick, onBack }) {
   const last = heroIdOf(profile);
