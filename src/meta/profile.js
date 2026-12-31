@@ -1,16 +1,17 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物等級與配點、5 件裝備、金幣、關卡進度與紀錄。神通與符咒只在一關裡有效，不進存檔（2026-12-31 簡化）。
-import { HARD } from '../core/boss.js?v=d5af9391';
-import { normDaily } from './daily.js?v=d5af9391';
-import { normQuest, newQuest } from './quest.js?v=d5af9391';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, starsLow, heroVal, heroLvCost } from '../data/progression.js?v=d5af9391';
-import { heroIdOf } from '../data/heroes.js?v=d5af9391';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=d5af9391';
-import { ELEMENTS } from '../data/spells.js?v=d5af9391';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=d5af9391';
-import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=d5af9391';
-import { CFG } from '../core/config.js?v=d5af9391';
+import { HARD } from '../core/boss.js?v=db4f59cf';
+import { normDaily } from './daily.js?v=db4f59cf';
+import { normQuest, newQuest } from './quest.js?v=db4f59cf';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, starsLow, heroVal, heroLvCost } from '../data/progression.js?v=db4f59cf';
+import { heroIdOf } from '../data/heroes.js?v=db4f59cf';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=db4f59cf';
+import { ELEMENTS } from '../data/spells.js?v=db4f59cf';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=db4f59cf';
+import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=db4f59cf';
+import { CFG } from '../core/config.js?v=db4f59cf';
 
+import { takeMarks, normMarks } from '../core/marks.js?v=db4f59cf';
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
 export const NONE = 255;                            // 該部位沒穿裝備
@@ -191,6 +192,7 @@ export function settleRun(p, run) {
     p.stars[sk] = Math.max(had, stars);
     p.ling += chest;
   }
+  const marks = run.won && run.marks && !dly && !tw ? takeMarks(p, run.stage, run.marks) : null;      // 挑戰印記：過關才算，每個只給一次金幣
   let tower = null;
   if (tw) {                                                                // 試煉塔：到達的樓層＝撐到的波（倒在那層，算到達但沒通過）；破紀錄經過 10 的倍數層送裝備
     const old = p.towerBest | 0, reach = Math.max(0, run.wave - 1), gifts = [], floors = [];
@@ -217,7 +219,7 @@ export function settleRun(p, run) {
   if (run.won && !dly) p[key] = Math.min(CFG.MAX_STAGE, Math.max(p[key], run.stage));
   const wk = (run.fun ? 'f' : 'n') + run.stage;
   if (!dly && !tw) { if (run.won) delete p.waves[wk]; else if (run.stage > p[key]) p.waves[wk] = Math.max(p.waves[wk] || 0, run.wave); }
-  return { hard, hardBonus, tower, study, stars, chest, ling, parts, gear, cleared, newBest, newStage, scrolls: gotScrolls };
+  return { marks, hard, hardBonus, tower, study, stars, chest, ling, parts, gear, cleared, newBest, newStage, scrolls: gotScrolls };
 }
 
 // ---- 存取 ----
@@ -236,6 +238,7 @@ export function parseProfile(obj) {
     p.funCleared = Math.min(CFG.MAX_STAGE, p.funCleared | 0); p.waves = p.waves || {}; p.stars = p.stars || {};      // 舊存檔沒有這兩欄
     p.towerBest = Math.max(0, Math.min(100000, p.towerBest | 0));                                              // 試煉塔最高層（2026-12-18 新增；舊存檔沒有）
     p.hard = Object.fromEntries(Object.entries(p.hard && typeof p.hard === 'object' ? p.hard : {}).map(([k, v]) => [k | 0, v | 0]).filter(([k, v]) => k > 0 && k <= CFG.MAX_STAGE && v > 0 && v < HARD.length));   // 自選難度紀錄（2026-12-31 新增）
+    p.marks = normMarks(p.marks);                                                                              // 挑戰印記（2027-01-01 新增）
     p.who = heroIdOf(p);                                                                                       // 舊存檔沒有選過主角
     p.learn = normLearn(p.learn);                                                                                // 舊存檔沒有學習紀錄
     if (p.scrolls > 0) { p.ling += p.scrolls * SCROLL.gold; p.scrolls = 0; }                                    // 舊存檔的卷軸換成金幣

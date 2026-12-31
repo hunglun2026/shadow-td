@@ -1,10 +1,11 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=d5af9391';
-import { FONT, bar, fit } from './skin.js?v=d5af9391';
-import { rays, poof } from './inkfx.js?v=d5af9391';
-import { P, TOP, HERO_POS } from './layout.js?v=d5af9391';
-import { landDust } from './beastfx.js?v=d5af9391';
-import { sfx } from './audio.js?v=d5af9391';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=db4f59cf';
+import { FONT, bar, fit } from './skin.js?v=db4f59cf';
+import { rays, poof } from './inkfx.js?v=db4f59cf';
+import { P, TOP, HERO_POS } from './layout.js?v=db4f59cf';
+import { landDust } from './beastfx.js?v=db4f59cf';
+import { CLUTCH } from '../core/boss.js?v=db4f59cf';
+import { sfx } from './audio.js?v=db4f59cf';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -29,9 +30,9 @@ export class BossFx {
     this.red.setAlpha(0.07 + (1 - k) * 0.1 + 0.05 * Math.sin(now / (urgent ? 60 : 130)));
     const w = 404, h = 172, b = this.b;                                                        // 警告牌：深紅底、墨框、金邊，跟羊皮紙介面明顯不同，一眼知道是危險
     b.fillStyle(0x34140c, 0.92).fillRoundedRect(360 - w / 2, y - h / 2, w, h, 16).lineStyle(5, 0x1d0a05, 1).strokeRoundedRect(360 - w / 2, y - h / 2, w, h, 16).lineStyle(3, urgent && now % 240 < 120 ? 0xffe36b : 0xe8573f, 1).strokeRoundedRect(360 - w / 2 + 5, y - h / 2 + 5, w - 10, h - 10, 12);
-    const title = `Boss 蓄力：${c.name}`, hint = `${n > 1 ? '依序打出' : '打出'}「${c.need.map((e) => EL_NAME[e]).join(' → ')}」打斷牠！`;
+    const title = `Boss 蓄力：${c.name}`, hint = `${n > 1 ? '依序打出' : '打出'}「${c.need.map((e) => EL_NAME[e]).join(' → ')}」打斷牠！`, late = this.g.f && k < CLUTCH * (this.g.speed || 1) / c.dur;
     if (this.ti !== title) { this.ti = title; fit(this.title.setText(title), w - 34); }
-    if (this.hi !== hint) { this.hi = hint; fit(this.hint.setText(hint), w - 34); }
+    const line = late ? '就是現在！壓秒打斷多補兩張牌' : hint; if (this.hi !== line) { this.hi = line; fit(this.hint.setText(line).setColor(late ? '#ffe36b' : '#fff3d6'), w - 34); }
     this.title.setPosition(360, y - 60); this.hint.setPosition(360, y + 44);
     this.ic.forEach((q, i) => {
       const el = c.need[i], show = i < n;
@@ -45,7 +46,9 @@ export class BossFx {
       if (cur) q.glow.setPosition(x, y - 9).setTint(EL_COLOR[el]).setScale(1).setAlpha(0.7);
       if (done) b.lineStyle(6, 0xffffff, 1).beginPath().moveTo(x - 11, y - 9).lineTo(x - 3, y).lineTo(x + 12, y - 20).strokePath();
     });
-    bar(b, 360 - w / 2 + 26, y + 66, w - 52, 9, k, urgent ? 0xff4a2a : 0xffc93a);
+    const gold = this.g.f ? Math.min(1, CLUTCH * (this.g.speed || 1) / c.dur) : 0, inGold = k < gold, bx = 360 - w / 2 + 26, bw = w - 52;
+    bar(b, bx, y + 64, bw, 13, k, inGold ? (now % 200 < 100 ? 0xfff3a0 : 0xffc21a) : 0xe8573f);
+    if (gold) b.fillStyle(0xffd23f, inGold ? 0 : 0.55).fillRect(bx, y + 64, bw * gold, 13).fillStyle(0xfff3d6, 1).fillRect(bx + bw * gold - 2, y + 58, 4, 25);      // 金色段：走進這裡才打斷，多補兩張牌
     const e = this.g.enemies.find((o) => o.id === c.id);                                       // Boss 身上：越來越小的聚氣圈＋吸進去的火星
     if (e) {
       const q = P(e.x, e.id), r = 60 + 130 * k;
@@ -56,7 +59,7 @@ export class BossFx {
 }
 
 const flash = (s, color, a, ms) => { const r = s.add.rectangle(360, 640, 720, 4000, color, 0).setDepth(88); s.tweens.add({ targets: r, alpha: { from: a, to: 0 }, duration: ms, onComplete: () => r.destroy() }); };
-function big(s, text, color, y, size = 72) {
+export function big(s, text, color, y, size = 72) {
   const t = s.add.text(360, y, text, { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a0f08', strokeThickness: 12 }).setOrigin(0.5).setDepth(89).setScale(1.8);
   if (t.width > 660) t.setFontSize(size * 660 / t.width);
   s.tweens.add({ targets: t, scale: 1, duration: 170, ease: 'Back.easeOut' });
@@ -106,7 +109,7 @@ export function bossEvent(s, ev) {
     case 'charge_break':
       s.foes.pose(ev.id, HURT, 900);
       flash(s, 0xffffff, 0.45, 300); rays(fx, q.x, q.y - 60, 620, 0.9, 24.5); fx.glow(q.x, q.y - 60, 420, 0xffd23f, 0.6, 1, 25); fx.burst(q.x, q.y - 60, 0xffd23f, 26); fx.coins(q.x, q.y - 40, 8);
-      big(s, '打斷！', '#ffd23f', Y() + 20); fx.text(360, Y() + 95, `金幣 +${ev.v}`, '#ffe9a8', 30); if (ev.clutch) fx.text(360, Y() + 150, '壓秒打斷！補兩張牌', '#9ff0ff', 40);
+      big(s, '打斷！', '#ffd23f', Y() + 20); fx.text(360, Y() + 95, `金幣 +${ev.v}`, '#ffe9a8', 30); if (ev.clutch) big(s, '壓秒打斷！補兩張牌', '#9ff0ff', Y() + 160, 50);
       s._shake(260, 0.007); s.hitstop = Math.max(s.hitstop, 0.16); sfx.crit(); sfx.level(); return true;
     case 'charge_hit':
       s.foes.pose(ev.id, HIT, 520);

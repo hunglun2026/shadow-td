@@ -1,13 +1,15 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=d5af9391';
-import { ACT } from '../core/field.js?v=d5af9391';
-import { useUlt } from '../core/game.js?v=d5af9391';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=d5af9391';
-import { CFG } from '../core/config.js?v=d5af9391';
-import { makeBtn } from './skin.js?v=d5af9391';
-import { inkBoom } from './inkfx.js?v=d5af9391';
-import { sfx } from './audio.js?v=d5af9391';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=db4f59cf';
+import { ACT } from '../core/field.js?v=db4f59cf';
+import { useUlt } from '../core/game.js?v=db4f59cf';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=db4f59cf';
+import { CFG } from '../core/config.js?v=db4f59cf';
+import { makeBtn } from './skin.js?v=db4f59cf';
+import { inkBoom, rays } from './inkfx.js?v=db4f59cf';
+import { markOn, markDone, marksOf } from '../core/marks.js?v=db4f59cf';
+import { big } from './bossfx.js?v=db4f59cf';
+import { sfx } from './audio.js?v=db4f59cf';
 
 const INK = '#34241a', FLOOR = 40, BALL = 12;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };
@@ -60,7 +62,16 @@ export class ActView {
   _pool(list, i, depth) { return list[i] || (list[i] = this.sc.add.image(0, 0, 'act_pearl').setDepth(depth)); }
   floor() { return HERO_POS.y + FLOOR; }
 
+  // 印記：做到次數的那一刻講一聲（不能失手的那種結算才算）
+  tellMarks(g) {
+    if (!markOn(g) || g.over) return;
+    if (!this.mk) this.mk = marksOf(g.stage).filter((m) => m.n);
+    const m = this.mk.find((q) => markDone(g, q)); if (!m) return;
+    this.mk = this.mk.filter((q) => q !== m); this.sc.fx.text(360, 385, `◆ 印記達成：${m.name}`, '#ffd23f', 34); sfx.level();
+  }
+
   sync(now, x) {
+    this.tellMarks(this.g);
     const g = this.g, f = g.f, gr = this.gr, H = ACT.HERO[g.who], y1 = HERO_POS.y + 74, y0 = WALL_Y + 34;
     // 攻擊帶：有怪在裡面就亮一點，看得出「站這裡打得到」
     const hot = g.enemies.some((e) => !e.dead && Math.abs(e.lx - x) < H.r + e.def.size * 0.72 && e.x < g.cfg.ENTER_X);
@@ -129,8 +140,10 @@ export class ActView {
         if (hit) { sc.hitstop = Math.max(sc.hitstop, 0.07); fx.text(ev.lx, yy - 150, '被砸中！', '#ff8a7a', 34); }
         return true;
       }
-      case 'flank': fx.text(ev.lx, WALL_Y - 40, '小怪從另一側來了！', '#ffb23a', 28); return true;
-      case 'dodge': fx.text(ev.lx, HERO_POS.y - 110, ev.close ? '完美閃開！補一張牌' : '閃開！', '#9ff0ff', 44); sfx.merge(); return true;
+      case 'flank': fx.text(ev.lx, WALL_Y - 40, ev.big ? '大怪衝著你來了！' : '小怪從另一側來了！', '#ffb23a', 28); return true;
+      case 'dodge':
+        if (!ev.close) { fx.text(ev.lx, HERO_POS.y - 110, '閃開！', '#9ff0ff', 44); sfx.merge(); return true; }
+        big(sc, '完美閃開！', '#9ff0ff', WALL_Y - 60, 62); fx.text(ev.lx, HERO_POS.y - 96, '補一張牌', '#fff3d6', 32); rays(fx, ev.lx, HERO_POS.y, 300, 0.7, 12.3); sfx.crit(); return true;
       case 'ult_ready': fx.text(360, HERO_POS.y - 130, '五行大招準備好了！', '#ffd23f', 38); fx.glow(552, 1026, 420, 0xffd23f, 0.5, 0.9, 58); sfx.level(); return true;
       default: return false;
     }

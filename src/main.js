@@ -1,38 +1,38 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=d5af9391';
-import { EN, initLang } from './i18n/index.js?v=d5af9391';
-import { renderHeroes } from './ui/hero-select.js?v=d5af9391';
-import { newGame, runResult, snapshot } from './core/game.js?v=d5af9391';
-import { CFG } from './core/config.js?v=d5af9391';
-import { BattleScene } from './render/scene.js?v=d5af9391';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=d5af9391';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=d5af9391';
-import { renderAccount } from './ui/account.js?v=d5af9391';
-import { renderLearn } from './ui/learn.js?v=d5af9391';
-import { renderAchieve } from './ui/achieve.js?v=d5af9391';
-import { claimable } from './meta/achieve.js?v=d5af9391';
-import { TOPIC_BY_ID } from './data/topics.js?v=d5af9391';
-import { renderHome } from './ui/home.js?v=d5af9391';
-import { h } from './ui/dom.js?v=d5af9391';
-import { renderGrow } from './ui/grow.js?v=d5af9391';
-import { renderQuest } from './ui/quest.js?v=d5af9391';
-import { renderBag } from './ui/bag.js?v=d5af9391';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=d5af9391';
-import { renderRank } from './ui/rank.js?v=d5af9391';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=d5af9391';
-import { renderBackup } from './ui/backup.js?v=d5af9391';
-import { renderCodex } from './ui/codex.js?v=d5af9391';
-import { renderAbout } from './ui/about.js?v=d5af9391';
-import { renderSound } from './ui/sound.js?v=d5af9391';
-import { startCoach } from './ui/coach.js?v=d5af9391';
-import { renderStages } from './ui/stages.js?v=d5af9391';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=d5af9391';
-import { renderOver } from './ui/over.js?v=d5af9391';
-import { showArtPick } from './ui/art-pick.js?v=d5af9391';
-import { artUrl, hasArt } from './data/icons.js?v=d5af9391';
-import { THEMES } from './data/stages.js?v=d5af9391';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=d5af9391';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=d5af9391';
+import { HARD } from './core/boss.js?v=db4f59cf';
+import { EN, initLang } from './i18n/index.js?v=db4f59cf';
+import { renderHeroes } from './ui/hero-select.js?v=db4f59cf';
+import { newGame, runResult, snapshot } from './core/game.js?v=db4f59cf';
+import { CFG } from './core/config.js?v=db4f59cf';
+import { BattleScene } from './render/scene.js?v=db4f59cf';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=db4f59cf';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=db4f59cf';
+import { renderAccount } from './ui/account.js?v=db4f59cf';
+import { renderLearn } from './ui/learn.js?v=db4f59cf';
+import { renderAchieve } from './ui/achieve.js?v=db4f59cf';
+import { claimable } from './meta/achieve.js?v=db4f59cf';
+import { TOPIC_BY_ID } from './data/topics.js?v=db4f59cf';
+import { renderHome } from './ui/home.js?v=db4f59cf';
+import { h } from './ui/dom.js?v=db4f59cf';
+import { renderGrow } from './ui/grow.js?v=db4f59cf';
+import { renderQuest } from './ui/quest.js?v=db4f59cf';
+import { renderBag } from './ui/bag.js?v=db4f59cf';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=db4f59cf';
+import { renderRank } from './ui/rank.js?v=db4f59cf';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=db4f59cf';
+import { renderBackup } from './ui/backup.js?v=db4f59cf';
+import { renderCodex } from './ui/codex.js?v=db4f59cf';
+import { renderAbout } from './ui/about.js?v=db4f59cf';
+import { renderSound } from './ui/sound.js?v=db4f59cf';
+import { startCoach } from './ui/coach.js?v=db4f59cf';
+import { renderStages } from './ui/stages.js?v=db4f59cf';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=db4f59cf';
+import { renderOver } from './ui/over.js?v=db4f59cf';
+import { showArtPick } from './ui/art-pick.js?v=db4f59cf';
+import { artUrl, hasArt } from './data/icons.js?v=db4f59cf';
+import { THEMES } from './data/stages.js?v=db4f59cf';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=db4f59cf';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=db4f59cf';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -202,7 +202,7 @@ const TOWER_CFG = { TOWER: { floorsPerStage: 2 }, WAVE_LEN: 16, FUN: true, HANDS
 function chooseHero(kind = '') {
   if (!fun && kind !== 'tower' && !profile.learn.done) { showLearn('set', true); return; }
   stopGame(); ui.classList.add('show');
-  renderHeroes(ui, { profile, onBack: showHome, onPick: (id) => { profile.who = id; save(); startRun(kind); } });
+  renderHeroes(ui, { profile, stage: kind || !fun ? 0 : Math.min(stage, nextStage()), onBack: showHome, onPick: (id) => { profile.who = id; save(); startRun(kind); } });
 }
 function startRun(kind = '') {
   const daily = kind === 'daily', tower = kind === 'tower';

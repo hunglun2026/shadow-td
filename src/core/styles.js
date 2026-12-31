@@ -12,8 +12,9 @@ export const STYLE_BY_ID = Object.fromEntries(STYLES.map((s) => [s.id, s]));
 const is = (g, id) => !!(g.arts && g.arts.style === id);
 const moving = (g) => Math.abs(g.f.v) > 60;
 
-export function rollStyles(g) {
-  const p = [...STYLES], out = [];
+export function rollStyles(g, old = []) {                    // old：換一批時，剛才沒出現的兩種一定會出
+  const p = STYLES.filter((s) => old.includes(s.id)), out = STYLES.filter((s) => old.length && !old.includes(s.id)).map((s) => s.id);
+  if (!old.length) p.push(...STYLES);
   while (out.length < 3) out.push(p.splice(g.rng.int(p.length), 1)[0].id);
   return out;
 }

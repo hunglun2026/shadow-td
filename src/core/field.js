@@ -2,14 +2,14 @@
 // 以前主角自己跑、自己瞄，站哪裡都一樣。現在：玩家左右拖主角，普攻只打正前方，箭會真的飛、會射空；
 // 怪成群從不同位置衝來；大怪會往主角站的地方砸東西（紅色區塊，要跑開）；怪掉的珠子要跑過去撿，撿到補牌變快。
 // 左右位置用畫面同一把尺（0~720）；前後仍是 e.x（離主角的距離）。這裡只放規則，畫面在 render/actview.js。
-import { atkOf, dealDamage } from './damage.js?v=d5af9391';
-import { hitWith } from './reactions.js?v=d5af9391';
-import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=d5af9391';
-import { orbEl } from './heroes.js?v=d5af9391';
-import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=d5af9391';
-import { hardOf } from './boss.js?v=d5af9391';
-import { styleRate, styleShot, styleRed, riskOn } from './styles.js?v=d5af9391';
-import { drawCard } from './hand.js?v=d5af9391';
+import { atkOf, dealDamage } from './damage.js?v=db4f59cf';
+import { hitWith } from './reactions.js?v=db4f59cf';
+import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=db4f59cf';
+import { orbEl } from './heroes.js?v=db4f59cf';
+import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=db4f59cf';
+import { hardOf } from './boss.js?v=db4f59cf';
+import { styleRate, styleShot, styleRed, riskOn } from './styles.js?v=db4f59cf';
+import { drawCard } from './hand.js?v=db4f59cf';
 
 export const ACT = {
   MIN: 76, MAX: 644, RANGE: 860,
@@ -195,7 +195,11 @@ function updateDangers(g, dt) {
     e.throwT = e.def.boss ? D.boss : D.every; f.dangerCd = Math.max(g.stage <= 3 ? 6 : 0, D.gap(g.wave));
     if (e.def.boss) {                                      // Boss 血越少花樣越多：一塊、兩塊夾擊、從一邊掃到另一邊
       const h = e.hp / e.maxHp, side = f.x > 360 ? 1 : -1;
-      if (e.type === 'warlord') { const n = h > 0.7 ? 2 : h > 0.35 ? 3 : 4; for (let i = 0; i < n; i++) (f.chase = f.chase || []).push({ at: g.t + i * 0.55, id: e.id }); }      // 狂戰將：追著你連砸，要一直跑
+      const alt = (e.mv = (e.mv | 0) + 1) % 2 === 0;        // 兩招交替出，背不起來
+      if (alt && e.type === 'warlord') { addDanger(g, f.x - 150, e, undefined, 140); addDanger(g, f.x + 150, e, undefined, 140); f.chase = f.chase || []; f.chase.push({ at: g.t + warnOf(g) * 0.8, id: e.id }); }      // 先封兩旁，再砸你：忍住，等旁邊落地再跑
+      else if (alt && e.type === 'summoner') { const b = spawnEnemy(g, 'big', g.hpMul * 0.7, Math.min(e.x, 640)); b.lx = b.lx0 = f.x; addDanger(g, f.x, e); g.events.push({ type: 'flank', lx: f.x, big: true }); }      // 大怪直接叫到你正前方
+      else if (alt && e.type === 'general') { addDanger(g, side > 0 ? 545 : 175, e, warnOf(g) + 0.45, 370); }      // 砸掉你站的那半邊，要跑到另一邊
+      else if (e.type === 'warlord') { const n = h > 0.7 ? 2 : h > 0.35 ? 3 : 4; for (let i = 0; i < n; i++) (f.chase = f.chase || []).push({ at: g.t + i * 0.55, id: e.id }); }      // 狂戰將：追著你連砸，要一直跑
       else if (e.type === 'summoner') {                      // 召喚領主：砸你一下，同時把小怪叫到另一側，要選先顧哪邊
         addDanger(g, f.x, e); const x = clampX(360 - side * 220);
         for (let i = 0; i < (h > 0.5 ? 4 : 6); i++) { const b = spawnEnemy(g, 'beetle', g.hpMul, Math.min(e.x, 620) + (i % 3) * 26, true); b.lx = b.lx0 = clampX(x + (i % 3 - 1) * 46); }
@@ -217,7 +221,7 @@ function updateDangers(g, dt) {
       hurtHero(g, g.hero.max * D.dmg * styleRed(g) * Math.sqrt(hardOf(g).dmg) * enrage(g), 'red');
     } else {
       g.events.push({ type: 'danger_miss', lx: z.x, w: z.w });
-      if (z.near) { const close = g.t - z.near < D.close; f.dodged++; f.miss = Math.max(0, (f.miss || 0) - 1); if (close) perfect(g); g.events.push({ type: 'dodge', lx: f.x, close }); }      // 從圈裡跑出來就算閃開；最後一刻才閃，補牌也變快
+      if (z.near) { const close = g.t - z.near < D.close; f.dodged++; f.miss = Math.max(0, (f.miss || 0) - 1); f.bestDodge = Math.min(f.bestDodge ?? 99, g.t - z.near); if (close) perfect(g); g.events.push({ type: 'dodge', lx: f.x, close }); }      // 從圈裡跑出來就算閃開；最後一刻才閃，補牌也變快
     }
     return false;
   });

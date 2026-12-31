@@ -1,12 +1,12 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=d5af9391';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=d5af9391';
-import { NEXT } from '../core/chain.js?v=d5af9391';
-import { hasArt, artUrl } from '../data/icons.js?v=d5af9391';
-import { ENEMIES } from '../data/enemies.js?v=d5af9391';
-import { BESTIARY } from '../data/bestiary.js?v=d5af9391';
-import { HEROES } from '../data/heroes.js?v=d5af9391';
-import { artIcon, PACE, ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=d5af9391';
+import { h, mount } from './dom.js?v=db4f59cf';
+import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=db4f59cf';
+import { NEXT } from '../core/chain.js?v=db4f59cf';
+import { hasArt, artUrl } from '../data/icons.js?v=db4f59cf';
+import { ENEMIES } from '../data/enemies.js?v=db4f59cf';
+import { BESTIARY } from '../data/bestiary.js?v=db4f59cf';
+import { HEROES } from '../data/heroes.js?v=db4f59cf';
+import { artIcon, PACE, ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=db4f59cf';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {

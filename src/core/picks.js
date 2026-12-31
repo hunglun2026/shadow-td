@@ -1,8 +1,8 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=d5af9391';
-import { CFG } from './config.js?v=d5af9391';
-import { rollStyles, STYLE_BY_ID } from './styles.js?v=d5af9391';
-import { rollArts, takeArt, PILL_IDS } from './arts.js?v=d5af9391';
+import { XP_NEED } from '../data/progression.js?v=db4f59cf';
+import { CFG } from './config.js?v=db4f59cf';
+import { rollStyles, STYLE_BY_ID } from './styles.js?v=db4f59cf';
+import { rollArts, takeArt, PILL_IDS } from './arts.js?v=db4f59cf';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
@@ -36,7 +36,8 @@ export function choosePick(g, i) {
 }
 
 export function rerollPick(g) {
-  if (!g.pick || g.pick.style || g.rerolls <= 0) return false;
+  if (g.pick && g.pick.style) { if (!g.styleAgain) return false; g.styleAgain = false; g.pick.choices = rollStyles(g, g.pick.choices); return true; }
+  if (!g.pick || g.rerolls <= 0) return false;
   g.rerolls--;
   g.pick.choices = rollArts(g);
   return true;

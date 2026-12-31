@@ -1,17 +1,18 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=d5af9391';
-import { SCROLL, STAR } from '../data/progression.js?v=d5af9391';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=d5af9391';
-import { GEAR, gearName } from '../data/gear.js?v=d5af9391';
-import { CFG } from '../core/config.js?v=d5af9391';
-import { stageInfo } from '../data/stages.js?v=d5af9391';
-import { HARD } from '../core/boss.js?v=d5af9391';
-import { STYLE_BY_ID } from '../core/styles.js?v=d5af9391';
-import { lossTip } from '../core/field.js?v=d5af9391';
-import { shareResult } from './share.js?v=d5af9391';
-import { SRC_INFO } from '../data/arts.js?v=d5af9391';
-import { hasArt, artUrl } from '../data/icons.js?v=d5af9391';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=d5af9391';
+import { h, mount } from './dom.js?v=db4f59cf';
+import { SCROLL, STAR } from '../data/progression.js?v=db4f59cf';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=db4f59cf';
+import { GEAR, gearName } from '../data/gear.js?v=db4f59cf';
+import { CFG } from '../core/config.js?v=db4f59cf';
+import { stageInfo } from '../data/stages.js?v=db4f59cf';
+import { HARD } from '../core/boss.js?v=db4f59cf';
+import { STYLE_BY_ID } from '../core/styles.js?v=db4f59cf';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=db4f59cf';
+import { lossTip } from '../core/field.js?v=db4f59cf';
+import { shareResult } from './share.js?v=db4f59cf';
+import { SRC_INFO } from '../data/arts.js?v=db4f59cf';
+import { hasArt, artUrl } from '../data/icons.js?v=db4f59cf';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=db4f59cf';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -64,6 +65,15 @@ function versus(g) {
     : a.won ? '' : b.wave > a.wave ? `比上一局多撐 ${b.wave - a.wave} 波` : '';
   return t ? h('div', { class: 'gearget' }, t) : null;
 }
+// 挑戰印記：這關三個各做到哪，拿到的打亮
+function markRows(g, sum, profile) {
+  if (!markOn(g)) return null;
+  const had = (profile.marks || {})[g.stage] | 0, r = sum.marks, n = markCount(profile), add = r ? (r.fresh & 1) + (r.fresh >> 1 & 1) + (r.fresh >> 2 & 1) : 0;
+  return h('div', { class: 'markbox' }, h('b', {}, r && r.gold ? `拿到印記！金幣 +${r.gold}` : g.won ? '這關的印記' : '這關的印記（過關才算）'),
+    marksOf(g.stage).map((m, i) => h('span', { class: had >> i & 1 ? 'on' : '' }, h('i', {}, had >> i & 1 ? '◆' : '◇'), h('em', {}, m.name),
+      had >> i & 1 ? null : h('small', {}, m.n ? `這局 ${m.v(g)}/${m.n}` : markDone(g, m) ? '這局有守住' : '這局失手了'))),
+    n >= STYLE_AT && n - add < STYLE_AT ? h('small', {}, '集滿了！以後選打法可以換一批') : null);
+}
 // 贏了：預告下一關
 function ahead(g) {
   if (!g.won || g.cfg.DAILY || g.cfg.TOWER || g.stage >= CFG.MAX_STAGE) return null;
@@ -85,7 +95,7 @@ export function renderOver(root, ctx) {
     `獲得　${GEAR[x.id].name}`, x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`));
   if (refund.length) gearRows.push(h('div', { class: 'gearget' }, `重複的裝備 ${refund.length} 件換成金幣 +${refund.reduce((s, x) => s + x.refund, 0)}`));
   // 大字＝這局真的多了多少金幣（寶箱、首通獎金、重複裝備、寶袋、每日獎勵都算進去），下面各行是明細，加得起來
-  const d = sum.daily, total = sum.ling + (sum.chest | 0) + (sum.hardBonus | 0) + (sum.scrolls | 0) * SCROLL.gold + refund.reduce((a, x) => a + x.refund, 0)
+  const d = sum.daily, total = sum.ling + (sum.chest | 0) + (sum.hardBonus | 0) + (sum.marks ? sum.marks.gold : 0) + (sum.scrolls | 0) * SCROLL.gold + refund.reduce((a, x) => a + x.refund, 0)
     + (d && d.won && !d.again ? d.ling + d.scrolls * SCROLL.gold : 0) + (d && d.week.bonus ? d.week.bonus.ling : 0);
   const fight = Object.values(sum.parts).reduce((a, n) => a + n, 0), extra = Math.round(sum.ling - fight);      // 難度與裝備的金幣加成
   mount(root, h('div', { class: 'card over' },
@@ -93,7 +103,7 @@ export function renderOver(root, ctx) {
     sum.tower ? h('div', { class: 'newbest' }, sum.tower.newBest ? `新紀錄！最高第 ${sum.tower.best} 層` : `最高紀錄第 ${sum.tower.best} 層`)
     : g.won && g.cfg.DAILY ? h('div', { class: 'newbest' }, '今日挑戰完成') : g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     g.won && !g.cfg.DAILY ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
-    loss(g), versus(g), ahead(g),
+    loss(g), versus(g), markRows(g, sum, profile), ahead(g),
     h('div', { class: 'rewards' },
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
@@ -113,6 +123,8 @@ export function renderOver(root, ctx) {
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
     (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（亮紅光的牌可以打斷）' : ''}`) : null,
     g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,
+    g.f && g.f.bestDodge < 9 ? h('div', { class: 'small' }, `最驚險的一次閃開，落石前 ${g.f.bestDodge.toFixed(2)} 秒`) : null,
+    g.bestClutch < 9 ? h('div', { class: 'small' }, `最晚的一次打斷，只剩 ${g.bestClutch.toFixed(1)} 秒`) : null,
     g.f ? h('div', { class: 'small' }, `閃開落石 ${g.f.dodged} 次　被砸中 ${g.f.hit} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
     g.arts && g.arts.style ? h('div', { class: 'small' }, `這局的打法：${STYLE_BY_ID[g.arts.style].name}`) : null,
     g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,

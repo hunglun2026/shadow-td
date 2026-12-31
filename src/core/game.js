@@ -1,34 +1,35 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { shieldCap } from './damage.js?v=d5af9391';
-import { CFG } from './config.js?v=d5af9391';
-import { makeRng } from './rng.js?v=d5af9391';
-import { ELEMENTS } from '../data/spells.js?v=d5af9391';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=d5af9391';
-import { newProfile, derive } from '../meta/profile.js?v=d5af9391';
-import { drawCard } from './hand.js?v=d5af9391';
-import { updateZones, updateSummons } from './cast.js?v=d5af9391';
-import { lookOf } from '../data/daily.js?v=d5af9391';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=d5af9391';
-import { updateHero } from './hero.js?v=d5af9391';
-import { newBeasts, updateBeasts } from './beasts.js?v=d5af9391';
-import { heroIdOf } from '../data/heroes.js?v=d5af9391';
-import { modifiersOf } from '../data/modifiers.js?v=d5af9391';
-import { newQuiz, supply } from './quiz.js?v=d5af9391';
-import { updateSkills } from './skills.js?v=d5af9391';
-import { openPickIfAny } from './picks.js?v=d5af9391';
-import { newLog } from '../meta/learn.js?v=d5af9391';
-import { newChain, openingEls } from './chain.js?v=d5af9391';
-import { updateBoss, hardOf } from './boss.js?v=d5af9391';
-import { newArts, artsWave, updateArts } from './arts.js?v=d5af9391';
-import { autoCastStep } from './autocast.js?v=d5af9391';
-import { newField, updateField, assignLanes } from './field.js?v=d5af9391';
-import { GEAR } from '../data/gear.js?v=d5af9391';
-import { ENEMIES } from '../data/enemies.js?v=d5af9391';
+import { markBits, markCount, STYLE_AT } from './marks.js?v=db4f59cf';
+import { shieldCap } from './damage.js?v=db4f59cf';
+import { CFG } from './config.js?v=db4f59cf';
+import { makeRng } from './rng.js?v=db4f59cf';
+import { ELEMENTS } from '../data/spells.js?v=db4f59cf';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=db4f59cf';
+import { newProfile, derive } from '../meta/profile.js?v=db4f59cf';
+import { drawCard } from './hand.js?v=db4f59cf';
+import { updateZones, updateSummons } from './cast.js?v=db4f59cf';
+import { lookOf } from '../data/daily.js?v=db4f59cf';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=db4f59cf';
+import { updateHero } from './hero.js?v=db4f59cf';
+import { newBeasts, updateBeasts } from './beasts.js?v=db4f59cf';
+import { heroIdOf } from '../data/heroes.js?v=db4f59cf';
+import { modifiersOf } from '../data/modifiers.js?v=db4f59cf';
+import { newQuiz, supply } from './quiz.js?v=db4f59cf';
+import { updateSkills } from './skills.js?v=db4f59cf';
+import { openPickIfAny } from './picks.js?v=db4f59cf';
+import { newLog } from '../meta/learn.js?v=db4f59cf';
+import { newChain, openingEls } from './chain.js?v=db4f59cf';
+import { updateBoss, hardOf } from './boss.js?v=db4f59cf';
+import { newArts, artsWave, updateArts } from './arts.js?v=db4f59cf';
+import { autoCastStep } from './autocast.js?v=db4f59cf';
+import { newField, updateField, assignLanes } from './field.js?v=db4f59cf';
+import { GEAR } from '../data/gear.js?v=db4f59cf';
+import { ENEMIES } from '../data/enemies.js?v=db4f59cf';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=d5af9391';
-export { moveTo } from './field.js?v=d5af9391';
-export { answerPick } from './quiz.js?v=d5af9391';
-export { choosePick, rerollPick } from './picks.js?v=d5af9391';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=db4f59cf';
+export { moveTo } from './field.js?v=db4f59cf';
+export { answerPick } from './quiz.js?v=db4f59cf';
+export { choosePick, rerollPick } from './picks.js?v=db4f59cf';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -45,7 +46,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
     atkMul: 1, overUntil: 0, overFree: false, skillT: {},
     hand: [], enemies: [], zones: [], summons: [], beasts: [],
     reactions: 0, quiz: null, drawT: cfg.DRAW_EVERY,
-    xp: prof.xp || 0, lv: prof.lv || 1, pick: null, rerolls: 2, runPicks: 0,      // 帶進來的只有等級、配點與裝備（derive），神通每關從零開始
+    xp: prof.xp || 0, lv: prof.lv || 1, pick: null, rerolls: 2, runPicks: 0, styleAgain: markCount(prof) >= STYLE_AT,      // 帶進來的只有等級、配點與裝備（derive），神通每關從零開始
     run: { treasure: 0, tSeen: 0, tKilled: 0, scrolls: 0, gear: [], boss: { mini: 0, big: 0 }, sinceShard: 0, fireOrbs: 0 },
   };
   g.who = cfg.WHO || heroIdOf(prof);                                      // 這局上場的主角（一局只有一位）；cfg.WHO 可強制指定（測試與模擬用）
@@ -79,7 +80,7 @@ export function runResult(g) {
   if (g.cfg.DAILY) { /* 每日挑戰：不送通關寶箱裝備（每日獎勵另外發） */ }
   else if (g.won) gear.push(g.rng.int(GEAR.length), g.rng.int(GEAR.length));  // 通關寶箱：2 件
   else if (g.wave >= 8) gear.push(g.rng.int(GEAR.length));                // 沒通關但撐到第 8 波，額外送一件
-  return { ...snapshot(g, gear), stats: { ...g.stats }, time: g.t };
+  return { ...snapshot(g, gear), marks: markBits(g), stats: { ...g.stats }, time: g.t };
 }
 
 // 試煉塔（cfg.TOWER，2026-12-18）：一層＝一波，沒有終點；每 10 層一輪，第 10 層是 Boss 層（打倒 Boss 才進下一層）。

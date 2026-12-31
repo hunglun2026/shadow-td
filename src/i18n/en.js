@@ -572,13 +572,14 @@ Boss 蓄力：{}|Boss charging: {}
 射程夠遠的箭和技能才打得到牠。|Use long-range arrows and skills.
 偶爾出現的金色老鼠，衝進來晃一下就掉頭逃跑，不會攻擊。|A golden rat that runs in, taunts you and flees. Never attacks.
 牠一出現，主角的箭會優先射牠；被打會噴金幣，打倒有一大筆金幣，還可能掉技能書。用冰凍或暈眩把牠留住。|Your arrows target it first. It drops gold when hit, and a big pile when defeated. Freeze or stun it so it cannot flee.
-堅不可摧，血越少砸的範圍越大。|Nearly unbreakable. Hits a wider area as it weakens.
+堅不可摧，會砸掉你站的那半邊，血越少範圍越大。|Nearly unbreakable. Smashes your whole half of the wall.
 沒被控制時只吃一半傷害，眩暈或冰凍時吃 1.5 倍，用控制牌破防。|Takes half damage normally, x1.5 when stunned or frozen.
-一直叫小怪，還會叫到你沒守的那一側。|Keeps calling foes, even to the side you left.
+把小怪叫到你沒守的那一側，或把大怪叫到你面前。|Calls swarms to the side you left, or a big one right at you.
 先清掉另一側的小怪，再回來打牠。|Clear the far side first, then come back.
 追著你連砸好幾下，血量低於一半就狂暴。|Chases you with several smashes. Berserk below half HP.
-紅圈會跟著一個接一個，往同一邊一直跑就砸不到。|Red rings follow you. Keep running one way to dodge.
+追砸時往同一邊一直跑；兩旁先落石時，忍住等它落地再跑。|When rings chase you, keep running one way. When both sides fall first, wait, then run.
 圓圈滿了就扣血，快打！|Full ring = damage. Hit them!
+大怪衝著你來了！|A big one is coming for you!
 小怪從另一側來了！|Foes on the other side!
 上一局沒過，這局守住了！|You held the wall this time!
 比上一局多守住 {}% 的血|{}% more HP kept than last run
@@ -1285,7 +1286,29 @@ Boss 出現|Boss
 少接一張牌就能放大招|Ultimate needs one less link
 大招傷害少兩成|-20% ultimate damage
 這局的打法：{}|Playstyle this run: {}
-完美閃開！補一張牌|Perfect dodge! +1 card
+完美閃開！|Perfect dodge!
+補一張牌|+1 card
+險招爆發！|Daredevil blast!
+就是現在！壓秒打斷多補兩張牌|NOW! Clutch break gives +2 cards
+換一批|Reroll
+這關的印記|Marks for this stage
+這關的印記（過關才算）|Marks (you must clear the stage)
+這關的印記，每個金幣 +{}|Marks this stage, +{} gold each
+拿到印記！金幣 +{}|Mark earned! +{} gold
+集滿 {} 個，選打法時可以換一批（{}/{}）|Earn {} to reroll playstyles ({}/{})
+集滿了！以後選打法可以換一批|Done! You can now reroll playstyles
+這局 {}/{}|This run {}/{}
+這局有守住|Kept this run
+這局失手了|Missed this run
+◆ 印記達成：{}|◆ Mark: {}
+完美閃開 3 次|3 perfect dodges
+放 6 次五行大招|Use 6 ultimates
+沒被落石砸中|Never hit by a rock
+壓秒打斷 2 次|2 clutch breaks
+血量沒掉到一半以下|Never drop below half HP
+沒被 Boss 蓄力打中|Never hit by a charged move
+最驚險的一次閃開，落石前 {} 秒|Closest dodge: {}s before impact
+最晚的一次打斷，只剩 {} 秒|Latest break: {}s left
 壓秒打斷！補兩張牌|Clutch break! +2 cards
 完美閃開 {} 次　壓秒打斷 {} 次|Perfect dodges {} · Clutch breaks {}
 閃開！|Dodged!

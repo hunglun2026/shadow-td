@@ -1,9 +1,9 @@
 // 裝備頁（像天堂的人物裝備欄）：主角站中間，五格照身體位置擺，點一格看詳情與強化，點兩下直接強化一次。
 // 2026-12-31 簡化：永久累積只剩等級與裝備，原本的技能書、技能分頁、組合技都拿掉了。規則在 meta/profile.js。
-import { h, remount } from './dom.js?v=d5af9391';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=d5af9391';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=d5af9391';
-import { power, gearCost, enhanceGear } from '../meta/profile.js?v=d5af9391';
+import { h, remount } from './dom.js?v=db4f59cf';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=db4f59cf';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=db4f59cf';
+import { power, gearCost, enhanceGear } from '../meta/profile.js?v=db4f59cf';
 
 export const STAT_NAME = { atkPct: '攻擊力', hpPct: '最大血量', xpPct: '經驗獲得', skillDmg: '神通傷害', cdr: '神通間隔縮短' };
 const DBL_MS = 380;                                      // 兩次點擊的間隔；不用 dblclick 事件：手機不可靠，而且每點一下就重畫，第二下落在新的元素上

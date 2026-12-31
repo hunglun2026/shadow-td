@@ -1,10 +1,10 @@
 // 答題與自動補給。符咒定時自動來；答題模式在選神通前出一題。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=d5af9391';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=d5af9391';
-import { addXp } from './picks.js?v=d5af9391';
-import { XP_QUIZ } from '../data/progression.js?v=d5af9391';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=d5af9391';
+import { ELEMENTS } from '../data/spells.js?v=db4f59cf';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=db4f59cf';
+import { addXp } from './picks.js?v=db4f59cf';
+import { XP_QUIZ } from '../data/progression.js?v=db4f59cf';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=db4f59cf';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
