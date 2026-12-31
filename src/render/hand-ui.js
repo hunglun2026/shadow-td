@@ -1,14 +1,14 @@
 // 手牌區（直式）：下方一排，最多 5 張。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=a70fc049';
-import { CFG } from '../core/config.js?v=a70fc049';
-import { castAuto } from '../core/game.js?v=a70fc049';
-import { linkOf, chainNow } from '../core/chain.js?v=a70fc049';
-import { ultNeed } from '../core/arts.js?v=a70fc049';
-import { breakEl } from '../core/boss.js?v=a70fc049';
-import { chainTip } from './chainfx.js?v=a70fc049';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=a70fc049';
-import { W } from './layout.js?v=a70fc049';
-import { fit } from './skin.js?v=a70fc049';
+import { HERO_POS, TOP, BOT } from './layout.js?v=765d571d';
+import { CFG } from '../core/config.js?v=765d571d';
+import { castAuto } from '../core/game.js?v=765d571d';
+import { linkOf, chainNow } from '../core/chain.js?v=765d571d';
+import { ultNeed } from '../core/arts.js?v=765d571d';
+import { breakEl } from '../core/boss.js?v=765d571d';
+import { chainTip } from './chainfx.js?v=765d571d';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=765d571d';
+import { W } from './layout.js?v=765d571d';
+import { fit } from './skin.js?v=765d571d';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
@@ -25,6 +25,9 @@ export class HandUI {
     this.infoG = scene.add.graphics().setDepth(70);
     this.infoT = [0, 1, 2].map((i) => scene.add.text(0, 0, '', { fontFamily: FONT, fontSize: i === 0 ? '18px' : '14px', fontStyle: i === 0 ? '900' : '700', color: '#2b2622', wordWrap: { width: 680 } }).setDepth(71).setVisible(false));
     scene.input.on('pointerup', (p) => this._up(p));
+    // 五個固定的牌位：出牌後其他牌不移動，補進來的牌填空位（2027-01-01：以前會往左擠，手指和數字鍵都按錯）
+    this.cell = new Map(); this.holes = scene.add.graphics().setDepth(39);
+    this.nums = scene.sys.game.device.input.touch ? [] : [1, 2, 3, 4, 5].map((n) => scene.add.text(0, 0, String(n), { fontFamily: FONT, fontSize: '20px', fontStyle: '900', color: '#ffe9b8', stroke: '#2b1c10', strokeThickness: 5 }).setOrigin(0.5).setDepth(56));
   }
 
   _makeSlot(i) {
@@ -41,6 +44,13 @@ export class HandUI {
     return { box, glow, bg, icon, name, glyph, tag, lv, cardId: -1 };
   }
 
+  _cells(hand) {
+    const ids = new Set(hand.map((c) => c.id)); for (const id of [...this.cell.keys()]) if (!ids.has(id)) this.cell.delete(id);
+    for (const c of hand) if (!this.cell.has(c.id)) { const used = new Set(this.cell.values()); let k = 0; while (used.has(k)) k++; this.cell.set(c.id, k); }
+  }
+  // 數字鍵：打第 n 個牌位的牌
+  key(n) { const i = this.g.hand.findIndex((c) => this.cell.get(c.id) === n); if (i >= 0) this._play(i); }
+
   _down(i, p) {
     const c = this.g.hand[i];
     if (this.g.over || !c || this.g.pick) return;
@@ -55,7 +65,9 @@ export class HandUI {
     this.down = null;
     if (Math.hypot(p.x - d.x, p.y - d.y) > 30) return;
     const i = this.g.hand.findIndex((c) => c.id === d.id);
-    if (i < 0) return;
+    if (i >= 0) this._play(i);
+  }
+  _play(i) {
     const slot = this.slots[i], from = { x: slot.box.x, y: slot.box.y, s: slot.box.scale, key: slot.bg.texture.key, el: this.g.hand[i].el };
     if (castAuto(this.g, i)) this._throw(from); else this.fx.text(360, HERO_POS.y + 25, this.g.f && this.g.enemies.length ? '正前方沒有怪，跑過去再放' : '場上沒有怪', '#ffffff', 24);
   }
@@ -84,15 +96,17 @@ export class HandUI {
 
   // 每幀把遊戲手牌同步到牌位（內容沒變就不改文字）
   sync() {
-    const hand = this.g.hand, n = hand.length;
+    const hand = this.g.hand; this._cells(hand);
     this._drawInfo();
     const [a0, a1] = area(this.g.cfg.FUN), cellW = 704 / CFG.HAND_MAX, scale = Math.min(1.72, (a1 - a0 - 8) / 114, (cellW - 6) / 78);
     const now = this.scene.time.now, ease = 1 - Math.pow(0.0001, Math.min(0.05, this.scene.game.loop.delta / 1000) * 2.2);
+    const X = (k) => W / 2 + (k - (CFG.HAND_MAX - 1) / 2) * cellW, cy = (a0 + a1) / 2;
+    if (this.holeY !== cy) { this.holeY = cy; this.holes.clear(); for (let k = 0; k < CFG.HAND_MAX; k++) this.holes.fillStyle(0x1c0f05, 0.28).fillRoundedRect(X(k) - 39 * scale, cy - 56 * scale, 78 * scale, 112 * scale, 12); this.nums.forEach((t, k) => t.setPosition(X(k), cy + 56 * scale - 2)); }
     const was = this.posOf || new Map(), at = this.posOf = new Map();      // 牌 id → 目前位置：前面的牌打掉後，後面的牌滑過去補位，不用跳的
     for (let i = 0; i < this.slots.length; i++) {
       const s = this.slots[i], c = hand[i];
       if (!c) { s.box.setVisible(false); s.cardId = -1; continue; }
-      const x = W / 2 + (i - (n - 1) / 2) * cellW;
+      const x = X(this.cell.get(c.id));
       const pressed = this.down && this.down.id === c.id;
       const link = linkOf(this.g, c.el), ty = (a0 + a1) / 2 - (link || breakEl(this.g) === c.el ? 9 : 0) + (pressed ? 6 : 0), old = was.get(c.id);
       const q = old ? { x: old.x + (x - old.x) * ease, y: old.y + (ty - old.y) * ease, born: old.born } : { x, y: ty + 70, born: now };      // 新牌從下面滑上來

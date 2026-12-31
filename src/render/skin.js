@@ -1,7 +1,7 @@
 // 戰場介面的外觀（2026-12-30 Steve：提升整個遊戲質感）：上方羊皮紙資訊欄、下方木頭牌桌、按鈕、進度條、符咒牌的貼圖與共用做法。
 // 為什麼集中在這裡：原本文字、圓點、色塊按鈕各畫各的，四種按鈕四種長相。現在全部用同一套墨線、同一個光源（左上亮、右下暗）。
 // 貼圖用 canvas 畫成 2～3 倍解析度再縮小顯示，手機上才不會糊。位置由 hud.js、hand-ui.js 決定，這裡不管版面。
-import { ELEMENTS, EL_COLOR } from '../data/spells.js?v=a70fc049';
+import { ELEMENTS, EL_COLOR } from '../data/spells.js?v=765d571d';
 
 export const fit = (t, max, k = 1) => t.setScale(Math.min(k, max * k / Math.max(1, t.width * k)));      // 字太長就縮到框內（英文比中文長）
 export const FONT = '"Noto Sans TC", sans-serif';

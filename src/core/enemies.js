@@ -1,9 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=a70fc049';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=a70fc049';
-import { onKill } from './drops.js?v=a70fc049';
-import { hardOf } from './boss.js?v=a70fc049';
-import { laneMove, dropPearl } from './field.js?v=a70fc049';
+import { ENEMIES } from '../data/enemies.js?v=765d571d';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=765d571d';
+import { onKill } from './drops.js?v=765d571d';
+import { hardOf } from './boss.js?v=765d571d';
+import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=765d571d';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -23,12 +23,14 @@ export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
     lx: 360, lx0: 360,                       // 左右位置（親手守牆用，跟畫面同一把尺 0~720）
     rs: 0, rsEl: null, rsHit: -1,            // 元素護盾層數、顏色、最近一次被反應打穿的時間（同一步內的傷害不打折）
   };
-  if (g.f) { e.lx = e.lx0 = g.rng.range(80, 640); e.atkT = 1.1; if (e.def.boss) e.stop = c.HANDS_MODE.bossStop; }          // 到牆邊先啃 1.1 秒才扣血
+  if (g.f) { e.lx = e.lx0 = g.rng.range(80, 640); e.atkT = wallWait(g); if (e.def.boss) e.stop = c.HANDS_MODE.bossStop; }          // 到牆邊先啃 1.1 秒才扣血
   g.enemies.push(e);
   return e;
 }
 
-export function hurtHero(g, dmg) {
+export function hurtHero(g, dmg, from = '') {
+  if (g.f && from !== '') { const k = typeof from === 'number' ? (from < 240 ? 'L' : from > 480 ? 'R' : 'M') : from; g.f.by[k] = (g.f.by[k] || 0) + dmg; }      // 記血是在哪裡掉的，輸了才講得出原因
+  if (g.f && typeof from === 'number') dmg *= biteOf(g);
   const h = g.hero;
   dmg *= 1 - g.meta.def;                       // 防禦：等級配點的減傷
   if (h.shield > 0) {                          // 護盾先擋
@@ -38,7 +40,7 @@ export function hurtHero(g, dmg) {
     if (dmg <= 0) return;
   }
   g.hero.hp -= dmg;
-  g.events.push({ type: 'hero_hit', v: dmg });
+  g.events.push({ type: 'hero_hit', v: dmg, from });
   if (g.hero.hp <= 0) {
     g.hero.hp = 0;
     g.over = true;
@@ -111,7 +113,7 @@ export function updateEnemies(g, dt) {
     }
     if (e.def.bomb) {                                      // 自爆蟲：到位就爆，不佔攻擊名額
       e.dead = true;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? (g.f ? c.HANDS_MODE.swarmDmg : 1) / (c.SWARM * c.SWARM_WEAK) : 1));
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? (g.f ? c.HANDS_MODE.swarmDmg : 1) / (c.SWARM * c.SWARM_WEAK) : 1), e.lx);
       g.events.push({ type: 'boom', x: e.x, id: e.id });
       continue;
     }
@@ -120,7 +122,7 @@ export function updateEnemies(g, dt) {
     e.atkT -= dt;
     if (e.atkT <= 0) {
       e.atkT = e.def.atkEvery;
-      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? (g.f ? c.HANDS_MODE.swarmDmg : 1) / (c.SWARM * c.SWARM_WEAK) : 1) * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1));
+      hurtHero(g, e.def.dmg * c.ENEMY_DMG_MUL * dmgMul * (e.swarm ? (g.f ? c.HANDS_MODE.swarmDmg : 1) / (c.SWARM * c.SWARM_WEAK) : 1) * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.6 : 1), e.lx);
     }
   }
 }

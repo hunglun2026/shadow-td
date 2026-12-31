@@ -1,13 +1,15 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=a70fc049';
-import { EL_COLOR } from '../data/spells.js?v=a70fc049';
-import { fitArt } from './textures.js?v=a70fc049';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=a70fc049';
-import { PAIR_BY_ID } from '../data/arts.js?v=a70fc049';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=a70fc049';
-import { FH, GY, NF } from './toon.js?v=a70fc049';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=765d571d';
+import { EL_COLOR } from '../data/spells.js?v=765d571d';
+import { fitArt } from './textures.js?v=765d571d';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=765d571d';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=765d571d';
+import { PAIR_BY_ID } from '../data/arts.js?v=765d571d';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=765d571d';
+import { FH, GY, NF } from './toon.js?v=765d571d';
 
+const PET = { earth: 'bm_bear_1', wood: 'bm_deer_1' };
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來
 
 // 被龍捲風捲起的怪：id → 畫面位置。scene.js 的 P() 優先用這裡，所以箭、命中、擊殺特效都打得到捲起後的位置
@@ -18,7 +20,6 @@ export class ZoneView {
     this.sc = scene; this.g = g;
     this.zoneSprites = new Map();                         // 區域物件 -> 圖
     this.sumSprites = new Map();
-    this.beastHit = new Map();                            // 召喚獸出手時間（以 x 為鍵），畫面換攻擊圖用
     this.st = new Map();                                  // 被龍捲風捲起的怪：id → { w 捲起程度 0~1, ax, ay 龍捲風位置 }
     SUCKED.clear();
   }
@@ -115,15 +116,23 @@ export class ZoneView {
       });
       s.setAlpha(0.9 * fade);
     });
-    this._syncSet(g.summons, this.sumSprites,
-      (u) => fitArt(this.sc.add.image(laneX(g.summons.indexOf(u)), distY(u.x), 'beast').setOrigin(0.5, 1).setDepth(10).setTint(EL_COLOR[u.el]), 'beast'),
-      (u, s) => {                                     // 召喚獸：待機輕輕起伏，出手那一刻換攻擊圖、往前撲一下
-        const t = this.sc.time.now, hit = t - (this.beastHit.get(u.x) || -1e4), atk = hit < 220;
-        const key = atk ? 'beast_attack' : 'beast';
-        if (this.sc.textures.exists(key) && s.texture.key !== key) s.setTexture(key);
-        const b = s.base || 1, k = atk ? 1 + 0.22 * Math.sin(hit / 220 * Math.PI) : 1;
-        s.setScale(b * (1 + 0.04 * Math.sin(t / 160 + u.x)) * k, b * (1 + 0.05 * Math.cos(t / 130 + u.x)) * (atk ? 2 - k : 1));
-      });
+    this._syncSet(g.summons, this.sumSprites, (u) => this._pet(u), (u, s) => this._petStep(u, s));
+  }
+
+  // 符咒叫出來的靈獸（石獸＝石熊、樹靈＝靈鹿）：跟召喚師的靈獸同一套姿勢圖，站在放下的位置，有怪靠近就撲過去、打完走回來
+  _pet(u) {
+    const key = PET[u.el] || 'bm_bear_1', m = BEAST_SHEET[key], t = this.sc.textures.get(key);
+    if (t && !t.has(1)) for (let i = 0; i < 6; i++) t.add(i, 0, (i % 3) * m.w, Math.floor(i / 3) * m.h, m.w, m.h);
+    const s = this.sc.add.image(0, 0, key, 0).setOrigin(m.ax, m.ay); s.born = this.sc.time.now; s.hx = u.lx ?? laneX(this.g.summons.indexOf(u)); return s;
+  }
+  _petStep(u, s) {
+    const g = this.g, a = g.t - (u.hitAt ?? -9), left = u.until - g.t, born = Math.min(1, (this.sc.time.now - s.born) / 260), x0 = s.hx, y0 = Math.min(WALL_Y - 14, distY(Math.min(u.x, 380)) + 30);
+    const near = 0.12, back = 0.34, out = a < near ? a / near : a < near + 0.1 ? 1 : Math.max(0, 1 - (a - near - 0.1) / back), wind = u.atkT < 0.16 && a > 0.5;
+    const dir = (u.hx ?? 360) >= x0 ? 1 : -1, tx = u.hx === undefined ? x0 : u.hx - dir * 70, ty = u.hy === undefined ? y0 : Math.min(WALL_Y - 14, distY(u.hy) + 50), k = u.hitAt === undefined ? 0 : out * 0.8;
+    const x = x0 + (tx - x0) * k, y = y0 + (ty - y0) * k - Math.sin(Math.PI * Math.min(1, out)) * (a < near ? 26 : 6), f = a < near + 0.1 ? 4 : a < near + 0.1 + back ? 5 : wind ? 3 : 0;
+    const b = 0.8 * (0.4 + 0.6 * born), br = 1 + 0.025 * Math.sin(this.sc.time.now / 260 + x0);
+    s.setFrame(f, false, false).setFlipX(dir < 0).setPosition(x, y).setScale(b, b * br).setDepth(12.3 + y / 1e4).setAlpha(left < 0.4 ? left / 0.4 : 1);
+    this.sc.air.shade(x, y, 90, 0.9);
   }
 
   // 召喚師的靈獸：保留原本的白色，元素用腳下的色圈表示（整隻染色會跟怪混在一起），站在那排怪的前面

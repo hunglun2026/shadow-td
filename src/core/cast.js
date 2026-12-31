@@ -1,13 +1,13 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
-import { spellOf, LV_MUL } from '../data/spells.js?v=a70fc049';
-import { aimX } from './aim.js?v=a70fc049';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap } from './damage.js?v=a70fc049';
-import { hitWith, mark } from './reactions.js?v=a70fc049';
-import { chainHit, chainFinish, ultBlast } from './chain.js?v=a70fc049';
-import { chargeCast, breakEl } from './boss.js?v=a70fc049';
-import { heroCast } from './heroes.js?v=a70fc049';
-import { HERO_OF } from '../data/heroes.js?v=a70fc049';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=a70fc049';
+import { spellOf, LV_MUL } from '../data/spells.js?v=765d571d';
+import { aimX } from './aim.js?v=765d571d';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap } from './damage.js?v=765d571d';
+import { hitWith, mark } from './reactions.js?v=765d571d';
+import { chainHit, chainFinish, ultBlast } from './chain.js?v=765d571d';
+import { chargeCast, breakEl } from './boss.js?v=765d571d';
+import { heroCast } from './heroes.js?v=765d571d';
+import { HERO_OF } from '../data/heroes.js?v=765d571d';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=765d571d';
 
 // 這張牌現在的實際強度：階級（合成與手牌滿了的補給升上去）x 連招 x 主角
 function powerOf(g, el, stage, spell) {
@@ -92,7 +92,11 @@ export function castSpell(g, el, sp, x, stage = 1) {
 }
 // 親手守牆：符咒只打主角正前方那一段；Boss 蓄力中丟出打斷用的元素會自己飛向 Boss
 export const bandW = (g) => Math.min(340, g.cfg.HANDS_MODE.cardW * spellScale(g));
-export function bandX(g, el) { const b = (g.charge && breakEl(g) === el && g.enemies.find((e) => e.id === g.charge.id)) || (g.late && g.t < g.late.until && el === g.late.el && g.enemies.find((e) => e.id === g.late.id)); return b ? b.lx : g.f.x; }
+export function bandX(g, el) { const b = (g.charge && breakEl(g) === el && g.enemies.find((e) => e.id === g.charge.id)) || (g.late && g.t < g.late.until && el === g.late.el && g.enemies.find((e) => e.id === g.late.id)); if (b) return b.lx;
+  // 站偏一點也算數：正前方剛好沒怪時，自動歪向旁邊最近的那一隻（太遠還是要跑過去）
+  const x = g.f.x, near = g.enemies.filter((e) => !e.dead && !e.cloaked && e.x <= g.cfg.ENTER_X).sort((p, q) => Math.abs(p.lx - x) - Math.abs(q.lx - x))[0], d = near ? Math.abs(near.lx - x) : 1e9;
+  return d > bandW(g) / 2 && d < bandW(g) / 2 + 110 ? near.lx : x;
+}
 function castSpellInner(g, el, sp, x, stage = 1) {
   const spell = spellOf(el, sp);
   const pw = powerOf(g, el, stage, spell);
@@ -107,6 +111,7 @@ function castSpellInner(g, el, sp, x, stage = 1) {
   } else if (spell.kind === 'summon') {
     const s = spell.summon;
     g.summons.push({ x, el, until: g.t + s.dur, every: s.every, range: s.range, pct: spell.pct, mul: pw.mul, atkT: 0.3, dur: s.dur,
+      lx: g.f ? g.f.x : undefined,                         // 親手守牆：靈獸留在放下的那一邊守著，人可以跑去另一邊
       heal: s.heal || null, healT: s.heal ? s.heal.every : 0 });
   } else if (spell.kind === 'chain') {
     applyChain(g, spell, el, x, pw);
@@ -207,9 +212,10 @@ export function updateSummons(g, dt) {
     }
     s.atkT -= dt;
     if (s.atkT > 0) continue;
-    const near = enemiesNear(g, s.x, s.range).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0];
+    const near = enemiesNear(g, s.x, s.lx === undefined ? s.range : 420).filter((e) => s.lx === undefined || Math.abs(e.lx - s.lx) < 170).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0];
     if (near) {
-      hitWith(g, near, s.el, s.pct * s.mul * atkOf(g));
+      for (const e of s.lx === undefined ? [near] : g.enemies.filter((e) => !e.dead && Math.abs(e.lx - near.lx) < 62 && Math.abs(e.x - near.x) < 60).slice(0, 5)) hitWith(g, e, s.el, s.pct * s.mul * atkOf(g));
+      s.hitAt = g.t; s.hx = near.lx; s.hy = near.x;
       g.events.push({ type: 'summon_hit', x: s.x, tx: near.x, tid: near.id });
     }
     s.atkT = s.every;

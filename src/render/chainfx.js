@@ -1,11 +1,11 @@
 // 五行連招的畫面（規則在 core/chain.js）：手牌上方的 5 格計數、連招大字、五行大招演出、第一次看到發亮牌的提示
-import { chainNow, chainLeft } from '../core/chain.js?v=a70fc049';
-import { EL_CSS, EL_COLOR } from '../data/spells.js?v=a70fc049';
-import { bar } from './skin.js?v=a70fc049';
-import { castSpread } from './inkfx.js?v=a70fc049';
-import { HERO_POS, WALL_Y } from './layout.js?v=a70fc049';
-import { sfx } from './audio.js?v=a70fc049';
-import { ultNeed } from '../core/arts.js?v=a70fc049';
+import { chainNow, chainLeft } from '../core/chain.js?v=765d571d';
+import { EL_CSS, EL_COLOR } from '../data/spells.js?v=765d571d';
+import { bar } from './skin.js?v=765d571d';
+import { castSpread } from './inkfx.js?v=765d571d';
+import { HERO_POS, WALL_Y } from './layout.js?v=765d571d';
+import { sfx } from './audio.js?v=765d571d';
+import { ultNeed } from '../core/arts.js?v=765d571d';
 
 const FONT = '"Noto Sans TC", sans-serif', TIP_KEY = 'shadow-td-chain-tip';
 const ULT_EL = ['water', 'wood', 'fire', 'earth', 'thunder'];
@@ -15,16 +15,16 @@ const seenTip = () => { try { return localStorage.getItem(TIP_KEY) === '1'; } ca
 export function drawChain(hud, b) {
   const g = hud.g, s = hud.scene;
   if (!g.cfg.FUN) return;
-  const need = g.cfg.CHAIN.need, full = ultNeed(g, need), n = chainNow(g), now = s.time.now, X = (i) => 470 + i * 52, Y = 1024;
+  const need = g.cfg.CHAIN.need, full = ultNeed(g, need), n = chainNow(g), now = s.time.now, X = (i) => 484 + i * 49, Y = 1024;
   if (!hud.chainT) {
-    hud.chainT = s.add.text(398, Y + 2, '', { fontFamily: FONT, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2b1c10', strokeThickness: 5 }).setOrigin(0.5).setDepth(51);
+    hud.chainT = s.add.text(392, Y + 2, '', { fontFamily: FONT, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2b1c10', strokeThickness: 5 }).setOrigin(0.5).setDepth(51);
     hud.gems = Array.from({ length: need }, (_, i) => ({ glow: s.add.image(X(i), Y, 'glow').setDepth(48).setBlendMode(Phaser.BlendModes.ADD).setVisible(false), hole: s.add.image(X(i), Y, 'socket').setScale(0.5).setDepth(50), ic: s.add.image(X(i), Y, 'el_fire').setDepth(51).setVisible(false), at: 0 }));
     hud.hist = [];
   }
   if (n < hud.hist.length || (n === hud.hist.length && n && hud.hist[n - 1] !== g.chain.el)) hud.hist.length = Math.max(0, n - 1);      // 斷了或從 1 重來
   while (hud.hist.length < n) { hud.hist.push(g.chain.el); hud.gems[hud.hist.length - 1].at = now; }
   const hide = !!g.ultReady; hud.chainT.setVisible(!hide); hud.gems.forEach((q) => { q.hole.setAlpha(hide ? 0 : 1); q.ic.setAlpha(hide ? 0 : 1); });      // 大招存好了：這一格換成大招按鈕（actview.js）
-  const label = n >= 2 ? `${n} 連` : '';
+  const label = g.f ? `大招 ${n}/${full}` : n >= 2 ? `${n} 連` : '';
   if (hud.chainT.text !== label) hud.chainT.setText(label);
   b.fillStyle(0x1c0f05, 0.55).fillRoundedRect(X(0), Y - 4, X(need - 1) - X(0), 8, 4);
   hud.gems.forEach((q, i) => {

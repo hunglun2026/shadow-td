@@ -1,34 +1,34 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { shieldCap } from './damage.js?v=a70fc049';
-import { CFG } from './config.js?v=a70fc049';
-import { makeRng } from './rng.js?v=a70fc049';
-import { ELEMENTS } from '../data/spells.js?v=a70fc049';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=a70fc049';
-import { newProfile, derive } from '../meta/profile.js?v=a70fc049';
-import { drawCard } from './hand.js?v=a70fc049';
-import { updateZones, updateSummons } from './cast.js?v=a70fc049';
-import { lookOf } from '../data/daily.js?v=a70fc049';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=a70fc049';
-import { updateHero } from './hero.js?v=a70fc049';
-import { newBeasts, updateBeasts } from './beasts.js?v=a70fc049';
-import { heroIdOf } from '../data/heroes.js?v=a70fc049';
-import { modifiersOf } from '../data/modifiers.js?v=a70fc049';
-import { newQuiz, supply } from './quiz.js?v=a70fc049';
-import { updateSkills } from './skills.js?v=a70fc049';
-import { openPickIfAny } from './picks.js?v=a70fc049';
-import { newLog } from '../meta/learn.js?v=a70fc049';
-import { newChain, openingEls } from './chain.js?v=a70fc049';
-import { updateBoss, hardOf } from './boss.js?v=a70fc049';
-import { newArts, artsWave, updateArts } from './arts.js?v=a70fc049';
-import { autoCastStep } from './autocast.js?v=a70fc049';
-import { newField, updateField, assignLanes } from './field.js?v=a70fc049';
-import { GEAR } from '../data/gear.js?v=a70fc049';
-import { ENEMIES } from '../data/enemies.js?v=a70fc049';
+import { shieldCap } from './damage.js?v=765d571d';
+import { CFG } from './config.js?v=765d571d';
+import { makeRng } from './rng.js?v=765d571d';
+import { ELEMENTS } from '../data/spells.js?v=765d571d';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=765d571d';
+import { newProfile, derive } from '../meta/profile.js?v=765d571d';
+import { drawCard } from './hand.js?v=765d571d';
+import { updateZones, updateSummons } from './cast.js?v=765d571d';
+import { lookOf } from '../data/daily.js?v=765d571d';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=765d571d';
+import { updateHero } from './hero.js?v=765d571d';
+import { newBeasts, updateBeasts } from './beasts.js?v=765d571d';
+import { heroIdOf } from '../data/heroes.js?v=765d571d';
+import { modifiersOf } from '../data/modifiers.js?v=765d571d';
+import { newQuiz, supply } from './quiz.js?v=765d571d';
+import { updateSkills } from './skills.js?v=765d571d';
+import { openPickIfAny } from './picks.js?v=765d571d';
+import { newLog } from '../meta/learn.js?v=765d571d';
+import { newChain, openingEls } from './chain.js?v=765d571d';
+import { updateBoss, hardOf } from './boss.js?v=765d571d';
+import { newArts, artsWave, updateArts } from './arts.js?v=765d571d';
+import { autoCastStep } from './autocast.js?v=765d571d';
+import { newField, updateField, assignLanes } from './field.js?v=765d571d';
+import { GEAR } from '../data/gear.js?v=765d571d';
+import { ENEMIES } from '../data/enemies.js?v=765d571d';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=a70fc049';
-export { moveTo } from './field.js?v=a70fc049';
-export { answerPick } from './quiz.js?v=a70fc049';
-export { choosePick, rerollPick } from './picks.js?v=a70fc049';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=765d571d';
+export { moveTo } from './field.js?v=765d571d';
+export { answerPick } from './quiz.js?v=765d571d';
+export { choosePick, rerollPick } from './picks.js?v=765d571d';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -149,7 +149,7 @@ function spawnDue(g) {
     const sp = g.spawns[g.spawnI++], type = sp.type;
     const en = spawnEnemy(g, type, ENEMIES[type].boss ? g.hpMul * g.cfg.BOSS_HP_MUL * (g.cfg.BOSS_SCALE[type] || 1) * (type === 'summoner' && g.stage >= 40 ? g.cfg.BOSS_SCALE.pair : 1) : g.hpMul, undefined, sp.swarm);   // 第 40 關起召喚領主 2 隻，各自血量打折
     applyShield(g, en); en.art = sp.art || 0; if (g.f && !sp.swarm && !en.def.boss) { const k = Math.max(0.55, 0.92 - 0.02 * g.stage); en.hp *= k; en.maxHp *= k; en.sh *= k; }      // 大怪要站到正前方一直打才倒，血少一點才來得及
-    if (g.f) en.lx = en.lx0 = en.def.boss ? 360 : sp.lx ?? en.lx;
+    if (g.f) { en.lx = en.lx0 = en.def.boss ? 360 : sp.lx ?? en.lx; if (sp.weave !== undefined) en.weave = sp.weave; }
     if (type === 'treasure') g.events.push({ type: 'treasure_in', x: en.x, id: en.id });
   }
 }

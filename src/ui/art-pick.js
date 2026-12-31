@@ -1,10 +1,10 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=a70fc049';
-import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=a70fc049';
-import { sfx } from '../render/audio.js?v=a70fc049';
-import { TOPIC_BY_ID } from '../data/topics.js?v=a70fc049';
-import { choosePick, rerollPick, answerPick } from '../core/game.js?v=a70fc049';
-import { hasArt, artUrl } from '../data/icons.js?v=a70fc049';
+import { h, mount } from './dom.js?v=765d571d';
+import { artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE } from '../data/arts.js?v=765d571d';
+import { sfx } from '../render/audio.js?v=765d571d';
+import { TOPIC_BY_ID } from '../data/topics.js?v=765d571d';
+import { choosePick, rerollPick, answerPick } from '../core/game.js?v=765d571d';
+import { hasArt, artUrl } from '../data/icons.js?v=765d571d';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
@@ -55,7 +55,7 @@ export function showArtPick(root, g, onDone) {
     });
     const owned = g.arts.order.map((id) => h('span', { class: `aown tier${have[id]}` }, hasArt(artIcon(ART_BY_ID[id], have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], have[id])), alt: '' }) : ART_BY_ID[id].name));
     mount(root, h('div', { class: 'artpick' },
-      h('h1', {}, g.arts.order.length >= PACE.maxKinds ? (g.who === 'summoner' ? '讓靈獸更強' : '讓神通更強') : `${g.who === 'summoner' ? '召喚靈獸' : '選一種神通'}（${g.arts.order.length}/${PACE.maxKinds}）`),
+      h('h1', {}, g.arts.order.length >= PACE.maxKinds ? (g.who === 'summoner' ? '讓靈獸更強' : '讓神通更強') : g.who === 'summoner' ? `召喚第 ${g.arts.order.length + 1} 隻靈獸` : `選第 ${g.arts.order.length + 1} 種神通`),
       h('div', { class: 'artcards' }, cards),
       h('div', { class: 'artfoot' },
         owned.length ? h('div', { class: 'aowns' }, owned) : h('div', { class: 'asub' }, g.who === 'summoner' ? '同一隻再選就進化，三次變神獸' : '只在這一關有效，同一種拿三次就圓滿'),

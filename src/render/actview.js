@@ -1,13 +1,13 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=a70fc049';
-import { ACT } from '../core/field.js?v=a70fc049';
-import { useUlt } from '../core/game.js?v=a70fc049';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=a70fc049';
-import { CFG } from '../core/config.js?v=a70fc049';
-import { makeBtn } from './skin.js?v=a70fc049';
-import { inkBoom } from './inkfx.js?v=a70fc049';
-import { sfx } from './audio.js?v=a70fc049';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=765d571d';
+import { ACT } from '../core/field.js?v=765d571d';
+import { useUlt } from '../core/game.js?v=765d571d';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=765d571d';
+import { CFG } from '../core/config.js?v=765d571d';
+import { makeBtn } from './skin.js?v=765d571d';
+import { inkBoom } from './inkfx.js?v=765d571d';
+import { sfx } from './audio.js?v=765d571d';
 
 const INK = '#34241a', FLOOR = 40;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };
@@ -49,7 +49,7 @@ export class ActView {
     this.sc = scene; this.g = g; buildTextures(scene);
     this.lane = scene.add.image(360, HERO_POS.y - 60, 'act_lane').setOrigin(0.5, 1).setDepth(6);
     this.gr = scene.add.graphics().setDepth(9.8);
-    this.zoneA = [0, 1, 2, 3, 4].map(() => scene.add.image(0, 0, 'act_zone').setDepth(9.85).setVisible(false));
+    this.zoneA = [0, 1, 2, 3, 4].map(() => scene.add.image(0, 0, 'act_zone').setDepth(13.4).setVisible(false));
     this.zoneB = [0, 1, 2, 3, 4].map(() => scene.add.image(0, 0, 'act_zone_in').setDepth(9.8).setVisible(false));
     this.marks = [0, 1, 2, 3, 4].map(() => scene.add.text(0, 0, '！', { fontFamily: '"Noto Sans TC", sans-serif', fontSize: '58px', fontStyle: '900', color: '#fff3dc', stroke: '#8c1408', strokeThickness: 9 }).setOrigin(0.5).setDepth(13).setVisible(false));
     this.rocks = [0, 1, 2, 3, 4].map(() => scene.add.image(0, 0, scene.textures.exists('toon_boulder') ? 'toon_boulder' : 'act_rage').setDepth(26).setVisible(false));
@@ -79,7 +79,7 @@ export class ActView {
     for (const p of g.pearls) {
       const im = this._pool(this.balls, n++, 12.2), k = Math.min(1, (g.t - p.t0) / (p.land - p.t0)), ys = distY(p.d) - 20, left = p.until - g.t, key = `act_${p.kind}`;
       if (im.texture.key !== key) im.setTexture(key);
-      const y = ys + (this.floor() - ys) * k - Math.sin(Math.PI * k) * 130 + (k >= 1 ? -Math.abs(Math.sin((g.t - p.land) * 4 + p.id)) * 9 : 0), big = p.kind === 'pearl' ? 0.54 : 0.66;
+      const y = ys + (this.floor() - ys) * k - Math.sin(Math.PI * k) * 130 + (k >= 1 ? -Math.abs(Math.sin((g.t - p.land) * 4 + p.id)) * 9 : 0), big = p.kind === 'pearl' ? 0.74 : p.save ? 1.15 : 0.86;
       im.setVisible(k < 1 || left > 1.3 || Math.sin(now / 45) > -0.2).setPosition(p.from + (p.x - p.from) * k, y).setScale(big);
       if (k >= 1) this.sc.air.shade(p.x, this.floor() + 20, 46, 0.9);
     }
@@ -89,7 +89,7 @@ export class ActView {
     this.marks.forEach((t) => t.setVisible(false)); for (const l of [this.rocks, this.zoneA, this.zoneB]) l.forEach((r) => r.setVisible(false));
     g.dangers.slice(0, 5).forEach((z, i) => {
       const k = Math.min(1, (g.t - z.t0) / (z.at - z.t0)), w = z.w, pulse = 0.5 + 0.5 * Math.sin(now / (90 - 50 * k)), cx = z.x;
-      this.zoneA[i].setVisible(true).setPosition(cx, y1 - 22).setDisplaySize(w * 1.12, 84).setAlpha(0.8 + 0.2 * pulse);
+      this.zoneA[i].setVisible(true).setPosition(cx, y1 - 22).setDisplaySize(w * 1.12, 84).setAlpha(0.62 + 0.3 * pulse);
       this.zoneB[i].setVisible(true).setPosition(cx, y1 - 22).setDisplaySize(w * 1.12 * k, 84 * k);
       this.marks[i].setVisible(true).setPosition(cx, y0 - 8).setScale(1 + 0.12 * pulse);
       const t = Math.max(0, (k - 0.25) / 0.75), ys = distY(z.d) - 90;
@@ -108,9 +108,9 @@ export class ActView {
       case 'spark': { const q = P(ev.x, ev.id); if (!fx.busy(0.5)) fx.spr('fx_hit', ev.lx, q.y - 26, { w: 14, w2: 40, dur: 0.12, a0: 0.9, a1: 0, rot: Math.random() * 6, depth: 27 }); return true; }
       case 'pop': if (!fx.busy(0.6)) inkBoom(fx, ev.el, ev.lx, distY(ev.x), Math.min(150, ev.r * 1.25), { lite: true }); return true;
       case 'grab': {
-        const [txt, c] = { pearl: ['', 0x7fd4ff], rage: ['連射！', 0xff9a3a], heart: ['回血', 0xff8a9a] }[ev.kind];
+        const [txt, c] = { pearl: ['補牌', 0x7fd4ff], rage: ['連射！', 0xff9a3a], heart: ['回血', 0xff8a9a] }[ev.kind];
         fx.glow(ev.lx, y, 130, c, 0.28, 0.9, 25); fx.burst(ev.lx, y, c, 7);
-        if (ev.kind === 'pearl') { fx.spr('act_pearl', ev.lx, y, { x2: 180, y2: 1027, w: 26, w2: 16, dur: 0.32, a1: 0.9, ease: 'in', depth: 57 }); sfx.right(); } else { fx.text(ev.lx, y - 110, txt, ev.kind === 'rage' ? '#ffc23a' : '#ffb0b8', 32); sfx.level(); }
+        if (ev.kind === 'pearl') { fx.spr('act_pearl', ev.lx, y, { x2: 180, y2: 1027, w: 26, w2: 16, dur: 0.32, a1: 0.9, ease: 'in', depth: 57 }); fx.text(ev.lx, y - 100, txt, '#a8e4ff', 28); sfx.right(); } else { fx.text(ev.lx, y - 110, txt, ev.kind === 'rage' ? '#ffc23a' : '#ffb0b8', 32); sfx.level(); }
         return true;
       }
       case 'danger': sfx.wrong(); return true;

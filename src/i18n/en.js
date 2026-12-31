@@ -1231,6 +1231,31 @@ Boss 出現|Boss
 三位都有|Shared by all heroes
 每出一張牌，連射三箭把怪射退|Each card fires 3 arrows that knock foes back
 {}　降臨|{} descends
+召喚第 {} 隻靈獸|Call beast no. {}
+選第 {} 種神通|Pick power no. {}
+大招 {}/{}|Ult {}/{}
+補牌|Card!
+閃過落石 {} 次　珠子 {}/{}|Rocks dodged {} · Pearls {}/{}
+Boss 只剩 {}% 的血！|Boss had {}% HP left!
+血多半是被落石砸掉的，看到紅圈先跑開|Falling rocks did most of the damage. Leave red circles first
+有一顆五行大招存著沒放，下次危險時就按|You still had an ultimate stored. Use it when in danger
+珠子漏掉一半，多撿幾顆藍珠，牌會來得更快|You missed half the pearls. Blue pearls bring cards faster
+左邊的牆漏掉最多怪，下次早點往左跑|Most foes got through on the left. Run left sooner
+右邊的牆漏掉最多怪，下次早點往右跑|Most foes got through on the right. Run right sooner
+中間的牆漏掉最多怪，跑去兩邊後要記得回來|Most foes got through the middle. Come back after going wide
+先救怪貼著牆、亮紅光的那一邊，再撿珠子|Save the glowing red part of the wall first, then grab pearls
+兩面夾擊|Pincer
+長蛇陣|Column
+鐵桶陣|Iron Wall
+蛇行陣|Snake
+左右都有怪，來回跑|Foes on both sides, run between them
+排成一直線，站好對準射|One long line, stand still and shoot
+橫著一整排，用符咒炸開|A full row, blast it with cards
+左右扭著走，追著打|They weave, chase them
+兩面夾擊：左右都有怪，來回跑|Pincer: foes on both sides, run between them
+長蛇陣：排成一直線，站好對準射|Column: one long line, stand still and shoot
+鐵桶陣：橫著一整排，用符咒炸開|Iron Wall: a full row, blast it with cards
+蛇行陣：左右扭著走，追著打|Snake: they weave, chase them
 跑位：只打得到正前方，所以要一直跑|Footwork: you only hit what is in front, so keep running
 手指左右拖就能跑。珠子要自己去撿，藍珠補牌、火珠連射、紅心回血。地上出現紅圈就快離開。|Drag to run. Pick up pearls yourself: blue draws cards, fire speeds up shots, hearts heal. Leave red circles fast.
 五行連招：點發亮的牌，連 5 張存一顆大招|Combos: tap glowing cards, 5 in a row stores an ultimate

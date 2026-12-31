@@ -1,12 +1,12 @@
 // 打怪掉落：攻擊珠、回血、升階（當局有效）、金幣與裝備（帶回家）。掉出後立刻自動吸收，不用玩家去點。
-import { shieldCap } from './damage.js?v=a70fc049';
-import { DROP } from '../data/progression.js?v=a70fc049';
-import { upgradeCard } from './hand.js?v=a70fc049';
-import { addXp } from './picks.js?v=a70fc049';
-import { artsKill } from './arts.js?v=a70fc049';
-import { XP_KILL, SHARD_EXCHANGE } from '../data/progression.js?v=a70fc049';
-import { GEAR } from '../data/gear.js?v=a70fc049';
-import { SCROLL } from '../data/progression.js?v=a70fc049';
+import { shieldCap } from './damage.js?v=765d571d';
+import { DROP } from '../data/progression.js?v=765d571d';
+import { upgradeCard } from './hand.js?v=765d571d';
+import { addXp } from './picks.js?v=765d571d';
+import { artsKill } from './arts.js?v=765d571d';
+import { XP_KILL, SHARD_EXCHANGE } from '../data/progression.js?v=765d571d';
+import { GEAR } from '../data/gear.js?v=765d571d';
+import { SCROLL } from '../data/progression.js?v=765d571d';
 
 // 小怪偶爾掉金幣（以前是符片，結算再換成一樣多的金幣）
 function coin(g, e, n) {
