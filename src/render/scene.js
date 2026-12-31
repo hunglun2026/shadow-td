@@ -1,29 +1,29 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { CFG } from '../core/config.js?v=38bb2d08';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, BOOM_X } from './layout.js?v=38bb2d08';
-import { step } from '../core/game.js?v=38bb2d08';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=38bb2d08';
-import { buildTextures, fitArt } from './textures.js?v=38bb2d08';
-import { THEMES } from '../data/stages.js?v=38bb2d08';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=38bb2d08';
-import { HandUI } from './hand-ui.js?v=38bb2d08';
-import { QuizUI } from './quiz-ui.js?v=38bb2d08';
-import { Hud } from './hud.js?v=38bb2d08';
-import { sfx, music } from './audio.js?v=38bb2d08';
-import { shakeOn } from './prefs.js?v=38bb2d08';
-import { ART, ART_V } from '../../assets/art/list.js?v=38bb2d08';
-import { tierOf } from '../data/buffs.js?v=38bb2d08';
-import { TeamMates } from './teammate.js?v=38bb2d08';
-import { ZoneView, SUCKED } from './zones.js?v=38bb2d08';
-import { chainEvent } from './chainfx.js?v=38bb2d08';
-import { BossFx, bossEvent } from './bossfx.js?v=38bb2d08';
-import { rockImpact } from './rockfx.js?v=38bb2d08';
-import { poof, rays } from './inkfx.js?v=38bb2d08';
-import { Ambience } from './ambience.js?v=38bb2d08';
-import { makeBtn } from './skin.js?v=38bb2d08';
-import { ribbon, PauseBox } from './panels.js?v=38bb2d08';
-import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=38bb2d08';
+import { CFG } from '../core/config.js?v=65e105af';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y } from './layout.js?v=65e105af';
+import { step } from '../core/game.js?v=65e105af';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=65e105af';
+import { buildTextures, fitArt } from './textures.js?v=65e105af';
+import { THEMES } from '../data/stages.js?v=65e105af';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=65e105af';
+import { HandUI } from './hand-ui.js?v=65e105af';
+import { QuizUI } from './quiz-ui.js?v=65e105af';
+import { Hud } from './hud.js?v=65e105af';
+import { sfx, music } from './audio.js?v=65e105af';
+import { shakeOn } from './prefs.js?v=65e105af';
+import { ART, ART_V } from '../../assets/art/list.js?v=65e105af';
+import { tierOf } from '../data/buffs.js?v=65e105af';
+import { TeamMates } from './teammate.js?v=65e105af';
+import { ZoneView, SUCKED } from './zones.js?v=65e105af';
+import { chainEvent } from './chainfx.js?v=65e105af';
+import { BossFx, bossEvent } from './bossfx.js?v=65e105af';
+import { rockImpact } from './rockfx.js?v=65e105af';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=65e105af';
+import { Ambience } from './ambience.js?v=65e105af';
+import { makeBtn } from './skin.js?v=65e105af';
+import { ribbon, PauseBox } from './panels.js?v=65e105af';
+import { RUN, RUN_FPS, SHOOT_PHASES, CAST_SEQ, BIGCAST_SEQ, HURT, CHEER, FACES_RIGHT, atTime, atPhase, idleAt } from '../data/hero_anim.js?v=65e105af';
 
 const TYPE_TEX = { treasure: 'e_treasure', beetle: 'e_beetle', big: 'e_big', crow: 'e_crow', cat: 'e_cat', general: 'e_general', runner: 'e_runner', turtle: 'e_turtle', splitter: 'e_splitter', healer: 'e_healer', bomber: 'e_bomber', shielder: 'e_shielder', ghost: 'e_ghost', archer: 'e_archer', summoner: 'e_summoner', warlord: 'e_warlord' };
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
@@ -70,7 +70,7 @@ export class BattleScene extends Phaser.Scene {
     this.sprites = new Map();                             // 怪 id -> 圖
     this.flash = new Map();
     this.holdUntil = new Map();                           // 怪 id → 畫面上的屍體留到什麼時候（箭還在飛，不能先消失）
-    this.hitAt = new Map();                               // 怪 id → 最近一次被打的時間（毫秒），壓扁回彈用                               // 怪 id -> 閃白到什麼時候（毫秒）
+    this.hitAt = new Map(); this.held = new Map(); this.heldPool = [];                               // 怪 id → 最近一次被打的時間（毫秒），壓扁回彈用                               // 怪 id -> 閃白到什麼時候（毫秒）
     this.zv = new ZoneView(this, this.g);                 // 地面效果、龍捲風、召喚獸、吸怪（zones.js）
     this.pool = [];
     this.acc = 0;
@@ -234,8 +234,9 @@ export class BattleScene extends Phaser.Scene {
       else if (ev.type === 'pierce') { const b = P(ev.tx, ev.tid); addLag(ev.tid, arrowSec(Math.hypot(b.x - hp.x, b.y - 24 - hp.y)) * 1000); }
       else if (ev.type === 'orb') { const b = P(ev.tx, ev.tid), f = this.mates.muzzle('mage'); addLag(ev.tid, orbSec(Math.hypot(b.x - f.x, b.y - 24 - f.y)) * 1000); }
       else if (ev.type === 'cast' && (ev.skill === 'meteor' || ev.skill === 'ice' || ev.skill === 'rock')) frameLag = FALL_SEC * 1000;
-      else if (ev.type === 'cast' && !ev.arrowBlast && ev.kind !== 'heal' && fx.has('fx_burst_' + ev.el)) frameLag = Math.max(frameLag, (CAST_FLY_SEC + 0.15) * 1000);   // 主角丟出的符咒要飛過去，傷害字等它到
+      else if (ev.type === 'cast' && !ev.arrowBlast && ev.kind !== 'heal') frameLag = Math.max(frameLag, (CAST_FLY_SEC + 0.15) * 1000);   // 主角丟出的符咒要飛過去，傷害字等它到
     }
+    if (frameLag) this.lagUntil = now + frameLag;                   // 冰塊、暈眩星星也等法術落地才出現
     const late = (id, f) => {
       const q = lagQ.get(id), ms = q && q.length ? q.shift() : frameLag;
       lagOf.set(id, ms);
@@ -278,31 +279,24 @@ export class BattleScene extends Phaser.Scene {
         case 'cast': {                                    // 範圍是橫跨三路的一條帶
           if (ev.skill === 'doom') { this._doom(); break; }
           const y = distY(ev.x), ry = Math.max(24, ev.radius * PX_PER);
-          if (!ev.arrowBlast && ev.kind !== 'heal' && fx.has('fx_burst_' + ev.el)) {          // 2026-12-17 Steve：法術要從主角身上發射出去，飛到目標才炸開（不再憑空出現在怪身上）
-            const size = Math.min(260, Math.max(120, ry * 2.4)), n = (once.cast = (once.cast || 0) + 1);
-            if (n <= 2) BOOM_X.forEach((x, i) => {                                       // 同一幀最多畫 2 張牌的飛彈，其餘只有規則生效（防卡頓）
-              const go = () => fx.shot(ev.el, hp.x + (i - 1.5) * 10, hp.y - 20, x, y, CAST_FLY_SEC, () => fx.boom(ev.el, x, y, size));
-              if (i) this.time.delayedCall(i * 45, go); else go();
-            });
-            else BOOM_X.forEach((x) => this.time.delayedCall(CAST_FLY_SEC * 1000, () => fx.boom(ev.el, x, y, size * 0.8, true)));
-            fx.glow(hp.x, hp.y - 20, 130, EL_COLOR[ev.el], 0.3, 0.9, 25);                    // 主角出手那一下亮光
-            sfx.cast(ev.el); this.castAt = now; if ((ev.lv || 1) >= 3) this.bigCastAt = now;
+          if (!ev.arrowBlast) {                                                      // 符咒：主角丟出一張黃符，落地後才從那裡往兩邊長出去
+            this._charm(ev, y, ry, hp, (once.cast = (once.cast || 0) + 1));
+            sfx.cast(ev.el); this.castAt = now; if ((ev.lv || 1) >= 3) this.bigCastAt = now;                    // 3 階以上的符咒：雙手大招姿勢
             break;
           }
           if (!this._castArt(ev, y, ry, once)) {                   // 美術 v2：手繪特效；圖還沒載入才用舊的環
             fx.ring(W / 2, y, 340, EL_COLOR[ev.el], ry);
             fx.burst(W / 2 + (Math.random() - 0.5) * 300, y, EL_COLOR[ev.el], 12);
           }
-          if (!ev.arrowBlast) { sfx.cast(ev.el); this.castAt = now; if ((ev.lv || 1) >= 3) this.bigCastAt = now; }   // 3 階以上的符咒：雙手大招姿勢     // 主角丟符咒的動作
           break;
         }
         case 'dmg': {
           const q = P(ev.x, ev.id);
           late(ev.id, () => {
             const t = this.time.now;
-            this.flash.set(ev.id, t + 70);
             this.hitAt.set(ev.id, t);                     // 壓扁回彈從這時開始
             if (ev.crit) {
+              this.flash.set(ev.id, t + 60);                                   // 只有暴擊閃一下白（以前每次扣血整隻變紅，持續傷害時一整排都是暗紅色）
               fx.text(q.x, q.y - 70, `${ev.v}!`, '#ffd23f', 29);
               fx.hit(q.x, q.y - 30);
               this.hitstop = Math.max(this.hitstop, 0.04);
@@ -326,11 +320,8 @@ export class BattleScene extends Phaser.Scene {
           const b = P(ev.x2, ev.i2), a = ev.sky ? { x: b.x + (Math.random() - 0.5) * 50, y: 90 } : P(ev.x1, ev.i1);
           const n = (once.bolt = (once.bolt || 0) + 1), tier = ev.sk === 'bolt' ? tierOf(ev.lv) : 1;
           if (n > 5) { fx.hit(b.x, b.y - 20); break; }                                  // 同一幀最多畫 5 道雷，其餘只出打擊星（防卡頓）
-          if (ev.sky && tier === 3 && n === 1 && fx.has('fx_bolt_big')) {                // 進化「雷柱」：第一道換成粗雷柱
-            fx.spr('fx_bolt_big', b.x, (90 + b.y) / 2, { h: b.y - 60, w: 150, dur: 0.32, a1: 0, depth: 24 });
-            fx.boom('thunder', b.x, b.y - 20, 200); this._shake(140, 0.004);
-          } else if (ev.sky && fx.has15('bolt')) fx.seq('bolt', b.x, b.y - 10, Math.max(300, (b.y - 90) * 1.2) * (tier === 2 ? 1.25 : 1), 0.8, { anchor: 'b', depth: 24 });   // 15 格落雷動畫
-          else fx.bolt(a.x, a.y, b.x, b.y - 20, tier === 2 ? 1.4 : 1);
+          const go = () => { fx.bolt(a.x, a.y, b.x, b.y - 20, ev.sky ? (tier === 3 && n === 1 ? 2.4 : 1 + 0.3 * tier) : 0.85); if (tier === 3 && n === 1) this._shake(140, 0.004); };
+          if (!ev.sk && frameLag) this.time.delayedCall(frameLag, go); else go();            // 符咒叫來的雷：等黃符飛到才劈
           break;
         }
         case 'arrow': {
@@ -432,7 +423,7 @@ export class BattleScene extends Phaser.Scene {
           if (!fx.spr('fx_sword', q.x, q.y + 160, { y2: q.y - 30, w: 54, dur: 0.18, a1: 1, ease: 'lin', depth: 26, then: () => fx.hit(q.x, q.y - 30) })) fx.burst(q.x, q.y - 20, 0xffe36b, 8);
           break;
         }
-        case 'quake': this._shake(180, 0.004); for (const x of BOOM_X) fx.boom('earth', x, HERO_POS.y - 160, 170); break;
+        case 'quake': this._shake(180, 0.004); castSpread(fx, 'earth', this.heroX ?? 360, HERO_POS.y - 160, 90); break;
         case 'boom': { const q = P(ev.x, ev.id); fx.boom('fire', q.x, q.y - 20, 190); this._shake(120, 0.004); break; }
         case 'quiz': if (!g.cfg.FUN) ev.ok ? sfx.right() : sfx.wrong(); break;
         case 'overdrive': fx.text(360, 360, `超載！${ev.lv} 階牌＋免費 +2 階`, '#ffc23a', 34); sfx.level(); break;
@@ -473,23 +464,41 @@ export class BattleScene extends Phaser.Scene {
   // 技能依等級分三階（data/buffs.js 的 tierOf）：1 一般、2 變大、3 進化換圖；同一幀第二個以後只出小爆炸，不再重畫整套
   _castArt(ev, y, ry, once = {}) {
     const fx = this.fx, lane = () => 90 + Math.random() * 540;
-    if (!fx.has('fx_burst_' + ev.el)) return false;
+    if (!fx.has('toon_fire')) return false;
     const size = Math.min(260, Math.max(120, ry * 2.4)), tier = tierOf(ev.lv || 1);
     const first = !once[ev.skill]; once[ev.skill] = true;
     const big = (k) => (tier === 3 && fx.has(k + '_big') ? k + '_big' : k);
     const S = [1, 1.3, 2.2][tier - 1];
-    const FALL = { meteor: ['fx_meteor', 'fire', 74, 150, { dx: 140, dy: -420 }, 80], ice: ['fx_icicle', 'water', 60, size, { dx: 0, dy: -380 }, 0], rock: ['fx_boulder', 'earth', 104, size, { dx: -60, dy: -400 }, 110] }[ev.skill];
+    const FALL = { meteor: ['fx_meteor', 'fire', 74, 150, { dx: 140, dy: -420 }, 80], ice: ['fx_icicle', 'ice', 60, size, { dx: 0, dy: -380 }, 0], rock: ['toon_boulder', 'earth', 112, size, { dx: -60, dy: -400 }, 110] }[ev.skill];
     if (FALL) {
       const [key, el, w, bw, from, shake] = FALL, x = lane();
       if (!first) { fx.boom(el, x, y, bw * 0.8, true); return true; }                   // 同一幀的其他顆：只炸開，不再畫掉落物
       const sz = Math.min(520, bw * (tier === 3 ? 2.6 : 1.5 + 0.5 * (tier - 1)) * 1.7) * (ev.skill === 'rock' ? 0.62 : 1);   // 巨岩畫面原本比打擊範圍大一倍多、蓋住半個畫面，縮到跟範圍差不多（2026-12-18）
-      fx.fall(big(key), x, y, w * S, () => { if (ev.skill === 'rock' && fx.has('rock_chunk_0')) { rockImpact(fx, x, y, sz); this.hitstop = Math.max(this.hitstop, 0.06 + 0.02 * (tier - 1)); } else if (!fx.seq(ev.skill, x, y, sz, 0.9, { anchor: 'g' })) fx.boom(el, x, y, Math.min(420, bw * (tier === 3 ? 1.9 : S))); if (shake || tier === 3) this._shake(shake + 60 * (tier - 1), 0.002 * tier); }, from);
+      fx.fall(big(key), x, y, w * S, () => { if (ev.skill === 'rock' && fx.has('rock_chunk_0')) { rockImpact(fx, x, y, sz); this.hitstop = Math.max(this.hitstop, 0.06 + 0.02 * (tier - 1)); } else { const w = Math.min(330, bw * (tier === 3 ? 1.9 : S)); fx.boom(el, x, y, w); if (ev.skill === 'ice') for (const k of [-1, 1]) inkBoom(fx, 'ice', x + k * w * 0.62, y + 8 * k, w * 0.66, { delay: 0.07, lite: true }); } if (shake || tier === 3) this._shake(shake + 60 * (tier - 1), 0.002 * tier); }, from);
       return true;
     }
     if (ev.skill === 'blastArrow') { fx.boom('fire', lane(), y, 130); return true; }
-    if (ev.kind === 'heal') { fx.boom('wood', HERO_POS.x, HERO_POS.y - 20, 150); return true; }
-    for (const x of BOOM_X) fx.boom(ev.el, x, y, size);                                 // 符咒：橫跨整片場地一起炸
+    if (ev.skill === 'tornado' || ev.skill === 'thorn') return true;                     // 龍捲風與荊棘自己會長出來（zones.js），不用再蓋一層爆炸
+    castSpread(fx, ev.el, 360, Math.max(GROUND_Y, y), ry);
     return true;
+  }
+
+  // 主角丟黃符：落點對準範圍內那群怪的中間。落地後的樣子依牌的種類
+  _charm(ev, y, ry, hp, nth) {
+    const fx = this.fx, g = this.g, el = ev.el;
+    if (ev.kind === 'heal') { healLeaves(fx, this.heroX ?? HERO_POS.x, HERO_POS.y - 20); return; }
+    const near = g.enemies.filter((e) => Math.abs(e.x - ev.x) <= ev.radius + 30).map((e) => ({ d: Math.abs(e.x - ev.x), q: P0(e.x, e.id) })).sort((a, b) => a.d - b.d);
+    const one = ev.kind === 'chain' || (el === 'water' && ev.sp === 0), q = near[0] && near[0].q;                // 只打一隻的牌：對準最近那隻
+    const cx = one && q ? q.x : near.length ? Math.max(120, Math.min(600, near.reduce((a, b) => a + b.q.x, 0) / near.length)) : 360, ty = Math.max(GROUND_Y, one && q ? q.y : y);
+    const land = () => {
+      if (ev.kind === 'chain') { fx.bolt(cx + 30, 90, cx, ty - 20, 1.3); return; }
+      if (ev.kind === 'strike') { fx.flip('thunder', cx, ty, 190, { dur: 0.5 }); return; }
+      if (ev.kind === 'summon') { inkBoom(fx, el, cx, ty, 170); return; }
+      if (one) { inkBoom(fx, 'ice', cx, ty, 128); return; }
+      if (el === 'wood') { inkBoom(fx, el, cx, ty, 110); return; }                 // 荊棘由地面效果自己長滿整條，不疊兩層
+      castSpread(fx, el, cx, ty, ry, { lite: nth > 1 });
+    };
+    if (nth <= 2) throwCharm(fx, el, hp.x, hp.y - 30, cx, ty, CAST_FLY_SEC, land); else this.time.delayedCall(CAST_FLY_SEC * 1000, land);      // 同一幀最多丟 2 張，其餘只畫落地（防卡頓）
   }
 
   // 主角：輕微呼吸（站著不會完全靜止）、射箭往下壓一點、受傷橫向壓扁
@@ -551,6 +560,18 @@ export class BattleScene extends Phaser.Scene {
     this.heroGhost.setPosition(this.hero.x, this.hero.y).setRotation(this.hero.rotation);
   }
 
+  // 被凍住罩一塊冰、被暈眩頭上繞星星（以前是整隻染色，褐色的怪會變成一團黑）
+  _hold(e, s, q, fade) {
+    const t = this.g.t, ice = e.freeze > t, st = !ice && e.stun > t; let h = this.held.get(e.id);
+    if (!ice && !st) { if (h) this._unhold(e.id); return; }
+    if (!h && this.time.now < (this.lagUntil || 0)) return;
+    if (!h) { h = this.heldPool.pop() || { ice: this.add.image(0, 0, 'ice_block').setOrigin(0.5, 1), st: [0, 1, 2].map(() => this.add.image(0, 0, 'toon_star')) }; h.at = t; this.held.set(e.id, h); }
+    const pop = Math.min(1, (t - h.at) / 0.12), w = s.displayWidth, hh = s.displayHeight;
+    h.ice.setVisible(ice).setPosition(q.x, s.y + 5).setDepth(s.depth + 0.0004).setAlpha(fade).setDisplaySize(w * 1.18 * (0.8 + 0.2 * pop), hh * 1.14 * pop);
+    h.st.forEach((im, i) => { const a = t * 5 + i * 2.09; im.setVisible(st).setPosition(q.x + Math.cos(a) * w * 0.36, s.y - hh - 3 + Math.sin(a) * w * 0.1).setDepth(s.depth + (Math.sin(a) > 0 ? 0.0004 : -0.0004)).setScale(0.5 + 0.12 * Math.sin(a)).setAlpha(fade); });
+  }
+  _unhold(id) { const h = this.held.get(id); if (!h) return; h.ice.setVisible(false); h.st.forEach((im) => im.setVisible(false)); this.held.delete(id); this.heldPool.push(h); }
+
   _syncEnemies() {
     const g = this.g, seen = new Set(), hp = this.hpg, now = this.time.now;
     hp.clear();
@@ -564,9 +585,7 @@ export class BattleScene extends Phaser.Scene {
       if (sk) q = sk;
       const bob = e.def.flying ? Math.sin(gt * 9 + e.id) * 5 : Math.abs(Math.sin(gt * 7 + e.id)) * -4;
       s.setPosition(q.x, q.y + bob - (e.def.flying ? 46 : 0)).setDepth(sk ? sk.depth : 11 + q.y / 1000);
-      if ((this.flash.get(e.id) || 0) > now) s.setTint(0xff9090);                // 被打變紅（全白會變成一團看不出是什麼的色塊）
-      else if (e.freeze > g.t) s.setTint(0x9fd8ff);
-      else if (e.stun > g.t) s.setTint(0xffe36b);
+      if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xfff6dc);                // 被打變紅（全白會變成一團看不出是什麼的色塊）
       else s.clearTint();
       if (e.def.treasure && Math.random() < 0.3) this.fx.burst(q.x + (Math.random() - 0.5) * 40, q.y - 10 - Math.random() * 40, 0xffd23f, 1);   // 寶藏鼠身上一直冒金光
       const fade = Math.max(0, Math.min(1, (s.y - 135 - 0.45 * s.displayHeight) / 55));                       // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
@@ -592,6 +611,7 @@ export class BattleScene extends Phaser.Scene {
       if (sk) s.rotation += sk.spin;                                                 // 被龍捲風捲著轉
       s.y -= 8 * hk;                                                                 // 被打往後頓一下（沿路往上）
       s.y += 9 * atk;                                                                // 攻擊時往前（往下）撲一下
+      this._hold(e, s, q, fade);
       const top = s.y - s.displayHeight - 8;
       if (fade < 0.6 || (e.swarm && g.enemies.length > 24)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
       if (e.rs > 0) {                                                              // 元素護盾：元素色的光環＋層數小圓點，Boss 與大怪一眼看得出「要用反應打」
@@ -611,7 +631,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     for (const [id, s] of this.sprites) {
-      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); this.zv.forget(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); }
+      if (!seen.has(id)) { if ((this.holdUntil.get(id) || 0) > now) continue; this.holdUntil.delete(id); this.zv.forget(id); s.setVisible(false); this.pool.push(s); this.sprites.delete(id); this.flash.delete(id); this.hitAt.delete(id); this._unhold(id); }
     }
   }
 }

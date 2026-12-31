@@ -25,6 +25,7 @@ export function setLayout(fun) {
 }
 
 export const distY = (d) => Y_NEAR - (d - HERO_D) * PX_PER;
+export const GROUND_Y = 230;                          // 地面效果最高畫到這裡，再上去是遠山和天空
 export const yDist = (y) => Math.max(HERO_D, Math.min(SPAWN_D, HERO_D + (Y_NEAR - y) / PX_PER));
 export const laneX = (id) => LANES[((id || 0) % 3 + 3) % 3];
 // 核心裡的 (距離, 怪編號) → 螢幕座標

@@ -1,12 +1,11 @@
-import { ART_ADD } from '../../assets/art/list.js?v=38bb2d08';
+import { ART_ADD } from '../../assets/art/list.js?v=65e105af';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { rockImpact } from './rockfx.js?v=38bb2d08';
-import { inkBoom } from './inkfx.js?v=38bb2d08';
+import { inkBoom } from './inkfx.js?v=65e105af';
+import { FW, FH, GY, NF } from './toon.js?v=65e105af';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
-const BOOM_SEQ = { fire: 'meteor', water: 'ice', earth: 'rock', wood: 'thorn', thunder: 'bolt' };      // 元素爆發借用的 15 格動畫
 export const CAST_FLY_SEC = 0.45;                          // 主角丟出的符咒飛多久（2026-12-17 Steve：法術要從主角身上發射出去）
 export const arrowSec = (dist) => Math.max(0.3, Math.min(0.6, dist / 900));        // 約每秒 900 像素，近的 0.3 秒、遠的 0.6 秒（實測近距離多半在 200 像素內）
 export const orbSec = (dist) => Math.max(0.45, Math.min(0.9, dist / 500));        // 法球比箭慢，看得到它飄過去
@@ -50,7 +49,7 @@ export class Fx {
     if (!this.has(key)) return false;
     const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
     if (!img) return false;
-    img.setTexture(key).setPosition(x, y).setAlpha(o.a0 ?? 1).setRotation(o.rot || 0).setDepth(o.depth ?? 22).setFlipX(!!o.flip)
+    img.setTexture(key).setOrigin(0.5).setPosition(x, y).setAlpha(o.a0 ?? 1).setRotation(o.rot || 0).setDepth(o.depth ?? 22).setFlipX(!!o.flip)
     if (o.tint != null) img.setTint(o.tint); else img.clearTint()
     img
       .setBlendMode((o.add ?? ADD_SET.has(key)) ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL);      // add：火焰、閃電、爆炸用疊加發光
@@ -74,20 +73,20 @@ export class Fx {
   glow(x, y, size, color, dur = 0.3, a0 = 0.9, depth = 22) {
     return this.spr('glow', x, y, { w: size * 0.4, w2: size, dur, a0, a1: 0, tint: color, add: true, depth });
   }
-  boom(el, x, y, size = 160, low = false) {
-    if (low && this.busy()) return true;
-    const col = EL_RGB[el] ?? 0xffffff;
-    this.glow(x, y, size * 1.7, col, 0.34, 0.85, 22);                                           // 底下一團光暈
-    if (!this.busy(0.75)) {
-      this.ring(x, y + size * 0.1, size * 0.62, col, size * 0.18);                              // 貼地的衝擊波（壓扁的橢圓＝地面透視）
-    }
-    if (el !== 'earth' && inkBoom(this, el, x, y, size)) return true;                            // 手繪主圖加粒子（inkfx.js）；土系走下面的巨岩編排
-    const sk = BOOM_SEQ[el];                                                                    // 火水土木雷：用 15 格技能動畫當爆發（風沒有對應的落地動畫）
-    if (sk === 'rock' && this.has('rock_chunk_0')) { rockImpact(this, x, y + size * 0.2, size * 0.9, true); return true; }     // 土系符咒爆發：用巨岩的衝擊編排精簡版（四路一起炸，不能每路都放整套）
-    if (sk && this.has15(sk) && this.seq(sk, x, sk === 'bolt' ? y + 6 : y + size * 0.25, size * (sk === 'bolt' ? 2.2 : sk === 'rock' ? 1.05 : 1.7), 0.8, { anchor: sk === 'bolt' ? 'b' : 'g', depth: 23 })) return true;
-    const seq = ['a', 'b', 'c'].map((s) => `fx_burst_${el}_${s}`);
-    if (seq.every((k) => this.has(k))) return this.spr(seq[0], x, y, { w: size * 0.7, w2: size * 1.55, dur: 0.55, a0: 1, a1: 0, spin: (Math.random() - 0.5) * 0.5, depth: 23, seq });   // 真實感爆炸：三階段圖＋疊加發光
-    return this.spr(`fx_burst_${el}`, x, y, { w: size * 0.35, w2: size, dur: 0.42, a1: 0, spin: (Math.random() - 0.5) * 0.8, depth: 23 });
+  // 元素爆發：逐格手繪動畫（toon.js 的圖、inkfx.js 的編排）
+  boom(el, x, y, size = 160, low = false) { if (!(low && this.busy())) inkBoom(this, el, x, y, size); return true; }
+  // 逐格動畫：以地面線對準 (x,y)，大小不變、不淡出（形狀自己會收）。o.delay 秒後才開始；深度依 y，站在前面的怪會擋住它
+  flip(name, x, y, w, o = {}) {
+    const key = `toon_${name}`;
+    if (!this.has(key)) return false;
+    const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
+    if (!img) return false;
+    const v = o.v ?? Math.floor(Math.random() * 2);
+    img.setTexture(key, v * NF).setOrigin(0.5, GY / FH).setPosition(x, y).setScale(w / FW, (w / FW) * (o.tall ?? 1)).setRotation(0).setAlpha(o.a ?? 1).setFlipX(o.flip ?? Math.random() < 0.5)
+      .setBlendMode(Phaser.BlendModes.NORMAL).setDepth(o.depth ?? 11 + (y + 6) / 1000).setVisible(!o.delay);
+    if (o.tint != null) img.setTint(o.tint); else img.clearTint();
+    this.live.push({ o: img, g: this.sprs, t: -(o.delay || 0), dur: o.dur ?? 0.78, kind: 'flip', v });
+    return true;
   }
   // 有物理的粒子（2026-12-18 Steve：特效要有質感）：初速、重力 gy、空氣阻力 drag、落地彈跳（floor、bounce）、旋轉、縮放曲線與淡入淡出。
   // 碎石、塵土、火花都用這個；delay 秒後才出現。w→w2 是寬度，fadeAt 是壽命的幾成起開始淡出
@@ -95,7 +94,7 @@ export class Fx {
     if (!this.has(key)) return false;
     const img = this._take(this.sprs, () => { const t = this.scene.add.image(0, 0, key); this.sprs.add(t); return t; });
     if (!img) return false;
-    img.setTexture(key).setPosition(x, y).setAlpha(0).setDepth(o.depth ?? 25).setBlendMode(Phaser.BlendModes.NORMAL).setFlipX(!!o.flip);
+    img.setTexture(key).setOrigin(0.5).setPosition(x, y).setAlpha(0).setDepth(o.depth ?? 25).setBlendMode(Phaser.BlendModes.NORMAL).setFlipX(!!o.flip);
     if (o.tint != null) img.setTint(o.tint); else img.clearTint();
     const fw = img.frame.width, w = o.w ?? fw;
     img.setScale(w / fw);
@@ -105,14 +104,10 @@ export class Fx {
   }
   // 從天上掉下來（流星、冰柱、巨岩），落地接 then
   fall(key, x, y, w, then, from = { dx: 140, dy: -420 }) {
-    if (key.startsWith('fx_boulder')) this.spr('glow', x, y + 4, { w: w * 2, w2: w * 4.2, h: w * 1.5, dur: FALL_SEC, a0: 0.05, a1: 0.5, ease: 'in', tint: 0x2a1c10, add: false, depth: 4 });   // 地上的影子：越落越近、越大越深，看得出會砸在哪
+    if (key === 'toon_boulder') this.spr('glow', x, y + 4, { w: w * 2, w2: w * 4.2, h: w * 1.5, dur: FALL_SEC, a0: 0.05, a1: 0.5, ease: 'in', tint: 0x2a1c10, add: false, depth: 4 });   // 地上的影子：越落越近、越大越深，看得出會砸在哪
     const rot = Math.atan2(-from.dy, -from.dx) - Math.PI / 2;
-    const col = key.includes('meteor') ? 0xff8a3a : key.includes('icicle') ? 0x9fe0ff : 0xd8b070, d = Math.hypot(from.dx, from.dy) || 1;
-    if (!this.busy(0.7)) for (let i = 1; i <= 4; i++) {            // 拖尾：幾團光依序落在後面，看起來是一條火光／寒氣的尾巴
-      const back = i * 46;
-      this.spr('glow', x + from.dx + (from.dx / d) * back, y + from.dy + (from.dy / d) * back, { x2: x + (from.dx / d) * back, y2: y + (from.dy / d) * back, w: w * (1.5 - i * 0.2), dur: FALL_SEC, a0: 0.6 - i * 0.09, a1: 0.1, ease: 'in', tint: col, add: true, depth: 25 });
-    }
-    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: FALL_SEC, a1: 1, ease: 'in', rot: key.startsWith('fx_boulder') ? 0 : rot, spin: key.startsWith('fx_boulder') ? 6 : 0, depth: 26, then });
+    if (key.includes('meteor') && !this.busy(0.7)) for (let i = 0; i < 6; i++) { const k = (i + 0.5) / 6, e = k * k; this.part(`ink_flame_${i % 2}`, x + from.dx * (1 - e) + (Math.random() - 0.5) * 16, y + from.dy * (1 - e), { w: w * 0.34, w2: 4, dur: 0.38, delay: FALL_SEC * k, fadeAt: 0.95, vy: -30, rot: Math.atan2(from.dx, -from.dy) * 0.6, depth: 25 }); }      // 流星沿路掉下小火舌
+    return this.spr(key, x + from.dx, y + from.dy, { x2: x, y2: y, w, dur: FALL_SEC, a1: 1, ease: 'in', rot: key === 'toon_boulder' ? 0 : rot, spin: key === 'toon_boulder' ? 6 : 0, depth: 26, then });
   }
   hit(x, y) { if (this.busy(0.8)) return; this.spr('fx_hit', x, y, { w: 30, w2: 70, dur: 0.22, a1: 0, rot: Math.random() * 6, depth: 27 }); }
 
@@ -183,7 +178,7 @@ export class Fx {
   }
   // 一顆元素彈體飛過去，到了呼叫 then（魔法師法球與主角丟出的符咒共用）
   shot(el, x1, y1, x2, y2, dur, then, w = 58) {
-    const key = this.has(`el_${el}`) ? `el_${el}` : `fx_burst_${el}`;                            // 彈體用元素圖本身（火苗、水滴、葉子…），看得出丟出去的是哪一張
+    const key = this.has(`el_${el}`) ? `el_${el}` : 'disc';                            // 彈體用元素圖本身（火苗、水滴、葉子…），看得出丟出去的是哪一張
     return this.spr(key, x1, y1, { x2, y2, w: w * 0.8, w2: w * 0.65, dur, a0: 1, a1: 1, ease: 'in', spin: el === 'wind' || el === 'earth' ? 9 : 0, rot: el === 'fire' || el === 'water' ? Math.atan2(y2 - y1, x2 - x1) - (el === 'fire' ? Math.PI / 2 : -Math.PI / 2) : 0, depth: 25, then });
   }
   _orbTail(el, x1, y1, x2, y2, dur) {
@@ -192,16 +187,24 @@ export class Fx {
     if (!this.busy(0.7)) this.spr(key, x1, y1, { x2: x1 + (x2 - x1) * 0.5, y2: y1 + (y2 - y1) * 0.5, w: 30, w2: 12, dur: dur * 0.7, a0: 0.6, a1: 0, ease: 'in', depth: 24 });   // 尾巴
   }
 
-  // 閃電：從 (x1,y1) 到 (x2,y2) 的鋸齒線，0.18 秒後消失
+  // 閃電：從 (x1,y1) 到 (x2,y2)。每 0.05 秒重畫一次折線，墨線包黃、中間白，收尾變細；落點炸開扁星。k 粗細
   bolt(x1, y1, x2, y2, k = 1) {
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    this.glow(x2, y2, 150 * k, 0xd9a8ff, 0.3, 0.9, 25);
-    if (this.spr('fx_bolt', (x1 + x2) / 2, (y1 + y2) / 2, { w: Math.max(46, len * 0.24) * k, h: Math.max(60, len), dur: 0.2, a1: 0, rot: Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, depth: 24 })) { this.boom('thunder', x2, y2, 70 * k, true); return; }
-    if (this.bolts.length > 24) return;
-    const pts = [[x1, y1]];
-    for (let i = 1; i < 5; i++) pts.push([x1 + (x2 - x1) * i / 5 + (Math.random() - 0.5) * 36, y1 + (y2 - y1) * i / 5 + (Math.random() - 0.5) * 36]);
-    pts.push([x2, y2]);
-    this.bolts.push({ pts, t: 0, dur: 0.18 });
+    this.flip('thunder', x2, y2 + 20, 130 * k, { dur: 0.42, depth: 24.1 });
+    if (this.bolts.length < 14) this.bolts.push({ x1, y1, x2, y2, k, t: 0, dur: 0.3, n: -1, pts: null });
+  }
+  _drawBolts(dt) {
+    const g = this.boltG; g.clear();
+    for (let i = this.bolts.length - 1; i >= 0; i--) {
+      const b = this.bolts[i]; b.t += dt;
+      if (b.t >= b.dur) { this.bolts.splice(i, 1); continue; }
+      const len = Math.hypot(b.x2 - b.x1, b.y2 - b.y1) || 1, nx = -(b.y2 - b.y1) / len, ny = (b.x2 - b.x1) / len, n = Math.floor(b.t / 0.05), N = Math.max(3, Math.min(9, Math.round(len / 62)));
+      if (n !== b.n) { b.n = n; b.pts = Array.from({ length: N + 1 }, (_, j) => { const u = j / N, z = j && j < N ? (j % 2 ? 1 : -1) * (9 + Math.random() * 20) : 0; return [b.x1 + (b.x2 - b.x1) * u + nx * z, b.y1 + (b.y2 - b.y1) * u + ny * z]; }); }
+      const s = b.k * (1 - Math.max(0, b.t / b.dur - 0.45) / 0.55), P = b.pts;
+      for (const [w, c] of [[17, 0x3a291d], [10.5, 0xf2c53d], [4, 0xfffbe6]]) for (let j = 0; j < N; j++) {       // 上粗下細；接點補圓才不會有缺口
+        const ww = w * s * (1.1 - 0.5 * (j / N)); if (ww < 0.8) continue;
+        g.lineStyle(ww, c, 1).lineBetween(P[j][0], P[j][1], P[j + 1][0], P[j + 1][1]).fillStyle(c, 1).fillCircle(P[j + 1][0], P[j + 1][1], ww / 2);
+      }
+    }
   }
 
   // 噴金幣（寶藏鼠）：金幣圖示往上四散、邊轉邊淡出
@@ -245,19 +248,7 @@ export class Fx {
 
   update(dt) {
     this._drawTrails(dt);
-    this.boltG.clear();
-    for (let i = this.bolts.length - 1; i >= 0; i--) {
-      const b = this.bolts[i];
-      b.t += dt;
-      if (b.t >= b.dur) { this.bolts.splice(i, 1); continue; }
-      const a = 1 - b.t / b.dur;
-      this.boltG.lineStyle(7, 0xd16bff, 0.5 * a).beginPath().moveTo(b.pts[0][0], b.pts[0][1]);
-      for (const p of b.pts) this.boltG.lineTo(p[0], p[1]);
-      this.boltG.strokePath();
-      this.boltG.lineStyle(3, 0xffffff, a).beginPath().moveTo(b.pts[0][0], b.pts[0][1]);
-      for (const p of b.pts) this.boltG.lineTo(p[0], p[1]);
-      this.boltG.strokePath();
-    }
+    this._drawBolts(dt);
     for (let i = this.live.length - 1; i >= 0; i--) {
       const f = this.live[i];
       f.t += dt;
@@ -274,6 +265,7 @@ export class Fx {
         o.setAlpha(f.a0 + (f.a1 - f.a0) * (f.a1 < f.a0 ? Math.max(0, (k - 0.35) / 0.65) : k));   // 淡出從 35% 才開始，前段看得清楚
         if (k >= 1 && f.then) { const fn = f.then; f.then = null; fn(); }
       }
+      else if (f.kind === 'flip') { if (f.t >= 0) o.setVisible(true).setFrame(f.v * NF + Math.min(NF - 1, Math.floor(k * NF))); }
       else if (f.kind === 'part') {
         if (f.t < 0) o.setAlpha(0);
         else {

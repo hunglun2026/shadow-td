@@ -1,8 +1,8 @@
 // 成就頁：學習、遊戲兩區，每項顯示進度條；達成後按「領取」拿金幣（存檔交給 ctx.onChange）
-import { h, mount, remount } from './dom.js?v=38bb2d08';
-import { achList, claimAch } from '../meta/achieve.js?v=38bb2d08';
-import { hasArt, artUrl } from '../data/icons.js?v=38bb2d08';
-import { EN } from '../i18n/index.js?v=38bb2d08';
+import { h, mount, remount } from './dom.js?v=65e105af';
+import { achList, claimAch } from '../meta/achieve.js?v=65e105af';
+import { hasArt, artUrl } from '../data/icons.js?v=65e105af';
+import { EN } from '../i18n/index.js?v=65e105af';
 
 const CAT_ICON = { learn: 'ic_codex', play: 'ic_power' };   // 學習用書、守護用弓箭圖示；未達成灰色、可領取發光、已領取加勾
 

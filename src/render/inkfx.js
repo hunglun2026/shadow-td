@@ -1,5 +1,5 @@
 // 手繪特效的編排（2026-12-30 Steve：提升整個遊戲質感）。
-// 為什麼：2026-12-17 的特效是照片質感的火焰、雷電、泥土，疊在水彩墨線的場景上像兩個遊戲。改用同畫風的手繪圖（assets/art/fx_burst_*、fx_bolt…）當主體，
+// 為什麼：2026-12-17 的特效是照片質感的火焰、雷電、泥土，疊在水彩墨線的場景上像兩個遊戲。主體改成逐格手繪動畫（toon.js，2026-12-31 起），
 // 動態交給有物理的小粒子（fx.js 的 part：初速、重力、落地彈跳、旋轉）。每個元素的「餘波」都不一樣：火舌往上竄、水滴落地彈開、葉子飄落、電弧跳動、風捲繞圈。
 // 粒子圖全部在這裡用 canvas 畫（2 倍解析度、深褐墨線），巨岩的編排在 rockfx.js。
 const INK = '#34241a';
@@ -60,43 +60,46 @@ export function buildInkTextures(scene) {
   tex(scene, 'ink_stain', 200, 90, (x) => { x.scale(1, 0.45); const g = x.createRadialGradient(100, 100, 10, 100, 100, 98); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(0.6, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 200, 200); });
 }
 
-// 往外噴一圈粒子：n 顆、速度 v、角度範圍（預設往上半圈）
-const spray = (fx, keys, x, y, n, v, o) => {
-  for (let i = 0; i < n; i++) {
-    const a = o.ring ? (i / n) * Math.PI * 2 + R(-0.2, 0.2) : -Math.PI * R(0.1, 0.9), sp = R(v * 0.55, v), w = R(o.w * 0.7, o.w * 1.15);
-    fx.part(keys[pick(keys.length)], x + Math.cos(a) * 8, y + Math.sin(a) * 6, { depth: 25, spin: R(-7, 7), rot: R(0, 6.28), ...o, w, w2: w * (o.shrink ?? 0.6), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * (o.flat ?? 1), dur: R(o.dur * 0.8, o.dur * 1.2), floor: o.floor === undefined ? undefined : y + o.floor + R(-6, 12) });
-  }
-};
 const FLAMES = ['ink_flame_0', 'ink_flame_1'], ICE = ['ink_ice_0', 'ink_ice_1'], LEAF = ['ink_leaf_0', 'ink_leaf_1'], SPARK = ['ink_spark_0', 'ink_spark_1'];
 
-// 元素爆發。回傳 false＝手繪圖沒載入，呼叫端退回舊做法。畫面忙時只留主圖
-export function inkBoom(fx, el, x, y, size) {
-  const key = `fx_burst_${el}`;
-  if (!fx.has(key) || !fx.has('ink_ember')) return false;
-  const L = fx.busy(0.55), k = size / 160, n = (full, lite) => (L ? lite : Math.round(full * Math.min(1.4, 0.7 + k * 0.4)));
-  const swirl = el === 'wind' || el === 'wood';
-  // 主圖：快速撐開、稍微衝過頭再收回，停一下才淡掉；風與木邊轉邊開
-  fx.spr(key, x, y, { w: size * 0.3, w2: size * 1.08, dur: swirl ? 0.62 : 0.52, a0: 1, a1: 0, rot: R(-0.4, 0.4), spin: swirl ? 5 : R(-0.6, 0.6), ease: 'back', depth: 23 });
-  if (el === 'fire') {
-    if (!L) fx.part('ink_stain', x, y + size * 0.16, { w: size * 0.7, w2: size * 0.85, dur: 1.3, a: 0.5, tint: 0x3a2012, depth: 3.4, fadeAt: 0.4 });
-    for (let i = 0; i < n(6, 2); i++) { const w = R(22, 38) * k; fx.part(FLAMES[pick(2)], x + R(-0.42, 0.42) * size, y + R(-0.3, 0.1) * size, { w, w2: w * 0.35, vy: -R(150, 270), vx: R(-30, 30), drag: 1.2, dur: R(0.4, 0.75), delay: R(0, 0.12), fadeAt: 0.6, spin: R(-1, 1), depth: 22.8 }); }
-    spray(fx, ['ink_ember'], x, y, n(7, 2), 300, { w: 9, gy: 520, dur: 0.7 });
-    if (!L) for (let i = 0; i < 3; i++) fx.part(`dust_puff_${pick(3)}`, x + R(-0.25, 0.25) * size, y - size * 0.1, { w: size * 0.18, w2: size * 0.42, vy: -R(50, 100), drag: 1, dur: 0.95, delay: 0.16, fadeAt: 0.25, a: 0.42, tint: 0x8d7f78, depth: 22.5, spin: R(-0.5, 0.5) });
-  } else if (el === 'water') {
-    if (!L) fx.part('ink_stain', x, y + size * 0.16, { w: size * 0.6, w2: size * 0.95, dur: 1.1, a: 0.6, tint: 0x8fd4ff, depth: 3.4, fadeAt: 0.4 });
-    spray(fx, ['ink_drop'], x, y, n(6, 2), 380, { w: 13 * Math.min(1.3, k + 0.3), gy: 1050, dur: 0.75, floor: 22, bounce: 0.2, spin: 0, rot: 0 });
-    spray(fx, ICE, x, y, n(5, 1), 330, { w: 18 * Math.min(1.4, k + 0.3), gy: 1000, dur: 0.95, floor: 24, bounce: 0.35, fadeAt: 0.7 });
-  } else if (el === 'wood') {
-    spray(fx, LEAF, x, y, n(9, 3), 260, { w: 24 * Math.min(1.3, k + 0.3), gy: 170, drag: 1.9, dur: 1.15, ring: true, flat: 0.7, spin: R(-4, 4), fadeAt: 0.6, shrink: 0.8 });
-  } else if (el === 'thunder') {
-    if (!L) fx.part('ink_stain', x, y + size * 0.16, { w: size * 0.6, w2: size * 0.7, dur: 1, a: 0.5, tint: 0x35284a, depth: 3.4, fadeAt: 0.35 });
-    spray(fx, SPARK, x, y, n(6, 2), 420, { w: 16 * Math.min(1.4, k + 0.3), drag: 3.5, dur: 0.42, ring: true, spin: R(-2, 2) });
-  } else if (el === 'wind') {
-    for (let i = 0; i < n(4, 2); i++) { const s = i % 2 ? 1 : -1; fx.part('ink_curl', x + s * size * 0.38, y + (i / 3 - 0.5) * size * 0.8, { w: R(20, 30) * k, w2: R(30, 42) * k, a: 0.85, vx: s * R(200, 330), vy: R(-50, 10), drag: 2.2, dur: R(0.45, 0.7), delay: R(0, 0.1), flip: s < 0, fadeAt: 0.4, depth: 24.5 }); }
-    spray(fx, LEAF, x, y, n(3, 0), 240, { w: 18, gy: 120, drag: 1.6, dur: 0.9, ring: true });
-  }
+// 元素爆發：逐格動畫站在地上（toon.js），旁邊配少量有物理的小粒子。size＝大約多寬
+const TALL = { fire: 1.1, water: 0.95, earth: 0.9, wind: 1, thunder: 1, wood: 0.95, ice: 1 }, DUR = { fire: 0.8, water: 0.72, ice: 0.95, earth: 0.95, wind: 0.78, thunder: 0.5, wood: 1.05 };
+// 圖只用在原尺寸附近：放大會讓墨線變粗、又變回貼紙。要更大的爆發就多長幾叢，不放大單張圖
+const BIG = 190, RING = [[0, 0.1, 1], [-0.42, 0.02, 0.82], [0.44, 0, 0.86], [-0.2, -0.2, 0.74], [0.24, -0.22, 0.78], [-0.72, 0.1, 0.66], [0.74, 0.1, 0.62]];
+export function inkBoom(fx, el, x, y, size, o = {}) {
+  if (size > BIG) { RING.slice(0, size > 260 ? 7 : 5).forEach(([ox, oy, k], i) => inkBoom(fx, el, x + ox * size * 0.95, y + size * 0.12 + oy * size * 0.6, 165 * k, { ...o, delay: (o.delay || 0) + Math.abs(ox) * 0.14, lite: i > 2 || o.lite })); return true; }
+  const w = size * 1.3, d = o.delay || 0, L = fx.busy(0.5) || o.lite, art = o.art || el;
+  fx.flip(art, x, y + size * 0.2, w, { dur: DUR[art] * R(0.92, 1.08), tall: TALL[art] * R(0.92, 1.1), delay: d, depth: o.depth, v: o.v });
+  if (L) return true;
+  const gy = y + size * 0.2, few = (keys, n, v, q) => { for (let i = 0; i < n; i++) { const a = -Math.PI * R(0.14, 0.86), sp = R(v * 0.6, v), pw = R(q.w * 0.7, q.w * 1.2); fx.part(keys[pick(keys.length)], x + Math.cos(a) * size * 0.2, gy - size * 0.12, { depth: 12.5, spin: R(-7, 7), rot: R(0, 6.28), fadeAt: 0.9, w2: pw * 0.4, ...q, w: pw, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, delay: d + (q.delay || 0) + R(0, 0.08), floor: q.gy > 400 ? gy + R(-6, 12) : undefined }); } };
+  if (art === 'fire') few(['ink_ember', ...FLAMES], 5, 330, { w: 15, gy: 560, dur: 0.75 });
+  else if (art === 'water') few(['ink_drop'], 3, 360, { w: 13, gy: 1000, dur: 0.7, spin: 0, rot: 0 });
+  else if (art === 'ice') few(ICE, 4, 330, { w: 17, gy: 1000, dur: 0.8, delay: 0.05 });
+  else if (art === 'earth') few([0, 1, 2, 3, 4].map((i) => `rock_chunk_${i}`), 5, 420, { w: 19, gy: 1200, dur: 0.9, w2: 12 });
+  else if (art === 'wood' || art === 'wind') few(LEAF, art === 'wood' ? 5 : 3, 240, { w: 24, gy: 150, drag: 1.8, dur: 1.1, w2: 15 });
+  else few(SPARK, 3, 380, { w: 15, drag: 3.2, dur: 0.4 });
   return true;
 }
+
+// 符咒落地：從落點往兩邊一叢接一叢長出去，大小、前後、樣子都不一樣（以前是同一張圖等距蓋四次）
+export const SPREAD_V = 1500;                               // 往外擴的速度（每秒幾像素）
+export const CLUMPS = [[0, 0, 1.22], [-104, -14, 0.92], [98, 16, 1], [-214, 20, 1.06], [206, -18, 0.84], [-322, -6, 0.8], [312, 10, 1.02], [-430, 14, 0.94], [420, -10, 0.8], [-540, 0, 0.9], [530, 8, 0.96]];
+export function castSpread(fx, el, cx, y, ry, o = {}) {
+  const size = Math.max(112, Math.min(178, ry * 1.75)), f = Math.random() < 0.5 ? -1 : 1, dy = Math.min(1.5, ry / 46);
+  let n = 0;
+  for (const [i, [ox, oy, k]] of CLUMPS.entries()) {
+    const x = cx + ox * f + R(-14, 14); if (x < 16 || x > 704 || (el === 'wind' && i % 2)) continue;       // 風帶細長，叢數減半、每叢放大，才看得出在轉
+    inkBoom(fx, el, x, y + oy * dy + R(-5, 5), Math.min(BIG, size * k * (el === 'wind' ? 1.4 : 1)), { delay: (o.delay || 0) + Math.abs(ox) / SPREAD_V, lite: n++ > 3 || o.lite, art: o.art });
+  }
+}
+// 主角丟出去的黃符：轉著飛、快到時變小，落地燒掉
+export function throwCharm(fx, el, x1, y1, x2, y2, sec, then) {
+  const mx = (x1 + x2) / 2 + (x2 - x1) * 0.1, my = Math.min(y1, y2) + Math.abs(y1 - y2) * 0.28;
+  fx.spr(`charm_${el}`, x1, y1, { x2: mx, y2: my, w: 34, w2: 50, dur: sec * 0.55, a1: 1, ease: 'out', rot: R(-0.5, 0.5), spin: 9, depth: 26,
+    then: () => fx.spr(`charm_${el}`, mx, my, { x2, y2, w: 50, w2: 30, dur: sec * 0.45, a1: 1, ease: 'in', rot: R(-0.5, 0.5), spin: 13, depth: 26, then }) });
+}
+// 回血：葉子繞著人往上飄
+export function healLeaves(fx, x, y) { fx.flip('wind', x, y + 34, 170, { tint: 0xd8f0a0, dur: 0.9, depth: 12.6 }); for (let i = 0; i < 8; i++) fx.part(LEAF[i % 2], x + R(-60, 60), y + R(0, 40), { w: 22, w2: 14, vy: -R(90, 170), vx: R(-40, 40), drag: 0.8, dur: R(0.8, 1.2), delay: i * 0.05, spin: R(-4, 4), rot: R(0, 6), fadeAt: 0.85, depth: 13 }); }
 
 // 怪被打倒：原地噴一小團墨煙加幾顆碎點，Boss 用大一號、多一圈光芒（以前是直接消失）
 export function poof(fx, x, y, size, boss = false) {

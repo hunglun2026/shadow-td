@@ -20,8 +20,8 @@ function chunk(scene, key, seed, S) {
   }
   x.lineJoin = 'round'; x.lineCap = 'round';
   x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath();
-  x.strokeStyle = INK; x.lineWidth = Math.max(2, S * 0.055); x.stroke();                              // 外輪廓墨線
-  x.strokeStyle = 'rgba(52,36,26,0.55)'; x.lineWidth = Math.max(1, S * 0.022);
+  x.strokeStyle = INK; x.lineWidth = Math.min(7, Math.max(2, S * 0.055)); x.stroke();                              // 外輪廓墨線
+  x.strokeStyle = 'rgba(52,36,26,0.55)'; x.lineWidth = Math.min(3, Math.max(1, S * 0.022));
   for (let i = 0; i < n; i += 2) { x.beginPath(); x.moveTo(ctr[0], ctr[1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }   // 隔一道畫一條岩面稜線
   x.strokeStyle = 'rgba(255,248,226,0.55)'; x.lineWidth = Math.max(1.5, S * 0.03);                      // 左上緣一小道高光
   x.beginPath(); x.moveTo(pts[n - 1][0] * 0.96 + cx * 0.04, pts[n - 1][1] * 0.96 + cy * 0.04); x.lineTo(pts[0][0] * 0.96 + cx * 0.04, pts[0][1] * 0.96 + cy * 0.04); x.stroke();
@@ -65,6 +65,7 @@ function crack(scene, key, seed, W, H) {
 export function buildVfxTextures(scene) {
   if (scene.textures.exists('rock_chunk_0')) return;
   for (let i = 0; i < 5; i++) chunk(scene, `rock_chunk_${i}`, 101 + i * 37, 72);
+  chunk(scene, 'toon_boulder', 412, 200);                                 // 從天上掉的巨岩：跟碎石同一種畫法
   for (let i = 0; i < 3; i++) puff(scene, `dust_puff_${i}`, 7 + i * 53, 160);
   crack(scene, 'rock_crack', 5, 220, 110);
 }
