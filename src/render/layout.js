@@ -18,7 +18,7 @@ export const HAND_TOP = 1000;
 export let TOP = 0, BOT = 0;
 export function setScreen(dy, sat = 0, sab = 0) { TOP = -Math.max(0, dy - sat - 4); BOT = Math.max(0, dy - Math.max(sab, 12)); }
 
-export function setLayout(fun) {
+export function setLayout(fun) {                       // fun＝false：下面多一塊題目條（答題模式）
   SHIFT = fun ? 124 : 0;
   BG_DY = SHIFT - 124; GROUND_Y = fun ? 230 : 160;
   Y_NEAR = 790 + BG_DY;                              // 怪停在牆前（y 約 740）；以前是 869，怪會站到牆上，技能也跟著畫到牆上
@@ -30,6 +30,11 @@ export function setLayout(fun) {
 const WALL_TOP = [756, 790, 748, 772];
 export let WALL_Y = WALL_TOP[0] - 4;
 export const setWall = (theme) => { WALL_Y = (WALL_TOP[theme] ?? 748) - 4 + BG_DY; };
+
+// 答題模式：主角站高一點（setLayout(false)），中間空出來放題目條，符咒往下移。回傳題目條的 [上緣, 高]
+const QY = 856;
+export const charmTop = (study) => (study ? 1052 + Math.min(40, BOT * 0.4) : 1004);
+export const QUIZ = () => [QY, charmTop(true) - QY - 10];
 
 export const distY = (d) => Y_NEAR - (d - HERO_D) * PX_PER;
 export let GROUND_Y = 230;                          // 地面效果最高畫到這裡，再上去是遠山和天空

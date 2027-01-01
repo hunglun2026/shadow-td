@@ -1,9 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=0d8cae63';
-import { styleUlt, styleUltNeed } from './styles.js?v=0d8cae63';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=0d8cae63';
-import { hitWith } from './reactions.js?v=0d8cae63';
-import { drawCard, upgradeCard } from './hand.js?v=0d8cae63';
+import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=6aaf2b2b';
+import { styleUlt, styleUltNeed } from './styles.js?v=6aaf2b2b';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=6aaf2b2b';
+import { hitWith } from './reactions.js?v=6aaf2b2b';
+import { drawCard, upgradeCard } from './hand.js?v=6aaf2b2b';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);

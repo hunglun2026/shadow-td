@@ -1,7 +1,7 @@
 // 學習紀錄（規格：筆記/學習系統規格-v1.md）。純函式，不碰畫面，Node 可測。
 // 存在玩家存檔 p.learn：{ pick 勾選的題型, grade 選的年級, done 看過並確認過題目設定了嗎, t {題型:[對,錯]}, miss 錯題本[{k,s,a,w,n,ok}], days {日期:題數} }
 // 一局裡的紀錄先記在 g.learnLog（隨暫存與結算交給 mergeLearn），娛樂模式不記。
-import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK } from '../data/topics.js?v=0d8cae63';
+import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK, GRADES, RETIRED } from '../data/topics.js?v=6aaf2b2b';
 
 const MISS_MAX = 40, MISS_RATE = 0.3, FIX_NEED = 2, DAYS_KEEP = 30;
 
@@ -13,12 +13,12 @@ export function normLearn(l) {
   if (!l || typeof l !== 'object') return n;
   const pick = Array.isArray(l.pick) ? l.pick.filter((id) => TOPIC_BY_ID[id]) : [];
   n.pick = pick.length ? [...new Set(pick)] : n.pick;
-  n.grade = typeof l.grade === 'string' ? l.grade.slice(0, 8) : '';
-  for (const [id, v] of Object.entries(l.t || {})) if (TOPIC_BY_ID[id] && Array.isArray(v)) n.t[id] = [v[0] | 0, v[1] | 0];
+  n.grade = GRADES.some(([name]) => name === l.grade) ? l.grade : '';       // 舊的「三年級」「國中」已經沒有了
+  for (const [id, v] of Object.entries(l.t || {})) if ((TOPIC_BY_ID[id] || RETIRED[id]) && Array.isArray(v)) n.t[id] = [v[0] | 0, v[1] | 0];
   n.miss = (Array.isArray(l.miss) ? l.miss : []).filter((m) => m && typeof m.k === 'string' && TOPIC_BY_ID[m.k.split(':')[0]] && typeof m.s === 'string').slice(0, MISS_MAX);
   for (const [d, v] of Object.entries(l.days || {})) if (/^\d{4}-\d\d-\d\d$/.test(d)) n.days[d] = v | 0;
   // 舊存檔沒有 done：答過題、選過年級、或題型不是預設的，就當作已經選過題目，不要再被引導一次
-  n.done = !!l.done || Object.keys(n.t).length > 0 || !!n.grade || JSON.stringify([...n.pick].sort()) !== JSON.stringify([...DEFAULT_PICK].sort());
+  n.done = !!l.done || Object.keys(n.t).length > 0 || !!l.grade || JSON.stringify([...n.pick].sort()) !== JSON.stringify([...DEFAULT_PICK].sort());
   return n;
 }
 
@@ -33,16 +33,16 @@ function build(q, topic, rng) {
     if (v !== right && !wrong.includes(v)) wrong.push(v);
   }
   const options = rng.shuffle([right, ...wrong]);
-  return { stem: q.s, options, ans: options.indexOf(right), key: `${topic}:${q.k}`, topic, right, w: wrong };
+  return { stem: q.s, options, ans: options.indexOf(right), key: `${topic}:${q.k}`, topic, right, w: wrong, pic: q.pic || '', t: q.t || '', say: q.say || '' };      // pic、t、say：畫面上的大圖、短句、要唸的音檔
 }
 
 // 出下一題：三成從錯題本（題型有勾的才出），其他從勾選的題型隨機，避開最近 14 題
 export function chooseQuestion(learn, rng, recent = []) {
-  const pick = learn && learn.pick && learn.pick.length ? learn.pick : DEFAULT_PICK;
+  const ok = ((learn && learn.pick) || []).filter((id) => TOPIC_BY_ID[id]), pick = ok.length ? ok : DEFAULT_PICK;
   const misses = ((learn && learn.miss) || []).filter((m) => pick.includes(m.k.split(':')[0]) && !recent.includes(m.k));
   if (misses.length && rng.next() < MISS_RATE) {
     const m = rng.pick(misses);
-    return { ...build({ s: m.s, a: m.a, w: m.w || [], k: m.k.split(':').slice(1).join(':') }, m.k.split(':')[0], rng), review: true };
+    return { ...build({ s: m.s, a: m.a, w: m.w || [], pic: m.pic, t: m.t, say: m.say, k: m.k.split(':').slice(1).join(':') }, m.k.split(':')[0], rng), review: true };
   }
   for (let tries = 0; ; tries++) {
     const id = rng.pick(pick);
@@ -57,7 +57,7 @@ export function logAnswer(log, q, ok) {
   log.n++;
   const t = (log.t[q.topic] = log.t[q.topic] || [0, 0]);
   t[ok ? 0 : 1]++;
-  if (!ok) { log.miss[q.key] = { s: q.stem, a: q.right, w: q.w, n: ((log.miss[q.key] || {}).n || 0) + 1 }; delete log.fix[q.key]; }
+  if (!ok) { log.miss[q.key] = { s: q.stem, a: q.right, w: q.w, pic: q.pic, t: q.t, say: q.say, n: ((log.miss[q.key] || {}).n || 0) + 1 }; delete log.fix[q.key]; }
   else if (q.review || log.miss[q.key]) log.fix[q.key] = (log.fix[q.key] || 0) + 1;
 }
 
@@ -71,7 +71,7 @@ export function mergeLearn(learn, log, day = '') {
   }
   for (const [k, m] of Object.entries(log.miss)) {
     const old = learn.miss.find((x) => x.k === k);
-    if (old) { old.n += m.n; old.ok = 0; } else { learn.miss.unshift({ k, s: m.s, a: m.a, w: m.w, n: m.n, ok: 0 }); added++; }
+    if (old) { old.n += m.n; old.ok = 0; } else { learn.miss.unshift({ k, s: m.s, a: m.a, w: m.w, pic: m.pic, t: m.t, say: m.say, n: m.n, ok: 0 }); added++; }
   }
   for (const [k, c] of Object.entries(log.fix)) {
     const m = learn.miss.find((x) => x.k === k);

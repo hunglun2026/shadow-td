@@ -1,19 +1,19 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=0d8cae63';
-import { SCROLL, STAR } from '../data/progression.js?v=0d8cae63';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=0d8cae63';
-import { GEAR, gearName } from '../data/gear.js?v=0d8cae63';
-import { CFG } from '../core/config.js?v=0d8cae63';
-import { stageInfo } from '../data/stages.js?v=0d8cae63';
-import { HARD } from '../core/boss.js?v=0d8cae63';
-import { STYLE_BY_ID } from '../core/styles.js?v=0d8cae63';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=0d8cae63';
-import { CHARMS } from '../core/charms.js?v=0d8cae63';
-import { lossTip } from '../core/field.js?v=0d8cae63';
-import { shareResult } from './share.js?v=0d8cae63';
-import { SRC_INFO } from '../data/arts.js?v=0d8cae63';
-import { hasArt, artUrl } from '../data/icons.js?v=0d8cae63';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=0d8cae63';
+import { h, mount } from './dom.js?v=6aaf2b2b';
+import { SCROLL, STAR } from '../data/progression.js?v=6aaf2b2b';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=6aaf2b2b';
+import { GEAR, gearName } from '../data/gear.js?v=6aaf2b2b';
+import { CFG } from '../core/config.js?v=6aaf2b2b';
+import { stageInfo } from '../data/stages.js?v=6aaf2b2b';
+import { HARD } from '../core/boss.js?v=6aaf2b2b';
+import { STYLE_BY_ID } from '../core/styles.js?v=6aaf2b2b';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=6aaf2b2b';
+import { CHARMS } from '../core/charms.js?v=6aaf2b2b';
+import { lossTip } from '../core/field.js?v=6aaf2b2b';
+import { shareResult } from './share.js?v=6aaf2b2b';
+import { SRC_INFO } from '../data/arts.js?v=6aaf2b2b';
+import { hasArt, artUrl } from '../data/icons.js?v=6aaf2b2b';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=6aaf2b2b';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {

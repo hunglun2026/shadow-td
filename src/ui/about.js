@@ -1,7 +1,7 @@
 // 關於與隱私：遊戲收集什麼、不收集什麼、怎麼刪除，以及美術音樂音效字型的來源與授權。
 // 這裡寫的每一句都要跟程式實際做的一樣：改了後端存什麼、留多久，要回來改這頁（對照 functions/_lib/acct.js、lb.js）。
-import { h, mount } from './dom.js?v=0d8cae63';
-import { VERSION } from '../version.js?v=0d8cae63';
+import { h, mount } from './dom.js?v=6aaf2b2b';
+import { VERSION } from '../version.js?v=6aaf2b2b';
 
 const P = (t) => h('p', { class: 'abtext' }, t);
 const LI = (...kids) => h('li', {}, ...kids);
@@ -38,6 +38,7 @@ export function renderAbout(root, ctx) {
       LI('美術：用 AI（Google Gemini）生成，再由我們挑選整理。'),
       LI('背景音樂：用 AI（Google Lyria）生成。'),
       LI('音效：一部分是我們自己合成的，一部分使用 CC0（公眾領域，可商用）的錄音：Kenney（kenney.nl）的 RPG Audio 與 Impact Sounds，以及 OpenGameArt.org 上 remaxim、supergamez2014、joaquinton、HaelDB 分享的音效包。謝謝他們。'),
+      LI('注音符號的發音：教育部《國語注音符號手冊》真人發音，採創用 CC 姓名標示 4.0 授權（我們只剪掉前後空白並調整音量）。題目唸的句子是電腦語音，事先錄好放在我們網站上，遊玩時不會連到別的公司。'),
       LI('遊戲引擎：Phaser 3（MIT 授權）。'),
       LI('字型：Noto Sans TC（SIL Open Font License 1.1）。')),
 

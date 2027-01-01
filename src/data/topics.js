@@ -1,150 +1,116 @@
-// 題型（規格：筆記/學習系統規格-v1.md）。題目由程式即時產生：每個題型一個 gen(rng)，
-// 回傳 { s 題目, a 正解, w [常見錯答…], k 題目代碼（錯題本用，同一題代碼相同） }。
-// 正解與錯答可以是數字或字串（分數 "5/7"）；小數一律用整數十分位算再轉字串，避免 0.1+0.2 的誤差。
+// 題型（2027-01-01 Steve：難的題目先拿掉，只留幼兒園到一年級的數學、國語、注音，注音要能發音。做法參考 9x9game）。
+// 每個題型一個 gen(rng)，回傳 { s 題目文字（錯題本用）, a 正解, w [錯答…], k 題目代碼, say 要唸的音檔（assets/voice/<say>.mp3）, pic 畫面上的大圖或大字, t 圖旁邊的短句 }。
+// 音檔由 tools/build_voice.py 產生：數學與國語是 edge-tts，37 個注音用教育部真人發音。加題目後要重跑那支。
+// 以前的二年級到高一 23 種題型在 git 歷史（0.68.0 以前）；舊存檔的答題數要留著，名字放在 RETIRED。
 const R = (rng, lo, hi) => lo + rng.int(hi - lo + 1);          // lo～hi 的整數
-const dec = (t) => (t / 10).toFixed(1).replace(/\.0$/, '');    // 十分位整數 → "3.6"
-const neg = (n) => (n < 0 ? `(−${-n})` : String(n));           // 題目裡的負數加括號
-const sgn = (n) => (n < 0 ? `−${-n}` : String(n));              // 選項裡的負數用全形減號
+const near = (n, lo = 0) => [n + 1, n - 1, n + 2, n - 2, n + 3].filter((v) => v >= lo);
+const others = (rng, list, not, n = 2) => rng.shuffle(list.filter((x) => !not.includes(x))).slice(0, n);
+
+// 注音 37 個，照教育部順序；第 i 個的音檔是 zy_(i+1)
+export const ZHUYIN = [...'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ'];
+const zyFile = (c) => `zy_${String(ZHUYIN.indexOf(c) + 1).padStart(2, '0')}`;
+
+// 看得懂的圖：[圖, 詞, 整個詞的注音]。看圖選字用單字的，開頭的音全部都用
+export const PICS = [
+  ['🐟', '魚', 'ㄩˊ'], ['🐦', '鳥', 'ㄋㄧㄠˇ'], ['🐮', '牛', 'ㄋㄧㄡˊ'], ['🐑', '羊', 'ㄧㄤˊ'], ['🐴', '馬', 'ㄇㄚˇ'], ['🐶', '狗', 'ㄍㄡˇ'], ['🐱', '貓', 'ㄇㄠ'], ['🐷', '豬', 'ㄓㄨ'],
+  ['🌙', '月', 'ㄩㄝˋ'], ['🔥', '火', 'ㄏㄨㄛˇ'], ['💧', '水', 'ㄕㄨㄟˇ'], ['🌸', '花', 'ㄏㄨㄚ'], ['🚗', '車', 'ㄔㄜ'], ['✋', '手', 'ㄕㄡˇ'], ['👂', '耳', 'ㄦˇ'], ['🚪', '門', 'ㄇㄣˊ'],
+  ['🍎', '蘋果', 'ㄆㄧㄥˊ'], ['🍌', '香蕉', 'ㄒㄧㄤ'], ['🍉', '西瓜', 'ㄒㄧ'], ['🍓', '草莓', 'ㄘㄠˇ'], ['🍇', '葡萄', 'ㄆㄨˊ'], ['🐘', '大象', 'ㄉㄚˋ'], ['🐰', '兔子', 'ㄊㄨˋ'], ['🐵', '猴子', 'ㄏㄡˊ'],
+  ['🐯', '老虎', 'ㄌㄠˇ'], ['🦁', '獅子', 'ㄕ'], ['🐢', '烏龜', 'ㄨ'], ['🐸', '青蛙', 'ㄑㄧㄥ'], ['🐻', '熊', 'ㄒㄩㄥˊ'], ['🐔', '雞', 'ㄐㄧ'], ['🦆', '鴨子', 'ㄧㄚ'], ['🎂', '蛋糕', 'ㄉㄢˋ'],
+  ['⛄', '雪人', 'ㄒㄩㄝˇ'], ['🚌', '公車', 'ㄍㄨㄥ'], ['🎈', '氣球', 'ㄑㄧˋ'], ['⭐', '星星', 'ㄒㄧㄥ'], ['🦋', '蝴蝶', 'ㄏㄨˊ'], ['🥕', '紅蘿蔔', 'ㄏㄨㄥˊ'], ['🍞', '麵包', 'ㄇㄧㄢˋ'], ['🐼', '熊貓', 'ㄒㄩㄥˊ'],
+];
+const CHARS = PICS.filter((p) => p[1].length === 1), FIRSTS = [...new Set(PICS.map((p) => p[2][0]))];
+
+// 國字認注音：[字, 注音, 放進詞裡唸]（只唸一個字，語音容易唸錯音或聽不清楚）
+export const ZI = [
+  ['人', 'ㄖㄣˊ', '大人'], ['大', 'ㄉㄚˋ', '大小'], ['小', 'ㄒㄧㄠˇ', '小鳥'], ['山', 'ㄕㄢ', '爬山'], ['水', 'ㄕㄨㄟˇ', '喝水'], ['火', 'ㄏㄨㄛˇ', '火車'], ['日', 'ㄖˋ', '生日'], ['月', 'ㄩㄝˋ', '月亮'],
+  ['木', 'ㄇㄨˋ', '木頭'], ['口', 'ㄎㄡˇ', '門口'], ['手', 'ㄕㄡˇ', '小手'], ['天', 'ㄊㄧㄢ', '天空'], ['上', 'ㄕㄤˋ', '上面'], ['下', 'ㄒㄧㄚˋ', '下面'], ['左', 'ㄗㄨㄛˇ', '左邊'], ['右', 'ㄧㄡˋ', '右邊'],
+  ['田', 'ㄊㄧㄢˊ', '稻田'], ['雨', 'ㄩˇ', '下雨'], ['風', 'ㄈㄥ', '颱風'], ['雲', 'ㄩㄣˊ', '白雲'], ['花', 'ㄏㄨㄚ', '花朵'], ['草', 'ㄘㄠˇ', '青草'], ['鳥', 'ㄋㄧㄠˇ', '小鳥'], ['魚', 'ㄩˊ', '金魚'],
+  ['牛', 'ㄋㄧㄡˊ', '牛奶'], ['羊', 'ㄧㄤˊ', '山羊'], ['馬', 'ㄇㄚˇ', '白馬'], ['狗', 'ㄍㄡˇ', '小狗'], ['貓', 'ㄇㄠ', '小貓'], ['土', 'ㄊㄨˇ', '泥土'], ['心', 'ㄒㄧㄣ', '開心'], ['家', 'ㄐㄧㄚ', '回家'],
+  ['門', 'ㄇㄣˊ', '大門'], ['車', 'ㄔㄜ', '汽車'], ['書', 'ㄕㄨ', '書包'], ['我', 'ㄨㄛˇ', '我們'], ['你', 'ㄋㄧˇ', '你們'], ['三', 'ㄙㄢ', '三個'], ['四', 'ㄙˋ', '四個'], ['五', 'ㄨˇ', '五個'], ['六', 'ㄌㄧㄡˋ', '六個'], ['九', 'ㄐㄧㄡˇ', '九個'],
+];
+export const OPP = [['大', '小'], ['上', '下'], ['左', '右'], ['多', '少'], ['高', '矮'], ['長', '短'], ['開', '關'], ['來', '去'], ['前', '後'], ['快', '慢'], ['冷', '熱'], ['哭', '笑'], ['黑', '白'], ['裡', '外']];
+// 量詞：[圖, 名詞, 正確量詞, 不可能對的量詞]
+export const MEAS = [
+  ['🐟', '魚', '條', ['本', '輛', '朵']], ['🐶', '小狗', '隻', ['本', '輛', '朵']], ['🚗', '汽車', '輛', ['朵', '隻', '本']], ['📖', '書', '本', ['隻', '朵', '條']], ['🌸', '花', '朵', ['輛', '隻', '本']],
+  ['🌳', '大樹', '棵', ['本', '輛', '張']], ['☂️', '雨傘', '把', ['隻', '朵', '本']], ['🐮', '牛', '頭', ['本', '朵', '張']], ['🏠', '房子', '間', ['隻', '朵', '條']], ['👕', '衣服', '件', ['隻', '輛', '棵']], ['✈️', '飛機', '架', ['朵', '本', '條']], ['👟', '鞋子', '雙', ['本', '朵', '棵']],
+];
+const COUNT = ['🍎', '⭐', '🐟', '🌸', '🎈', '🍓', '🐥', '🍪'];
+const add = (a, b) => ({ s: `${a} + ${b} = ?`, a: a + b, w: near(a + b), k: `${Math.min(a, b)}+${Math.max(a, b)}`, say: `add_${a}_${b}` });
+const sub = (a, b) => ({ s: `${a} − ${b} = ?`, a: a - b, w: near(a - b), k: `${a}-${b}`, say: `sub_${a}_${b}` });
 
 export const TOPICS = [
-  { id: 'add20', hint: '湊十：先補到 10，再加剩下的', name: '20 以內加法', grade: '一年級', gen(rng) {
-    const a = R(rng, 2, 12), b = R(rng, 2, 20 - a), p = a + b;
-    return { s: `${a} + ${b} = ?`, a: p, w: [p + 1, p - 1, p + 10, p - 2], k: `${Math.min(a, b)}+${Math.max(a, b)}` };
+  // 數學
+  { id: 'count', sub: '數學', grade: '幼兒園', name: '數一數', hint: '用手指一個一個點著數', gen(rng) {
+    const n = R(rng, 2, 10), e = rng.pick(COUNT);
+    return { s: `${e.repeat(n)} 有幾個？`, a: n, w: near(n, 1), k: `${n}`, pic: e.repeat(n), t: '有幾個？', say: 'q_count' };
   } },
-  { id: 'sub20', hint: '先減到 10，再減剩下的', name: '20 以內減法', grade: '一年級', gen(rng) {
-    const a = R(rng, 6, 20), b = R(rng, 2, a - 1), p = a - b;
-    return { s: `${a} − ${b} = ?`, a: p, w: [p + 1, p - 1, a + b, p + 2].filter((v) => v >= 0), k: `${a}-${b}` };
+  { id: 'after', sub: '數學', grade: '幼兒園', name: '下一個數', hint: '照順序往下數', gen(rng) {
+    const n = R(rng, 1, 17);
+    return { s: `${n}、${n + 1}、${n + 2}、？`, a: n + 3, w: near(n + 3, 1), k: `${n}`, t: '下一個是？', say: 'q_after' };
   } },
-  { id: 'add100', hint: '個位加個位、十位加十位，滿十要進位', name: '100 以內加減', grade: '二年級', gen(rng) {
-    if (rng.next() < 0.5) {
-      const a = R(rng, 12, 79), b = R(rng, 11, 99 - a), p = a + b;
-      return { s: `${a} + ${b} = ?`, a: p, w: [p - 10, p + 10, p + 1, p - 1], k: `${a}+${b}` };   // 忘了進位差 10
-    }
-    const a = R(rng, 30, 99), b = R(rng, 11, a - 5), p = a - b;
-    return { s: `${a} − ${b} = ?`, a: p, w: [p + 10, p - 10, p + 1, p - 1].filter((v) => v >= 0), k: `${a}-${b}` };
+  { id: 'big', sub: '數學', grade: '幼兒園', name: '哪個最大', hint: '數數時比較晚數到的比較大', gen(rng) {
+    const a = R(rng, 3, 10), b = R(rng, 1, a - 2), c = R(rng, b + 1, a - 1);
+    return { s: `${[a, b, c].sort((x, y) => x - y).join('、')}，哪個最大？`, a, w: [b, c], k: `${a}>${b}>${c}`, t: '哪個最大？', say: 'q_big' };
   } },
-  { id: 'mul25', hint: '連加幾次：3×4＝3+3+3+3', name: '乘法 2、3、4、5', grade: '二年級', gen: (rng) => mulFact(R(rng, 2, 5), R(rng, 1, 9)) },
-  { id: 'mul99', hint: '背不起來就拆開：7×8＝7×4×2', name: '九九乘法', grade: '二、三年級', gen: (rng) => mulFact(R(rng, 2, 9), R(rng, 1, 9)) },
-  { id: 'div', hint: '想「幾乘幾等於它」：24÷6，因為 6×4＝24', name: '除法（九九反推）', grade: '三年級', gen(rng) {
-    const b = R(rng, 2, 9), p = R(rng, 2, 9), a = b * p;
-    return { s: `${a} ÷ ${b} = ?`, a: p, w: [p + 1, p - 1, b, p + 2], k: `${a}/${b}` };
+  { id: 'add10', sub: '數學', grade: '幼兒園', name: '10 以內加法', hint: '把兩邊合起來一起數', gen(rng) { const a = R(rng, 1, 8); return add(a, R(rng, 1, 9 - a)); } },
+  { id: 'sub10', sub: '數學', grade: '一年級', name: '10 以內減法', hint: '拿走幾個，數剩下的', gen(rng) { const a = R(rng, 3, 10); return sub(a, R(rng, 1, a - 1)); } },
+  { id: 'add20', sub: '數學', grade: '一年級', name: '20 以內加法', hint: '湊十：先補到 10，再加剩下的', gen(rng) { const a = R(rng, 2, 9); return add(a, R(rng, 11 - a, 9)); } },
+  { id: 'sub20', sub: '數學', grade: '一年級', name: '20 以內減法', hint: '先減到 10，再減剩下的', gen(rng) { const a = R(rng, 11, 18); return sub(a, R(rng, a - 9, 9)); } },
+  // 注音
+  { id: 'zyhear', sub: '注音', grade: '幼兒園', name: '聽聲音選注音', hint: '點喇叭可以再聽一次', gen(rng) {
+    const c = rng.pick(ZHUYIN), i = ZHUYIN.indexOf(c);                                              // 錯答從附近的挑（同一類的音容易搞混），再加一個遠的
+    return { s: `聽聲音：${c}`, a: c, w: [rng.pick(ZHUYIN.slice(Math.max(0, i - 3), i + 4).filter((x) => x !== c)), ...others(rng, ZHUYIN, [c])], k: c, pic: '🔊', t: '聽到哪一個？', say: zyFile(c) };
   } },
-  { id: 'add1000', hint: '由個位往上算，記得進位、借位', name: '三位數加減', grade: '三年級', gen(rng) {
-    if (rng.next() < 0.5) {
-      const a = R(rng, 105, 699), b = R(rng, 105, 999 - a), p = a + b;
-      return { s: `${a} + ${b} = ?`, a: p, w: [p - 10, p - 100, p + 10, p + 1], k: `${a}+${b}` };
-    }
-    const a = R(rng, 300, 999), b = R(rng, 105, a - 50), p = a - b;
-    return { s: `${a} − ${b} = ?`, a: p, w: [p + 10, p + 100, p - 10, p - 1], k: `${a}-${b}` };
+  { id: 'zyfirst', sub: '注音', grade: '幼兒園', name: '開頭是什麼音', hint: '把詞慢慢唸，聽第一個音', gen(rng) {
+    const [e, w, z] = rng.pick(PICS);
+    return { s: `${w}，開頭是什麼音？`, a: z[0], w: others(rng, FIRSTS, [z[0]]), k: w, pic: e, t: `${w}　開頭的音`, say: `w_${PICS.findIndex((p) => p[1] === w)}` };
   } },
-  { id: 'mul21', hint: '拆成十位和個位分別乘，再加起來', name: '二位數 × 一位數', grade: '三、四年級', gen(rng) {
-    const a = R(rng, 12, 98), b = R(rng, 2, 9), p = a * b, t = Math.floor(a / 10), o = a % 10;
-    return { s: `${a} × ${b} = ?`, a: p, w: [t * b * 10 + (o * b) % 10, p + 10, p - 10, p + b], k: `${a}x${b}` };   // 第一個錯答＝忘了進位
+  { id: 'zyread', sub: '注音', grade: '一年級', name: '拼一拼選圖', hint: '把注音連起來唸', gen(rng) {
+    const [e, w, z] = rng.pick(CHARS);
+    return { s: `${z} 是哪一個？（${w}）`, a: e, w: others(rng, CHARS.map((p) => p[0]), [e]), k: w, pic: z, t: '是哪一個？', say: 'q_read' };
   } },
-  { id: 'frac', hint: '同分母只加減分子，分母不動', name: '同分母分數加減', grade: '四年級', gen(rng) {
-    const d = R(rng, 3, 12);
-    if (rng.next() < 0.5) {
-      const x = R(rng, 1, d - 2), y = R(rng, 1, d - 1 - x);
-      return { s: `${x}/${d} + ${y}/${d} = ?`, a: `${x + y}/${d}`, w: [`${x + y}/${d + d}`, `${x + y + 1}/${d}`, `${Math.max(1, x + y - 1)}/${d}`], k: `${x}/${d}+${y}/${d}` };   // 分母也相加是最常見的錯
-    }
-    const x = R(rng, 2, d - 1), y = R(rng, 1, x - 1);
-    return { s: `${x}/${d} − ${y}/${d} = ?`, a: `${x - y}/${d}`, w: [`${x - y}/${d * 2}`, `${x - y + 1}/${d}`, `${x + y}/${d}`], k: `${x}/${d}-${y}/${d}` };
+  // 國語
+  { id: 'pic', sub: '國語', grade: '幼兒園', name: '看圖選字', hint: '想想這個字長什麼樣子', gen(rng) {
+    const [e, w] = rng.pick(CHARS);
+    return { s: `${e} 是哪個字？`, a: w, w: others(rng, CHARS.map((p) => p[1]), [w]), k: w, pic: e, t: '是哪個字？', say: `p_${CHARS.findIndex((p) => p[1] === w)}` };
   } },
-  { id: 'dec', hint: '小數點對齊再加減', name: '一位小數加減', grade: '四、五年級', gen(rng) {
-    if (rng.next() < 0.5) {
-      const a = R(rng, 11, 89), b = R(rng, 11, 99 - a), p = a + b;
-      return { s: `${dec(a)} + ${dec(b)} = ?`, a: dec(p), w: [dec(p - 10), dec(p + 1), dec(p + 10), dec(p - 1)], k: `${a}d+${b}` };
-    }
-    const a = R(rng, 30, 99), b = R(rng, 11, a - 5), p = a - b;
-    return { s: `${dec(a)} − ${dec(b)} = ?`, a: dec(p), w: [dec(p + 10), dec(p - 1), dec(p + 1), dec(p - 10)].filter((v) => !v.startsWith('-')), k: `${a}d-${b}` };
+  { id: 'zi', sub: '國語', grade: '一年級', name: '國字怎麼唸', hint: '先唸出來，再一個音一個音拼', gen(rng) {
+    const i = rng.int(ZI.length), [c, z] = ZI[i];
+    return { s: `「${c}」怎麼唸？`, a: z, w: others(rng, [...new Set(ZI.map((x) => x[1]))], [z]), k: c, pic: c, t: '怎麼唸？', say: `zi_${i}` };
   } },
-  { id: 'mix', hint: '先乘除、後加減；有括號先算括號', name: '四則混合（先乘除後加減）', grade: '五年級', gen(rng) {
-    const a = R(rng, 2, 20), b = R(rng, 2, 9), c = R(rng, 2, 9);
-    if (rng.next() < 0.5) {
-      const p = a + b * c;
-      return { s: `${a} + ${b} × ${c} = ?`, a: p, w: [(a + b) * c, p + 1, p - b], k: `${a}+${b}x${c}` };   // 由左到右算＝(a+b)×c
-    }
-    const big = b * c + R(rng, 1, 30), p = big - b * c;
-    return { s: `${big} − ${b} × ${c} = ?`, a: p, w: [(big - b) * c, p + 1, p + b].filter((v) => v >= 0 && v !== p), k: `${big}-${b}x${c}` };
+  { id: 'opp', sub: '國語', grade: '一年級', name: '相反詞', hint: '想想相反的樣子', gen(rng) {
+    const i = rng.int(OPP.length), f = rng.int(2), c = OPP[i][f], a = OPP[i][1 - f];
+    return { s: `「${c}」的相反是？`, a, w: others(rng, OPP.flat(), [a, c]), k: c, pic: c, t: '相反是？', say: `opp_${i}_${f}` };
   } },
-  { id: 'neg', hint: '減負數等於加正數；同號相加、異號相減', name: '正負數加減', grade: '國一', gen(rng) {
-    const a = R(rng, -15, 15) || 3, b = R(rng, -15, 15) || -4, minus = rng.next() < 0.5, p = minus ? a - b : a + b;
-    return { s: `${neg(a)} ${minus ? '−' : '+'} ${neg(b)} = ?`, a: sgn(p), w: [sgn(-p || 1), sgn(minus ? a + b : a - b), sgn(p + 1), sgn(p - 1)], k: `${a}${minus ? '-' : '+'}${b}` };   // 正負號弄反
-  } },
-  { id: 'eq1', hint: '常數移到另一邊要變號，再除以係數', name: '一元一次方程式', grade: '國一', gen(rng) {
-    const x = R(rng, 1, 12), a = R(rng, 2, 9), b = R(rng, 1, 20), c = a * x + b;
-    return { s: `${a}x + ${b} = ${c}，x = ?`, a: x, w: [x + 1, x - 1, (c + b) / a, c - b].filter((v) => Number.isInteger(v) && v >= 0), k: `${a}x+${b}=${c}` };   // 移項忘了變號
-  } },
-  // 國二到高一（2026-12-15 補）。題目一律「算得出整數或簡單分數」，錯答是常見的算錯方式
-  { id: 'sq', hint: '找哪個數自己乘自己等於它', name: '平方根', grade: '國二', gen(rng) {
-    const n = R(rng, 2, 20), p = n * n;
-    return { s: `√${p} = ?`, a: n, w: [n + 1, n - 1, p % 2 === 0 ? p / 2 : n + 2, n * 2], k: `sqrt${p}` };   // 錯答：差 1、除以 2、乘 2
-  } },
-  { id: 'pyth', hint: '斜邊的平方＝兩股的平方相加', name: '畢氏定理', grade: '國二', gen(rng) {
-    const [a, b, c] = rng.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [9, 12, 15], [7, 24, 25], [12, 16, 20], [20, 21, 29], [15, 20, 25], [9, 40, 41]]);
-    if (rng.next() < 0.5) return { s: `直角三角形兩股長 ${a}、${b}，斜邊長 = ?`, a: c, w: [a + b, c + 1, c - 1, b - a], k: `py${a},${b}` };   // 錯答：兩股相加
-    return { s: `直角三角形斜邊長 ${c}、一股長 ${a}，另一股長 = ?`, a: b, w: [c - a, b + 1, b - 1, c + a], k: `pyc${c},${a}` };
-  } },
-  { id: 'poly', hint: '(x+a)(x+b) 的一次項係數是 a+b', name: '乘法公式展開', grade: '國二', gen(rng) {
-    const a = R(rng, 1, 9), b = R(rng, 1, 9);
-    return { s: `(x + ${a})(x + ${b}) = x² + □x + ${a * b}，□ = ?`, a: a + b, w: [a * b, a + b + 1, a + b - 1, Math.abs(a - b) || 11], k: `poly${a},${b}` };   // 錯答：把兩數相乘
-  } },
-  { id: 'exp', hint: '同底相乘，指數相加', name: '次方與指數', grade: '國二', gen(rng) {
-    if (rng.next() < 0.5) {
-      const b = rng.pick([2, 3, 4, 5]), n = R(rng, 2, b === 2 ? 7 : 4), v = b ** n;
-      return { s: `${b}^${n} = ?`, a: v, w: [b * n, v + b, v - b, b ** (n - 1)], k: `pow${b}^${n}` };         // 錯答：把次方當成乘法
-    }
-    const b = rng.pick([2, 3, 5, 10]), m = R(rng, 2, 6), n = R(rng, 2, 6);
-    return { s: `${b}^${m} × ${b}^${n} = ${b}^?`, a: m + n, w: [m * n, m + n + 1, m + n - 1, Math.abs(m - n) || 9], k: `exp${b},${m},${n}` };   // 同底相乘指數相加
-  } },
-  { id: 'quad', hint: '找兩數：相加＝一次項係數、相乘＝常數項', name: '一元二次方程式', grade: '國三', gen(rng) {
-    const r1 = R(rng, 1, 8), r2 = R(rng, r1 + 1, 9), S = r1 + r2, P = r1 * r2;
-    return { s: `x² − ${S}x + ${P} = 0，較大的根 = ?`, a: r2, w: [r1, S, r2 + 1, P], k: `quad${r1},${r2}` };
-  } },
-  { id: 'prob', hint: '機率＝符合的個數 ÷ 全部 6 種', name: '機率', grade: '國三', gen(rng) {
-    const fr = (n, d) => { const g = ((x, y) => { while (y) [x, y] = [y, x % y]; return x; })(n, d); return d / g === 1 ? String(n / g) : `${n / g}/${d / g}`; };
-    let num, s, k;
-    if (rng.next() < 0.5) { const t = R(rng, 1, 4); num = 6 - t; s = `擲一顆公正的骰子，點數大於 ${t} 的機率 = ?`; k = `big${t}`; }
-    else { const m = rng.pick([2, 3, 6]); num = Math.floor(6 / m); s = `擲一顆公正的骰子，點數是 ${m} 的倍數的機率 = ?`; k = `mul${m}`; }
-    const a = fr(num, 6), w = [fr(6 - num, 6), fr(Math.min(5, num + 1), 6), fr(Math.max(1, num - 1), 6), '1/2', '1/3'].filter((v) => v !== a);
-    return { s, a, w, k };                                                                                // 錯答：算成相反事件、差一個點數
-  } },
-  { id: 'log', hint: '問「底的幾次方等於它」', name: '對數', grade: '高一', gen(rng) {
-    const b = rng.pick([2, 3, 5, 10]), e = R(rng, 1, b === 10 ? 4 : b === 2 ? 6 : 3), v = b ** e;
-    return { s: `以 ${b} 為底，${v} 的對數 = ?`, a: e, w: [e + 1, e + 2, e - 1, b, v / b, e * 2].filter((x) => x > 0 && x !== e), k: `log${b},${e}` };
-  } },
-  { id: 'trig', hint: '記住 30°、45°、60° 這三組值', name: '特殊角三角函數', grade: '高一', gen(rng) {
-    const T = [['sin 30°', '1/2'], ['cos 60°', '1/2'], ['sin 60°', '√3/2'], ['cos 30°', '√3/2'], ['sin 45°', '√2/2'], ['cos 45°', '√2/2'], ['tan 45°', '1'], ['sin 90°', '1'], ['cos 0°', '1'], ['cos 90°', '0'], ['sin 0°', '0']];
-    const [q, a] = rng.pick(T), all = ['0', '1/2', '√2/2', '√3/2', '1'];
-    return { s: `${q} = ?`, a, w: all.filter((v) => v !== a), k: `trig${q}` };
-  } },
-  { id: 'seq', hint: '第 n 項＝首項＋(n−1)×公差', name: '等差數列', grade: '高一', gen(rng) {
-    const a1 = R(rng, 1, 9), d = R(rng, 2, 7), n = R(rng, 8, 15), v = a1 + (n - 1) * d;
-    return { s: `等差數列 ${a1}, ${a1 + d}, ${a1 + 2 * d}, ${a1 + 3 * d}, …，第 ${n} 項 = ?`, a: v, w: [v + d, v - d, a1 + n * d, n * d], k: `seq${a1},${d},${n}` };   // 錯答：項數少算或多算 1
-  } },
-  { id: 'comb', hint: '選人不分先後；排列才分先後，要多乘順序', name: '排列組合', grade: '高一', gen(rng) {
-    const n = R(rng, 4, 9), r = R(rng, 2, 3), P = n * (n - 1) * (r === 3 ? n - 2 : 1), C = P / (r === 3 ? 6 : 2);
-    if (rng.next() < 0.6) return { s: `${n} 個人選 ${r} 個當代表，有幾種選法？`, a: C, w: [P, C + n, C - 1, n * r], k: `C${n},${r}` };     // 錯答：把順序也算進去
-    return { s: `${n} 人中選 ${r} 人排成一列，有幾種排法？`, a: P, w: [C, P + n, P - 1, n * r], k: `P${n},${r}` };
+  { id: 'meas', sub: '國語', grade: '一年級', name: '量詞', hint: '平常怎麼說就怎麼選', gen(rng) {
+    const i = rng.int(MEAS.length), [e, n, a, w] = MEAS[i];
+    return { s: `一（　）${n}`, a, w, k: n, pic: e, t: `一（　）${n}`, say: `m_${i}` };
   } },
 ];
 
-function mulFact(a, b) {
-  const p = a * b;
-  return { s: `${a} × ${b} = ?`, a: p, w: [(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1), p + 10, p - 10].filter((v) => v > 0), k: `${Math.min(a, b)}x${Math.max(a, b)}` };
+// 要預錄的句子：[檔名, 唸什麼]。tools/build_voice.py 讀這份；37 個注音另外用教育部的錄音
+export function voiceList() {
+  const out = [['q_count', '數數看，有幾個？'], ['q_after', '下一個數字是多少？'], ['q_big', '哪一個數字最大？'], ['q_read', '拼拼看，是哪一個？']];
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) out.push([`add_${a}_${b}`, `${a}加${b}，等於多少？`]);
+  for (let a = 3; a <= 18; a++) for (let b = 1; b <= 9; b++) if (a <= 10 ? b < a : a - b <= 9) out.push([`sub_${a}_${b}`, `${a}減${b}，等於多少？`]);
+  PICS.forEach((p, i) => out.push([`w_${i}`, `${p[1]}，開頭是什麼音？`]));
+  CHARS.forEach((p, i) => out.push([`p_${i}`, `${p[1]}，是哪一個字？`]));
+  ZI.forEach((z, i) => out.push([`zi_${i}`, `${z[2]}的${z[0]}，怎麼唸？`]));
+  OPP.forEach((o, i) => [0, 1].forEach((f) => out.push([`opp_${i}_${f}`, `${o[f]}的相反，是什麼？`])));
+  MEAS.forEach((m, i) => out.push([`m_${i}`, `一什麼${m[1]}？`]));
+  return out;
 }
 
 export const TOPIC_BY_ID = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
+const by = (f) => TOPICS.filter(f).map((t) => t.id);
 export const GRADES = [
-  ['一年級', ['add20', 'sub20']],
-  ['二年級', ['add100', 'mul25', 'mul99']],
-  ['三年級', ['mul99', 'div', 'add1000', 'mul21']],
-  ['四年級', ['mul21', 'frac', 'dec']],
-  ['五年級', ['dec', 'frac', 'mix']],
-  ['六年級', ['mix', 'frac', 'dec', 'neg']],
-  ['國中', ['neg', 'eq1', 'mix']],
-  ['國二', ['sq', 'pyth', 'poly', 'exp']],
-  ['國三', ['quad', 'prob', 'poly', 'pyth']],
-  ['高一', ['log', 'trig', 'seq', 'comb']],
+  ['幼兒園', by((t) => t.grade === '幼兒園')],
+  ['一年級', by((t) => t.grade === '一年級')],
+  ['全部混著練', by(() => true)],
+  ['只練數學', by((t) => t.sub === '數學')],
+  ['只練注音', by((t) => t.sub === '注音')],
+  ['只練國語', by((t) => t.sub === '國語')],
 ];
-export const DEFAULT_PICK = ['mul99'];
+export const DEFAULT_PICK = GRADES[0][1];
+export const RETIRED = { add100: '100 以內加減', mul25: '乘法 2、3、4、5', mul99: '九九乘法', div: '除法', add1000: '三位數加減', mul21: '二位數 × 一位數', frac: '分數加減', dec: '小數加減', mix: '四則混合', neg: '正負數加減', eq1: '一元一次方程式', sq: '平方根', pyth: '畢氏定理', poly: '乘法公式展開', exp: '次方與指數', quad: '一元二次方程式', prob: '機率', log: '對數', trig: '特殊角三角函數', seq: '等差數列', comb: '排列組合' };
+export const topicName = (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].name : RETIRED[id] || '');

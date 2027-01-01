@@ -32,15 +32,16 @@ export const CFG = {
   SHIELD: { from: 3, boss: 2, bossLate: 3, lateStage: 25, elite: 1, cut: 0.4, bonusPct: 0.12, stun: 1.5 },   // 元素護盾（2026-12-17 耐玩度討論）：第 3 關起，第 5 波大甲蟲 1 層、Boss 2 層（第 25 關起 3 層）。護盾在時，普通傷害只剩 cut 倍；每觸發一次元素反應就破 1 層，破完暈眩 stun 秒並吃 bonusPct 最大血量的爆傷
   ENEMY_HP_MUL: 2.2, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
   MERGE_NEED: 3,        // 幾張相同自動合成
-  QUIZ: { bonusDraw: 1, pick: 'low', overEvery: 5, overSecs: 4 },   // bonusDraw：每次自動補給幾張；pick：升階挑哪張；overEvery：連對幾題送一張高階牌
-  STUDY: false,         // 答題模式：玩法同 FUN（要一起開），選神通前先答一題
+  QUIZ: { bonusDraw: 1, pick: 'low', overEvery: 5, overSecs: 4, charmCut: 4, shot: 2.2 },   // bonusDraw：每次自動補給幾張；pick：升階挑哪張；overEvery：連對幾題三張符咒馬上好；charmCut：答對一題，符咒少等幾秒；shot：答對補的那記強攻是平常幾倍
+  STUDY: false,         // 答題模式：玩法同 FUN（要一起開），題目一直擺在符咒上面，遊戲不停
   HANDS: false,         // 親手守牆：玩家左右拖主角、普攻只打正前方（規則 core/field.js）。遊戲裡都開，只有舊的單元測試不開
   // 親手守牆時：every 補牌幾秒一次（撿珠子會加快）；ultSwarm／ultPct 手動大招打小怪、大怪幾成血；cardW 符咒打主角正前方左右各多寬；
   // src 各種傷害的倍率（站對位置的普攻是主力，其他是幫手）；hp 怪血量、dmg 怪傷害、swarmDmg 小怪啃牆再幾倍（漏掉一群要會痛）、bossStop Boss 停在哪（不走到牆邊揮拳，改成一直砸紅區，躲得掉才公平）、swarm 小怪隻數、speed 走多快、ease 第 1、2 關怪血打幾折（還在學操作）
   HANDS_MODE: { refill: [9, 5, 2, 1], every: 7, ultSwarm: 0.8, ultPct: 0.12, cardW: 175, src: { arrow: 1, spell: 0.92, chain: 1, brk: 1, mage: 0.7, beast: 0.8, other: 0.7 }, hp: 1.06, ease: [0.82, 0.78, 0.9, 0.95], dmg: 1.5, swarmDmg: 5, bossStop: 470, swarm: 1.25, speed: 1.55 },
+  // early 前幾波怪的數量幾成、walk 前幾波走多快、soft 每關怪傷害幾成（越後面越接近原本）、study 答題模式怪的傷害再打幾折（孩子要分心答題）
   // 簡單模式（core/charms.js）：every 主角多久射一次（各主角倍率在 data/heroes.js 的 slow）；atkUp／spdUp 每選一次攻擊力、攻擊速度加多少；hp 怪血量（每關少 hpDrop、最低 hpMin：原本的曲線後面太陡）、dmg 怪傷害；ease 前幾關怪血打幾折；swarm 小怪隻數倍率；speed 怪走多快；shot 普攻威力倍率、pct 普攻另外照怪血量算的那份
   SIMPLE: false,
-  SIMPLE_MODE: { every: 1.7, shot: 1.5, pct: 1.5, atkUp: 0.35, spdUp: 0.25, hp: 2.3, hpDrop: 0.035, hpMin: 1.35, dmg: 1.7, ease: [0.5, 0.66, 0.8, 0.9], swarm: 3.2, speed: 1.15, xpEvery: 5, boss: { general: 2, summoner: 2.9, warlord: 1.3 } },
+  SIMPLE_MODE: { early: [0.35, 0.45, 0.55, 0.65, 0.75, 0.8, 0.8, 0.7, 0.85], walk: [0.7, 0.8, 0.85, 0.9, 0.95], study: 0.62, soft: [0.42, 0.48, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.75, 0.78, 0.81, 0.84, 0.87, 0.9, 0.93, 0.96], every: 1.45, shot: 1.5, pct: 1.5, atkUp: 0.35, spdUp: 0.25, hp: 2, hpDrop: 0.035, hpMin: 1.25, dmg: 1.7, ease: [0.3, 0.35, 0.38, 0.42, 0.46, 0.5, 0.54, 0.58, 0.61, 0.64, 0.67, 0.7, 0.73, 0.76, 0.79, 0.82, 0.85, 0.88, 0.91, 0.94, 0.97], swarm: 3.2, speed: 1.15, xpEvery: 5, boss: { general: 1.5, summoner: 2.2, warlord: 1.1 } },
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
   // 五行連招（core/chain.js，只在 FUN）：assist＝連招進行中，補牌補到「接得上」的機率（不幫的話只會點亮牌的人幾乎放不出大招）；need 張接滿放大招；mul＝第 1~5 連的傷害倍率；swarmPct／pct／bossPct＝大招打小怪群、大型怪、Boss 最大血量的幾成（大型怪調高會變必勝，2026-12-30 用 agency_sim 量過）

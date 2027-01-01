@@ -1,15 +1,16 @@
 // 怪物在戰場上的樣子（2027-01-01 從 scene.js 搬出來）。只讀 g.enemies，不放規則；Boss 的登場、倒下在 bossfx.js。
-// 每種怪一張六格姿勢表（tools/foe_sheets.py：站、左步、右步、蓄力、爆發、被打退）。出手前會先擺蓄力姿勢，看得出誰要打人。
+// 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
+// 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=0d8cae63';
-import { EL_COLOR } from '../data/spells.js?v=0d8cae63';
-import { FOE_SHEET } from '../../assets/art/list.js?v=0d8cae63';
-import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=0d8cae63';
-import { WarpSprite } from './warp.js?v=0d8cae63';
-import { bossEnter, bossFall } from './bossfx.js?v=0d8cae63';
+import { CFG } from '../core/config.js?v=6aaf2b2b';
+import { EL_COLOR } from '../data/spells.js?v=6aaf2b2b';
+import { FOE_SHEET } from '../../assets/art/list.js?v=6aaf2b2b';
+import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=6aaf2b2b';
+import { WarpSprite } from './warp.js?v=6aaf2b2b';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=6aaf2b2b';
+import { bossEnter, bossFall } from './bossfx.js?v=6aaf2b2b';
 
-const STAND = 0, WALK = [1, 0, 2, 0], WIND = 3, HIT = 4, HURT = 5, PX = 1 / 1.7;
-const SQUASH_MS = 120, WIND_S = 0.3, HIT_S = 0.26;
+const PX = 1 / 1.7, SQUASH_MS = 120, WIND_S = 0.36, HIT_S = 0.3;
 export const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
 const isBig = (e) => !!(e.def.boss || e.def.mini);
@@ -23,7 +24,7 @@ export class FoeView {
     this.holdUntil = new Map();                           // 怪 id → 畫面上的屍體留到什麼時候（箭還在飛，不能先消失）
     this.act = new Map();                                 // Boss id → { f: 哪一格, until }：吃招、登場時指定姿勢
     this.held = new Map(); this.heldPool = []; this.pool = []; this.bigPool = []; this.falling = 0; BIG_HALF.clear(); BIG_TOP.clear();
-    for (const [k, m] of Object.entries(FOE_SHEET)) { const t = scene.textures.exists(k) && scene.textures.get(k); if (t && !t.has(1)) for (let i = 0; i < 6; i++) t.add(i, 0, (i % 3) * m.w, Math.floor(i / 3) * m.h, m.w, m.h); }
+    for (const [k, m] of Object.entries(FOE_SHEET)) { const t = scene.textures.exists(k) && scene.textures.get(k); if (t && !t.has(1)) for (let i = 0; i < CELLS; i++) t.add(i, 0, (i % COLS) * m.w, Math.floor(i / COLS) * m.h, m.w, m.h); }
   }
   pose(id, f, ms) { this.act.set(id, { f, until: this.sc.time.now + ms }); }
   get(id) { return this.map.get(id); }
@@ -34,7 +35,7 @@ export class FoeView {
     const key = 'fm_' + e.type, m = FOE_SHEET[key], big = isBig(e);
     if (big) { BIG_HALF.set(e.id, m.w * PX * 0.5); BIG_TOP.set(e.id, 96 + TOP + m.bh + (m.air ? 20 : 0)); }
     s = (big ? this.bigPool : this.pool).pop() || (big ? new WarpSprite(this.sc, key) : this.sc.add.image(0, 0, key));
-    s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.born = this.sc.time.now; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0;
+    s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.born = this.sc.time.now; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0; s.step = e.id * 0.37 % 1; s.ox = undefined;
     this.map.set(e.id, s);
     return s;
   }
@@ -46,16 +47,23 @@ export class FoeView {
     if (s.big) { s.dir = want; s.setOrigin(s.m.ax, s.m.ay); } else s.setFlipX(want < 0).setOrigin(want < 0 ? 1 - s.m.ax : s.m.ax, s.m.ay);
   }
   // 這一刻該擺哪個姿勢。atk：出手的力道 0~1（撲出去用）
-  _frame(e, now, held) {
+  _frame(e, s, now, held) {
     const g = this.g, a = this.act.get(e.id);
     if (a) { if (a.until > now) return [a.f, a.f === HIT ? 1 : 0]; this.act.delete(e.id); }
-    if (held) return [HURT, 0];
+    if (e.freeze > g.t) return [s.f, 0];                      // 凍住：定在那一刻的動作
+    if (held) return [Math.floor(now / 220) % 2 ? DIZZY : HURT, 0];
     if (g.charge && g.charge.id === e.id) return [WIND, 0];
     if (now - (this.hitAt.get(e.id) ?? -1e9) < 90 && !isBig(e)) return [HURT, 0];
-    if (e.x > e.stop) return [WALK[Math.floor(now / (e.def.speed > 100 ? 85 : 150) + e.id * 0.37) % 4], 0];
+    const step = Math.floor(s.step * WALK_N) % WALK_N; if (e.x > e.stop) return [step, 0];
     const past = e.def.atkEvery - e.atkT;
-    if (past < HIT_S && e.def.atkEvery < 50) return [HIT, 1 - Math.max(0, past) / HIT_S];
-    return [e.atkT < WIND_S ? WIND : STAND, 0];
+    if (past < HIT_S && e.def.atkEvery < 50) return [past < HIT_S * 0.5 ? HIT : BITE, 1 - Math.max(0, past) / HIT_S];
+    return [e.atkT < WIND_S * 0.65 ? WIND : e.atkT < WIND_S ? CROUCH : step, 0];
+  }
+
+  // 走路循環往前推：一圈 0.45~0.95 秒（走得快的怪腳步快），再乘上這一刻實際走多快
+  _step(e, s, ex, dt) {
+    const sp = e.def.speed, v = s.ox === undefined || dt <= 0 ? sp : Math.abs(s.ox - ex) / dt, going = e.x > e.stop; s.ox = ex;
+    s.step = (s.step + dt / Math.max(0.45, Math.min(0.95, s.m.T * 55 / sp)) * (going ? Math.max(0.35, Math.min(1.5, v / sp)) : 0.55)) % 1;
   }
 
   sync() {
@@ -68,20 +76,20 @@ export class FoeView {
       let q = P0(ex, e.id);
       const gt = g.t - (1 - a) * CFG.STEP, sk = sc.zv.suckPos(e, q, gt, torn, dt);
       if (sk) q = sk;
-      const held = e.freeze > g.t || e.stun > g.t, [f, atk] = this._frame(e, now, held), walking = !held && e.x > e.stop, ph = gt * 7 + e.id, rage = e.def.rage && e.hp < e.maxHp / 2;
+      const held = e.freeze > g.t || e.stun > g.t, [f, atk] = (held || this._step(e, s, ex, dt), this._frame(e, s, now, held)), walking = !held && e.x > e.stop, ph = gt * 7 + e.id, rage = e.def.rage && e.hp < e.maxHp / 2;
       if (s.f !== f) { s.f = f; s.setFrame(f, false, false); }
       this._face(s, q.x, e.id);
-      const lift = (e.def.flying ? 46 + Math.sin(gt * 9 + e.id) * 5 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : walking ? Math.abs(Math.sin(ph)) * (s.big ? 3 : 4) : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
+      const lift = (e.def.flying ? 46 + Math.sin(gt * 9 + e.id) * 5 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
       const foot = q.y - lift - 8 * hk + (s.big ? 16 : 11) * atk, top = foot - m.bh - 10;
       const fade = s.big ? Math.min(1, (now - s.born) / 450) : Math.max(0, Math.min(1, (q.y - 135 - 0.45 * m.bh) / 55));             // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
       s.setPosition(q.x, m.air ? foot - m.bh * 0.5 : foot).setDepth(sk ? sk.depth : 11 + q.y / 1000).setAlpha((e.cloaked ? 0.22 : 1) * fade);
       if ((this.flash.get(e.id) || 0) > now) s.setTintFill(0xfff6dc); else if (rage && Math.sin(now / 90) > 0.2) s.setTint(0xffb08a); else s.clearTint();
       if (e.def.treasure && Math.random() < 0.3) sc.fx.burst(q.x + (Math.random() - 0.5) * 40, q.y - 10 - Math.random() * 40, 0xffd23f, 1);   // 寶藏鼠身上一直冒金光
       sc.air.shade(q.x, (sk ? P0(ex, e.id).y : q.y) - 1, m.bw * (e.def.flying ? 0.6 : 0.9), (e.cloaked ? 0.3 : 1) * fade * (e.def.flying ? 0.6 : sk ? 0.5 : 1));   // 飛行與被捲起的怪：影子留在地上、淡一點小一點
-      const st = s.big ? 0 : walking ? Math.sin(ph * 2) * 0.03 : Math.sin(gt * 2.4 + e.id) * 0.018, pop = f === WIND ? -0.05 : 0.07 * atk;   // 走路壓縮再伸展；蓄力縮、出手放大
+      const st = s.big ? 0 : walking ? 0 : Math.sin(gt * 2.4 + e.id) * 0.018, pop = f === WIND ? -0.05 : 0.07 * atk;   // 走路壓縮再伸展；蓄力縮、出手放大
       const k = PX * (s.big ? 1 + 0.06 * atk : 1);
       s.setScale(k * (1 + 0.24 * hk - st * 0.6 - pop * 0.4), k * (1 - 0.2 * hk + st + pop));
-      s.setRotation((walking && !s.big ? Math.sin(ph) * 0.05 : 0) + (sk ? sk.spin : 0));
+      s.setRotation((walking && !s.big ? Math.sin(ph) * 0.025 : 0) + (sk ? sk.spin : 0));
       if (s.big) this._bend(s, e, q.x, f, atk, gt, dt, rage);
       if (s.big && !s.seen && fade >= 1) { s.seen = true; bossEnter(sc, this, s, e); }
       this._hold(e, s, q, foot, fade);

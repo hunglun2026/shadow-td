@@ -1,11 +1,11 @@
 // 學習設定與紀錄（規格：筆記/學習系統規格-v1.md）。設定頁：選參考年級或自己勾題型；紀錄頁：正確率、每天練習量、錯題本。
 // 只改 profile.learn，存檔交給 ctx.onChange（main.js 的 save，有登入會同步到雲端）。
-import { h, mount, remount } from './dom.js?v=0d8cae63';
-import { TOPICS, TOPIC_BY_ID, GRADES } from '../data/topics.js?v=0d8cae63';
-import { makeRng } from '../core/rng.js?v=0d8cae63';
+import { h, mount, remount } from './dom.js?v=6aaf2b2b';
+import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=6aaf2b2b';
+import { makeRng } from '../core/rng.js?v=6aaf2b2b';
 
 const pct = (r, w) => (r + w ? Math.round((100 * r) / (r + w)) : 0);
-const sample = (id) => TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)).s;      // 固定種子：範例題每次一樣，不會一直跳
+const sample = (id) => { const q = TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)); return q.t && q.pic && [...q.pic].length < 3 ? `${q.pic} ${q.t}` : q.s; };      // 固定種子：範例題每次一樣，不會一直跳
 
 export function renderLearn(root, ctx) {
   const L = ctx.profile.learn;
@@ -24,7 +24,7 @@ export function renderLearn(root, ctx) {
   function settings() {
     const gradeRow = h('div', { class: 'graderow' }, GRADES.map(([name, ids]) =>
       h('button', { class: 'chip' + (L.grade === name ? ' on' : ''), onclick: () => { L.grade = name; L.pick = [...ids]; L.done = true; ctx.onChange(); draw(); } }, name)));
-    const list = h('div', { class: 'topiclist' }, TOPICS.map((t) => {
+    const list = h('div', { class: 'topiclist' }, ['數學', '注音', '國語'].flatMap((sub) => [h('h2', {}, sub), ...TOPICS.filter((t) => t.sub === sub).map((t) => {
       const on = L.pick.includes(t.id);
       return h('button', { class: 'topic' + (on ? ' on' : ''), onclick: () => {
         if (on && L.pick.length === 1) { msg('至少要留一種題型'); return; }
@@ -33,24 +33,24 @@ export function renderLearn(root, ctx) {
         ctx.onChange(); draw();
       } },
       h('span', { class: 'tick' }, on ? '✓' : ''),
-      h('span', { class: 'tname' }, t.name, h('small', {}, `參考：${t.grade}`)),
+      h('span', { class: 'tname' }, t.name, h('small', {}, t.grade)),
       h('span', { class: 'tsample' }, sample(t.id)));
-    }));
-    return [ctx.guide ? h('div', { class: 'newbest' }, '答題模式要先選題目：選一個年級，或自己勾想練的題型') : null,
-      ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null,                  // 引導時按鈕放最上面：題型有 23 種，放最底下要捲很久才找得到
-      h('p', {}, '選年級會帶出那個年級常練的題型，也可以自己勾。', h('br'), '年級只是參考，可以依孩子程度調整。'),
-      h('h2', {}, '參考年級'), gradeRow, h('h2', {}, `題型（已選 ${L.pick.length} 種）`), list,
+    })]));
+    return [ctx.guide ? h('div', { class: 'newbest' }, '答題模式要先選題目：選幼兒園或一年級，也可以自己勾') : null,
+      ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null,                  // 引導時按鈕放最上面，不用捲到底
+      h('p', {}, '題目會唸出來，還不認識字也能玩。', h('br'), '戰鬥時題目一直在，答對符咒會變快，答錯不會怎樣。'),
+      h('h2', {}, '想練什麼'), gradeRow, h('p', { class: 'small' }, `已選 ${L.pick.length} 種題型`), list,
       ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null];
   }
 
   function record() {
-    const ids = Object.keys(L.t).filter((id) => TOPIC_BY_ID[id]);
+    const ids = Object.keys(L.t).filter((id) => topicName(id));
     const R = ids.reduce((a, id) => a + L.t[id][0], 0), W = ids.reduce((a, id) => a + L.t[id][1], 0);
     if (!(R + W)) return [h('p', {}, '還沒有答題紀錄。到「答題模式」打一局就會開始記錄。', h('br'), '（完全娛樂模式不用答題，不會記錄）')];
     const bars = ids.sort((a, b) => (L.t[b][0] + L.t[b][1]) - (L.t[a][0] + L.t[a][1])).map((id) => {
       const [r, w] = L.t[id], p = pct(r, w);
       return h('div', { class: 'statline' },
-        h('span', { class: 'sname' }, TOPIC_BY_ID[id].name),
+        h('span', { class: 'sname' }, topicName(id)),
         h('span', { class: 'sbar' }, h('i', { style: `width:${Math.max(3, p)}%;background:${p >= 80 ? '#3aa860' : p >= 60 ? '#f4a742' : '#e0556b'}` })),
         h('span', { class: 'snum' }, `${p}%　${r + w} 題`));
     });

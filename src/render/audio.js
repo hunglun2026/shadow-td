@@ -6,7 +6,8 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=0d8cae63';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=6aaf2b2b';
+import { VOICE_V } from '../../assets/voice/list.js?v=6aaf2b2b';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -122,6 +123,24 @@ function duckMusic(depth = 0.35, hold = 1.2) {
   duck.gain.setTargetAtTime(depth, t, 0.04);
   duck.gain.setTargetAtTime(1, t + hold, 0.4);
 }
+
+// 唸題目（答題模式）：同一時間只唸一句，唸的時候音樂壓低。按喇叭與自動唸都走這裡；全部靜音時不出聲
+const voices = new Map(); let talking = null, talkN = 0;
+export async function say(file) {
+  stopSay();
+  if (!ctx || muted || !file) return false;
+  const my = ++talkN;
+  let b = voices.get(file);
+  if (!b) {
+    try { b = await new Promise((ok, no) => fetch(`assets/voice/${file}.mp3?v=${VOICE_V}`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a, ok, no)).catch(no)); } catch (e) { return false; }
+    voices.set(file, b);
+  }
+  if (my !== talkN || muted) return false;                     // 載入途中已經換題
+  const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = b; v.gain.value = 1.15 * Math.max(0.35, volS);
+  s.connect(v).connect(master); duckMusic(0.3, b.duration); s.start(); talking = s; say.last = file;
+  return true;
+}
+export function stopSay() { talkN++; if (talking) { try { talking.stop(); } catch (e) { /* 已經唸完 */ } talking = null; } }
 
 let combo = 0, comboAt = 0;
 const comboMax = 3;

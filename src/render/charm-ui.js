@@ -1,17 +1,17 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER } from './layout.js?v=0d8cae63';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=0d8cae63';
-import { useCharm } from '../core/game.js?v=0d8cae63';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=0d8cae63';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=0d8cae63';
-import { FONT, fit } from './skin.js?v=0d8cae63';
-import { sfx } from './audio.js?v=0d8cae63';
-import { iceIcon } from './ice-icon.js?v=0d8cae63';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=6aaf2b2b';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=6aaf2b2b';
+import { useCharm } from '../core/game.js?v=6aaf2b2b';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=6aaf2b2b';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=6aaf2b2b';
+import { FONT, fit } from './skin.js?v=6aaf2b2b';
+import { sfx } from './audio.js?v=6aaf2b2b';
+import { iceIcon } from './ice-icon.js?v=6aaf2b2b';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
-const CW = 232, Y0 = 1004;
+const CW = 232;
 
 export class CharmUI {
   constructor(scene, game, fx) {
@@ -37,13 +37,13 @@ export class CharmUI {
     if (g.over || g.pick || this.scene.paused) return;
     s.at = now;
     if (useCharm(g, s.c.id)) return;
-    this.fx.text(W / 2 + (i - 1) * CW, Y0 - 34, charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 26);
+    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) - 34, charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 26);
   }
 
   ready(id) { const s = this.slots.find((x) => x.c.id === id); if (s) s.readyAt = this.scene.time.now; }
 
   sync() {
-    const g = this.g, m = g.charms, now = this.scene.time.now, h = Math.min(262, 1274 + BOT - Y0), k = Math.min(2.16, h / 116), cy = Y0 + (1274 + BOT - Y0) / 2, b = this.cover;
+    const g = this.g, m = g.charms, now = this.scene.time.now, Y0 = charmTop(g.cfg.STUDY), h = Math.min(262, 1274 + BOT - Y0), k = Math.min(2.16, h / 116), cy = Y0 + (1274 + BOT - Y0) / 2, b = this.cover;
     b.clear();
     this.slots.forEach((s, i) => {
       const { c } = s, ok = charmReady(g, c.id), brk = !!g.charge && c.id === 'ice', x = W / 2 + (i - 1) * CW, press = Math.max(0, 1 - (now - s.at) / 150), pop = Math.max(0, 1 - (now - s.readyAt) / 320);

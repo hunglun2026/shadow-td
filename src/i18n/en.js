@@ -1110,7 +1110,8 @@ Boss 出現|Boss
 靈獸擋怪|Spirit beasts
 每出一張牌，叫出一隻靈獸|Every card calls a spirit beast
 靈獸會攻擊，還會拖慢身邊的怪|Beasts attack and slow enemies nearby
-正解是綠色那個。提示：{}|The green one is right. Hint: {}
+注音符號的發音：教育部《國語注音符號手冊》真人發音，採創用 CC 姓名標示 4.0 授權（我們只剪掉前後空白並調整音量）。題目唸的句子是電腦語音，事先錄好放在我們網站上，遊玩時不會連到別的公司。|Zhuyin pronunciation: recorded speech from the Ministry of Education (Taiwan) Zhuyin handbook, licensed CC BY 4.0 (we only trimmed silence and adjusted volume). Question sentences are computer speech recorded in advance and hosted on our site, so nothing is loaded from other companies while you play.
+綠色才對。{}|The green one is right. {}
 正解是綠色那個，看懂了再按|The green one is right. Tap when ready
 去選神通|Choose a power
 這一局誰上場？|Pick your hero

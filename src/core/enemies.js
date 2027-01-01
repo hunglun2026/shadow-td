@@ -1,9 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=0d8cae63';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=0d8cae63';
-import { onKill } from './drops.js?v=0d8cae63';
-import { hardOf } from './boss.js?v=0d8cae63';
-import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=0d8cae63';
+import { ENEMIES } from '../data/enemies.js?v=6aaf2b2b';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=6aaf2b2b';
+import { onKill } from './drops.js?v=6aaf2b2b';
+import { hardOf } from './boss.js?v=6aaf2b2b';
+import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=6aaf2b2b';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -99,13 +99,13 @@ export function updateEnemies(g, dt) {
   updateHealers(g, dt);
   updateSpecials(g, dt);
   let attacking = 0;
-  const dmgMul = (g.f ? c.HANDS_MODE.dmg : g.charms ? c.SIMPLE_MODE.dmg : 1) * hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + (g.f || g.charms ? 0.4 : 1) * Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
+  const dmgMul = (g.f ? c.HANDS_MODE.dmg : g.charms ? c.SIMPLE_MODE.dmg * (c.TOWER ? 1 : c.SIMPLE_MODE.soft[g.stage - 1] ?? 1) * (c.STUDY ? c.SIMPLE_MODE.study : 1) : 1) * hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + (g.f || g.charms ? 0.4 : 1) * Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (g.f) laneMove(g, e);
     if (e.def.treasure) { moveTreasure(g, e, dt); continue; }
     if (e.x > e.stop) {
-      const rush = !c.FUN ? 1 : e.x > c.ENTER_X ? c.FUN_RUSH : g.f ? c.HANDS_MODE.speed : g.charms ? c.SIMPLE_MODE.speed : c.FUN_SPEED;               // 娛樂模式：還沒進場的這段用衝的，不讓人乾等
+      const rush = !c.FUN ? 1 : e.x > c.ENTER_X ? c.FUN_RUSH : g.f ? c.HANDS_MODE.speed : g.charms ? c.SIMPLE_MODE.speed * (g.walk || 1) : c.FUN_SPEED;               // 娛樂模式：還沒進場的這段用衝的，不讓人乾等
       const spd = rush * (g.env === 'wind' ? 1.1 : 1) * (g.f && g.wave === 1 ? 1.1 : 1) * (g.affix === 'berserk' && e.hp < e.maxHp * 0.3 ? 1.4 : 1);   // 疾風補給：怪 +10% 速；狂暴：殘血 +40% 速
       e.x -= e.def.speed * e.slow * dt * spd * (e.def.rage && e.hp < e.maxHp * 0.5 ? 1.8 : 1);
       if (e.def.flying) e.y += (c.HERO_Y + 30 - e.y) * Math.min(1, dt * 1.2);
