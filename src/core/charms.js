@@ -1,11 +1,13 @@
 // 簡單模式（2027-01-01 Steve：越簡單越好）：主角自己瞄準射擊，玩家只做兩件事：點三張固定的符咒、升級時三選一。
 // 符咒沒有手牌、不用抽，按了就等冷卻。火＝炸一大片，冰＝凍住全場（凍住的怪受傷多五成，也能打斷 Boss 蓄力），雷＝狠劈最硬的幾隻。
 // cfg.SIMPLE 開了才有 g.charms；畫面在 render/charm-ui.js
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=868ce104';
-import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=868ce104';
-import { chargeBreak } from './boss.js?v=868ce104';
-import { commandBeasts } from './beasts.js?v=868ce104';
-import { HERO_OF } from '../data/heroes.js?v=868ce104';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=1d2d7d4a';
+import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=1d2d7d4a';
+import { chargeBreak } from './boss.js?v=1d2d7d4a';
+import { crack, weakOf, WEAK } from './weak.js?v=1d2d7d4a';
+import { pathMul } from '../data/paths.js?v=1d2d7d4a';
+import { commandBeasts } from './beasts.js?v=1d2d7d4a';
+import { HERO_OF } from '../data/heroes.js?v=1d2d7d4a';
 
 export const CHARMS = [
   { id: 'fire', el: 'fire', name: '火符', t: '炸傷一大片', cd: 12 },
@@ -21,9 +23,10 @@ export const POW = {
 };
 const kind = (e) => (e.def.boss ? 3 : e.def.mini ? 2 : e.def.size > 40 ? 1 : 0);
 const fade = (g) => (g.cfg.TOWER ? 1 / (1 + (g.wave / g.cfg.FUN_TOWER_FADE) ** 2) : 1);      // 試煉塔沒有終點，比例傷害要隨層數變弱
-const hurt = (g, e, atk, share, k = 1, el = '') => dealDamage(g, e, (atk * atkOf(g) + e.maxHp * share[kind(e)] * fade(g) * (1 + (g.who === 'mage' ? g.cfg.SIMPLE_MODE.magePow : 0.1) * powLv(g))) * k * HERO_OF[g.who].spell * (g.cfg.CHARM_POW || 1) * (g.env === 'overload' ? 1.4 : g.env === 'storm' && el === 'thunder' ? 1.35 : 1));
+const hurt = (g, e, atk, share, k = 1, el = '') => dealDamage(g, e, (atk * atkOf(g) + e.maxHp * share[kind(e)] * fade(g) * (1 + (g.who === 'mage' ? g.cfg.SIMPLE_MODE.magePow : 0.1) * powLv(g))) * k * pathMul(g, 'charm') * HERO_OF[g.who].spell * (g.cfg.CHARM_POW || 1) * (g.env === 'overload' ? 1.4 : g.env === 'storm' && el === 'thunder' ? 1.35 : 1));
 
 export const newCharms = () => ({ cd: { fire: 0, ice: 0, bolt: 0 }, max: { fire: 1, ice: 1, bolt: 1 }, used: { fire: 0, ice: 0, bolt: 0 } });
+export const charmWanted = (g, id) => !!g.weakEl && g.weakEl === id && weakOf(g, id).length > 0;      // 場上有這張符咒破得了的殼：牌要跳起來提醒
 export const charmReady = (g, id) => g.charms.cd[id] <= 0;
 // 升到幾階（0～3）：畫面用來換牌框
 export const charmTier = (g, id) => artLv(g, { fire: 'cfire', ice: 'cice', bolt: 'cbolt' }[id]);
@@ -73,7 +76,8 @@ export function useCharm(g, id) {
   g.castAt = g.t; m.used[id]++; g.nCast = (g.nCast | 0) + 1;
   const src = g.src; g.src = 'spell'; g.band = null;
   const ev = { type: 'charm', id, r: POW[id].r || 0, lv: charmTier(g, id) };      // 先放事件：畫面要先知道符咒飛出去，傷害字才會等它
-  g.events.push(ev); ev.at = RUN[id](g, list);
+  g.events.push(ev); const shells = crack(g, id); ev.at = RUN[id](g, list);
+  for (const e of shells) dealDamage(g, e, e.maxHp * WEAK.crack);
   if (g.who === 'summoner') commandBeasts(g, list.length ? list.reduce((a, e) => (e.x < a.x ? e : a)).x : 600);
   g.src = src;
   return true;

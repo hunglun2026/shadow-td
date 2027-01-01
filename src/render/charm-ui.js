@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=868ce104';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=868ce104';
-import { useCharm } from '../core/game.js?v=868ce104';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=868ce104';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=868ce104';
-import { FONT, fit } from './skin.js?v=868ce104';
-import { sfx } from './audio.js?v=868ce104';
-import { iceIcon } from './ice-icon.js?v=868ce104';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=1d2d7d4a';
+import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=1d2d7d4a';
+import { useCharm } from '../core/game.js?v=1d2d7d4a';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=1d2d7d4a';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=1d2d7d4a';
+import { FONT, fit } from './skin.js?v=1d2d7d4a';
+import { sfx } from './audio.js?v=1d2d7d4a';
+import { iceIcon } from './ice-icon.js?v=1d2d7d4a';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -37,6 +37,7 @@ export class CharmUI {
     if (g.over || g.pick || this.scene.paused) return;
     s.at = now;
     if (useCharm(g, s.c.id)) return;
+    if (charmReady(g, s.c.id) && g.enemies.some((e) => !e.dead)) { (this.pend ||= new Map()).set(s.c.id, now + 6000); this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), '怪走近就放！', '#ffffff', 34); return; }      // 怪還在最上面、打不到：記著，一進場就放，不叫玩家再點一次
     this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 34);
   }
 
@@ -50,7 +51,7 @@ export class CharmUI {
   cheer(ev) {
     const now = this.scene.time.now, y = charmTop(true) + 40;
     this.slots.forEach((s, i) => { s.readyAt = now; if (!ev.ids.includes(s.c.id)) return;
-      const t = this.scene.add.text(W / 2 + (i - 1) * CW, y, `快 ${ev.cut} 秒！`, { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#b6ff7a', stroke: '#1d3a12', strokeThickness: 9 }).setOrigin(0.5).setDepth(47).setScale(0.5);      // 要在符咒卡（40～46）前面
+      const t = this.scene.add.text(W / 2 + (i - 1) * CW, y, s.c.id === ev.now ? '好了！' : `快 ${ev.cut} 秒！`, { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#b6ff7a', stroke: '#1d3a12', strokeThickness: 9 }).setOrigin(0.5).setDepth(47).setScale(0.5);      // 要在符咒卡（40～46）前面
       this.scene.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); this.scene.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 950, duration: 300, onComplete: () => t.destroy() }); });
   }
 
@@ -58,15 +59,15 @@ export class CharmUI {
 
   sync() {
     const g = this.g, m = g.charms, now = this.scene.time.now, Y0 = charmTop(g.cfg.STUDY), h = Math.min(262, 1274 + BOT - Y0), k = Math.min(2.16, h / 116), cy = Y0 + (1274 + BOT - Y0) / 2, b = this.cover;
-    b.clear();
+    b.clear(); if (this.pend) for (const [id, till] of this.pend) if (now > till || useCharm(g, id)) this.pend.delete(id);
     this.slots.forEach((s, i) => {
-      const { c } = s, ok = charmReady(g, c.id), brk = !!g.charge && c.id === 'ice' && ok, x = W / 2 + (i - 1) * CW, press = Math.max(0, 1 - (now - s.at) / 150), pop = Math.max(0, 1 - (now - s.readyAt) / 320);
+      const { c } = s, ok = charmReady(g, c.id), want = ok && charmWanted(g, c.id), brk = (!!g.charge && c.id === 'ice' && ok) || want, x = W / 2 + (i - 1) * CW, press = Math.max(0, 1 - (now - s.at) / 150), pop = Math.max(0, 1 - (now - s.readyAt) / 320);
       const y = cy - (brk ? 10 * Math.abs(Math.sin(now / 110)) : 0) + press * 7, q = k * (1 - 0.05 * press + 0.12 * Math.sin(pop * Math.PI)), t = charmTier(g, c.id);
       if (s.tier !== t) { s.tier = t; s.bg.setTexture(`card_${c.el}_${t}`); s.readyAt = now; }
       s.bg.setPosition(x, y).setScale(q / 3); s.icon.setPosition(x, y - 21 * q).setScale(46 * q / s.icon.frame.height);
       fit(s.name.setPosition(x, y + 17 * q), 60 * q); fit(s.sub.setPosition(x, y + 36 * q), 58 * q);
       s.glow.setVisible(ok).setPosition(x, y).setScale(q * 0.5).setAlpha(brk ? 1 : 0.45 + 0.3 * Math.sin(now / 260 + i)).setTint(brk ? 0xff4a2a : EL_COLOR[c.el]);
-      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(brk && this.g.cfg.STUDY)); s.tag.setVisible(brk && (this.g.stage <= 2 || !!this.g.cfg.STUDY)).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText('點我打斷！');
+      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(s.tag.visible && this.g.cfg.STUDY)); s.tag.setVisible(want || (brk && !g.breaks && (g.stage <= 2 || !!g.cfg.STUDY))).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText(want ? '點我破殼！' : '點我打斷！');
       if (!ok) {
         const r = Math.min(1, m.cd[c.id] / m.max[c.id]), H = 108 * q, top = y - 55 * q, n = String(Math.ceil(m.cd[c.id]));
         b.fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, H, 8 * q).fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, Math.max(18, H * r), 8 * q);
@@ -106,6 +107,7 @@ export function charmEvent(s, ev, P, now) {
     return true;
   }
   if (ev.type === 'quiz_ok') { s.hand.cheer(ev); return true; }
+  if (ev.type === 'crack') { ev.at.slice(0, 12).forEach(([x, id]) => s.time.delayedCall(ev.id === 'fire' ? 320 : 200, () => { const q = P(x, id); fx.burst(q.x, q.y - 40, 0xffffff, 9); fx.hit(q.x, q.y - 30); })); s.bigTill = s.time.now + 900; fx.text(360, 300, `破殼 x${ev.at.length}！`, '#ffd23f', 44); sfx.react(); return true; }
   if (ev.type !== 'charm') return false;
   s.hero.cast(now, true);
   const hx = s.heroX ?? HERO_POS.x, hy = HERO_POS.y - 50;
@@ -120,7 +122,7 @@ export function charmEvent(s, ev, P, now) {
       });
     }
   } else if (ev.id === 'ice') {
-    sfx.cast('water'); const brk = g.events.some((e) => e.type === 'charge_break');      // 打斷 Boss 時大字只留「打斷！」，不要跟「全場凍住！」疊在一起
+    sfx.cast('water'); const brk = g.events.some((e) => e.type === 'charge_break' || e.type === 'crack');      // 打斷 Boss 時大字只留「打斷！」，不要跟「全場凍住！」疊在一起
     s.time.delayedCall(200, () => {
       tint(s, 0xbfeaff, 0.6, 420); if (!brk) title(s, '全場凍住！', '#e6fbff', '#1d5f96'); s._shake(240, 0.006); s.hitstop = Math.max(s.hitstop, 0.1); sfx.react();
       const on = g.enemies.filter((e) => !e.dead).slice(0, 9);

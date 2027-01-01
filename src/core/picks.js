@@ -1,8 +1,9 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=868ce104';
-import { CFG } from './config.js?v=868ce104';
-import { rollStyles, STYLE_BY_ID } from './styles.js?v=868ce104';
-import { rollArts, takeArt } from './arts.js?v=868ce104';
+import { XP_NEED } from '../data/progression.js?v=1d2d7d4a';
+import { CFG } from './config.js?v=1d2d7d4a';
+import { rollStyles, STYLE_BY_ID } from './styles.js?v=1d2d7d4a';
+import { rollArts, takeArt } from './arts.js?v=1d2d7d4a';
+import { pathDue, pathsOf, PATH_BY_ID } from '../data/paths.js?v=1d2d7d4a';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
@@ -33,7 +34,7 @@ export function openPickIfAny(g) {
     g.pickWait = undefined;
   }
   const style = g.arts.styleDue; if (style) g.arts.styleDue = false; else g.arts.due--; if (g.f) { g.f.pickAt = g.t + 8; g.f.dangerCd = Math.max(g.f.dangerCd, 2.5); for (const e of g.enemies) if (e.def.boss) e.throwT = Math.max(e.throwT ?? 0, 2); }      // 選完先讓人看清楚場面，再出紅圈
-  g.pick = style ? { choices: rollStyles(g), style: true, asked: true } : { choices: rollArts(g) };
+  g.pick = style ? { choices: rollStyles(g), style: true, asked: true } : pathDue(g) ? { choices: pathsOf(g.who), path: true } : { choices: rollArts(g) };
   g.events.push({ type: 'pick' });
 }
 
@@ -41,6 +42,7 @@ export function choosePick(g, i) {
   const id = g.pick && g.pick.choices[i];
   if (!id) return false;
   if (g.pick.style) { g.arts.style = id; g.pick = null; g.events.push({ type: 'art', id, lv: 3, name: STYLE_BY_ID[id]?.name || '', style: true }); return true; }
+  if (g.pick.path) { g.arts.path = id; g.runPicks++; g.pick = null; g.events.push({ type: 'art', id, lv: 3, name: PATH_BY_ID[id].name, style: true }); return true; }
   takeArt(g, id);
   g.runPicks++;
   g.pick = null;
@@ -49,7 +51,7 @@ export function choosePick(g, i) {
 
 export function rerollPick(g) {
   if (g.pick && g.pick.style) { if (!g.styleAgain) return false; g.styleAgain = false; g.pick.choices = rollStyles(g, g.pick.choices); return true; }
-  if (!g.pick || g.rerolls <= 0) return false;
+  if (!g.pick || g.pick.path || g.rerolls <= 0) return false;
   g.rerolls--;
   g.pick.choices = rollArts(g);
   return true;

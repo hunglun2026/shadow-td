@@ -1,13 +1,13 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { chargeBreak } from './boss.js?v=868ce104';
-import { ELEMENTS } from '../data/spells.js?v=868ce104';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=868ce104';
-import { addXp } from './picks.js?v=868ce104';
-import { bonusShot } from './hero.js?v=868ce104';
-import { dealDamage } from './damage.js?v=868ce104';
-import { XP_QUIZ } from '../data/progression.js?v=868ce104';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=868ce104';
+import { chargeBreak } from './boss.js?v=1d2d7d4a';
+import { ELEMENTS } from '../data/spells.js?v=1d2d7d4a';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=1d2d7d4a';
+import { addXp } from './picks.js?v=1d2d7d4a';
+import { bonusShot } from './hero.js?v=1d2d7d4a';
+import { dealDamage } from './damage.js?v=1d2d7d4a';
+import { XP_QUIZ } from '../data/progression.js?v=1d2d7d4a';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=1d2d7d4a';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -72,7 +72,9 @@ export function answerQuiz(g, i) {
   if (ok) {
     if (q.cur.again) q.redone = (q.redone | 0) + 1;
     q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak);
-    if (g.charms) g.events.push({ type: 'quiz_ok', cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
+    const next = g.charms && Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0).sort((a, b) => g.charms.cd[a] - g.charms.cd[b])[0];      // 答對：最快要好的那張馬上好，其他也快 4 秒
+    if (next) g.charms.cd[next] = Math.min(g.charms.cd[next], C.charmCut);
+    if (g.charms) g.events.push({ type: 'quiz_ok', now: next, cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
     if (g.charms) for (const id of Object.keys(g.charms.cd)) if (g.charms.cd[id] > 0 && (g.charms.cd[id] -= C.charmCut) <= 0) { g.charms.cd[id] = 0; g.events.push({ type: 'charm_ready', id }); }
     q.got.push({ topic: q.cur.topic, stem: q.cur.stem, pic: q.cur.pic, right: q.cur.right, t: q.cur.t });
     bonusShot(g);

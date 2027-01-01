@@ -1531,6 +1531,35 @@ Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來
 下次蓄力時，點冰符打斷|Next time it charges, tap Ice
 場上還沒有怪|No foes yet
 還要 {} 秒|{}s to go
+點我破殼！|Break it!
+破殼 x{}！|Shell break x{}!
+好了！|Ready!
+怪走近就放！|Fires when they get close!
+頭上有圖案的怪有硬殼，點{}破殼！|Marked monsters have hard shells. Tap {} to break them!
+大決定！只能選一條路|Big choice! Pick only one path
+選了這條，另一條這場就不會再出現|The other path will not appear again this run
+定型|Path
+可是|But
+這場的定型：{}|Path this run: {}
+用對符咒破殼 {} 隻|Shells broken with the right charm: {}
+連射手|Rapid Archer
+射箭快一倍|Shoots twice as fast
+每一箭輕一點|Each arrow is a bit weaker
+重箭手|Heavy Archer
+每一箭痛兩倍|Each arrow hits twice as hard
+射得慢一點|Shoots a bit slower
+快手法師|Quick Mage
+符咒和法術快很多|Charms and spells recharge much faster
+威力小一點|Slightly less power
+大法師|Grand Mage
+符咒和法術超級痛|Charms and spells hit super hard
+要多等一下|Slightly longer wait
+快攻獸群|Swift Pack
+靈獸出手快一倍|Beasts attack twice as fast
+每一下輕一點|Each hit is a bit weaker
+重擊獸王|Mighty King
+靈獸每一下痛兩倍|Beasts hit twice as hard
+出手慢一點|Attacks a bit slower
 點我打斷！|Tap me!
 連對 5 題！三張符咒馬上可以用|5 in a row! All charms ready
 全場凍住！|FROZEN!

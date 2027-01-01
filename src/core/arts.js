@@ -1,9 +1,10 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=868ce104';
-import { styleUlt, styleUltNeed } from './styles.js?v=868ce104';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=868ce104';
-import { hitWith } from './reactions.js?v=868ce104';
-import { drawCard, upgradeCard } from './hand.js?v=868ce104';
+import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=1d2d7d4a';
+import { pathMul } from '../data/paths.js?v=1d2d7d4a';
+import { styleUlt, styleUltNeed } from './styles.js?v=1d2d7d4a';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=1d2d7d4a';
+import { hitWith } from './reactions.js?v=1d2d7d4a';
+import { drawCard, upgradeCard } from './hand.js?v=1d2d7d4a';
 
 // 三選一的節奏：一般關卡（短版波次）用簡單模式的 pace，一場約 5 次；試煉塔、每日挑戰與舊玩法照 PACE。回傳 [第一次, 之後每隔幾波, 太久沒跳幾秒補一次]
 export const paceOf = (cfg) => { const p = cfg.SIMPLE && !cfg.TOWER && !cfg.DAILY && cfg.SIMPLE_MODE.pace; return p ? [p[0], p[cfg.STUDY ? 2 : 1], p[3]] : [PACE.first, PACE.every, PACE.slow]; };
@@ -20,10 +21,10 @@ export const artCd = (g) => (1 - g.meta.cdr) * castCd(g);
 export const powLv = (g) => artLv(g, 'atk') + artLv(g, 'mpow') + artLv(g, 'bpow');
 // 變強頁的「速度」三位都要有用（2027-01-02）：弓箭手是射箭，魔法師是法術與符咒，召喚師是靈獸；打四折，因為法術與靈獸一次的份量比一箭重
 const growSpd = (g, who) => (g.who === who ? 0.4 * g.meta.spd : 0);
-export const beastSpd = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'bfast') + growSpd(g, 'summoner');
-export const castCd = (g) => (1 - g.cfg.SIMPLE_MODE.cdUp * artLv(g, 'mcd')) / (1 + growSpd(g, 'mage'));
-export const atkUpOf = (g) => 1 + g.cfg.SIMPLE_MODE.atkUp * powLv(g);
-export const spdOf = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'spd');
+export const beastSpd = (g) => (1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'bfast') + growSpd(g, 'summoner')) * pathMul(g, 'beast');
+export const castCd = (g) => (1 - g.cfg.SIMPLE_MODE.cdUp * artLv(g, 'mcd')) / (1 + growSpd(g, 'mage')) * pathMul(g, 'cd');
+export const atkUpOf = (g) => (1 + g.cfg.SIMPLE_MODE.atkUp * powLv(g)) * pathMul(g, 'atk');
+export const spdOf = (g) => (1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'spd')) * pathMul(g, 'spd');
 export const multiOf = (g) => val(g, 'multi');
 export const pairOn = (g, name) => !!(g.arts && g.arts.pairs[name]);
 // 距離下一次抉擇還差多少（0~1，畫面的進度條用）

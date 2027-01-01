@@ -1,9 +1,9 @@
 // 開局前選主角（一局一位）。三張卡直排，點一張就直接開打，記住上次選的。
-import { h, mount } from './dom.js?v=868ce104';
-import { voiceBtn } from './voice-btn.js?v=868ce104';
-import { HEROES, heroIdOf } from '../data/heroes.js?v=868ce104';
-import { marksOf, MARK_GOLD, STYLE_AT, markCount } from '../core/marks.js?v=868ce104';
-import { artUrl } from '../data/icons.js?v=868ce104';
+import { h, mount } from './dom.js?v=1d2d7d4a';
+import { voiceBtn } from './voice-btn.js?v=1d2d7d4a';
+import { HEROES, heroIdOf } from '../data/heroes.js?v=1d2d7d4a';
+import { marksOf, MARK_GOLD, STYLE_AT, markCount } from '../core/marks.js?v=1d2d7d4a';
+import { artUrl } from '../data/icons.js?v=1d2d7d4a';
 
 export function renderHeroes(root, { profile, stage, onPick, onBack }) {
   const got = stage ? (profile.marks || {})[stage] | 0 : 0, sum = markCount(profile);

@@ -1,12 +1,13 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=868ce104';
-import { voiceBtn } from './voice-btn.js?v=868ce104';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=868ce104';
-import { HERO_OF } from '../data/heroes.js?v=868ce104';
-import { STYLE_BY_ID } from '../core/styles.js?v=868ce104';
-import { sfx, say, stopSay } from '../render/audio.js?v=868ce104';
-import { choosePick, rerollPick } from '../core/game.js?v=868ce104';
-import { hasArt, artUrl } from '../data/icons.js?v=868ce104';
+import { h, mount } from './dom.js?v=1d2d7d4a';
+import { voiceBtn } from './voice-btn.js?v=1d2d7d4a';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=1d2d7d4a';
+import { HERO_OF } from '../data/heroes.js?v=1d2d7d4a';
+import { PATH_BY_ID } from '../data/paths.js?v=1d2d7d4a';
+import { STYLE_BY_ID } from '../core/styles.js?v=1d2d7d4a';
+import { sfx, say, stopSay } from '../render/audio.js?v=1d2d7d4a';
+import { choosePick, rerollPick } from '../core/game.js?v=1d2d7d4a';
+import { hasArt, artUrl } from '../data/icons.js?v=1d2d7d4a';
 
 const GUARD_MS = 350;      // 選卡時點在符咒的位置：記下來選完就放，不吃掉（2027-01-02 Muse 第 20 輪：只留 0.7 秒不夠）
 //                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
@@ -50,6 +51,16 @@ export function showArtPick(root, g, onDone, missed = () => null) {
             h('div', { class: 'aname' }, a.name), h('div', { class: 'atext' }, a.t), h('div', { class: 'apair acost' }, h('b', {}, '代價'), h('span', {}, a.bad))); })),
         h('div', { class: 'artfoot' }, h('div', { class: 'asub' }, '一局只選一次，選了就換一種玩法'),
           g.styleAgain ? h('button', { class: 'go alt sm', onpointerdown: () => { if (done || performance.now() - t0 < GUARD_MS) return; rerollPick(g); draw(); } }, '換一批') : null)));
+      return;
+    }
+    if (g.pick.path) {                                     // 二選一定型：好處、代價都寫在卡上，選了另一張這場就沒有了
+      mount(root, h('div', { class: 'artpick' }, h('h1', {}, '大決定！只能選一條路'),
+        g.cfg.STUDY || g.coached ? voiceBtn((on) => { if (on) read(); else readN++; }) : null,
+        h('div', { class: 'artcards two' }, g.pick.choices.map((id, i) => { const a = PATH_BY_ID[id];
+          return h('button', { class: 'artcard tier3', style: `--c:${i ? '#b5452c' : '#2f6fb5'};animation-delay:${i * 0.07}s`, onpointerdown: () => take(i) },
+            h('div', { class: 'aschool' }, '定型'), h('div', { class: 'apic' }, hasArt(a.icon) ? h('img', { src: artUrl(a.icon), alt: '' }) : null),
+            h('div', { class: 'aname' }, a.name), h('div', { class: 'atext' }, a.t), h('div', { class: 'apair acost' }, h('b', {}, '可是'), h('span', {}, a.bad))); })),
+        h('div', { class: 'artfoot' }, h('div', { class: 'asub' }, '選了這條，另一條這場就不會再出現'))));
       return;
     }
     const cards = g.pick.choices.map((id, i) => {

@@ -2,15 +2,16 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=868ce104';
-import { EL_COLOR } from '../data/spells.js?v=868ce104';
-import { FOE_SHEET } from '../../assets/art/list.js?v=868ce104';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=868ce104';
-import { WarpSprite } from './warp.js?v=868ce104';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=868ce104';
-import { poof } from './inkfx.js?v=868ce104';
-import { bossEnter, bossFall } from './bossfx.js?v=868ce104';
-import { BossMoves } from './bossmoves.js?v=868ce104';
+import { CFG } from '../core/config.js?v=1d2d7d4a';
+import { EL_COLOR } from '../data/spells.js?v=1d2d7d4a';
+import { FOE_SHEET } from '../../assets/art/list.js?v=1d2d7d4a';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=1d2d7d4a';
+import { WarpSprite } from './warp.js?v=1d2d7d4a';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=1d2d7d4a';
+import { poof } from './inkfx.js?v=1d2d7d4a';
+import { bossEnter, bossFall } from './bossfx.js?v=1d2d7d4a';
+import { WeakView } from './weakview.js?v=1d2d7d4a';
+import { BossMoves } from './bossmoves.js?v=1d2d7d4a';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));
@@ -21,7 +22,7 @@ const isBig = (e) => !!(e.def.boss || e.def.mini);
 
 export class FoeView {
   constructor(scene, g) {
-    this.sc = scene; this.g = g; this.moves = new BossMoves(scene, g);
+    this.sc = scene; this.g = g; this.moves = new BossMoves(scene, g); this.weak = new WeakView(scene, g);
     this.hp = scene.add.graphics().setDepth(12);           // 怪的血條與狀態點
     this.map = new Map();                                 // 怪 id → 圖
     this.flash = new Map(); this.hitAt = new Map(); this.flashAt = new Map();       // 怪 id → 閃白到什麼時候、最近一次被打的時間（毫秒）
@@ -72,7 +73,7 @@ export class FoeView {
 
   sync() {
     const sc = this.sc, g = this.g, seen = new Set(), hp = this.hp, now = sc.time.now, a = sc.alpha ?? 1;
-    hp.clear();
+    hp.clear(); this.weak.begin();
     const torn = sc.zv.tornadoes(), dt = Math.min(0.05, sc.game.loop.delta / 1000);
     for (const e of g.enemies) {
       seen.add(e.id);
@@ -98,10 +99,11 @@ export class FoeView {
       s.setRotation((walking && !s.big ? Math.sin(ph) * 0.025 : 0) + (sk ? sk.spin : 0) + (mv ? mv.rot || 0 : 0));
       if (s.big) this._bend(s, e, q.x, f, atk, gt, dt, rage);
       if (s.big && !s.seen && fade >= 1) { s.seen = true; bossEnter(sc, this, s, e); }
-      this._hold(e, s, q, foot, fade);
+      this._hold(e, s, q, foot, fade); this.weak.draw(e, this.hp, q.x, top, fade, now);
       if (fade < 0.6 || (e.swarm && !e.rs && !(e.sh > 0)) || sc.bv.covers(q.x, top, q.y)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
       this._bars(e, m, q, top, foot, now);
     }
+    this.weak.end();
     for (const [id, s] of this.map) if (!seen.has(id) && !((this.holdUntil.get(id) || 0) > now)) this._drop(id, s);
   }
 
@@ -114,13 +116,13 @@ export class FoeView {
   }
 
   _bars(e, m, q, top, foot, now) {
-    const hp = this.hp, w = e.def.boss ? 150 : Math.max(34, e.def.size * 1.4);
+    const hp = this.hp, w = e.def.boss ? 200 : Math.max(34, e.def.size * 1.4);
     if (e.rs > 0) {                                                                // 元素護盾：元素色的光環＋層數小圓點，Boss 與大怪一眼看得出「要用反應打」
       const c = EL_COLOR[e.rsEl] ?? 0xffffff, rad = Math.max(30, m.bh * 0.56), cy = foot - m.bh * 0.5, pulse = 0.55 + 0.25 * Math.sin(now / 160 + e.id);
       hp.lineStyle(5, c, pulse).strokeCircle(q.x, cy, rad).lineStyle(2, 0xffffff, pulse * 0.8).strokeCircle(q.x, cy, rad - 4);
       for (let i = 0; i < e.rs; i++) hp.fillStyle(c, 1).fillCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6);
     }
-    if (e.hp < e.maxHp) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, e.def.boss ? 10 : 6).fillStyle(e.def.boss ? 0xc06bff : 0xff6b6b, 1).fillRect(q.x - w / 2, top, w * e.hp / e.maxHp, e.def.boss ? 10 : 6);
+    if (e.hp < e.maxHp) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top - (e.def.boss ? 8 : 0), w, e.def.boss ? 18 : 6).fillStyle(e.def.boss ? 0xc06bff : 0xff6b6b, 1).fillRect(q.x - w / 2, top - (e.def.boss ? 8 : 0), w * e.hp / e.maxHp, e.def.boss ? 18 : 6);
     if (e.sh > 0) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top - 8, w, 5).fillStyle(0x6bb8ff, 1).fillRect(q.x - w / 2, top - 8, w * Math.min(1, e.sh / (e.def.armor * e.maxHp)), 5);
     let dx = 0;                                                                     // 元素狀態小圓點：濕、燃燒、中毒
     for (const [k, color] of Object.entries(STATUS_DOT)) if (e.st[k] > this.g.t) { hp.fillStyle(color, 1).fillCircle(q.x - 16 + dx, top - 8, 5).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - 16 + dx, top - 8, 5); dx += 13; }

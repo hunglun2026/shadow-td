@@ -1,20 +1,21 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=868ce104';
-import { SCROLL, STAR } from '../data/progression.js?v=868ce104';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=868ce104';
-import { GEAR, gearName } from '../data/gear.js?v=868ce104';
-import { CFG } from '../core/config.js?v=868ce104';
-import { stageInfo } from '../data/stages.js?v=868ce104';
-import { HARD } from '../core/boss.js?v=868ce104';
-import { STYLE_BY_ID } from '../core/styles.js?v=868ce104';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=868ce104';
-import { CHARMS } from '../core/charms.js?v=868ce104';
-import { topicName } from '../data/topics.js?v=868ce104';
-import { lossTip } from '../core/field.js?v=868ce104';
-import { shareResult } from './share.js?v=868ce104';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=868ce104';
-import { hasArt, artUrl } from '../data/icons.js?v=868ce104';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=868ce104';
+import { h, mount } from './dom.js?v=1d2d7d4a';
+import { SCROLL, STAR } from '../data/progression.js?v=1d2d7d4a';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=1d2d7d4a';
+import { GEAR, gearName } from '../data/gear.js?v=1d2d7d4a';
+import { CFG } from '../core/config.js?v=1d2d7d4a';
+import { stageInfo } from '../data/stages.js?v=1d2d7d4a';
+import { HARD } from '../core/boss.js?v=1d2d7d4a';
+import { PATH_BY_ID } from '../data/paths.js?v=1d2d7d4a';
+import { STYLE_BY_ID } from '../core/styles.js?v=1d2d7d4a';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=1d2d7d4a';
+import { CHARMS } from '../core/charms.js?v=1d2d7d4a';
+import { topicName } from '../data/topics.js?v=1d2d7d4a';
+import { lossTip } from '../core/field.js?v=1d2d7d4a';
+import { shareResult } from './share.js?v=1d2d7d4a';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=1d2d7d4a';
+import { hasArt, artUrl } from '../data/icons.js?v=1d2d7d4a';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=1d2d7d4a';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -168,6 +169,8 @@ export function renderOver(root, ctx) {
       g.f && g.f.bestDodge < 9 ? h('div', { class: 'small' }, `最驚險的一次閃開，落石前 ${g.f.bestDodge.toFixed(2)} 秒`) : null,
       g.bestClutch < 9 ? h('div', { class: 'small' }, `最晚的一次打斷，只剩 ${g.bestClutch.toFixed(1)} 秒`) : null,
       g.f ? h('div', { class: 'small' }, `閃開落石 ${g.f.dodged} 次　被砸中 ${g.f.hit} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
+      g.arts && g.arts.path ? h('div', { class: 'small' }, `這場的定型：${PATH_BY_ID[g.arts.path].name}`) : null,
+      g.cracked ? h('div', { class: 'small' }, `用對符咒破殼 ${g.cracked} 隻`) : null,
       g.arts && g.arts.style ? h('div', { class: 'small' }, `這局的打法：${STYLE_BY_ID[g.arts.style].name}`) : null,
       g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
       h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t))),

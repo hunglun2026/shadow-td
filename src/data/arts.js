@@ -3,6 +3,7 @@
 // 一局最多 PACE.maxKinds 種，帶滿之後只會升階。這裡只放文字與數字，規則在 core/arts.js（法術在 core/skills.js、靈獸在 core/beasts.js）。
 // who＝誰抽得到（不寫＝三位都有）；t＝三階各自的一句話；v＝三階的數字；school＝流派
 const A = 'archer', M = 'mage', S = 'summoner';
+import { PATHS, PATH_BY_ID } from './paths.js?v=1d2d7d4a';
 export const ARTS = [
   // 基本功（只在簡單模式）：每次三選一一定有，不佔神通的格子，可以一直選到 max 級。pow＝更痛、fast＝更快
   // 2027-01-02 Steve：法師出「攻擊速度」毫無意義，三位要徹底分開。每位各兩種，只寫自己真的用得到的；三位沒有任何一張共用的卡
@@ -62,8 +63,8 @@ export const maxOf = (a) => a.max || 3;
 export const BEASTS = ARTS.filter((a) => a.beast);
 // 答題模式把三張卡唸出來（tools/build_voice.py 錄）：檔名 a_<id>_<階>。符號與數字改成小朋友聽得懂的話
 const SAY_BASE = { atk: '攻擊力，每一箭更痛', spd: '攻擊速度，射箭更快', mpow: '法力，符咒和法術更痛', mcd: '快念咒，符咒和法術更快好', bpow: '獸力，靈獸打得更痛', bfast: '獸速，靈獸出手更快' };
-export const artVoice = (id, lv) => `a_${id}${SAY_BASE[id] || PILL_BY_ID[id] ? '' : '_' + lv}`;
-export const artVoiceList = () => [...Object.entries(SAY_BASE).map(([id, t]) => [`a_${id}`, t]), ...PILLS.map((p) => [`a_${p.id}`, `${p.name}，${p.t[0]}`]),
+export const artVoice = (id, lv) => `a_${id}${SAY_BASE[id] || PILL_BY_ID[id] || PATH_BY_ID[id] ? '' : '_' + lv}`;
+export const artVoiceList = () => [...Object.entries(SAY_BASE).map(([id, t]) => [`a_${id}`, t]), ...PATHS.map((p) => [`a_${p.id}`, p.say]), ...PILLS.map((p) => [`a_${p.id}`, `${p.name}，${p.t[0]}`]),
   ...LIVE_ARTS.filter((a) => !a.base).flatMap((a) => [1, 2, 3].map((lv) => [`a_${a.id}_${lv}`, `${artName(a, lv)}，${a.t[lv - 1]}`]))];
 // 某一階的名字與圖：靈獸每進化一階就換名字、換長相，其他神通三階都一樣
 export const artName = (a, lv) => (a.names ? a.names[Math.max(1, Math.min(3, lv)) - 1] : a.name);
