@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=ccf9813c';
-import { SCROLL, STAR } from '../data/progression.js?v=ccf9813c';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=ccf9813c';
-import { GEAR, gearName } from '../data/gear.js?v=ccf9813c';
-import { CFG } from '../core/config.js?v=ccf9813c';
-import { stageInfo } from '../data/stages.js?v=ccf9813c';
-import { HARD } from '../core/boss.js?v=ccf9813c';
-import { STYLE_BY_ID } from '../core/styles.js?v=ccf9813c';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=ccf9813c';
-import { CHARMS } from '../core/charms.js?v=ccf9813c';
-import { topicName } from '../data/topics.js?v=ccf9813c';
-import { lossTip } from '../core/field.js?v=ccf9813c';
-import { shareResult } from './share.js?v=ccf9813c';
-import { SRC_INFO } from '../data/arts.js?v=ccf9813c';
-import { hasArt, artUrl } from '../data/icons.js?v=ccf9813c';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=ccf9813c';
+import { h, mount } from './dom.js?v=031ffcac';
+import { SCROLL, STAR } from '../data/progression.js?v=031ffcac';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=031ffcac';
+import { GEAR, gearName } from '../data/gear.js?v=031ffcac';
+import { CFG } from '../core/config.js?v=031ffcac';
+import { stageInfo } from '../data/stages.js?v=031ffcac';
+import { HARD } from '../core/boss.js?v=031ffcac';
+import { STYLE_BY_ID } from '../core/styles.js?v=031ffcac';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=031ffcac';
+import { CHARMS } from '../core/charms.js?v=031ffcac';
+import { topicName } from '../data/topics.js?v=031ffcac';
+import { lossTip } from '../core/field.js?v=031ffcac';
+import { shareResult } from './share.js?v=031ffcac';
+import { SRC_INFO } from '../data/arts.js?v=031ffcac';
+import { hasArt, artUrl } from '../data/icons.js?v=031ffcac';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=031ffcac';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -124,9 +124,9 @@ export function renderOver(root, ctx) {
     h('div', { class: 'rewards' },
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
-      g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, g.f ? `這局血量最低掉到 ${Math.round(100 * (g.f.low ?? 1))}%，守在 ${100 * (sum.stars < 2 ? STAR.low[0] : STAR.low[1])}% 以上就有 ${sum.stars + 1} 顆星` : `過關時剩 ${Math.round(100 * g.hero.hp / g.hero.max)}% 的血，剩 ${100 * (sum.stars < 2 ? STAR.two : STAR.three)}% 以上就有 ${sum.stars + 1} 顆星`) : null,
+      g.won && !g.cfg.DAILY && (sum.stars < 3 || !g.f) ? h('div', { class: 'small' }, g.f ? `這局血量最低掉到 ${Math.round(100 * (g.f.low ?? 1))}%，守在 ${100 * (sum.stars < 2 ? STAR.low[0] : STAR.low[1])}% 以上就有 ${sum.stars + 1} 顆星` : sum.stars > 2 ? `過關時剩 ${Math.round(100 * g.hero.hp / g.hero.max)}% 的血，${100 * STAR.three}% 以上就是 3 顆星` : `過關時剩 ${Math.round(100 * g.hero.hp / g.hero.max)}% 的血，剩 ${100 * (sum.stars < 2 ? STAR.two : STAR.three)}% 以上就有 ${sum.stars + 1} 顆星`) : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '本局金幣 +', h('span', { id: 'goldnum' }, '0')),
-      h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${!g.cfg.STUDY ? '守城' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
+      h('div', { class: 'small' }, `金幣來源：守住 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}${g.cfg.STUDY ? `　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}` : sum.parts.quiz ? `　守城 ${sum.parts.quiz}` : ''}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
       extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
       sum.daily ? h('div', { class: 'gearget dailyget' }, sum.daily.again ? '每日挑戰：今天的獎勵已經領過了' : sum.daily.won ? `每日挑戰獎勵　金幣 +${sum.daily.ling + sum.daily.scrolls * SCROLL.gold}（本週 ${sum.daily.week.n}/${sum.daily.week.need} 天）` : '每日挑戰：這次沒通關，再試一次就能領獎勵') : null,
       sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,

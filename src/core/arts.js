@@ -1,9 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=ccf9813c';
-import { styleUlt, styleUltNeed } from './styles.js?v=ccf9813c';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=ccf9813c';
-import { hitWith } from './reactions.js?v=ccf9813c';
-import { drawCard, upgradeCard } from './hand.js?v=ccf9813c';
+import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=031ffcac';
+import { styleUlt, styleUltNeed } from './styles.js?v=031ffcac';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=031ffcac';
+import { hitWith } from './reactions.js?v=031ffcac';
+import { drawCard, upgradeCard } from './hand.js?v=031ffcac';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -48,7 +48,8 @@ const BASE = ARTS.filter((a) => a.base).map((a) => a.id);
 export function rollArts(g) {
   if (!g.charms) return rollFx(g, 3);
   const a = g.arts, base = BASE.filter((id) => (a.have[id] || 0) < maxOf(ART_BY_ID[id]));
-  const fresh = base.filter((id) => !(a.last || []).includes(id)), first = !g.runPicks && !a.order.length, take = first ? base : base.length ? [g.rng.pick(fresh.length ? fresh : base)] : [];      // 簡單模式：第一次三張＝攻擊力、攻擊速度、一種效果；之後至少一張基本功
+  const snub = (a.last || []).some((id) => BASE.includes(id)) && !BASE.includes(a.took);      // 上次有基本功卻沒選：這次讓位給效果，不然同一張一直佔著
+  const fresh = base.filter((id) => !(a.last || []).includes(id)), first = !g.runPicks && !a.order.length, take = first ? base : base.length && !snub ? [g.rng.pick(fresh.length ? fresh : base)] : [];      // 簡單模式：第一次三張＝攻擊力、攻擊速度、一種效果；之後至少一張基本功
   const fx = rollFx(g, 3 - take.length, false), out = [...take, ...fx]; a.last = out;
   for (const id of base) if (out.length < 3 && !out.includes(id)) out.push(id);
   for (const p of PILLS) if (out.length < 3) out.push(p.id);
@@ -70,7 +71,7 @@ function rollFx(g, count, pills = true) {
   return out;
 }
 export function takeArt(g, id) {
-  const a = g.arts;
+  const a = g.arts; a.took = id;
   const pill = PILL_BY_ID[id], h = g.hero;
   if (pill) {
     if (id === 'feast') h.hp = Math.min(h.max, h.hp + h.max * pill.v[0]);

@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=ccf9813c';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=ccf9813c';
-import { useCharm } from '../core/game.js?v=ccf9813c';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=ccf9813c';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=ccf9813c';
-import { FONT, fit } from './skin.js?v=ccf9813c';
-import { sfx } from './audio.js?v=ccf9813c';
-import { iceIcon } from './ice-icon.js?v=ccf9813c';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=031ffcac';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=031ffcac';
+import { useCharm } from '../core/game.js?v=031ffcac';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=031ffcac';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=031ffcac';
+import { FONT, fit } from './skin.js?v=031ffcac';
+import { sfx } from './audio.js?v=031ffcac';
+import { iceIcon } from './ice-icon.js?v=031ffcac';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -43,7 +43,9 @@ export class CharmUI {
   // 答對一題：三張符咒一起跳一下，還在等的寫「快 4 秒」，看得懂答題幫到什麼
   cheer(ev) {
     const now = this.scene.time.now, y = charmTop(true) + 40;
-    this.slots.forEach((s, i) => { s.readyAt = now; if (ev.ids.includes(s.c.id)) this.fx.text(W / 2 + (i - 1) * CW, y, `快 ${ev.cut} 秒！`, '#b6ff7a', 34); });
+    this.slots.forEach((s, i) => { s.readyAt = now; if (!ev.ids.includes(s.c.id)) return;
+      const t = this.scene.add.text(W / 2 + (i - 1) * CW, y, `快 ${ev.cut} 秒！`, { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#b6ff7a', stroke: '#1d3a12', strokeThickness: 9 }).setOrigin(0.5).setDepth(47).setScale(0.5);      // 要在符咒卡（40～46）前面
+      this.scene.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); this.scene.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 950, duration: 300, onComplete: () => t.destroy() }); });
   }
 
   ready(id) { const s = this.slots.find((x) => x.c.id === id); if (s) s.readyAt = this.scene.time.now; }

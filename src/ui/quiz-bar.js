@@ -1,10 +1,10 @@
 // 答題模式的題目條（2027-01-01 Steve：答題時整個停住，遊戲不順）：題目一直擺在符咒上面，遊戲照跑，想答再答。
 // 規則在 core/quiz.js 的 answerQuiz；這裡只管畫面、唸題目、看完正解換下一題。位置由 render/layout.js 的 QUIZ 決定，跟著畫布縮放。
-import { h } from './dom.js?v=ccf9813c';
-import { answerQuiz, nextQuiz } from '../core/game.js?v=ccf9813c';
-import { TOPIC_BY_ID } from '../data/topics.js?v=ccf9813c';
-import { QUIZ } from '../render/layout.js?v=ccf9813c';
-import { sfx, say, stopSay } from '../render/audio.js?v=ccf9813c';
+import { h } from './dom.js?v=031ffcac';
+import { answerQuiz, nextQuiz } from '../core/game.js?v=031ffcac';
+import { TOPIC_BY_ID } from '../data/topics.js?v=031ffcac';
+import { QUIZ } from '../render/layout.js?v=031ffcac';
+import { sfx, say, stopSay } from '../render/audio.js?v=031ffcac';
 
 const OK_MS = 900, BAD_MS = 3400;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
 
@@ -25,7 +25,7 @@ export function startQuizBar(g, getPhaser) {
   const sit = () => {
     const ph = getPhaser(), sc = ph && ph.scene && ph.scene.getScene('battle'), cv = ph && ph.canvas;
     const on = !!(sc && cv && sc.hud && !g.over && !g.pick && !sc.paused);
-    bar.classList.toggle('show', on);
+    bar.classList.toggle('show', on); bar.classList.toggle('due', g.pickWait !== undefined && !g.quiz.done);
     if (!on) { if (spoke) { stopSay(); spoke = false; } return; }
     const r = cv.getBoundingClientRect(), k = r.width / 720, dy = (ph.scale.height - 1280) / 2, [y, hh] = QUIZ(), css = `left:${r.left + 8 * k}px;top:${r.top + (y + dy) * k}px;width:${704 * k}px;height:${hh * k}px;--u:${k}px`;
     if (css !== last) { last = css; bar.style.cssText = css; }
@@ -48,7 +48,7 @@ export function startQuizBar(g, getPhaser) {
       timer = setTimeout(() => { nextQuiz(g); bar.classList.remove('ok', 'bad'); draw(); if (spoke && shown.say) say(shown.say); }, ok ? OK_MS : BAD_MS);
     };
     const ask = askFace(q);
-    bar.replaceChildren(ask, h('div', { class: 'qbtns' }, btns), res);
+    bar.replaceChildren(ask, h('div', { class: 'qbtns' }, btns), res, h('div', { class: 'qdue' }, '答完這題就升級！'));
   };
   draw(); sit(); place = setInterval(sit, 120);
   return () => { clearTimeout(timer); clearInterval(place); stopSay(); bar.remove(); };

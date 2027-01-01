@@ -717,7 +717,7 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .overarts .aown { margin: 0 auto 2px; }
 @media (prefers-reduced-motion: reduce) { .artcard { animation: none; } }
 /* 結算頁：主要兩顆按鈕黏在畫面下緣，不用捲到底才按得到下一關 */
-.overbar { position: sticky; bottom: -2px; z-index: 3; display: grid; grid-template-columns: .62fr 1.5fr .9fr; gap: 10px; margin: 8px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 234, 212, 0), #f5ead4 26%); }
+.overbar { position: sticky; bottom: -2px; z-index: 3; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.5fr) minmax(0, .9fr); gap: 10px; margin: 8px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 234, 212, 0), #f5ead4 26%); }
 .overbar .go { width: 100%; margin: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; font-size: clamp(16px, 4.6vw, 22px); }
 /* 圖鑑三個分頁平分一列，英文字長也不溢出 */
 .codex .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -812,3 +812,6 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .artcard.reading { translate: 0 -8px; outline: 5px solid #ffd23f; outline-offset: 2px; }
 .quizbar.ok .qopt.right { animation: qgood .35s; } .quizbar.bad .qopt.right { animation: qblink .5s 3; }
 @keyframes qgood { 40% { transform: scale(1.14); } } @keyframes qblink { 50% { background: #e6ffd6; } }
+.quizbar .qdue { display: none; position: absolute; left: 50%; top: calc(-28 * var(--u)); translate: -50% 0; padding: 2px 14px; border-radius: 99px; background: #ffd23f; color: #4a2c00; font-weight: 900; font-size: max(16px, calc(32 * var(--u))); white-space: nowrap; pointer-events: none; }
+.quizbar.due:not(.ok):not(.bad) .qdue { display: block; animation: qgood .9s infinite; }
+.overbar .go { min-width: 0; margin-left: 0; margin-right: 0; } @media (max-width: 420px) { .card.over .overbar { gap: 7px; margin-left: -26px; margin-right: -26px; } .card.over .overbar .go { font-size: 16px; padding-left: 0; padding-right: 0; border-left-width: 8px; border-right-width: 8px; letter-spacing: 0; white-space: nowrap; } }

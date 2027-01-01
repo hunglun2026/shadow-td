@@ -838,14 +838,19 @@ Boss 蓄力：{}|Boss charging: {}
 {}難度：金幣 x{}|{}: gold x{}
 星級寶箱　金幣 +{}|Star chest: gold +{}
 過關時剩 {}% 的血，剩 {}% 以上就有 {} 顆星|Won with {}% HP. Finish with {}%+ for {} stars
+過關時剩 {}% 的血，{}% 以上就是 3 顆星|Won with {}% HP. {}%+ earns 3 stars
 金幣 +|Gold +
 本局金幣 +|Gold this run +
 難度與裝備加成 +{}|Difficulty and gear bonus +{}
 守城|Defense
-撐過 {} 波 {}　Boss {}　守城 {}　通關 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Defense {} · Clear {} · Treasure and early clears {}
-撐過 {} 波 {}　Boss {}　守城 {}　通關 {}|{} waves {} · Boss {} · Defense {} · Clear {}
-撐過 {} 波 {}　Boss {}　守城 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Defense {} · Treasure and early clears {}
-撐過 {} 波 {}　Boss {}　守城 {}|{} waves {} · Boss {} · Defense {}
+金幣來源：守住 {} 波 {}　Boss {}　守城 {}　通關 {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Defense {} · Clear {} · Treasure and early clears {}
+金幣來源：守住 {} 波 {}　Boss {}　通關 {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Clear {} · Treasure and early clears {}
+金幣來源：守住 {} 波 {}　Boss {}　守城 {}　通關 {}|Gold: {} waves {} · Boss {} · Defense {} · Clear {}
+金幣來源：守住 {} 波 {}　Boss {}　通關 {}|Gold: {} waves {} · Boss {} · Clear {}
+金幣來源：守住 {} 波 {}　Boss {}　守城 {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Defense {} · Treasure and early clears {}
+金幣來源：守住 {} 波 {}　Boss {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Treasure and early clears {}
+金幣來源：守住 {} 波 {}　Boss {}　守城 {}|Gold: {} waves {} · Boss {} · Defense {}
+金幣來源：守住 {} 波 {}　Boss {}|Gold: {} waves {} · Boss {}
 每日挑戰：今天的獎勵已經領過了|Daily: reward already claimed today
 每日挑戰獎勵　金幣 +{}（本週 {}/{} 天）|Daily reward: gold +{} ({}/{} days this week)
 每日挑戰：這次沒通關，再試一次就能領獎勵|Daily: not cleared yet. Try again for the reward
