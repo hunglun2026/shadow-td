@@ -1,13 +1,13 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { chargeBreak } from './boss.js?v=39da1df6';
-import { ELEMENTS } from '../data/spells.js?v=39da1df6';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=39da1df6';
-import { addXp } from './picks.js?v=39da1df6';
-import { bonusShot } from './hero.js?v=39da1df6';
-import { dealDamage } from './damage.js?v=39da1df6';
-import { XP_QUIZ } from '../data/progression.js?v=39da1df6';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=39da1df6';
+import { chargeBreak } from './boss.js?v=90b5a3bf';
+import { ELEMENTS } from '../data/spells.js?v=90b5a3bf';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=90b5a3bf';
+import { addXp } from './picks.js?v=90b5a3bf';
+import { bonusShot } from './hero.js?v=90b5a3bf';
+import { dealDamage } from './damage.js?v=90b5a3bf';
+import { XP_QUIZ } from '../data/progression.js?v=90b5a3bf';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=90b5a3bf';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {

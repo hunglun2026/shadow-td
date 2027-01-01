@@ -1,8 +1,8 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=39da1df6';
-import { CFG } from './config.js?v=39da1df6';
-import { rollStyles, STYLE_BY_ID } from './styles.js?v=39da1df6';
-import { rollArts, takeArt } from './arts.js?v=39da1df6';
+import { XP_NEED } from '../data/progression.js?v=90b5a3bf';
+import { CFG } from './config.js?v=90b5a3bf';
+import { rollStyles, STYLE_BY_ID } from './styles.js?v=90b5a3bf';
+import { rollArts, takeArt } from './arts.js?v=90b5a3bf';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
@@ -15,10 +15,18 @@ export function addXp(g, n = 1) {
   }
 }
 
+// 簡單模式：場上還很熱鬧、或才剛點完符咒，先不跳三選一，免得把玩家正要點的那一下吃掉（2027-01-02 Muse：至少三次點符咒被彈窗吃掉）
+function busyOk(g) {
+  const S = g.cfg.SIMPLE_MODE, k = g.speed || 1; g.pickDue ??= g.t;
+  if (g.t - (g.castAt ?? -9) < 0.9 * k) return false;
+  if (!g.cfg.STUDY && g.enemies.filter((e) => !e.dead && e.x < g.cfg.ENTER_X).length > S.calm && g.t - g.pickDue < S.hold * k) return false;
+  g.pickDue = undefined; return true;
+}
 // 有待選的神通就開一個選擇（遊戲會暫停到玩家選完）
 export function openPickIfAny(g) {
   if (g.f && ((!g.arts?.styleDue && g.t < (g.f.pickAt || 0)) || g.dangers.length || g.t < (g.f.safeAt || 0) || (g.f.chase && g.f.chase.length) || (g.ultReady && !g.f.ultHeld))) { if (g.ultReady && g.f.ultAt && g.t - g.f.ultAt > 9) g.f.ultHeld = true; return; }      // 親手守牆：選完至少打 8 秒才再跳、紅圈預警中不跳、大招剛存好先給 9 秒放
   if (g.pick || !g.arts || (g.arts.due <= 0 && !g.arts.styleDue) || g.charge || g.t < (g.quiet || 0) || g.enemies.some((e) => !e.dead && e.def.boss && e.x > g.cfg.ENTER_X - 40)) return;      // Boss 蓄力中不跳三選一：正在限時找牌打斷，不能被面板蓋住（2027-01-01 Muse 試玩抓到）
+  if (g.charms && !busyOk(g)) return;
   if (g.cfg.STUDY && g.charms) {                                       // 答題模式：題目正在唸、正在想，不拿三選一蓋掉。等這題答完、看完對錯再跳；題目條會寫「答完就升級」，都不答最多等 16 秒（9 秒太短，聽力題還在聽就被蓋掉）
     const q = g.quiz; g.pickWait ??= g.t;
     if (q.done ? g.t - q.doneAt < (q.burst ? 2.2 : q.ok ? 0.9 : 3) * (g.speed || 1) : g.t - g.pickWait < 16) return;

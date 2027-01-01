@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=39da1df6';
-import { SCROLL, STAR } from '../data/progression.js?v=39da1df6';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=39da1df6';
-import { GEAR, gearName } from '../data/gear.js?v=39da1df6';
-import { CFG } from '../core/config.js?v=39da1df6';
-import { stageInfo } from '../data/stages.js?v=39da1df6';
-import { HARD } from '../core/boss.js?v=39da1df6';
-import { STYLE_BY_ID } from '../core/styles.js?v=39da1df6';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=39da1df6';
-import { CHARMS } from '../core/charms.js?v=39da1df6';
-import { topicName } from '../data/topics.js?v=39da1df6';
-import { lossTip } from '../core/field.js?v=39da1df6';
-import { shareResult } from './share.js?v=39da1df6';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=39da1df6';
-import { hasArt, artUrl } from '../data/icons.js?v=39da1df6';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=39da1df6';
+import { h, mount } from './dom.js?v=90b5a3bf';
+import { SCROLL, STAR } from '../data/progression.js?v=90b5a3bf';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=90b5a3bf';
+import { GEAR, gearName } from '../data/gear.js?v=90b5a3bf';
+import { CFG } from '../core/config.js?v=90b5a3bf';
+import { stageInfo } from '../data/stages.js?v=90b5a3bf';
+import { HARD } from '../core/boss.js?v=90b5a3bf';
+import { STYLE_BY_ID } from '../core/styles.js?v=90b5a3bf';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=90b5a3bf';
+import { CHARMS } from '../core/charms.js?v=90b5a3bf';
+import { topicName } from '../data/topics.js?v=90b5a3bf';
+import { lossTip } from '../core/field.js?v=90b5a3bf';
+import { shareResult } from './share.js?v=90b5a3bf';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=90b5a3bf';
+import { hasArt, artUrl } from '../data/icons.js?v=90b5a3bf';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=90b5a3bf';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -112,7 +112,7 @@ function ahead(g) {
 function charmTip(g) {
   if (g.won) return null;
   const u = g.charms.used, all = CHARMS.reduce((a, c) => a + u[c.id], 0), few = [...CHARMS].sort((a, b) => u[a.id] - u[b.id])[0];
-  if ((g.hits | 0) > (g.breaks | 0)) return 'Boss 蓄力時點冰符，就能打斷牠的大招';
+  if ((g.hits | 0) > (g.breaks | 0)) return g.stage > 2 ? 'Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來' : 'Boss 蓄力時點冰符，就能打斷牠的大招';
   if (all < g.t / 9) return `這局放了 ${all} 次符咒。亮起來就點，可以放更多次`;
   if (u[few.id] < all * 0.2) return `${few.name}只用了 ${u[few.id]} 次，${{ fire: '怪擠在一起時點它', ice: '怪靠到牆邊時點它', bolt: '大隻的怪來時點它' }[few.id]}`;
   return `「${baseOf(g.who).map((a) => a.name).join('」「')}」也要選，光靠神通打不動後面的怪`;
@@ -126,6 +126,7 @@ function loss(g) {
 }
 
 export function renderOver(root, ctx) {
+  root.classList.add('settle'); setTimeout(() => root.classList.remove('settle'), 900);      // 打到最後一刻還在點符咒：剛跳出來的 0.9 秒點了不算，不然會直接跳到下一關，看不到結算（2027-01-02 Muse）
   const { g, sum, profile } = ctx;
   const refund = sum.gear.filter((x) => x.refund), gearRows = sum.gear.filter((x) => !x.refund).map((x) => h('div', { class: 'gearget' },
     `獲得　${GEAR[x.id].name}`, x.isNew ? '　新裝備！' : `　升到 ${gearName(x.lv)}`));
@@ -161,7 +162,7 @@ export function renderOver(root, ctx) {
       g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
       g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).filter((a) => g.arts.have[a.id]).map((a) => `${a.name} ${g.arts.have[a.id]} 級`).join('　')) : null,
       g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
-      (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（點冰符可以打斷）' : ''}`) : null,
+      (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被 Boss 大招打中 ${g.hits | 0} 次${g.hits ? '（留著冰符打斷牠）' : ''}`) : null,
       g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,
       g.f && g.f.bestDodge < 9 ? h('div', { class: 'small' }, `最驚險的一次閃開，落石前 ${g.f.bestDodge.toFixed(2)} 秒`) : null,
       g.bestClutch < 9 ? h('div', { class: 'small' }, `最晚的一次打斷，只剩 ${g.bestClutch.toFixed(1)} 秒`) : null,

@@ -2,16 +2,16 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=39da1df6';
-import { dealDamage } from './damage.js?v=39da1df6';
-import { ensureCard, drawCard } from './hand.js?v=39da1df6';
-import { hurtHero, spawnEnemy } from './enemies.js?v=39da1df6';
+import { NEXT } from './chain.js?v=90b5a3bf';
+import { dealDamage } from './damage.js?v=90b5a3bf';
+import { ensureCard, drawCard } from './hand.js?v=90b5a3bf';
+import { hurtHero, spawnEnemy } from './enemies.js?v=90b5a3bf';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
-  { name: '困難', hp: 1.5, dmg: 1.6, gold: 1.4, time: 0.9 },
-  { name: '惡夢', hp: 2.3, dmg: 2.6, gold: 2, time: 0.8 },
-  { name: '地獄', hp: 3.6, dmg: 4, gold: 3, time: 0.7 },
+  { name: '困難', hp: 1.25, dmg: 1.25, gold: 1.4, time: 0.9 },
+  { name: '惡夢', hp: 1.5, dmg: 1.5, gold: 2, time: 0.8 },
+  { name: '地獄', hp: 1.9, dmg: 1.8, gold: 3, time: 0.7 },
 ];
 export const hardOf = (g) => HARD[g.cfg.HARD | 0] || HARD[0];
 export const CLUTCH = 1.8;                                  // 蓄力條最後幾秒算「壓秒」，畫面把這一段畫成金色
@@ -25,7 +25,7 @@ const stepsOf = (g, e) => (e.def.mini ? 1 : Math.min(3, 1 + (g.stage >= 6 ? 1 : 
 function begin(g, e) {
   if (g.charms) {                                                                // 簡單模式：蓄力一律用冰符打斷，蓄力時冰符馬上好
     const dur = (g.cfg.BOSS.time + (g.stage <= 3 ? 2.5 : 0)) * hardOf(g).time * (g.speed || 1);
-    g.charge = { id: e.id, need: ['water'], i: 0, until: g.t + dur, dur, name: SKILL[e.type] || '大招' }; g.charms.cd.ice = 0;
+    g.charge = { id: e.id, need: ['water'], i: 0, until: g.t + dur, dur, name: SKILL[e.type] || '大招' }; if (g.cfg.STUDY || g.stage <= 2) g.charms.cd.ice = 0;      // 前兩關與答題模式：冰符馬上好，一定打得斷。第 3 關起要自己留著，冰符還在等就吃這一招（2027-01-02 Muse：永遠打得斷，Boss 只是血包）
     g.events.push({ type: 'charge', id: e.id, x: e.x, name: g.charge.name }); return;
   }
   const B = g.cfg.BOSS, n = stepsOf(g, e), els = [...new Set(g.hand.map((c) => c.el))];
@@ -90,6 +90,10 @@ export function updateBoss(g, dt) {
     if (!e) g.charge = null;
     else if (g.t >= g.charge.until) land(g, e);
     return;
+  }
+  if (g.charms && g.bossWave && g.t >= (g.escortAt ?? 0) && g.spawnI >= g.spawns.length) {      // 護衛打完了就再來一小群，不讓 Boss 一隻站著挨打
+    const [n, every] = g.cfg.SIMPLE_MODE.escort, b = g.enemies.find((e) => e.def.boss && !e.dead);
+    if (b && g.enemies.filter((e) => !e.dead).length <= 3) { g.escortAt = g.t + every; for (let i = 0; i < n + Math.min(4, g.stage >> 2); i++) spawnEnemy(g, i % 3 ? 'beetle' : 'runner', g.hpMul, undefined, true); }
   }
   if (g.t < (g.starHold || 0)) return;                                               // 星星大招正在放，晚一點再蓄力
   for (const e of g.enemies) {

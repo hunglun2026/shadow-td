@@ -1,11 +1,13 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=39da1df6';
-import { styleUlt, styleUltNeed } from './styles.js?v=39da1df6';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=39da1df6';
-import { hitWith } from './reactions.js?v=39da1df6';
-import { drawCard, upgradeCard } from './hand.js?v=39da1df6';
+import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=90b5a3bf';
+import { styleUlt, styleUltNeed } from './styles.js?v=90b5a3bf';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=90b5a3bf';
+import { hitWith } from './reactions.js?v=90b5a3bf';
+import { drawCard, upgradeCard } from './hand.js?v=90b5a3bf';
 
-export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
+// 三選一的節奏：一般關卡（短版波次）用簡單模式的 pace，一場約 5 次；試煉塔、每日挑戰與舊玩法照 PACE。回傳 [第一次, 之後每隔幾波, 太久沒跳幾秒補一次]
+export const paceOf = (cfg) => { const p = cfg.SIMPLE && !cfg.TOWER && !cfg.DAILY && cfg.SIMPLE_MODE.pace; return p ? [p[0], p[cfg.STUDY ? 2 : 1], p[3]] : [PACE.first, PACE.every, PACE.slow]; };
+export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: paceOf(cfg)[0], due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
 export const val = (g, id) => { const n = artLv(g, id); return n ? ART_BY_ID[id].v[n - 1] : 0; };
 export const PILL_IDS = PILLS.map((p) => p.id);
@@ -23,7 +25,7 @@ export const spdOf = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'spd');
 export const multiOf = (g) => val(g, 'multi');
 export const pairOn = (g, name) => !!(g.arts && g.arts.pairs[name]);
 // 距離下一次抉擇還差多少（0~1，畫面的進度條用）
-export const artProgress = (g) => { const a = g.arts, from = a.next - (a.next === PACE.first ? PACE.first : PACE.every); return a.due > 0 ? 1 : Math.max(0, Math.min(1, (a.got - from) / (a.next - from))); };
+export const artProgress = (g) => { const a = g.arts, [p0, p1] = paceOf(g.cfg), from = a.next - (a.next === p0 ? p0 : p1); return a.due > 0 ? 1 : Math.max(0, Math.min(1, (a.got - from) / (a.next - from))); };
 
 // 每波開始：算這波總共多重，每隻怪打倒時給自己的那一份
 const weight = (def) => (def.boss ? 10 : def.mini ? 6 : def.size > 40 ? 3 : 1);
@@ -37,7 +39,7 @@ export function artsKill(g, e) {
   const a = g.arts;
   if (!a) return;
   a.got += e.art || 0;
-  while (a.got >= a.next) { a.next += PACE.every; a.due++; a.idle = 0; }
+  while (a.got >= a.next) { a.next += paceOf(g.cfg)[1]; a.due++; a.idle = 0; }
   const n = val(g, 'leech');
   if (n && ++a.kills >= n) {
     a.kills = 0;
@@ -163,7 +165,7 @@ export function every(g, id, s0, dt) { const c = g.arts.cd, secs = s0 * artCd(g)
 export function updateArts(g, dt) {
   const a = g.arts;
   if (!a) return;
-  if (!a.due && g.wave && (a.idle = (a.idle || 0) + dt) > (g.runPicks ? PACE.slow : PACE.slow / 2) && a.lateN !== g.wave) { a.idle = 0; a.lateN = g.wave; a.due++; }   // 每波最多補一次
+  if (!a.due && g.wave && (a.idle = (a.idle || 0) + dt) > paceOf(g.cfg)[2] / (g.runPicks ? 1 : 2) && a.lateN !== g.wave) { a.idle = 0; a.lateN = g.wave; a.due++; }   // 每波最多補一次
   g.src = 'art';
   for (const b of a.q.splice(0, 6)) {                                      // 爆爆妖：一步最多處理 6 個，連環炸看得出一個接一個
     g.events.push({ type: 'corpse', x: b.x, id: b.id });

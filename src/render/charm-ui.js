@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=39da1df6';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=39da1df6';
-import { useCharm } from '../core/game.js?v=39da1df6';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=39da1df6';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=39da1df6';
-import { FONT, fit } from './skin.js?v=39da1df6';
-import { sfx } from './audio.js?v=39da1df6';
-import { iceIcon } from './ice-icon.js?v=39da1df6';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=90b5a3bf';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=90b5a3bf';
+import { useCharm } from '../core/game.js?v=90b5a3bf';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=90b5a3bf';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=90b5a3bf';
+import { FONT, fit } from './skin.js?v=90b5a3bf';
+import { sfx } from './audio.js?v=90b5a3bf';
+import { iceIcon } from './ice-icon.js?v=90b5a3bf';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -40,6 +40,12 @@ export class CharmUI {
     this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 34);
   }
 
+  // 螢幕上這一點是哪張符咒（三選一剛跳出來時，把玩家本來要點的那一下留著）
+  slotAt(cx, cy) {
+    const r = this.scene.game.canvas.getBoundingClientRect(), k = r.width / 720, x = (cx - r.left) / k, y = (cy - r.top) / k + this.scene.cameras.main.scrollY, Y0 = charmTop(this.g.cfg.STUDY);
+    return y < Y0 || y > 1280 + BOT ? null : (this.slots.find((s, i) => Math.abs(x - (W / 2 + (i - 1) * CW)) < CW / 2) || {}).c?.id ?? null;
+  }
+
   // 答對一題：三張符咒一起跳一下，還在等的寫「快 4 秒」，看得懂答題幫到什麼
   cheer(ev) {
     const now = this.scene.time.now, y = charmTop(true) + 40;
@@ -54,7 +60,7 @@ export class CharmUI {
     const g = this.g, m = g.charms, now = this.scene.time.now, Y0 = charmTop(g.cfg.STUDY), h = Math.min(262, 1274 + BOT - Y0), k = Math.min(2.16, h / 116), cy = Y0 + (1274 + BOT - Y0) / 2, b = this.cover;
     b.clear();
     this.slots.forEach((s, i) => {
-      const { c } = s, ok = charmReady(g, c.id), brk = !!g.charge && c.id === 'ice', x = W / 2 + (i - 1) * CW, press = Math.max(0, 1 - (now - s.at) / 150), pop = Math.max(0, 1 - (now - s.readyAt) / 320);
+      const { c } = s, ok = charmReady(g, c.id), brk = !!g.charge && c.id === 'ice' && ok, x = W / 2 + (i - 1) * CW, press = Math.max(0, 1 - (now - s.at) / 150), pop = Math.max(0, 1 - (now - s.readyAt) / 320);
       const y = cy - (brk ? 10 * Math.abs(Math.sin(now / 110)) : 0) + press * 7, q = k * (1 - 0.05 * press + 0.12 * Math.sin(pop * Math.PI)), t = charmTier(g, c.id);
       if (s.tier !== t) { s.tier = t; s.bg.setTexture(`card_${c.el}_${t}`); s.readyAt = now; }
       s.bg.setPosition(x, y).setScale(q / 3); s.icon.setPosition(x, y - 21 * q).setScale(46 * q / s.icon.frame.height);

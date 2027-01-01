@@ -1,11 +1,11 @@
 // 答題模式的題目條（2027-01-01 Steve：答題時整個停住，遊戲不順）：題目一直擺在符咒上面，遊戲照跑，想答再答。
 // 規則在 core/quiz.js 的 answerQuiz；這裡只管畫面、唸題目、看完正解換下一題。位置由 render/layout.js 的 QUIZ 決定，跟著畫布縮放。
-import { h } from './dom.js?v=39da1df6';
-import { answerQuiz, nextQuiz } from '../core/game.js?v=39da1df6';
-import { TOPIC_BY_ID } from '../data/topics.js?v=39da1df6';
-import { QUIZ } from '../render/layout.js?v=39da1df6';
-import { PRAISE } from '../data/guide.js?v=39da1df6';
-import { sfx, say, preSay, stopSay } from '../render/audio.js?v=39da1df6';
+import { h } from './dom.js?v=90b5a3bf';
+import { answerQuiz, nextQuiz } from '../core/game.js?v=90b5a3bf';
+import { TOPIC_BY_ID } from '../data/topics.js?v=90b5a3bf';
+import { QUIZ } from '../render/layout.js?v=90b5a3bf';
+import { PRAISE } from '../data/guide.js?v=90b5a3bf';
+import { sfx, say, preSay, stopSay } from '../render/audio.js?v=90b5a3bf';
 
 const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
 
@@ -13,7 +13,7 @@ const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14;                
 export function askFace(q) {
   const n = [...q.pic].length, glyph = /[ㄅ-ㄩ一-龥]/.test(q.pic), size = glyph ? (n > 3 ? ' long' : ' glyph') : n > 1 ? ' cnt' : '', col = n < 4 ? n : n === 4 ? 2 : n < 7 ? 3 : n < 9 ? 4 : 5, txt = q.t && (q.pic || q.topic === 'big') ? q.t : q.stem;
   return h('button', { class: 'qask', 'aria-label': '再唸一次題目', onpointerdown: () => { if (q.say) say(q.say, true); } },
-    q.pic ? h('span', { class: 'qpic' + size, style: size === ' cnt' ? `grid-template-columns:repeat(${col},1fr);font-size:calc(${[0, 0, 66, 52, 48, 46, 46, 40, 40, 33, 33][n]} * var(--u))` : null }, size === ' cnt' ? [...q.pic].map((c) => h('i', {}, c)) : q.pic) : null,
+    q.pic ? h('span', { class: 'qpic' + size, style: size === ' cnt' ? `grid-template-columns:repeat(${col},1fr);font-size:calc(${[0, 0, 66, 52, 46, 44, 46, 40, 40, 33, 33][n]} * var(--u))` : null }, size === ' cnt' ? [...q.pic].map((c) => h('i', {}, c)) : q.pic) : null,
     h('span', { class: 'qtext' + (q.pic ? '' : txt.includes('、') ? ' mid' : ' big') }, txt),
     q.say ? h('i', { class: 'qspk' }, '🔊') : null);
 }

@@ -1,11 +1,11 @@
 // 簡單模式（2027-01-01 Steve：越簡單越好）：主角自己瞄準射擊，玩家只做兩件事：點三張固定的符咒、升級時三選一。
 // 符咒沒有手牌、不用抽，按了就等冷卻。火＝炸一大片，冰＝凍住全場（凍住的怪受傷多五成，也能打斷 Boss 蓄力），雷＝狠劈最硬的幾隻。
 // cfg.SIMPLE 開了才有 g.charms；畫面在 render/charm-ui.js
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=39da1df6';
-import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=39da1df6';
-import { chargeBreak } from './boss.js?v=39da1df6';
-import { commandBeasts } from './beasts.js?v=39da1df6';
-import { HERO_OF } from '../data/heroes.js?v=39da1df6';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=90b5a3bf';
+import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=90b5a3bf';
+import { chargeBreak } from './boss.js?v=90b5a3bf';
+import { commandBeasts } from './beasts.js?v=90b5a3bf';
+import { HERO_OF } from '../data/heroes.js?v=90b5a3bf';
 
 export const CHARMS = [
   { id: 'fire', el: 'fire', name: '火符', t: '炸傷一大片', cd: 12 },
@@ -70,7 +70,7 @@ export function useCharm(g, id) {
   const list = alive(g);
   if (!list.length && !(id === 'ice' && g.charge)) return false;
   m.cd[id] = m.max[id] = c.cd * (id === 'ice' && artLv(g, 'cice') >= 3 ? 0.6 : 1) * castCd(g);
-  m.used[id]++; g.nCast = (g.nCast | 0) + 1;
+  g.castAt = g.t; m.used[id]++; g.nCast = (g.nCast | 0) + 1;
   const src = g.src; g.src = 'spell'; g.band = null;
   const ev = { type: 'charm', id, r: POW[id].r || 0, lv: charmTier(g, id) };      // 先放事件：畫面要先知道符咒飛出去，傷害字才會等它
   g.events.push(ev); ev.at = RUN[id](g, list);

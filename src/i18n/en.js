@@ -1232,16 +1232,16 @@ Boss 出現|Boss
 重踏地面，震暈怪|Stomps the ground and stuns foes
 長大了，震得更廣|Bigger, with a wider stomp
 山搖地動，震暈一大片|An earthquake that stuns a crowd
-每一箭更痛 +35%|Arrows hit harder +35%
-射箭更快 +25%|Shoot faster +25%
+每一箭更痛 +50%|Arrows hit harder +50%
+射箭更快 +40%|Shoot faster +40%
 法力|Magic Power
 符咒和法術更痛|Charms and spells hit harder
 快念咒|Quick Cast
 符咒和法術更快好|Charms and spells recharge faster
 獸力|Beast Power
-靈獸打得更痛 +35%|Beasts hit harder +35%
+靈獸打得更痛 +50%|Beasts hit harder +50%
 獸速|Beast Speed
-靈獸出手更快 +25%|Beasts attack faster +25%
+靈獸出手更快 +40%|Beasts attack faster +40%
 弓箭基本功|Archer basics
 法術基本功|Mage basics
 靈獸基本功|Beast basics
@@ -1514,7 +1514,13 @@ Boss 蓄力時點冰符，就能打斷牠的大招|Tap Ice while the boss charge
 {}只用了 {} 次，{}|{} was used only {} times: {}
 攻擊力和攻擊速度也要選，光靠神通打不動後面的怪|Pick attack and attack speed too. Powers alone are not enough later
 火符 {} 次　冰符 {} 次　雷符 {} 次|Fire {} · Ice {} · Bolt {}
-打斷 Boss 蓄力 {} 次　被打中 {} 次（點冰符可以打斷）|Interrupts {} · hits taken {} (tap Ice to interrupt)
+打斷 Boss 蓄力 {} 次　被 Boss 大招打中 {} 次（留著冰符打斷牠）|Interrupts {} · Boss hits taken {} (save Ice to interrupt)
+打斷 Boss 蓄力 {} 次　被 Boss 大招打中 {} 次|Interrupts {} · Boss hits taken {}
+打斷 Boss 蓄力 {} 次　被 Boss 大招打中 {} 次{}|Interrupts {} · Boss hits taken {}{}
+（留著冰符打斷牠）| (save Ice to interrupt)
+Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來|Save Ice for the Boss. Tap it while the Boss charges to cancel the big move
+冰符還沒好，撐住！|Ice is not ready. Hold on!
+冰符再 {} 秒就好！|Ice ready in {} s!
 攻擊力 {} 級　攻擊速度 {} 級|Attack Lv {}  Attack speed Lv {}
 （點冰符可以打斷）| (tap Ice to interrupt)
 放符咒|Charms

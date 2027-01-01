@@ -19,8 +19,8 @@ export let TOP = 0, BOT = 0;
 export function setScreen(dy, sat = 0, sab = 0) { TOP = -Math.max(0, dy - sat - 4); BOT = Math.max(0, dy - Math.max(sab, 12)); }
 
 export function setLayout(fun) {                       // fun＝false：下面多一塊題目條（答題模式）
-  SHIFT = fun ? 124 : 0;
-  BG_DY = SHIFT - 124; GROUND_Y = fun ? 230 : 160;
+  SHIFT = fun ? 124 : 44;                             // 答題模式的題目條變矮（2027-01-02），戰場多留 44
+  BG_DY = SHIFT - 124; GROUND_Y = fun ? 230 : 180;
   Y_NEAR = 790 + BG_DY;                              // 怪停在牆前（y 約 740）；以前是 869，怪會站到牆上，技能也跟著畫到牆上
   PX_PER = (Y_NEAR - Y_FAR) / (SPAWN_D - HERO_D);
   HERO_POS.y = 775 + SHIFT;
@@ -32,8 +32,8 @@ export let WALL_Y = WALL_TOP[0] - 4;
 export const setWall = (theme) => { WALL_Y = (WALL_TOP[theme] ?? 748) - 4 + BG_DY; };
 
 // 答題模式：主角站高一點（setLayout(false)），中間空出來放題目條，符咒往下移。回傳題目條的 [上緣, 高]
-const QY = 856;
-export const charmTop = (study) => (study ? 1052 + Math.min(40, BOT * 0.4) : 1004);
+const QY = 900;
+export const charmTop = (study) => (study ? 1076 + Math.min(40, BOT * 0.4) : 1004);
 export const charmPos = (i, study) => { const y = charmTop(study); return [W / 2 + (i - 1) * 232, y + (1274 + BOT - y) / 2]; };      // 第 i 張符咒的中心（帶路的小手指用）
 export const QUIZ = () => [QY, charmTop(true) - QY - 10];
 

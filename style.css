@@ -775,8 +775,8 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .quizbar.ok { background: #dff3cf; } .quizbar.bad { background: #ffe9cf; }
 .quizbar button { font: inherit; font-weight: 900; color: inherit; cursor: pointer; min-width: 0; min-height: 0; }
 .quizbar .qask { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); padding: 0 calc(30 * var(--u)) 0 calc(4 * var(--u)); background: #f6ead0; border: 0; border-radius: calc(16 * var(--u)); overflow: hidden; }
-.quizbar .qpic { font-size: calc(84 * var(--u)); line-height: 1.12; white-space: nowrap; }
-.quizbar .qpic.glyph { font-size: calc(70 * var(--u)); } .quizbar .qpic.long { font-size: calc(50 * var(--u)); line-height: 1.5; }
+.quizbar .qpic { font-size: calc(74 * var(--u)); line-height: 1.12; white-space: nowrap; }
+.quizbar .qpic.glyph { font-size: calc(66 * var(--u)); } .quizbar .qpic.long { font-size: calc(50 * var(--u)); line-height: 1.5; }
 .quizbar .qpic.cnt { display: grid; gap: 0 calc(3 * var(--u)); text-align: center; line-height: 1.14; } .quizbar .qpic i { font-style: normal; }
 .quizbar .qtext { font-size: calc(27 * var(--u)); line-height: 1.2; white-space: nowrap; } .quizbar .qtext.big { font-size: calc(42 * var(--u)); } .quizbar .qtext.mid { font-size: calc(29 * var(--u)); }
 .quizbar .qspk { position: absolute; right: calc(5 * var(--u)); top: calc(5 * var(--u)); font-size: calc(36 * var(--u)); font-style: normal; line-height: 1; }
@@ -813,7 +813,7 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .artcard.reading { translate: 0 -8px; outline: 5px solid #ffd23f; outline-offset: 2px; }
 .quizbar.ok .qopt.right { animation: qgood .35s; } .quizbar.bad .qopt.right { animation: qblink .5s 3; }
 @keyframes qgood { 40% { transform: scale(1.14); } } @keyframes qblink { 50% { background: #e6ffd6; } }
-.quizbar .qdue { display: none; position: absolute; left: 50%; top: calc(-28 * var(--u)); translate: -50% 0; padding: 2px 14px; border-radius: 99px; background: #ffd23f; color: #4a2c00; font-weight: 900; font-size: max(16px, calc(32 * var(--u))); white-space: nowrap; pointer-events: none; }
+.quizbar .qdue { display: none; position: absolute; left: calc(8 * var(--u)); top: calc(-28 * var(--u)); padding: 2px 10px; border-radius: 99px; background: #ffd23f; color: #4a2c00; font-weight: 900; font-size: max(14px, calc(28 * var(--u))); white-space: nowrap; pointer-events: none; transform-origin: left center; }
 .quizbar.due:not(.ok):not(.bad) .qdue { display: block; animation: qgood .9s infinite; }
 .overbar .go { min-width: 0; margin-left: 0; margin-right: 0; } @media (max-width: 420px) { .card.over .overbar { gap: 7px; margin-left: -26px; margin-right: -26px; } .card.over .overbar .go { font-size: 16px; padding-left: 0; padding-right: 0; border-left-width: 8px; border-right-width: 8px; letter-spacing: 0; white-space: nowrap; } }
 .coach { bottom: auto; top: 20%; font-size: 21px; } .coach span { display: block; }
@@ -877,3 +877,4 @@ b.tico.zyico { display: grid; place-items: center; font-size: 27px; font-weight:
 /* 結算頁：重點在前，數字收起來（0.72.1） */
 .overmore { margin: 10px 0 4px; } .overmore summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; font-weight: 700; color: #2f5d8c; text-decoration: underline; text-underline-offset: 3px; } .overmore summary::-webkit-details-marker { display: none; } .overmore[open] summary { color: #6e6050; }
 .srcs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; } .srcs b { flex-basis: 100%; }
+#ui.settle button { pointer-events: none; }

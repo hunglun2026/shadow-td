@@ -1,6 +1,6 @@
 // 傷害與狀態的共用函式（施放、主角射箭、神通、召喚都走這裡）
 // g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／summon／quiz），結算頁用來顯示各來源傷害
-import { artsDamage, artsCull, eyeCrit, eyeDmg, atkUpOf } from './arts.js?v=39da1df6';
+import { artsDamage, artsCull, eyeCrit, eyeDmg, atkUpOf } from './arts.js?v=90b5a3bf';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul * (g.charms ? atkUpOf(g) : 1);
 
@@ -30,7 +30,7 @@ export function dealDamage(g, e, amount) {
   const dealt = Math.max(0, Math.min(d, e.hp));                          // 傷害統計不算超出血量的部分
   g.stats[g.src] = (g.stats[g.src] || 0) + dealt;
   e.hp -= d;
-  g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit });
+  g.events.push({ type: 'dmg', x: e.x, v: Math.round(d), id: e.id, crit, r: dealt / e.maxHp });
   if (e.def.treasure) treasureCoins(g, e);
   artsCull(g, e);                                                        // 神通：斬妖令
   if (e.hp <= 0) {
@@ -52,7 +52,7 @@ function treasureCoins(g, e) {
 }
 
 // 護盾最多疊到幾成血：親手守牆時低一點，不然永遠滿血加盾，沒有危險的感覺
-export const shieldCap = (g) => g.hero.max * (g.f ? 0.3 : 0.75);
+export const shieldCap = (g) => g.hero.max * (g.f ? 0.3 : g.charms ? 0.2 : 0.75);
 // 親手守牆：回血打折，免得後段一路補滿、沒有危險
 export const healMul = (g) => (g.f ? 0.7 : 1);
 // 在左右某一段裡做一件事（親手守牆才有左右之分）
