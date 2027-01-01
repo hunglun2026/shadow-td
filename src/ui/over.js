@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=86d4fad8';
-import { SCROLL, STAR } from '../data/progression.js?v=86d4fad8';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=86d4fad8';
-import { GEAR, gearName } from '../data/gear.js?v=86d4fad8';
-import { CFG } from '../core/config.js?v=86d4fad8';
-import { stageInfo } from '../data/stages.js?v=86d4fad8';
-import { HARD } from '../core/boss.js?v=86d4fad8';
-import { STYLE_BY_ID } from '../core/styles.js?v=86d4fad8';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=86d4fad8';
-import { CHARMS } from '../core/charms.js?v=86d4fad8';
-import { topicName } from '../data/topics.js?v=86d4fad8';
-import { lossTip } from '../core/field.js?v=86d4fad8';
-import { shareResult } from './share.js?v=86d4fad8';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=86d4fad8';
-import { hasArt, artUrl } from '../data/icons.js?v=86d4fad8';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=86d4fad8';
+import { h, mount } from './dom.js?v=96ba706a';
+import { SCROLL, STAR } from '../data/progression.js?v=96ba706a';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=96ba706a';
+import { GEAR, gearName } from '../data/gear.js?v=96ba706a';
+import { CFG } from '../core/config.js?v=96ba706a';
+import { stageInfo } from '../data/stages.js?v=96ba706a';
+import { HARD } from '../core/boss.js?v=96ba706a';
+import { STYLE_BY_ID } from '../core/styles.js?v=96ba706a';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=96ba706a';
+import { CHARMS } from '../core/charms.js?v=96ba706a';
+import { topicName } from '../data/topics.js?v=96ba706a';
+import { lossTip } from '../core/field.js?v=96ba706a';
+import { shareResult } from './share.js?v=96ba706a';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=96ba706a';
+import { hasArt, artUrl } from '../data/icons.js?v=96ba706a';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=96ba706a';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -122,7 +122,7 @@ function loss(g) {
   const tip = g.charms ? charmTip(g) : lossTip(g); if (!tip) return null;
   const b = g.enemies.filter((e) => e.def.boss && !e.dead), left = b.length ? Math.max(1, Math.round(100 * b.reduce((a, e) => a + e.hp, 0) / b.reduce((a, e) => a + e.maxHp, 0))) : 0;
   const last = g.cfg.STAGE_WAVES - g.wave;
-  return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip));
+  return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip), g.cfg.STUDY && !g.cfg.DAILY && !g.cfg.TOWER && g.cfg.EASE < 3 ? h('span', {}, '下一次怪會輕一點打，再試試看！') : null);
 }
 
 export function renderOver(root, ctx) {

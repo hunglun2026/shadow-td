@@ -1,7 +1,7 @@
 // 學習紀錄（規格：筆記/學習系統規格-v1.md）。純函式，不碰畫面，Node 可測。
 // 存在玩家存檔 p.learn：{ pick 勾選的題型, grade 選的年級, done 看過並確認過題目設定了嗎, t {題型:[對,錯]}, miss 錯題本[{k,s,a,w,n,ok}], days {日期:題數} }
 // 一局裡的紀錄先記在 g.learnLog（隨暫存與結算交給 mergeLearn），娛樂模式不記。
-import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK, GRADES, RETIRED } from '../data/topics.js?v=86d4fad8';
+import { TOPICS, TOPIC_BY_ID, DEFAULT_PICK, GRADES, RETIRED } from '../data/topics.js?v=96ba706a';
 
 const MISS_MAX = 40, MISS_RATE = 0.3, FIX_NEED = 2, DAYS_KEEP = 30;
 
@@ -36,17 +36,23 @@ function build(q, topic, rng) {
   return { stem: q.s, options, ans: options.indexOf(right), key: `${topic}:${q.k}`, topic, right, w: wrong, pic: q.pic || '', t: q.t || '', say: q.say || '' };      // pic、t、say：畫面上的大圖、短句、要唸的音檔
 }
 
+// 這個題型現在出多難：答對 4 題、八成對就升一級，答對 12 題再升一級；一直錯會降回來。存檔的紀錄加上這一局的（tally）
+export function levelOf(learn, id, tally = {}) {
+  const a = ((learn && learn.t) || {})[id] || [0, 0], b = tally[id] || [0, 0], r = a[0] + b[0], w = a[1] + b[1];
+  if (b[1] >= 2 && b[1] > b[0]) return 0;                          // 這局一直錯：先出簡單的
+  return r >= 12 && r >= 4 * w ? 2 : r >= 4 && r >= 3 * w ? 1 : 0;
+}
 // 出下一題：三成從錯題本（題型有勾的才出），其他從勾選的題型隨機，避開最近 14 題
-export function chooseQuestion(learn, rng, recent = []) {
+export function chooseQuestion(learn, rng, recent = [], tally = {}) {
   const ok = ((learn && learn.pick) || []).filter((id) => TOPIC_BY_ID[id]), pick = ok.length ? ok : DEFAULT_PICK;
   const misses = ((learn && learn.miss) || []).filter((m) => pick.includes(m.k.split(':')[0]) && !recent.includes(m.k));
   if (misses.length && rng.next() < MISS_RATE) {
     const m = rng.pick(misses);
     return { ...build({ s: m.s, a: m.a, w: m.w || [], pic: m.pic, t: m.t, say: m.say, k: m.k.split(':').slice(1).join(':') }, m.k.split(':')[0], rng), review: true };
   }
-  for (let tries = 0; ; tries++) {
+  for (let tries = 0; ; tries++) {                                 // 簡單的都出過了就往上找，不要一直重複同一題
     const id = rng.pick(pick);
-    const q = build(TOPIC_BY_ID[id].gen(rng), id, rng);
+    const q = build(TOPIC_BY_ID[id].gen(rng, Math.min(2, levelOf(learn, id, tally) + (tries > 8 ? 1 : 0) + (tries > 14 ? 1 : 0))), id, rng);
     if (!recent.includes(q.key) || tries > 20) return q;
   }
 }

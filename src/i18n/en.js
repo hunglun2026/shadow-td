@@ -850,6 +850,7 @@ Boss 蓄力：{}|Boss charging: {}
 守城 +{}|Defense +{}
 通關 +{}|Clear +{}
 寶藏與提早清場 +{}|Treasure and early clears +{}
+下一次怪會輕一點打，再試試看！|Monsters will hit a little softer next time. Try again!
 看這局的詳細數字|Show the numbers
 每日挑戰：今天的獎勵已經領過了|Daily: reward already claimed today
 每日挑戰獎勵　金幣 +{}（本週 {}/{} 天）|Daily reward: gold +{} ({}/{} days this week)

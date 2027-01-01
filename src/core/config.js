@@ -33,6 +33,8 @@ export const CFG = {
   ENEMY_HP_MUL: 2.2, ENEMY_DMG_MUL: 0.25,   // 平衡總旋鈕（2.5→2.0：2026-12-15 加群聚小怪後補回難度；2.0→3.2：2026-12-17 技能書、狂熱時間讓玩家變強，campaign 娛樂 30 局卡關從第 18 關拉回 12~16 關）
   MERGE_NEED: 3,        // 幾張相同自動合成
   QUIZ: { starNeed: 5, burst: { fall: 0.8, mob: 1, mini: 0.3, boss: 0.08 }, bonusDraw: 1, pick: 'low', overEvery: 5, overSecs: 4, charmCut: 4, shot: 2.2 },   // bonusDraw：每次自動補給幾張；pick：升階挑哪張；overEvery：連對幾題三張符咒馬上好；charmCut：答對一題，符咒少等幾秒；shot：答對補的那記強攻是平常幾倍
+  EASE: 0,              // 答題模式：同一關連輸幾次（0～3），每次怪的攻擊少 EASE_STEP；過關就歸零（main.js 記）
+  EASE_STEP: 0.15,
   STUDY: false,         // 答題模式：玩法同 FUN（要一起開），題目一直擺在符咒上面，遊戲不停
   HANDS: false,         // 親手守牆：玩家左右拖主角、普攻只打正前方（規則 core/field.js）。遊戲裡都開，只有舊的單元測試不開
   // 親手守牆時：every 補牌幾秒一次（撿珠子會加快）；ultSwarm／ultPct 手動大招打小怪、大怪幾成血；cardW 符咒打主角正前方左右各多寬；

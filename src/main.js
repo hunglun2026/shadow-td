@@ -1,41 +1,41 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=86d4fad8';
-import { EN, initLang } from './i18n/index.js?v=86d4fad8';
-import { heroIdOf } from './data/heroes.js?v=86d4fad8';
-import { renderHeroes } from './ui/hero-select.js?v=86d4fad8';
-import { newGame, runResult, snapshot } from './core/game.js?v=86d4fad8';
-import { CFG } from './core/config.js?v=86d4fad8';
-import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=86d4fad8';
-import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=86d4fad8';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=86d4fad8';
-import { renderAccount } from './ui/account.js?v=86d4fad8';
-import { renderLearn } from './ui/learn.js?v=86d4fad8';
-import { renderZhuyin } from './ui/zhuyin.js?v=86d4fad8';
-import { renderAchieve } from './ui/achieve.js?v=86d4fad8';
-import { claimable } from './meta/achieve.js?v=86d4fad8';
-import { TOPIC_BY_ID } from './data/topics.js?v=86d4fad8';
-import { renderHome } from './ui/home.js?v=86d4fad8';
-import { h } from './ui/dom.js?v=86d4fad8';
-import { renderGrow } from './ui/grow.js?v=86d4fad8';
-import { renderQuest } from './ui/quest.js?v=86d4fad8';
-import { renderBag } from './ui/bag.js?v=86d4fad8';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=86d4fad8';
-import { renderRank } from './ui/rank.js?v=86d4fad8';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=86d4fad8';
-import { renderBackup } from './ui/backup.js?v=86d4fad8';
-import { renderCodex } from './ui/codex.js?v=86d4fad8';
-import { renderAbout } from './ui/about.js?v=86d4fad8';
-import { renderSound } from './ui/sound.js?v=86d4fad8';
-import { startQuizBar } from './ui/quiz-bar.js?v=86d4fad8';
-import { startCoach } from './ui/coach.js?v=86d4fad8';
-import { renderStages } from './ui/stages.js?v=86d4fad8';
-import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=86d4fad8';
-import { renderOver } from './ui/over.js?v=86d4fad8';
-import { showArtPick } from './ui/art-pick.js?v=86d4fad8';
-import { artUrl, hasArt } from './data/icons.js?v=86d4fad8';
-import { THEMES } from './data/stages.js?v=86d4fad8';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=86d4fad8';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=86d4fad8';
+import { HARD } from './core/boss.js?v=96ba706a';
+import { EN, initLang } from './i18n/index.js?v=96ba706a';
+import { heroIdOf } from './data/heroes.js?v=96ba706a';
+import { renderHeroes } from './ui/hero-select.js?v=96ba706a';
+import { newGame, runResult, snapshot } from './core/game.js?v=96ba706a';
+import { CFG } from './core/config.js?v=96ba706a';
+import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=96ba706a';
+import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=96ba706a';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=96ba706a';
+import { renderAccount } from './ui/account.js?v=96ba706a';
+import { renderLearn } from './ui/learn.js?v=96ba706a';
+import { renderZhuyin } from './ui/zhuyin.js?v=96ba706a';
+import { renderAchieve } from './ui/achieve.js?v=96ba706a';
+import { claimable } from './meta/achieve.js?v=96ba706a';
+import { TOPIC_BY_ID } from './data/topics.js?v=96ba706a';
+import { renderHome } from './ui/home.js?v=96ba706a';
+import { h } from './ui/dom.js?v=96ba706a';
+import { renderGrow } from './ui/grow.js?v=96ba706a';
+import { renderQuest } from './ui/quest.js?v=96ba706a';
+import { renderBag } from './ui/bag.js?v=96ba706a';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=96ba706a';
+import { renderRank } from './ui/rank.js?v=96ba706a';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=96ba706a';
+import { renderBackup } from './ui/backup.js?v=96ba706a';
+import { renderCodex } from './ui/codex.js?v=96ba706a';
+import { renderAbout } from './ui/about.js?v=96ba706a';
+import { renderSound } from './ui/sound.js?v=96ba706a';
+import { startQuizBar } from './ui/quiz-bar.js?v=96ba706a';
+import { startCoach } from './ui/coach.js?v=96ba706a';
+import { renderStages } from './ui/stages.js?v=96ba706a';
+import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=96ba706a';
+import { renderOver } from './ui/over.js?v=96ba706a';
+import { showArtPick } from './ui/art-pick.js?v=96ba706a';
+import { artUrl, hasArt } from './data/icons.js?v=96ba706a';
+import { THEMES } from './data/stages.js?v=96ba706a';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=96ba706a';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=96ba706a';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -211,7 +211,7 @@ function startRun(kind = '') {
   stopGame();
   claimPending();                                               // 開新局前先領掉還沒補發的暫存，不讓新局蓋掉
   if (autoGrow(profile)) save();                                  // 還有沒用的點數就先幫他用掉
-  music.play('bgm_battle');
+  music.stop();                                                // 戰場音樂等第 1 波才放（scene.js）：先把網路讓給圖，開場快一點
   ui.classList.remove('show');
   if (!daily && !tower) stage = Math.min(stage, nextStage());
   notice = '';
@@ -221,7 +221,7 @@ function startRun(kind = '') {
   const g = daily
     ? newGame(seedOf(today), { stage: dStage, FUN: true, SIMPLE: true, STUDY: !fun, today, STAGE_WAVES: DAILY_WAVES, DAILY: rule.id, ...rule.cfg }, profile)
     : tower ? newGame((Math.random() * 1e9) | 0, { stage: 1, today, ...TOWER_CFG }, profile)
-    : newGame((Math.random() * 1e9) | 0, { stage, FUN: true, SIMPLE: true, STUDY: !fun, today, HARD: fun && profile.funCleared > 0 ? hard : 0 }, profile);
+    : newGame((Math.random() * 1e9) | 0, { stage, FUN: true, SIMPLE: true, STUDY: !fun, EASE: fun ? 0 : lostAt(stage), today, HARD: fun && profile.funCleared > 0 ? hard : 0 }, profile);
   if (/[?&]debug/.test(location.search)) window.__g = g;      // 測試與除錯用：網址要帶 ?debug，一般玩家的主控台拿不到
   const bgKey = `bg_${g.look ? g.look.theme : (g.stage - 1) % THEMES.length}`;                          // 畫面兩側與上下露出的邊：用這關背景的模糊放大版，像畫面延伸出去
   if (hasArt(bgKey)) document.documentElement.style.setProperty('--sidebg', `url("${artUrl(bgKey)}")`);
@@ -255,6 +255,7 @@ function startRun(kind = '') {
       stopQuiz(); stopQuiz = () => {};
       liveGame = null;
       clearInterval(liveTimer);
+      if (game.cfg.STUDY && !game.cfg.DAILY && !game.cfg.TOWER) noteLost(game.stage, game.won);
       const sum = settleRun(profile, runResult(game));
       trackQuests(profile, { kills: game.kills, waves: sum.cleared, won: game.won, streak: game.maxStreak || 0 }, todayStr());
       if (game.cfg.DAILY) sum.daily = claimDaily(profile, { won: game.won, stage: game.stage }, todayStr());
@@ -299,6 +300,11 @@ function claimPending() {
   } catch (e) { /* 暫存壞掉就丟掉 */ }
   storage.setItem(PENDING_KEY, '');
 }
+
+// 答題模式同一關連輸幾次：下一次怪輕一點，過關就歸零（只存這台，規則在 core/config.js 的 EASE）
+const LOST_KEY = 'shadow-td-lost';
+function lostAt(st) { try { const a = JSON.parse(storage.getItem(LOST_KEY) || '{}'); return a.st === st ? a.n | 0 : 0; } catch (e) { return 0; } }
+function noteLost(st, won) { try { storage.setItem(LOST_KEY, JSON.stringify({ st, n: won ? 0 : Math.min(3, lostAt(st) + 1) })); } catch (e) { /* 存不了就不調 */ } }
 
 async function boot() {
   try { await initLang(); } catch (e) { /* 字典載不到就維持中文，遊戲照玩 */ }

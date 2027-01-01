@@ -1,9 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=86d4fad8';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=86d4fad8';
-import { onKill } from './drops.js?v=86d4fad8';
-import { hardOf } from './boss.js?v=86d4fad8';
-import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=86d4fad8';
+import { ENEMIES } from '../data/enemies.js?v=96ba706a';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=96ba706a';
+import { onKill } from './drops.js?v=96ba706a';
+import { hardOf } from './boss.js?v=96ba706a';
+import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=96ba706a';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];
@@ -99,7 +99,7 @@ export function updateEnemies(g, dt) {
   updateHealers(g, dt);
   updateSpecials(g, dt);
   let attacking = 0;
-  const dmgMul = (g.f ? c.HANDS_MODE.dmg : g.charms ? c.SIMPLE_MODE.dmg * (c.TOWER ? 1 : c.SIMPLE_MODE.soft[g.stage - 1] ?? 1) * (c.STUDY ? c.SIMPLE_MODE.study : 1) : 1) * hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + (g.f || g.charms ? 0.4 : 1) * Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
+  const dmgMul = (g.f ? c.HANDS_MODE.dmg : g.charms ? c.SIMPLE_MODE.dmg * (c.TOWER ? 1 : c.SIMPLE_MODE.soft[g.stage - 1] ?? 1) * (c.STUDY ? c.SIMPLE_MODE.study * (1 - c.EASE_STEP * Math.min(3, c.EASE)) : 1) : 1) * hardOf(g).dmg * (1 + c.STAGE_DMG * (g.stage - 1)) * (c.FUN ? 1 + (g.f || g.charms ? 0.4 : 1) * Math.min(c.FUN_DMG_MAX, c.FUN_DMG * Math.max(0, g.stage - 5)) : 1) * enrage(g);
   for (const e of g.enemies) {
     if (e.dead || isDisabled(g, e)) continue;
     if (g.f) laneMove(g, e);

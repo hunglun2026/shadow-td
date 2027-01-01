@@ -1,13 +1,13 @@
 // 注音練習（2027-01-02 Steve：加上注音符號練習）。不打怪，慢慢練：
 //   認一認：37 個符號的表，點一個就唸「ㄅ，爸爸的爸」　聽一聽：聽聲音選符號，答錯的過幾題再出一次　找開頭：看圖選開頭的音、把注音拼成詞
 // 資料在 data/zhuyin.js；符號是教育部真人發音，其他是 tools/build_voice.py 錄的。答題記進學習紀錄（meta/learn.js），跟答題模式共用錯題本。
-import { h, remount } from './dom.js?v=86d4fad8';
-import { voiceBtn } from './voice-btn.js?v=86d4fad8';
-import { ZY, ZY_GROUPS } from '../data/zhuyin.js?v=86d4fad8';
-import { newLog, logAnswer, mergeLearn, chooseQuestion } from '../meta/learn.js?v=86d4fad8';
-import { makeRng } from '../core/rng.js?v=86d4fad8';
-import { PRAISE } from '../data/guide.js?v=86d4fad8';
-import { say, stopSay, sfx } from '../render/audio.js?v=86d4fad8';
+import { h, remount } from './dom.js?v=96ba706a';
+import { voiceBtn } from './voice-btn.js?v=96ba706a';
+import { ZY, ZY_GROUPS } from '../data/zhuyin.js?v=96ba706a';
+import { newLog, logAnswer, mergeLearn, chooseQuestion } from '../meta/learn.js?v=96ba706a';
+import { makeRng } from '../core/rng.js?v=96ba706a';
+import { PRAISE } from '../data/guide.js?v=96ba706a';
+import { say, stopSay, sfx } from '../render/audio.js?v=96ba706a';
 
 const N = 10, OK_MS = 1100, BAD_MS = 2600;
 const BY = Object.fromEntries(ZY.map((z) => [z.c, z]));

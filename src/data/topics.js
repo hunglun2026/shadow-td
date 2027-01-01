@@ -1,5 +1,5 @@
 // 題型（2027-01-01 Steve：難的題目先拿掉，只留幼兒園到一年級的數學、國語、注音，注音要能發音。做法參考 9x9game）。
-// 每個題型一個 gen(rng)，回傳 { s 題目文字（錯題本用）, a 正解, w [錯答…], k 題目代碼, say 要唸的音檔（assets/voice/<say>.mp3）, pic 畫面上的大圖或大字, t 圖旁邊的短句 }。
+// 每個題型一個 gen(rng, lv)，lv 0～2 由淺入深（meta/learn.js 的 levelOf 看他答得好不好決定；不給就出全部範圍），回傳 { s 題目文字（錯題本用）, a 正解, w [錯答…], k 題目代碼, say 要唸的音檔（assets/voice/<say>.mp3）, pic 畫面上的大圖或大字, t 圖旁邊的短句 }。
 // 音檔由 tools/build_voice.py 產生：數學與國語是 edge-tts，37 個注音用教育部真人發音。加題目後要重跑那支。
 // 以前的二年級到高一 23 種題型在 git 歷史（0.68.0 以前）；舊存檔的答題數要留著，名字放在 RETIRED。
 const R = (rng, lo, hi) => lo + rng.int(hi - lo + 1);          // lo～hi 的整數
@@ -40,25 +40,26 @@ const sub = (a, b) => ({ s: `${a} − ${b} = ?`, a: a - b, w: near(a - b), k: `$
 
 export const TOPICS = [
   // 數學
-  { id: 'count', sub: '數學', grade: '幼兒園', name: '數一數', hint: '用手指一個一個點著數', gen(rng) {
-    const n = R(rng, 2, 10), e = rng.pick(COUNT);
+  { id: 'count', sub: '數學', grade: '幼兒園', name: '數一數', hint: '用手指一個一個點著數', gen(rng, lv = 2) {
+    const n = R(rng, 2, [5, 8, 10][lv]), e = rng.pick(COUNT);
     return { s: `${e.repeat(n)} 有幾個？`, a: n, w: near(n, 1), k: `${n}`, pic: e.repeat(n), t: '有幾個？', say: 'q_count' };
   } },
-  { id: 'after', sub: '數學', grade: '幼兒園', name: '下一個數', hint: '照順序往下數', gen(rng) {
-    const n = R(rng, 1, 17);
+  { id: 'after', sub: '數學', grade: '幼兒園', name: '下一個數', hint: '照順序往下數', gen(rng, lv = 2) {
+    const n = R(rng, 1, [5, 9, 17][lv]);
     return { s: `${n}、${n + 1}、${n + 2}、？`, a: n + 3, w: near(n + 3, 1), k: `${n}`, t: '下一個是？', say: 'q_after' };
   } },
-  { id: 'big', sub: '數學', grade: '幼兒園', name: '哪個最大', hint: '數數時比較晚數到的比較大', gen(rng) {
-    const a = R(rng, 3, 10), b = R(rng, 1, a - 2), c = R(rng, b + 1, a - 1);
+  { id: 'big', sub: '數學', grade: '幼兒園', name: '哪個最大', hint: '數數時比較晚數到的比較大', gen(rng, lv = 2) {
+    const a = R(rng, 3, [6, 9, 10][lv]), b = R(rng, 1, a - 2), c = R(rng, b + 1, a - 1);
     return { s: `${[a, b, c].sort((x, y) => x - y).join('、')}，哪個最大？`, a, w: [b, c], k: `${a}>${b}>${c}`, t: '哪個最大？', say: 'q_big' };
   } },
-  { id: 'add10', sub: '數學', grade: '幼兒園', name: '10 以內加法', hint: '把兩邊合起來一起數', gen(rng) { const a = R(rng, 1, 8); return add(a, R(rng, 1, 9 - a)); } },
-  { id: 'sub10', sub: '數學', grade: '一年級', name: '10 以內減法', hint: '拿走幾個，數剩下的', gen(rng) { const a = R(rng, 3, 10); return sub(a, R(rng, 1, a - 1)); } },
+  { id: 'add10', sub: '數學', grade: '幼兒園', name: '10 以內加法', hint: '把兩邊合起來一起數', gen(rng, lv = 2) { const top = [5, 7, 9][lv], a = R(rng, 1, top - 1); return add(a, R(rng, 1, top - a)); } },
+  { id: 'sub10', sub: '數學', grade: '一年級', name: '10 以內減法', hint: '拿走幾個，數剩下的', gen(rng, lv = 2) { const a = R(rng, 3, [5, 7, 10][lv]); return sub(a, R(rng, 1, a - 1)); } },
   { id: 'add20', sub: '數學', grade: '一年級', name: '20 以內加法', hint: '湊十：先補到 10，再加剩下的', gen(rng) { const a = R(rng, 2, 9); return add(a, R(rng, 11 - a, 9)); } },
   { id: 'sub20', sub: '數學', grade: '一年級', name: '20 以內減法', hint: '先減到 10，再減剩下的', gen(rng) { const a = R(rng, 11, 18); return sub(a, R(rng, a - 9, 9)); } },
   // 注音
-  { id: 'zyhear', sub: '注音', grade: '幼兒園', name: '聽聲音選注音', hint: '點喇叭可以再聽一次', gen(rng) {
-    const c = rng.pick(ZHUYIN), i = ZHUYIN.indexOf(c);                                              // 錯答從附近的挑（同一類的音容易搞混），再加一個遠的
+  { id: 'zyhear', sub: '注音', grade: '幼兒園', name: '聽聲音選注音', hint: '點喇叭可以再聽一次', gen(rng, lv = 2) {
+    const c = rng.pick(ZHUYIN), i = ZHUYIN.indexOf(c);
+    if (!lv) return { s: `聽聲音：${c}`, a: c, w: others(rng, ZHUYIN.filter((x, j) => Math.abs(j - i) > 5), [c]), k: c, pic: '🔊', t: '聽到哪一個？', say: zyFile(c) };      // 剛開始：錯答離得遠，不考容易搞混的                                              // 錯答從附近的挑（同一類的音容易搞混），再加一個遠的
     return { s: `聽聲音：${c}`, a: c, w: [rng.pick(ZHUYIN.slice(Math.max(0, i - 3), i + 4).filter((x) => x !== c)), ...others(rng, ZHUYIN, [c])], k: c, pic: '🔊', t: '聽到哪一個？', say: zyFile(c) };
   } },
   { id: 'zyfirst', sub: '注音', grade: '幼兒園', name: '開頭是什麼音', hint: '把詞慢慢唸，聽第一個音', gen(rng) {

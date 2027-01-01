@@ -1,12 +1,12 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=86d4fad8';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=86d4fad8';
-import { addXp } from './picks.js?v=86d4fad8';
-import { bonusShot } from './hero.js?v=86d4fad8';
-import { dealDamage } from './damage.js?v=86d4fad8';
-import { XP_QUIZ } from '../data/progression.js?v=86d4fad8';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=86d4fad8';
+import { ELEMENTS } from '../data/spells.js?v=96ba706a';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=96ba706a';
+import { addXp } from './picks.js?v=96ba706a';
+import { bonusShot } from './hero.js?v=96ba706a';
+import { dealDamage } from './damage.js?v=96ba706a';
+import { XP_QUIZ } from '../data/progression.js?v=96ba706a';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=96ba706a';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -21,7 +21,7 @@ function nextQuestion(q, rng) {
   q.asked = (q.asked | 0) + 1;
   const i = (q.back || []).findIndex((b) => q.asked >= b.at);
   if (i >= 0) { const b = q.back.splice(i, 1)[0], opts = rng.shuffle([...b.q.options]); return { ...b.q, options: opts, ans: opts.indexOf(b.q.right), review: true, again: (b.q.again | 0) + 1 }; }
-  const cur = chooseQuestion(q.learn, rng, q.recent);
+  const cur = chooseQuestion(q.learn, rng, q.recent, q.tally);
   q.recent.push(cur.key);
   if (q.recent.length > 14) q.recent.shift();
   return cur;
@@ -66,6 +66,7 @@ export function answerQuiz(g, i) {
   if (!g.cfg.STUDY || g.over || q.done) return null;
   const ok = i === q.cur.ans;
   logAnswer(g.learnLog, q.cur, ok); q.done = true; q.doneAt = g.t; q.ok = ok; q.burst = false;
+  ((q.tally ||= {})[q.cur.topic] ||= [0, 0])[ok ? 0 : 1]++;
   if (ok) {
     q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak);
     if (g.charms) g.events.push({ type: 'quiz_ok', cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
