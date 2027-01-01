@@ -1,11 +1,11 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=a564d3ce';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=a564d3ce';
-import { addXp } from './picks.js?v=a564d3ce';
-import { bonusShot } from './hero.js?v=a564d3ce';
-import { XP_QUIZ } from '../data/progression.js?v=a564d3ce';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=a564d3ce';
+import { ELEMENTS } from '../data/spells.js?v=ccf9813c';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=ccf9813c';
+import { addXp } from './picks.js?v=ccf9813c';
+import { bonusShot } from './hero.js?v=ccf9813c';
+import { XP_QUIZ } from '../data/progression.js?v=ccf9813c';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=ccf9813c';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -46,9 +46,10 @@ export function answerQuiz(g, i) {
   const q = g.quiz, C = g.cfg.QUIZ;
   if (!g.cfg.STUDY || g.over || q.done) return null;
   const ok = i === q.cur.ans;
-  logAnswer(g.learnLog, q.cur, ok); q.done = true;
+  logAnswer(g.learnLog, q.cur, ok); q.done = true; q.doneAt = g.t; q.ok = ok;
   if (ok) {
     q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak);
+    if (g.charms) g.events.push({ type: 'quiz_ok', cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
     if (g.charms) for (const id of Object.keys(g.charms.cd)) if (g.charms.cd[id] > 0 && (g.charms.cd[id] -= C.charmCut) <= 0) { g.charms.cd[id] = 0; g.events.push({ type: 'charm_ready', id }); }
     if (q.streak % C.overEvery === 0) overdrive(g);
     bonusShot(g);

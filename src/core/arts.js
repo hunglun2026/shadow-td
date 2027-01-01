@@ -1,9 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=a564d3ce';
-import { styleUlt, styleUltNeed } from './styles.js?v=a564d3ce';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=a564d3ce';
-import { hitWith } from './reactions.js?v=a564d3ce';
-import { drawCard, upgradeCard } from './hand.js?v=a564d3ce';
+import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=ccf9813c';
+import { styleUlt, styleUltNeed } from './styles.js?v=ccf9813c';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=ccf9813c';
+import { hitWith } from './reactions.js?v=ccf9813c';
+import { drawCard, upgradeCard } from './hand.js?v=ccf9813c';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -48,8 +48,8 @@ const BASE = ARTS.filter((a) => a.base).map((a) => a.id);
 export function rollArts(g) {
   if (!g.charms) return rollFx(g, 3);
   const a = g.arts, base = BASE.filter((id) => (a.have[id] || 0) < maxOf(ART_BY_ID[id]));
-  const first = !g.runPicks && !a.order.length, take = first ? base : base.length ? [g.rng.pick(base)] : [];      // 簡單模式：第一次三張＝攻擊力、攻擊速度、一種效果；之後至少一張基本功
-  const fx = rollFx(g, 3 - take.length, false), out = [...take, ...fx];
+  const fresh = base.filter((id) => !(a.last || []).includes(id)), first = !g.runPicks && !a.order.length, take = first ? base : base.length ? [g.rng.pick(fresh.length ? fresh : base)] : [];      // 簡單模式：第一次三張＝攻擊力、攻擊速度、一種效果；之後至少一張基本功
+  const fx = rollFx(g, 3 - take.length, false), out = [...take, ...fx]; a.last = out;
   for (const id of base) if (out.length < 3 && !out.includes(id)) out.push(id);
   for (const p of PILLS) if (out.length < 3) out.push(p.id);
   return out;
@@ -59,7 +59,7 @@ function rollFx(g, count, pills = true) {
   let pool = artsOf(g.who).filter((x) => (g.charms ? !x.old : g.f || !/^c(fire|ice|bolt)$/.test(x.id)) && (g.f || !x.hands) && (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
   if (!a.order.length) pool = pool.filter((x) => OPENERS.includes(x.id));
   const mate = (id) => PAIRS.some((p) => (p.a === id && a.have[p.b]) || (p.b === id && a.have[p.a]));
-  const wt = (x) => (a.have[x.id] ? 2 : 1) * (!a.have[x.id] && mate(x.id) ? 2.2 : 1);
+  const wt = (x) => (a.have[x.id] ? 2 : 1) * (!a.have[x.id] && mate(x.id) ? 2.2 : 1) * (g.charms && (a.last || []).includes(x.id) ? 0.3 : 1);      // 剛剛出過沒選的，這次少出
   const out = [];
   while (out.length < count && pool.length) {
     let r = g.rng.next() * pool.reduce((s, x) => s + wt(x), 0), i = 0;

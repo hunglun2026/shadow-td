@@ -54,6 +54,11 @@ export const LIVE_ARTS = ARTS.filter((a) => !a.old && !a.hands);
 export const artsOf = (who) => ARTS.filter((a) => !a.base && (!a.who || a.who === who));
 export const maxOf = (a) => a.max || 3;
 export const BEASTS = ARTS.filter((a) => a.beast);
+// 答題模式把三張卡唸出來（tools/build_voice.py 錄）：檔名 a_<id>_<階>。符號與數字改成小朋友聽得懂的話
+const SAY_BASE = { atk: '攻擊力，打得更痛', spd: '攻擊速度，射得更快' };
+export const artVoice = (id, lv) => `a_${id}${SAY_BASE[id] || PILL_BY_ID[id] ? '' : '_' + lv}`;
+export const artVoiceList = () => [...Object.entries(SAY_BASE).map(([id, t]) => [`a_${id}`, t]), ...PILLS.map((p) => [`a_${p.id}`, `${p.name}，${p.t[0]}`]),
+  ...LIVE_ARTS.filter((a) => !a.base).flatMap((a) => [1, 2, 3].map((lv) => [`a_${a.id}_${lv}`, `${artName(a, lv)}，${a.t[lv - 1]}`]))];
 // 某一階的名字與圖：靈獸每進化一階就換名字、換長相，其他神通三階都一樣
 export const artName = (a, lv) => (a.names ? a.names[Math.max(1, Math.min(3, lv)) - 1] : a.name);
 export const artIcon = (a, lv) => (a.beast ? `beast_${a.id}_${Math.max(1, Math.min(3, lv || 1))}` : a.icon);

@@ -1,39 +1,39 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { markBits, markCount, STYLE_AT } from './marks.js?v=a564d3ce';
-import { shieldCap } from './damage.js?v=a564d3ce';
-import { CFG } from './config.js?v=a564d3ce';
-import { makeRng } from './rng.js?v=a564d3ce';
-import { ELEMENTS } from '../data/spells.js?v=a564d3ce';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=a564d3ce';
-import { newProfile, derive } from '../meta/profile.js?v=a564d3ce';
-import { drawCard } from './hand.js?v=a564d3ce';
-import { updateZones, updateSummons } from './cast.js?v=a564d3ce';
-import { lookOf } from '../data/daily.js?v=a564d3ce';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=a564d3ce';
-import { updateHero } from './hero.js?v=a564d3ce';
-import { newBeasts, updateBeasts } from './beasts.js?v=a564d3ce';
-import { heroIdOf } from '../data/heroes.js?v=a564d3ce';
-import { modifiersOf } from '../data/modifiers.js?v=a564d3ce';
-import { newQuiz, supply } from './quiz.js?v=a564d3ce';
-import { updateSkills } from './skills.js?v=a564d3ce';
-import { openPickIfAny } from './picks.js?v=a564d3ce';
-import { newLog } from '../meta/learn.js?v=a564d3ce';
-import { newChain, openingEls } from './chain.js?v=a564d3ce';
-import { updateBoss, hardOf } from './boss.js?v=a564d3ce';
-import { newArts, artsWave, updateArts } from './arts.js?v=a564d3ce';
-import { autoCastStep } from './autocast.js?v=a564d3ce';
-import { newCharms, updateCharms } from './charms.js?v=a564d3ce';
-import { addXp } from './picks.js?v=a564d3ce';
-import { XP_QUIZ } from '../data/progression.js?v=a564d3ce';
-import { newField, updateField, assignLanes } from './field.js?v=a564d3ce';
-import { GEAR } from '../data/gear.js?v=a564d3ce';
-import { ENEMIES } from '../data/enemies.js?v=a564d3ce';
+import { markBits, markCount, STYLE_AT } from './marks.js?v=ccf9813c';
+import { shieldCap } from './damage.js?v=ccf9813c';
+import { CFG } from './config.js?v=ccf9813c';
+import { makeRng } from './rng.js?v=ccf9813c';
+import { ELEMENTS } from '../data/spells.js?v=ccf9813c';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=ccf9813c';
+import { newProfile, derive } from '../meta/profile.js?v=ccf9813c';
+import { drawCard } from './hand.js?v=ccf9813c';
+import { updateZones, updateSummons } from './cast.js?v=ccf9813c';
+import { lookOf } from '../data/daily.js?v=ccf9813c';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=ccf9813c';
+import { updateHero } from './hero.js?v=ccf9813c';
+import { newBeasts, updateBeasts } from './beasts.js?v=ccf9813c';
+import { heroIdOf } from '../data/heroes.js?v=ccf9813c';
+import { modifiersOf } from '../data/modifiers.js?v=ccf9813c';
+import { newQuiz, supply } from './quiz.js?v=ccf9813c';
+import { updateSkills } from './skills.js?v=ccf9813c';
+import { openPickIfAny } from './picks.js?v=ccf9813c';
+import { newLog } from '../meta/learn.js?v=ccf9813c';
+import { newChain, openingEls } from './chain.js?v=ccf9813c';
+import { updateBoss, hardOf } from './boss.js?v=ccf9813c';
+import { newArts, artsWave, updateArts } from './arts.js?v=ccf9813c';
+import { autoCastStep } from './autocast.js?v=ccf9813c';
+import { newCharms, updateCharms } from './charms.js?v=ccf9813c';
+import { addXp } from './picks.js?v=ccf9813c';
+import { XP_QUIZ } from '../data/progression.js?v=ccf9813c';
+import { newField, updateField, assignLanes } from './field.js?v=ccf9813c';
+import { GEAR } from '../data/gear.js?v=ccf9813c';
+import { ENEMIES } from '../data/enemies.js?v=ccf9813c';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=a564d3ce';
-export { useCharm } from './charms.js?v=a564d3ce';
-export { moveTo } from './field.js?v=a564d3ce';
-export { answerQuiz, nextQuiz } from './quiz.js?v=a564d3ce';
-export { choosePick, rerollPick } from './picks.js?v=a564d3ce';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=ccf9813c';
+export { useCharm } from './charms.js?v=ccf9813c';
+export { moveTo } from './field.js?v=ccf9813c';
+export { answerQuiz, nextQuiz } from './quiz.js?v=ccf9813c';
+export { choosePick, rerollPick } from './picks.js?v=ccf9813c';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -110,7 +110,8 @@ function startWave(g) {
   g.hpMul *= hardOf(g).hp * (g.charms ? Math.max(g.cfg.SIMPLE_MODE.hpMin, g.cfg.SIMPLE_MODE.hp - g.cfg.SIMPLE_MODE.hpDrop * g.stage) * (g.cfg.TOWER ? 1 : g.cfg.SIMPLE_MODE.ease[g.stage - 1] ?? 1) : g.f ? g.cfg.HANDS_MODE.hp * (g.cfg.TOWER ? 1 : g.cfg.HANDS_MODE.ease[g.stage - 1] ?? Math.max(0.8, 1.03 - 0.013 * g.stage)) : 1);
   g.spawns = waveSpec(g.wn, g.rng, g.stage, last, g.cfg.SWARM, g.cfg.FUN ? g.cfg.FUN_SPREAD : undefined);
   if (g.charms) {                                                        // 簡單模式：每關前幾波怪少一點、走慢一點，等玩家選幾張卡變強了才熱鬧起來（2027-01-01 Steve：一開始射很慢，怪出得太快，打不贏）
-    const k = g.cfg.SIMPLE_MODE.early[(tw ? g.wave : g.wn) - 1] ?? 1, n = {};
+    const S = g.cfg.SIMPLE_MODE, w = tw ? g.wave : g.wn, k = (S.early[w - 1] ?? 1) * (w < 7 ? S.crowd[g.who] ?? 1 : 1), n = {};      // crowd：靈獸一開始就清得快，召喚師前六波的小怪要多一點才不會空著
+    if (k > 1) g.spawns.push(...g.spawns.filter((x) => x.swarm && g.rng.chance(k - 1)).map((x) => ({ ...x })));
     if (k < 1) g.spawns = g.spawns.filter((x) => { const i = n[x.type] = (n[x.type] || 0) + 1; return Math.ceil(i * k) > Math.ceil((i - 1) * k); });
     g.walk = g.cfg.SIMPLE_MODE.walk[(tw ? g.wave : g.wn) - 1] ?? 1;
   }
@@ -171,11 +172,11 @@ function earlyWave(g) {
   const E = g.cfg.EARLY;
   if (!g.cfg.FUN || !E || !g.wave || g.bossWave || g.waveT <= E.wait || g.spawnI < g.spawns.length) return;
   const left = g.enemies.filter((e) => !e.dead);
-  if (left.length > E.left || left.some((e) => e.def.boss || e.def.mini || e.type === 'treasure')) return;      // 只剩一兩隻硬殼的也算清完，不讓玩家空等
+  if (left.length > (g.charms ? g.cfg.SIMPLE_MODE.next : E.left) || left.some((e) => e.def.boss || e.def.mini || e.type === 'treasure')) return;      // 只剩一兩隻硬殼的也算清完，不讓玩家空等
   const saved = g.waveT - E.wait, v = Math.round(saved * E.gold(g.stage));
   g.waveT = E.wait; g.drawT -= saved; g.autoT -= saved;
   g.run.treasure += v;
-  if (saved > 1) g.events.push({ type: 'early', v });
+  if (saved > 1 && !left.length) g.events.push({ type: 'early', v });      // 場上還有幾隻時照樣給金幣，但不喊清場
 }
 
 export function step(g, dt) {
@@ -185,7 +186,7 @@ export function step(g, dt) {
   g.t += dt;
   g.waveT -= dt;
   g.waveClock += dt;
-  if (g.cfg.FUN && g.wave && g.spawnI < g.spawns.length && !g.enemies.some((e) => !e.dead)) {   // 娛樂模式：場上清空了就直接叫下一團，不留空檔
+  if (g.cfg.FUN && g.wave && g.spawnI < g.spawns.length && g.enemies.reduce((n, e) => n + !e.dead, 0) <= (g.charms ? g.cfg.SIMPLE_MODE.next : 0)) {   // 娛樂模式：場上清空了就直接叫下一團，不留空檔
     const skip = Math.max(0, g.spawns[g.spawnI].at - g.waveClock);
     g.waveClock += skip; g.waveT = Math.max(g.cfg.EARLY.wait, g.waveT - skip); g.drawT -= skip * 0.5; g.autoT -= skip * 0.5;
   }

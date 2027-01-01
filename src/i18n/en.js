@@ -774,7 +774,12 @@ Boss 蓄力：{}|Boss charging: {}
 人物 Lv{}　每升 1 級 +{} 點（共 {} 點）|Hero Lv{}  +{} pts per level ({} total)
 沒有可以變強的了，去打幾場|Nothing to upgrade. Go fight!
 一鍵變強|Auto upgrade
-點數自動平均分配，金幣用來強化裝備。想自己配，就按下面每種能力的 +1、+5。|Spreads points evenly and spends gold on gear. Or use +1 and +5 below.
+點數平均分配，金幣用來強化裝備。想自己配，先把上面的自動變強關掉。|Spreads points evenly and spends gold on gear. Turn off auto upgrade above to do it yourself.
+✓ 每局結束自動變強|✓ Auto upgrade after every run
+自動變強：關|Auto upgrade: off
+自動變強！|Upgraded!
+戰力 {} → {}|Power {} → {}
+換主角|Change hero
 能力（點數）|Stats (points)
 全部洗掉重配（免費）|Reset points (free)
 裝備（金幣強化，一定成功，最高 +99）|Gear (gold, never fails, max +99)
@@ -832,7 +837,7 @@ Boss 蓄力：{}|Boss charging: {}
 {}難度：金幣 x{}　首次通關獎金 +{}|{}: gold x{}, first clear bonus +{}
 {}難度：金幣 x{}|{}: gold x{}
 星級寶箱　金幣 +{}|Star chest: gold +{}
-過關時血量保留越多，星星越多，寶箱只能領一次|More HP left = more stars. Each chest opens once
+過關時剩 {}% 的血，剩 {}% 以上就有 {} 顆星|Won with {}% HP. Finish with {}%+ for {} stars
 金幣 +|Gold +
 本局金幣 +|Gold this run +
 難度與裝備加成 +{}|Difficulty and gear bonus +{}
@@ -865,6 +870,7 @@ Boss 蓄力：{}|Boss charging: {}
 這個瀏覽器存不了圖|This browser cannot save images
 分享戰績|Share result
 回首頁|Home
+首頁|Home
 火箭|Fire arrow
 水箭|Water arrow
 雷箭|Bolt arrow

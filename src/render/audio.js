@@ -6,8 +6,8 @@
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=a564d3ce';
-import { VOICE_V } from '../../assets/voice/list.js?v=a564d3ce';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=ccf9813c';
+import { VOICE_V } from '../../assets/voice/list.js?v=ccf9813c';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -138,7 +138,7 @@ export async function say(file) {
   if (my !== talkN || muted) return false;                     // 載入途中已經換題
   const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = b; v.gain.value = 1.15 * Math.max(0.35, volS);
   s.connect(v).connect(master); duckMusic(0.3, b.duration); s.start(); talking = s; say.last = file;
-  return true;
+  return b.duration;
 }
 export function stopSay() { talkN++; if (talking) { try { talking.stop(); } catch (e) { /* 已經唸完 */ } talking = null; } }
 

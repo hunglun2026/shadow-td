@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=a564d3ce';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=a564d3ce';
-import { useCharm } from '../core/game.js?v=a564d3ce';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=a564d3ce';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=a564d3ce';
-import { FONT, fit } from './skin.js?v=a564d3ce';
-import { sfx } from './audio.js?v=a564d3ce';
-import { iceIcon } from './ice-icon.js?v=a564d3ce';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=ccf9813c';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=ccf9813c';
+import { useCharm } from '../core/game.js?v=ccf9813c';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=ccf9813c';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=ccf9813c';
+import { FONT, fit } from './skin.js?v=ccf9813c';
+import { sfx } from './audio.js?v=ccf9813c';
+import { iceIcon } from './ice-icon.js?v=ccf9813c';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -37,7 +37,13 @@ export class CharmUI {
     if (g.over || g.pick || this.scene.paused) return;
     s.at = now;
     if (useCharm(g, s.c.id)) return;
-    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) - 34, charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 26);
+    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) - 34, charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 34);
+  }
+
+  // 答對一題：三張符咒一起跳一下，還在等的寫「快 4 秒」，看得懂答題幫到什麼
+  cheer(ev) {
+    const now = this.scene.time.now, y = charmTop(true) + 40;
+    this.slots.forEach((s, i) => { s.readyAt = now; if (ev.ids.includes(s.c.id)) this.fx.text(W / 2 + (i - 1) * CW, y, `快 ${ev.cut} 秒！`, '#b6ff7a', 34); });
   }
 
   ready(id) { const s = this.slots.find((x) => x.c.id === id); if (s) s.readyAt = this.scene.time.now; }
@@ -71,6 +77,7 @@ export function charmEvent(s, ev, P, now) {
   const fx = s.fx, g = s.g;
   if (ev.type === 'charm_ready') { s.hand.ready(ev.id); return true; }
   if (ev.type === 'charm_all') { fx.text(360, 360, '連對 5 題！三張符咒馬上可以用', '#ffe36b', 32); sfx.level(); return true; }
+  if (ev.type === 'quiz_ok') { s.hand.cheer(ev); return true; }
   if (ev.type !== 'charm') return false;
   s.hero.cast(now, true);
   const hx = s.heroX ?? HERO_POS.x, hy = HERO_POS.y - 50;

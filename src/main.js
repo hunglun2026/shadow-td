@@ -1,39 +1,39 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=a564d3ce';
-import { EN, initLang } from './i18n/index.js?v=a564d3ce';
-import { renderHeroes } from './ui/hero-select.js?v=a564d3ce';
-import { newGame, runResult, snapshot } from './core/game.js?v=a564d3ce';
-import { CFG } from './core/config.js?v=a564d3ce';
-import { BattleScene } from './render/scene.js?v=a564d3ce';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=a564d3ce';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=a564d3ce';
-import { renderAccount } from './ui/account.js?v=a564d3ce';
-import { renderLearn } from './ui/learn.js?v=a564d3ce';
-import { renderAchieve } from './ui/achieve.js?v=a564d3ce';
-import { claimable } from './meta/achieve.js?v=a564d3ce';
-import { TOPIC_BY_ID } from './data/topics.js?v=a564d3ce';
-import { renderHome } from './ui/home.js?v=a564d3ce';
-import { h } from './ui/dom.js?v=a564d3ce';
-import { renderGrow } from './ui/grow.js?v=a564d3ce';
-import { renderQuest } from './ui/quest.js?v=a564d3ce';
-import { renderBag } from './ui/bag.js?v=a564d3ce';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=a564d3ce';
-import { renderRank } from './ui/rank.js?v=a564d3ce';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=a564d3ce';
-import { renderBackup } from './ui/backup.js?v=a564d3ce';
-import { renderCodex } from './ui/codex.js?v=a564d3ce';
-import { renderAbout } from './ui/about.js?v=a564d3ce';
-import { renderSound } from './ui/sound.js?v=a564d3ce';
-import { startQuizBar } from './ui/quiz-bar.js?v=a564d3ce';
-import { startCoach } from './ui/coach.js?v=a564d3ce';
-import { renderStages } from './ui/stages.js?v=a564d3ce';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=a564d3ce';
-import { renderOver } from './ui/over.js?v=a564d3ce';
-import { showArtPick } from './ui/art-pick.js?v=a564d3ce';
-import { artUrl, hasArt } from './data/icons.js?v=a564d3ce';
-import { THEMES } from './data/stages.js?v=a564d3ce';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=a564d3ce';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=a564d3ce';
+import { HARD } from './core/boss.js?v=ccf9813c';
+import { EN, initLang } from './i18n/index.js?v=ccf9813c';
+import { renderHeroes } from './ui/hero-select.js?v=ccf9813c';
+import { newGame, runResult, snapshot } from './core/game.js?v=ccf9813c';
+import { CFG } from './core/config.js?v=ccf9813c';
+import { BattleScene } from './render/scene.js?v=ccf9813c';
+import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=ccf9813c';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=ccf9813c';
+import { renderAccount } from './ui/account.js?v=ccf9813c';
+import { renderLearn } from './ui/learn.js?v=ccf9813c';
+import { renderAchieve } from './ui/achieve.js?v=ccf9813c';
+import { claimable } from './meta/achieve.js?v=ccf9813c';
+import { TOPIC_BY_ID } from './data/topics.js?v=ccf9813c';
+import { renderHome } from './ui/home.js?v=ccf9813c';
+import { h } from './ui/dom.js?v=ccf9813c';
+import { renderGrow } from './ui/grow.js?v=ccf9813c';
+import { renderQuest } from './ui/quest.js?v=ccf9813c';
+import { renderBag } from './ui/bag.js?v=ccf9813c';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=ccf9813c';
+import { renderRank } from './ui/rank.js?v=ccf9813c';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=ccf9813c';
+import { renderBackup } from './ui/backup.js?v=ccf9813c';
+import { renderCodex } from './ui/codex.js?v=ccf9813c';
+import { renderAbout } from './ui/about.js?v=ccf9813c';
+import { renderSound } from './ui/sound.js?v=ccf9813c';
+import { startQuizBar } from './ui/quiz-bar.js?v=ccf9813c';
+import { startCoach } from './ui/coach.js?v=ccf9813c';
+import { renderStages } from './ui/stages.js?v=ccf9813c';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=ccf9813c';
+import { renderOver } from './ui/over.js?v=ccf9813c';
+import { showArtPick } from './ui/art-pick.js?v=ccf9813c';
+import { artUrl, hasArt } from './data/icons.js?v=ccf9813c';
+import { THEMES } from './data/stages.js?v=ccf9813c';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=ccf9813c';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=ccf9813c';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -210,6 +210,7 @@ function startRun(kind = '') {
   if (!fun && !tower && !profile.learn.done) { showLearn('set', true, kind); return; }             // 答題模式還沒選過題目：先去選，選完就直接開打
   stopGame();
   claimPending();                                               // 開新局前先領掉還沒補發的暫存，不讓新局蓋掉
+  if (autoGrow(profile)) save();                                  // 還有沒用的點數就先幫他用掉
   music.play('bgm_battle');
   ui.classList.remove('show');
   if (!daily && !tower) stage = Math.min(stage, nextStage());
@@ -263,6 +264,7 @@ function startRun(kind = '') {
       const sum = settleRun(profile, runResult(game));
       trackQuests(profile, { kills: game.kills, waves: sum.cleared, won: game.won, streak: game.maxStreak || 0 }, todayStr());
       if (game.cfg.DAILY) sum.daily = claimDaily(profile, { won: game.won, stage: game.stage }, todayStr());
+      sum.grow = autoGrow(profile);
       save();
       storage.setItem(PENDING_KEY, '');
       ui.classList.add('show');
@@ -272,7 +274,7 @@ function startRun(kind = '') {
         if (!el || r.skipped) { if (el && r.skipped) el.textContent = profile.name ? '' : '取個綽號、通關後就能上排行榜'; return; }
         el.textContent = r.ok ? (r.rank ? (board === 'tower' ? `試煉塔榜第 ${r.rank} 名（最高第 ${r.cleared} 層）` : `${board === 'fun' ? '娛樂榜' : '排行榜'}第 ${r.rank} 名（已通關第 ${r.cleared} 關）`) : '已送出成績') : (ERR_TEXT[r.error] || '');
       });
-      renderOver(ui, { ...ctx(), g: game, sum, onAgain: () => startRun(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : ''), onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); } });
+      renderOver(ui, { ...ctx(), g: game, sum, onAgain: () => startRun(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : ''), onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); }, onSwap: () => { if (game.won && !game.cfg.DAILY && !game.cfg.TOWER) stage = Math.min(CFG.MAX_STAGE, game.stage + 1); chooseHero(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : ''); } });
     },
   });
 }

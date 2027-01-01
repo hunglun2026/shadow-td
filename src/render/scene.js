@@ -1,35 +1,35 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { FORMS } from '../core/field.js?v=a564d3ce';
-import { CFG } from '../core/config.js?v=a564d3ce';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=a564d3ce';
-import { step } from '../core/game.js?v=a564d3ce';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=a564d3ce';
-import { buildTextures } from './textures.js?v=a564d3ce';
-import { THEMES } from '../data/stages.js?v=a564d3ce';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=a564d3ce';
-import { HandUI } from './hand-ui.js?v=a564d3ce';
-import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=a564d3ce';
-import { Hud } from './hud.js?v=a564d3ce';
-import { sfx, music } from './audio.js?v=a564d3ce';
-import { shakeOn } from './prefs.js?v=a564d3ce';
-import { ART, ART_V } from '../../assets/art/list.js?v=a564d3ce';
-import { tierOf } from '../data/arts.js?v=a564d3ce';
-import { PTS_PER_LV } from '../data/progression.js?v=a564d3ce';
-import { HeroView } from './heroview.js?v=a564d3ce';
-import { ZoneView, SUCKED } from './zones.js?v=a564d3ce';
-import { BeastView } from './beastview.js?v=a564d3ce';
-import { artEvent, rainMs } from './artfx.js?v=a564d3ce';
-import { chainEvent } from './chainfx.js?v=a564d3ce';
-import { BossFx, bossEvent } from './bossfx.js?v=a564d3ce';
-import { FoeView } from './foeview.js?v=a564d3ce';
-import { rockImpact } from './rockfx.js?v=a564d3ce';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=a564d3ce';
-import { Ambience } from './ambience.js?v=a564d3ce';
-import { ActView } from './actview.js?v=a564d3ce';
-import { Drive } from './drive.js?v=a564d3ce';
-import { makeBtn } from './skin.js?v=a564d3ce';
-import { ribbon, PauseBox } from './panels.js?v=a564d3ce';
+import { FORMS } from '../core/field.js?v=ccf9813c';
+import { CFG } from '../core/config.js?v=ccf9813c';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=ccf9813c';
+import { step } from '../core/game.js?v=ccf9813c';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=ccf9813c';
+import { buildTextures } from './textures.js?v=ccf9813c';
+import { THEMES } from '../data/stages.js?v=ccf9813c';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=ccf9813c';
+import { HandUI } from './hand-ui.js?v=ccf9813c';
+import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=ccf9813c';
+import { Hud } from './hud.js?v=ccf9813c';
+import { sfx, music } from './audio.js?v=ccf9813c';
+import { shakeOn } from './prefs.js?v=ccf9813c';
+import { ART, ART_V } from '../../assets/art/list.js?v=ccf9813c';
+import { tierOf } from '../data/arts.js?v=ccf9813c';
+import { PTS_PER_LV } from '../data/progression.js?v=ccf9813c';
+import { HeroView } from './heroview.js?v=ccf9813c';
+import { ZoneView, SUCKED } from './zones.js?v=ccf9813c';
+import { BeastView } from './beastview.js?v=ccf9813c';
+import { artEvent, rainMs } from './artfx.js?v=ccf9813c';
+import { chainEvent } from './chainfx.js?v=ccf9813c';
+import { BossFx, bossEvent } from './bossfx.js?v=ccf9813c';
+import { FoeView } from './foeview.js?v=ccf9813c';
+import { rockImpact } from './rockfx.js?v=ccf9813c';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=ccf9813c';
+import { Ambience } from './ambience.js?v=ccf9813c';
+import { ActView } from './actview.js?v=ccf9813c';
+import { Drive } from './drive.js?v=ccf9813c';
+import { makeBtn } from './skin.js?v=ccf9813c';
+import { ribbon, PauseBox } from './panels.js?v=ccf9813c';
 
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
@@ -318,8 +318,8 @@ export class BattleScene extends Phaser.Scene {
             const n = (this._volley = (this.now0 === now ? (this._volley || 0) + 1 : 1)); this.now0 = now;
             const ox = (n - 1) % 2 ? 14 * Math.ceil((n - 1) / 2) : -14 * Math.ceil((n - 1) / 2);   // 0、+14、-14、+28、-28…
             const d = (n - 1) * 60;
-            if (d) this.time.delayedCall(d, () => { if (!this.g.over) fx.arrow(from.x + ox, from.y, b.x, b.y - 24, true); });
-            else fx.arrow(from.x, from.y, b.x, b.y - 24, true);
+            if (d) this.time.delayedCall(d, () => { if (!this.g.over) fx.arrow(from.x + ox, from.y, b.x, b.y - 24, 1 + 0.12 * (this.g.arts ? this.g.arts.have.atk | 0 : 0)); });
+            else fx.arrow(from.x, from.y, b.x, b.y - 24, 1 + 0.12 * (this.g.arts ? this.g.arts.have.atk | 0 : 0));
           } else fx.arrow(from.x, from.y, b.x, b.y - 24);
           if (ev.fromId === undefined) {                                        // 主角射的才有後座力、出弓火花與弓弦聲
             this.hero.aim(b.x, now); this.hero.shoot(now); sfx.shoot(this._volley || 1);

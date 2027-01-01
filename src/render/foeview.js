@@ -2,13 +2,13 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=a564d3ce';
-import { EL_COLOR } from '../data/spells.js?v=a564d3ce';
-import { FOE_SHEET } from '../../assets/art/list.js?v=a564d3ce';
-import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=a564d3ce';
-import { WarpSprite } from './warp.js?v=a564d3ce';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=a564d3ce';
-import { bossEnter, bossFall } from './bossfx.js?v=a564d3ce';
+import { CFG } from '../core/config.js?v=ccf9813c';
+import { EL_COLOR } from '../data/spells.js?v=ccf9813c';
+import { FOE_SHEET } from '../../assets/art/list.js?v=ccf9813c';
+import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=ccf9813c';
+import { WarpSprite } from './warp.js?v=ccf9813c';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=ccf9813c';
+import { bossEnter, bossFall } from './bossfx.js?v=ccf9813c';
 
 const PX = 1 / 1.7, SQUASH_MS = 120, WIND_S = 0.36, HIT_S = 0.3;
 export const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
@@ -138,8 +138,9 @@ export class FoeView {
     for (const k of [this.holdUntil, this.map, this.flash, this.hitAt, this.act]) k.delete(id);
     this.sc.zv.forget(id); this._unhold(id);
     if (s.big) { bossFall(this.sc, s, back); return; }
-    if (this.falling >= 14 || s.alpha < 0.5) { back(); return; }
+    if (this.falling >= 18 || s.alpha < 0.5) { back(); return; }
     this.falling++; s.setFrame(HURT, false, false).clearTint();
-    this.sc.tweens.add({ targets: s, x: s.x - s.face * 26, y: s.y - 20, rotation: -s.face * 0.7, alpha: 0, scaleX: s.scaleX * 0.8, scaleY: s.scaleY * 0.8, duration: 210, ease: 'Quad.easeOut', onComplete: () => { this.falling--; back(); } });
+    const o = { t: 0 }, x0 = s.x, y0 = s.y, kx = s.scaleX, ky = s.scaleY, dir = -s.face, up = 62 + Math.random() * 34, far = 40 + Math.random() * 46, turn = dir * (4.2 + Math.random() * 1.6);   // 頭昏眼花地往上彈、翻一圈再縮小不見
+    this.sc.tweens.add({ targets: o, t: 1, duration: 430, onUpdate: () => { const t = o.t, k = t < 0.12 ? 1 + t * 1.6 : 1.19 - t * 0.75; s.setPosition(x0 + dir * far * t, y0 - 4 * up * t * (1 - t) + 18 * t * t).setRotation(turn * t).setScale(kx * k, ky * k).setAlpha(t < 0.7 ? 1 : (1 - t) / 0.3); }, onComplete: () => { this.falling--; back(); } });
   }
 }

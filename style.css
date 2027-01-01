@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=cb32dd81") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=94d994af") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -717,7 +717,7 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .overarts .aown { margin: 0 auto 2px; }
 @media (prefers-reduced-motion: reduce) { .artcard { animation: none; } }
 /* 結算頁：主要兩顆按鈕黏在畫面下緣，不用捲到底才按得到下一關 */
-.overbar { position: sticky; bottom: -2px; z-index: 3; display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin: 8px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 234, 212, 0), #f5ead4 26%); }
+.overbar { position: sticky; bottom: -2px; z-index: 3; display: grid; grid-template-columns: .62fr 1.5fr .9fr; gap: 10px; margin: 8px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 234, 212, 0), #f5ead4 26%); }
 .overbar .go { width: 100%; margin: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; font-size: clamp(16px, 4.6vw, 22px); }
 /* 圖鑑三個分頁平分一列，英文字長也不溢出 */
 .codex .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -776,15 +776,15 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .quizbar .qask { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); padding: 0 calc(30 * var(--u)) 0 calc(4 * var(--u)); background: #f6ead0; border: 0; border-radius: calc(16 * var(--u)); overflow: hidden; }
 .quizbar .qpic { font-size: calc(84 * var(--u)); line-height: 1.12; white-space: nowrap; }
 .quizbar .qpic.glyph { font-size: calc(70 * var(--u)); } .quizbar .qpic.long { font-size: calc(50 * var(--u)); line-height: 1.5; }
-.quizbar .qpic.many { font-size: calc(39 * var(--u)); line-height: 1.15; white-space: normal; width: calc(212 * var(--u)); word-break: break-all; text-align: center; }
-.quizbar .qtext { font-size: calc(27 * var(--u)); line-height: 1.2; white-space: nowrap; } .quizbar .qtext.big { font-size: calc(40 * var(--u)); }
-.quizbar .qspk { position: absolute; right: calc(5 * var(--u)); top: calc(5 * var(--u)); font-size: calc(28 * var(--u)); font-style: normal; line-height: 1; }
+.quizbar .qpic.cnt { display: grid; gap: 0 calc(3 * var(--u)); text-align: center; line-height: 1.14; } .quizbar .qpic i { font-style: normal; }
+.quizbar .qtext { font-size: calc(27 * var(--u)); line-height: 1.2; white-space: nowrap; } .quizbar .qtext.big { font-size: calc(42 * var(--u)); } .quizbar .qtext.mid { font-size: calc(29 * var(--u)); }
+.quizbar .qspk { position: absolute; right: calc(5 * var(--u)); top: calc(5 * var(--u)); font-size: calc(36 * var(--u)); font-style: normal; line-height: 1; }
 .quizbar .qbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(9 * var(--u)); }
 .quizbar .qopt { padding: 0; font-size: calc(64 * var(--u)); line-height: 1; background: #ffdf94; border: max(2px, calc(4 * var(--u))) solid #b9772a; border-bottom-width: calc(10 * var(--u)); border-radius: calc(18 * var(--u)); }
 .quizbar .qopt.sm { font-size: calc(40 * var(--u)); }
 .quizbar .qopt:active { transform: translateY(calc(4 * var(--u))); }
 .quizbar .qopt.right { background: #9fe07f; border-color: #2f7d1f; } .quizbar .qopt.wrong { background: #f3b3a8; border-color: #b03324; }
-.quizbar .qnote { position: absolute; left: 50%; top: calc(-20 * var(--u)); transform: translate(-50%, -50%); padding: calc(5 * var(--u)) calc(18 * var(--u)); border-radius: 99px; background: #2b2622; color: #fff; font-size: max(13px, calc(24 * var(--u))); font-weight: 900; white-space: nowrap; }
+.quizbar .qnote { position: absolute; left: 50%; top: calc(-28 * var(--u)); transform: translate(-50%, -50%); padding: calc(5 * var(--u)) calc(18 * var(--u)); border-radius: 99px; background: #2b2622; color: #fff; font-size: max(17px, calc(34 * var(--u))); font-weight: 900; white-space: nowrap; }
 .quizbar .qnote:empty { display: none; }
 
 /* 選題頁（2027-01-01）：點一張卡就開打。標題列下面一律留空，木牌按鈕的厚度才不會壓到下一行 */
@@ -804,3 +804,11 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .card.learn { max-width: 720px; }
 @media (min-width: 620px) { .qcards { grid-template-columns: repeat(3, 1fr); } .qcard { min-height: 140px; } }
 @media (max-height: 720px) { .qcard { min-height: 98px; padding: 5px 4px; } .qcard i { font-size: 32px; } .qcard b { font-size: 18px; } .qlead { margin: 8px 0; } .qcards { gap: 9px; } .qown { margin-top: 6px; } }
+.autochip { width: 100%; margin: 8px 0 0; }
+.growget { display: flex; justify-content: center; align-items: baseline; gap: 8px; white-space: nowrap; margin: 6px auto; padding: 6px 12px; width: fit-content; background: #dff3cf; border: 2px solid #2f7d1f; border-radius: 9px 4px 10px 4px; color: #1f5a14; font-weight: 900; animation: growpop .5s .3s both; } .growget b { font-size: 18px; }
+@keyframes growpop { 0% { transform: scale(.5); opacity: 0; } 65% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@media (max-width: 420px) { .card.over > h1 { font-size: 22px; white-space: nowrap; padding-left: 20px; padding-right: 20px; } html:not([lang=en]) .ptsbar b { white-space: nowrap; font-size: 18px; } .growget b { font-size: 16px; } .growget { font-size: 15px; } }
+.overbar .homebtn { order: 0; } .card.over.wait .overbar .go { filter: grayscale(.6) brightness(.9); }
+.artcard.reading { translate: 0 -8px; outline: 5px solid #ffd23f; outline-offset: 2px; }
+.quizbar.ok .qopt.right { animation: qgood .35s; } .quizbar.bad .qopt.right { animation: qblink .5s 3; }
+@keyframes qgood { 40% { transform: scale(1.14); } } @keyframes qblink { 50% { background: #e6ffd6; } }

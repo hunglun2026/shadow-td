@@ -1,14 +1,14 @@
 // 變強頁（2026-12-17 Steve：像天堂，人物每升 1 級給 5 點，自己配到 5 種能力；金幣只拿來強化裝備，裝備可到 +99）。
 // 取代舊的修煉、角色狀態與裝備、商店三頁；技能書、符石、幸運卷軸都已取消。
 // 玩家只需要懂：①上面有「可用點數」②每種能力按 +1 或 +5 ③不知道怎麼配就按「一鍵變強」。規則在 meta/profile.js（addPoints、autoUpgrade…）。
-import { h, remount } from './dom.js?v=a564d3ce';
-import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=a564d3ce';
-import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=a564d3ce';
-import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=a564d3ce';
-import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=a564d3ce';
+import { h, remount } from './dom.js?v=ccf9813c';
+import { HERO_GROUPS, HERO_UP, PTS_PER_LV, heroVal } from '../data/progression.js?v=ccf9813c';
+import { GEAR, GEAR_SLOTS, gearName, gearTier, gearEff, fmtStat } from '../data/gear.js?v=ccf9813c';
+import { GEAR_ICON, hasArt, artUrl } from '../data/icons.js?v=ccf9813c';
+import { power, derive, ptsFree, ptsEarned, groupLv, groupMax, addPoints, resetPoints, autoUpgrade, gearCost, enhanceGear } from '../meta/profile.js?v=ccf9813c';
 
 const SLOT_ICON = ['弓', '甲', '戒', '符', '冠'];
-import { STAT_NAME } from './bag.js?v=a564d3ce';
+import { STAT_NAME } from './bag.js?v=ccf9813c';
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 const num = (v) => String(Math.round(v));
 const fmtVal = (u, v) => (u.fmt === 'pct' ? pct(v) : num(v));
@@ -28,8 +28,8 @@ export function renderGrow(root, ctx) {
         h('div', { class: 'pnow' }, now, h('small', {}, g.tip)),
         full ? h('span', { class: 'maxed' }, '滿')
           : h('div', { class: 'pbtns' },
-            h('button', { class: 'buy', disabled: free < 1, onpointerdown: () => act(() => addPoints(p, g.id, 1)) }, '+1'),
-            h('button', { class: 'buy', disabled: free < 5, onpointerdown: () => act(() => addPoints(p, g.id, 5)) }, '+5')));
+            h('button', { class: 'buy', disabled: free < 1, onpointerdown: () => act(() => { p.manual = true; return addPoints(p, g.id, 1); }) }, '+1'),
+            h('button', { class: 'buy', disabled: free < 5, onpointerdown: () => act(() => { p.manual = true; return addPoints(p, g.id, 5); }) }, '+5')));
     });
 
     const slotView = GEAR_SLOTS.map((name, s) => {
@@ -52,10 +52,11 @@ export function renderGrow(root, ctx) {
         h('div', { class: 'upstat' }, h('b', {}, `戰力 ${power(p)}`), flash ? h('span', { class: 'flash' }, flash) : null),
         h('div', { class: 'upstat' }, h('span', {}, `金幣 ${p.ling}`))),
       h('div', { class: 'ptsbar' }, h('b', {}, `可用點數 ${free}`), h('small', {}, `人物 Lv${p.lv}　每升 1 級 +${PTS_PER_LV} 點（共 ${ptsEarned(p)} 點）`)),
-      h('button', { class: 'go gauto', disabled: nothingToDo, onpointerdown: () => act(() => autoUpgrade(p) > 0) }, nothingToDo ? '沒有可以變強的了，去打幾場' : '一鍵變強'),
-      h('p', { class: 'tip' }, '點數自動平均分配，金幣用來強化裝備。想自己配，就按下面每種能力的 +1、+5。'),
+      h('button', { class: 'chip autochip' + (p.manual ? '' : ' on'), 'aria-pressed': String(!p.manual), onclick: () => { p.manual = !p.manual; if (!p.manual) act(() => autoUpgrade(p) > 0); ctx.onChange(); redraw(); } }, p.manual ? '自動變強：關' : '✓ 每局結束自動變強'),
+      nothingToDo && !p.manual ? null : h('button', { class: 'go gauto', disabled: nothingToDo, onpointerdown: () => act(() => autoUpgrade(p) > 0) }, nothingToDo ? '沒有可以變強的了，去打幾場' : '一鍵變強'),
+      h('p', { class: 'tip' }, '點數平均分配，金幣用來強化裝備。想自己配，先把上面的自動變強關掉。'),
       h('h2', {}, '能力（點數）'), h('div', { class: 'prows' }, rows),
-      h('button', { class: 'link', onpointerdown: () => act(() => { const had = Object.values(p.hero).some((v) => v > 0); resetPoints(p); return had; }) }, '全部洗掉重配（免費）'),
+      h('button', { class: 'link', onpointerdown: () => act(() => { const had = Object.values(p.hero).some((v) => v > 0); if (had) { resetPoints(p); p.manual = true; } return had; }) }, '全部洗掉重配（免費）'),
       h('h2', {}, '裝備（金幣強化，一定成功，最高 +99）'), h('div', { class: 'gslots' }, slotView),
       h('p', { class: 'tip' }, '打倒中型或大型 Boss 會掉裝備，掉到會自動穿上。'),
       h('details', { class: 'adv', open: advOpen ? true : null, ontoggle: (e) => { advOpen = e.target.open; } },

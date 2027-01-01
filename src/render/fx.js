@@ -1,9 +1,9 @@
-import { ART_ADD } from '../../assets/art/list.js?v=a564d3ce';
+import { ART_ADD } from '../../assets/art/list.js?v=ccf9813c';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { WALL_Y } from './layout.js?v=a564d3ce';
-import { inkBoom } from './inkfx.js?v=a564d3ce';
-import { FW, FH, GY, NF } from './toon.js?v=a564d3ce';
+import { WALL_Y } from './layout.js?v=ccf9813c';
+import { inkBoom } from './inkfx.js?v=ccf9813c';
+import { FW, FH, GY, NF } from './toon.js?v=ccf9813c';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
@@ -160,11 +160,11 @@ export class Fx {
   }
 
   // 箭：速度依距離（近的快到不用等、遠的也不超過 0.13 秒）、飛行時拉長、後面拖一條尾跡、到了才出命中
-  arrow(x1, y1, x2, y2, hero = false) {          // hero：主角射的箭畫大一些、拖尾亮一些，連珠時才分得出一支一支
+  arrow(x1, y1, x2, y2, hero = 0) {          // hero：主角射的箭畫大一些（攻擊力每升一級再大一點，看得出變強），連珠時才分得出一支一支
     const ang = Math.atan2(y2 - y1, x2 - x1), dist = Math.hypot(x2 - x1, y2 - y1), dur = arrowSec(dist);
     if (this.trails.length < 24) this.trails.push({ x1, y1, x2, y2, t: 0, dur, len: Math.min(dist, 90) });
     // 普通箭＝樸素木箭 fx_arrow（2026-12-14 重生；舊圖是火球）；破軍大箭才用金箭 fx_arrow_big
-    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: hero ? 104 : 76, w2: hero ? 150 : 110, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
+    if (this.spr('fx_arrow', x1, y1, { x2, y2, w: hero ? 104 * hero : 76, w2: hero ? 150 * hero : 110, dur, a1: 1, ease: 'lin', rot: ang, depth: 15, then: () => this.impact(x2, y2) })) return;   // 手繪木箭
     const o = this._take(this.arrows);
     if (!o) return;
     o.setPosition(x1, y1).setRotation(Math.atan2(y2 - y1, x2 - x1)).setAlpha(1).setDepth(15);
