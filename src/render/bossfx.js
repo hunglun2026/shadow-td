@@ -1,14 +1,14 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { iceIcon } from './ice-icon.js?v=14c5da30';
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=14c5da30';
-import { FONT, bar, fit } from './skin.js?v=14c5da30';
-import { rays, poof } from './inkfx.js?v=14c5da30';
-import { P, TOP } from './layout.js?v=14c5da30';
-import { landDust } from './beastfx.js?v=14c5da30';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=14c5da30';
-import { markOn, marksOf } from '../core/marks.js?v=14c5da30';
-import { sfx } from './audio.js?v=14c5da30';
-import { WIND, HIT, HURT } from './foeframes.js?v=14c5da30';
+import { iceIcon } from './ice-icon.js?v=6494b256';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=6494b256';
+import { FONT, bar, fit } from './skin.js?v=6494b256';
+import { rays, poof } from './inkfx.js?v=6494b256';
+import { P, TOP } from './layout.js?v=6494b256';
+import { landDust } from './beastfx.js?v=6494b256';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=6494b256';
+import { markOn, marksOf } from '../core/marks.js?v=6494b256';
+import { sfx } from './audio.js?v=6494b256';
+import { WIND, HIT, HURT } from './foeframes.js?v=6494b256';
 
 const Y = () => TOP + 262;
 export class BossFx {

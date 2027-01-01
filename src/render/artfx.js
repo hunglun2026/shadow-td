@@ -1,9 +1,9 @@
 // 神通的戰場畫面（規則在 core/arts.js）：箭雨、小怪爆炸、斬妖、護盾，還有拿到神通與湊成相生的提示。只讀事件，不改規則。
-import { WALL_Y } from './layout.js?v=14c5da30';
-import { arrowSec } from './fx.js?v=14c5da30';
-import { rays, poof } from './inkfx.js?v=14c5da30';
-import { ribbon } from './panels.js?v=14c5da30';
-import { sfx } from './audio.js?v=14c5da30';
+import { WALL_Y } from './layout.js?v=6494b256';
+import { arrowSec } from './fx.js?v=6494b256';
+import { rays, poof } from './inkfx.js?v=6494b256';
+import { ribbon } from './panels.js?v=6494b256';
+import { sfx } from './audio.js?v=6494b256';
 
 const RAIN_H = 430, RAIN_MAX = 14;                                // 箭從多高落下；同一波最多畫幾支（其餘只出命中）
 export const rainMs = (i) => arrowSec(RAIN_H) * 1000 + Math.min(i, RAIN_MAX) * 28;   // 傷害字要等這麼久才出
@@ -39,7 +39,7 @@ export function artEvent(s, ev, P, once) {
       if (full) s._shake(180, 0.004);
       return true;
     }
-    case 'art_pair': s.time.delayedCall(700, () => { if (!s.g.over) { ribbon(s, `相生：${ev.name}`, ev.t, false, 1300); sfx.merge(); } }); return true;
+    case 'art_pair': s.time.delayedCall(700, () => { if (!s.g.over) { ribbon(s, `好搭檔：${ev.name}`, ev.t, false, 1300); sfx.merge(); } }); return true;
     default: return false;
   }
 }

@@ -859,6 +859,7 @@ Boss 蓄力：{}|Boss charging: {}
 隱形時打不到，等牠現身再點符咒。|You cannot hit it while invisible. Wait until it shows up.
 點冰符凍住牠，牠就不能射你。|Freeze it with Ice and it cannot shoot you.
 不用答題，點符咒、選升級就好|No quiz. Just tap charms and pick upgrades
+，下次會再考|, they will come back
 看這局的詳細數字|Show the numbers
 每日挑戰：今天的獎勵已經領過了|Daily: reward already claimed today
 每日挑戰獎勵　金幣 +{}（本週 {}/{} 天）|Daily reward: gold +{} ({}/{} days this week)
@@ -1028,7 +1029,7 @@ Boss 出現|Boss
 新　{}|New  {}
 進階　{}|Lv 2  {}
 圓滿　{}|MAX  {}
-相生：{}|Synergy: {}
+好搭檔：{}|Synergy: {}
 永久　{} +1|Forever: {} +1
 永久升級 +1|Permanent upgrade +1
 選一種神通|Choose a power
@@ -1118,7 +1119,7 @@ Boss 出現|Boss
 放完大招補 2 張牌|Draw 2 after an ultimate
 重複的裝備 {} 件換成金幣 +{}|{} duplicate items sold for +{} gold
 神通：每關約 12 次三選一，出關歸零，每次都能換一種打法|Powers: about 12 choices per stage, reset every run
-相生：兩種都有，多一個效果|Synergies: own both for a bonus
+好搭檔：兩種都有，多一個效果|Synergies: own both for a bonus
 打倒怪會出現「神通」三選一，同一種拿三次最強|Beat foes to choose Powers. Take one three times to max it
 弓箭手|Archer
 最好上手|Easiest
@@ -1182,7 +1183,7 @@ Boss 出現|Boss
 進階：詳細數值（可以不看）|Advanced: all the numbers (optional)
 試煉塔里程碑：第一次爬過第 {} 層，送裝備 {} 件|Tower milestone: first time past floor {}, {} gear earned
 升到 Lv{}，點數 +{}|Level {}! +{} points
-相生 {}：{}|Bond {}: {}
+好搭檔 {}：{}|Bond {}: {}
 神通：每關約 12 次三選一，最多帶 {} 種，出關歸零|Powers: about 12 picks a stage, up to {} kinds, reset after each stage
 中箭的怪走慢一點|Arrows slow enemies a little
 中箭的怪慢四成|Arrows slow enemies by 40%

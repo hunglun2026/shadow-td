@@ -1,10 +1,10 @@
 // 召喚師的靈獸（2026-12-31 Steve：依照當下升級，可以召喚更強的）。三選一選到哪一種，就一直帶著那一隻；再選一次就進化成大獸、神獸。
 // 開場先跟一隻小靈狐，不會空手。出牌＝下令：所有靈獸馬上撲向出牌的地方再出手一次；放五行大招時全體怒吼，下一次出手威力加倍。
 // 位置只有一維距離（跟怪同一把尺），左右站位由畫面決定。數字在 BEAST，文字在 data/arts.js。
-import { BEASTS } from '../data/arts.js?v=14c5da30';
-import { artLv, artPow, val, beastSpd, pctDmg, pairOn, alive, every } from './arts.js?v=14c5da30';
-import { atkOf, enemiesNear, inBand, healMul } from './damage.js?v=14c5da30';
-import { hitWith } from './reactions.js?v=14c5da30';
+import { BEASTS } from '../data/arts.js?v=6494b256';
+import { artLv, artPow, val, beastSpd, pctDmg, pairOn, alive, every } from './arts.js?v=6494b256';
+import { atkOf, enemiesNear, inBand, healMul } from './damage.js?v=6494b256';
+import { hitWith } from './reactions.js?v=6494b256';
 
 const L = [1, 1.5, 2.1];                                       // 三階的威力
 export const BEAST = {
@@ -17,6 +17,7 @@ export const BEAST = {
   bear: { cd: 4.6, r: [120, 165, 230], dmg: 1.4, pct: 0.18, stun: [0.6, 0.9, 1.3] },
   pack: { cd: 9, dmg: 1.2, pct: 0.22 },
   wind: { spirit: 0.22, tiger: 0.3, fox: 0.34, eagle: 0.36, deer: 0.38, turtle: 0.4, bear: 0.46 },   // 出手前蓄力幾秒：越重的越久，打下去才有份量；冷卻從蓄力開始算，輸出不變
+  simple: 0.45,                                              // 簡單模式靈獸的力道：太強的話，不點符咒也滿血過關
   speed: 620, command: 0.5,                                  // 靈獸跑多快；出牌時各自的冷卻少幾秒
 };
 const near = (list, x) => list.reduce((b, e) => (!b || Math.abs(e.x - x) < Math.abs(b.x - x) ? e : b), null);
@@ -40,7 +41,7 @@ export function rageBeasts(g) { for (const b of g.beasts) { b.rage = true; b.cd 
 
 const strike = (g, b, t) => inBand(g, t.lx, 1.15 * (([].concat(BEAST[b.id].r))[b.lv - 1] || 150), () => strikeIn(g, b, t));      // 親手守牆：只打目標附近那一段
 function strikeIn(g, b, target) {
-  const C = BEAST[b.id], i = b.lv - 1, k = L[i] * artPow(g) * (b.rage ? 2 : 1), r0 = Array.isArray(C.r) ? C.r[i] : C.r, r = b.id === 'fox' && pairOn(g, '風助火勢') ? r0 * 1.6 : r0;
+  const C = BEAST[b.id], i = b.lv - 1, k = L[i] * artPow(g) * (b.rage ? 2 : 1) * (g.charms ? BEAST.simple : 1), r0 = Array.isArray(C.r) ? C.r[i] : C.r, r = b.id === 'fox' && pairOn(g, '風助火勢') ? r0 * 1.6 : r0;
   const hit = (e, m = 1) => hitWith(g, e, b.el, (C.dmg * atkOf(g) * k + pctDmg(g, e, (C.pct || 0) * k)) * m);
   g.events.push({ type: 'beast_hit', id: b.id, lv: b.lv, x: b.x, tx: target.x, tid: target.id, r, rage: !!b.rage });
   b.rage = false; b.n++;

@@ -1,12 +1,12 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=14c5da30';
-import { voiceBtn } from './voice-btn.js?v=14c5da30';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=14c5da30';
-import { HERO_OF } from '../data/heroes.js?v=14c5da30';
-import { STYLE_BY_ID } from '../core/styles.js?v=14c5da30';
-import { sfx, say, stopSay } from '../render/audio.js?v=14c5da30';
-import { choosePick, rerollPick } from '../core/game.js?v=14c5da30';
-import { hasArt, artUrl } from '../data/icons.js?v=14c5da30';
+import { h, mount } from './dom.js?v=6494b256';
+import { voiceBtn } from './voice-btn.js?v=6494b256';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=6494b256';
+import { HERO_OF } from '../data/heroes.js?v=6494b256';
+import { STYLE_BY_ID } from '../core/styles.js?v=6494b256';
+import { sfx, say, stopSay } from '../render/audio.js?v=6494b256';
+import { choosePick, rerollPick } from '../core/game.js?v=6494b256';
+import { hasArt, artUrl } from '../data/icons.js?v=6494b256';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
@@ -57,7 +57,7 @@ export function showArtPick(root, g, onDone) {
         h('div', { class: 'aname' }, artName(a, next)),
         pill ? null : a.base ? h('div', { class: 'apips alv' }, `${next} 級`) : pips(next),
         h('div', { class: 'atext' }, a.t[pill || a.base ? 0 : next - 1]),
-        pair && !made ? h('div', { class: 'apair' }, h('b', {}, `相生：${pair.name}`), h('span', {}, pair.t)) : null);
+        pair && !made ? h('div', { class: 'apair' }, h('b', {}, `好搭檔：${pair.name}`), h('span', {}, pair.t)) : null);
     });
     const owned = g.arts.order.map((id) => h('span', { class: `aown tier${have[id]}` }, hasArt(artIcon(ART_BY_ID[id], have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], have[id])), alt: '' }) : ART_BY_ID[id].name));
     mount(root, h('div', { class: 'artpick' },

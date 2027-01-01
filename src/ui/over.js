@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=14c5da30';
-import { SCROLL, STAR } from '../data/progression.js?v=14c5da30';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=14c5da30';
-import { GEAR, gearName } from '../data/gear.js?v=14c5da30';
-import { CFG } from '../core/config.js?v=14c5da30';
-import { stageInfo } from '../data/stages.js?v=14c5da30';
-import { HARD } from '../core/boss.js?v=14c5da30';
-import { STYLE_BY_ID } from '../core/styles.js?v=14c5da30';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=14c5da30';
-import { CHARMS } from '../core/charms.js?v=14c5da30';
-import { topicName } from '../data/topics.js?v=14c5da30';
-import { lossTip } from '../core/field.js?v=14c5da30';
-import { shareResult } from './share.js?v=14c5da30';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=14c5da30';
-import { hasArt, artUrl } from '../data/icons.js?v=14c5da30';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=14c5da30';
+import { h, mount } from './dom.js?v=6494b256';
+import { SCROLL, STAR } from '../data/progression.js?v=6494b256';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=6494b256';
+import { GEAR, gearName } from '../data/gear.js?v=6494b256';
+import { CFG } from '../core/config.js?v=6494b256';
+import { stageInfo } from '../data/stages.js?v=6494b256';
+import { HARD } from '../core/boss.js?v=6494b256';
+import { STYLE_BY_ID } from '../core/styles.js?v=6494b256';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=6494b256';
+import { CHARMS } from '../core/charms.js?v=6494b256';
+import { topicName } from '../data/topics.js?v=6494b256';
+import { lossTip } from '../core/field.js?v=6494b256';
+import { shareResult } from './share.js?v=6494b256';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=6494b256';
+import { hasArt, artUrl } from '../data/icons.js?v=6494b256';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=6494b256';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -65,7 +65,7 @@ function studyLine(g, st) {
   if (!g.cfg.STUDY || !st) return null;
   const n = st.right + st.wrong;
   if (!n) return null;
-  return h('div', { class: 'small study' }, `這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.added ? `，${st.added} 題放進錯題本` : ''}${weak(g)}`);
+  return h('div', { class: 'small study' }, `這局答了 ${n} 題，答對 ${st.right} 題（${Math.round(100 * st.right / n)}%）${st.wrong ? `，答錯 ${st.wrong} 題${g.quiz.redone ? `，其中 ${Math.min(st.wrong, g.quiz.redone)} 題後來答對了` : '，下次會再考'}` : ''}${weak(g)}`);
 }
 
 // 跟同一關、同一位主角的上一局比（只記在這次開著的網頁裡，不進存檔）：讓「再一次」有目標
@@ -160,7 +160,7 @@ export function renderOver(root, ctx) {
       studyLine(g, sum.study),
       h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}`),
       g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
-      g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).map((a) => `${a.name} ${g.arts.have[a.id] | 0} 級`).join('　')) : null,
+      g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).filter((a) => g.arts.have[a.id]).map((a) => `${a.name} ${g.arts.have[a.id]} 級`).join('　')) : null,
       g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
       (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（點冰符可以打斷）' : ''}`) : null,
       g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,

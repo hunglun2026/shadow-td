@@ -2,14 +2,14 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=14c5da30';
-import { EL_COLOR } from '../data/spells.js?v=14c5da30';
-import { FOE_SHEET } from '../../assets/art/list.js?v=14c5da30';
-import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=14c5da30';
-import { WarpSprite } from './warp.js?v=14c5da30';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=14c5da30';
-import { bossEnter, bossFall } from './bossfx.js?v=14c5da30';
-import { BossMoves } from './bossmoves.js?v=14c5da30';
+import { CFG } from '../core/config.js?v=6494b256';
+import { EL_COLOR } from '../data/spells.js?v=6494b256';
+import { FOE_SHEET } from '../../assets/art/list.js?v=6494b256';
+import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=6494b256';
+import { WarpSprite } from './warp.js?v=6494b256';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=6494b256';
+import { bossEnter, bossFall } from './bossfx.js?v=6494b256';
+import { BossMoves } from './bossmoves.js?v=6494b256';
 
 const PX = 1 / 1.7, SQUASH_MS = 120, WIND_S = 0.36, HIT_S = 0.3;
 export const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈

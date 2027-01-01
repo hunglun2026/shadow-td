@@ -1,7 +1,7 @@
 // 資訊欄下面的神通列：這一關學到的神通，最多 4 格，一開始就把 4 個空格畫出來，看得到還能帶幾種。圖示下方的點是階級（滿三點＝圓滿，金框）。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。只讀 g.arts，不改規則。
-import { TOP } from './layout.js?v=14c5da30';
-import { baseOf, maxOf, artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=14c5da30';
+import { TOP } from './layout.js?v=6494b256';
+import { baseOf, maxOf, artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=6494b256';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 14, S = 54, GAP = 8, N = PACE.maxKinds + 2, FLASH_MS = 900, TIP_MS = 4000;
@@ -33,7 +33,7 @@ export class SkillHud {
 
   _drawTip(g, id, i) {
     const a = ART_BY_ID[id], lv = g.arts.have[id], pairs = PAIRS.filter((p) => g.arts.pairs[p.name] && (p.a === id || p.b === id));
-    const text = [`${artName(a, lv)}　${a.base ? `${lv} 級` : lv >= 3 ? '圓滿' : `${lv} 階`}`, a.t[a.base ? 0 : lv - 1], ...pairs.map((p) => `相生 ${p.name}：${p.t}`)].join('\n'), x = Math.min(720 - 436, X0 + i * (S + GAP)), y = top() + S + 12;
+    const text = [`${artName(a, lv)}　${a.base ? `${lv} 級` : lv >= 3 ? '圓滿' : `${lv} 階`}`, a.t[a.base ? 0 : lv - 1], ...pairs.map((p) => `好搭檔 ${p.name}：${p.t}`)].join('\n'), x = Math.min(720 - 436, X0 + i * (S + GAP)), y = top() + S + 12;
     if (text !== this.tipKey) {
       this.tipKey = text;
       this.tipTxt.setText(text);

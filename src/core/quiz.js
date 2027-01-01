@@ -1,12 +1,13 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=14c5da30';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=14c5da30';
-import { addXp } from './picks.js?v=14c5da30';
-import { bonusShot } from './hero.js?v=14c5da30';
-import { dealDamage } from './damage.js?v=14c5da30';
-import { XP_QUIZ } from '../data/progression.js?v=14c5da30';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=14c5da30';
+import { chargeBreak } from './boss.js?v=6494b256';
+import { ELEMENTS } from '../data/spells.js?v=6494b256';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=6494b256';
+import { addXp } from './picks.js?v=6494b256';
+import { bonusShot } from './hero.js?v=6494b256';
+import { dealDamage } from './damage.js?v=6494b256';
+import { XP_QUIZ } from '../data/progression.js?v=6494b256';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=6494b256';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -46,12 +47,13 @@ function starBurst(g) {
   const q = g.quiz, B = g.cfg.QUIZ.burst;
   q.stars = 0; q.bursts++; q.burst = true; for (const id of Object.keys(g.charms.cd)) g.charms.cd[id] = 0;
   g.starAt = g.t + B.fall * (g.speed || 1);                       // 星星先落下，砸中那一刻怪才倒（畫面在 render/charm-ui.js）
+  g.starHold = g.starAt + 1.4 * (g.speed || 1); g.quiet = Math.max(g.quiet || 0, g.starHold);      // 砸完之前不換 Boss 蓄力、不跳升級卡、不結束這一局：這是答題最爽的一刻，要看得完
   g.events.push({ type: 'star_burst', secs: B.fall });
 }
 export function updateStars(g) {
   if (!g.starAt || g.t < g.starAt) return;
   const B = g.cfg.QUIZ.burst, src = g.src, on = g.enemies.filter((e) => !e.dead); g.starAt = 0;
-  g.events.push({ type: 'star_land', at: on.map((e) => [e.x, e.id]) });
+  g.events.push({ type: 'star_land', at: on.map((e) => [e.x, e.id]) }); chargeBreak(g);                 // Boss 正在蓄力也會被打斷
   g.src = 'star'; for (const e of on) { if (!e.def.boss && e.x > g.cfg.ENTER_X) e.x = g.cfg.ENTER_X; dealDamage(g, e, e.maxHp * (e.def.boss ? B.boss : e.def.mini ? B.mini : B.mob)); } g.src = src;      // 正在走進來的也算：畫面上看得到卻沒倒，會以為大招沒用
 }
 
@@ -68,6 +70,7 @@ export function answerQuiz(g, i) {
   logAnswer(g.learnLog, q.cur, ok); q.done = true; q.doneAt = g.t; q.ok = ok; q.burst = false;
   ((q.tally ||= {})[q.cur.topic] ||= [0, 0])[ok ? 0 : 1]++;
   if (ok) {
+    if (q.cur.again) q.redone = (q.redone | 0) + 1;
     q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak);
     if (g.charms) g.events.push({ type: 'quiz_ok', cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
     if (g.charms) for (const id of Object.keys(g.charms.cd)) if (g.charms.cd[id] > 0 && (g.charms.cd[id] -= C.charmCut) <= 0) { g.charms.cd[id] = 0; g.events.push({ type: 'charm_ready', id }); }
