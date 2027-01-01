@@ -1,46 +1,52 @@
 // 學習設定與紀錄（規格：筆記/學習系統規格-v1.md）。設定頁：選參考年級或自己勾題型；紀錄頁：正確率、每天練習量、錯題本。
 // 只改 profile.learn，存檔交給 ctx.onChange（main.js 的 save，有登入會同步到雲端）。
-import { h, mount, remount } from './dom.js?v=6aaf2b2b';
-import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=6aaf2b2b';
-import { makeRng } from '../core/rng.js?v=6aaf2b2b';
+import { h, remount } from './dom.js?v=a564d3ce';
+import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=a564d3ce';
+import { makeRng } from '../core/rng.js?v=a564d3ce';
 
 const pct = (r, w) => (r + w ? Math.round((100 * r) / (r + w)) : 0);
 const sample = (id) => { const q = TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)); return q.t && q.pic && [...q.pic].length < 3 ? `${q.pic} ${q.t}` : q.s; };      // 固定種子：範例題每次一樣，不會一直跳
+
+// 選題卡的大圖與一句說明
+const FACE = { 幼兒園: '🧸', 一年級: '🎒', 全部混著練: '🎲', 只練數學: '🔢', 只練注音: 'ㄅ', 只練國語: '字' };
+const SAY = { 幼兒園: '數數、看圖、注音', 一年級: '加減、拼音、國字', 全部混著練: '14 種題目輪流', 只練數學: '數數與加減', 只練注音: '聽一聽、拼一拼', 只練國語: '認字與量詞' };
 
 export function renderLearn(root, ctx) {
   const L = ctx.profile.learn;
   let tab = ctx.tab || 'set';
   // 離開這頁就算選過題目了（2026-12-18：答題模式要先選題目，沒選過會被帶到這裡，guide＝這種引導進來的）
   const leave = () => { L.done = true; ctx.onChange(); ctx.onBack(); };
-  const msg = (t) => { const m = root.querySelector('.msg'); if (m) m.textContent = t; };
+  let own = false, draft = [...L.pick];                                  // 自己勾的先放這裡，按開始才存
 
   function setTab(t) { tab = t; draw(); }
   function tabs() {
     return h('div', { class: 'moderow' },
-      h('button', { class: 'go' + (tab === 'set' ? ' on' : ''), onclick: () => setTab('set') }, '學習設定'),
+      h('button', { class: 'go' + (tab === 'set' ? ' on' : ''), onclick: () => setTab('set') }, '選題目'),
       h('button', { class: 'go' + (tab === 'rec' ? ' on' : ''), onclick: () => setTab('rec') }, '學習紀錄'));
   }
 
+  // 選題（2027-01-01 Steve：選完題目就開始）：點一張卡就直接開打，不再繞回首頁。自己勾題型是另外展開的，勾好按最下面那顆鈕開始
+  const begin = (name, ids) => { L.grade = name; L.pick = [...ids]; L.done = true; ctx.onChange(); ctx.onStart(); };
   function settings() {
-    const gradeRow = h('div', { class: 'graderow' }, GRADES.map(([name, ids]) =>
-      h('button', { class: 'chip' + (L.grade === name ? ' on' : ''), onclick: () => { L.grade = name; L.pick = [...ids]; L.done = true; ctx.onChange(); draw(); } }, name)));
-    const list = h('div', { class: 'topiclist' }, ['數學', '注音', '國語'].flatMap((sub) => [h('h2', {}, sub), ...TOPICS.filter((t) => t.sub === sub).map((t) => {
-      const on = L.pick.includes(t.id);
-      return h('button', { class: 'topic' + (on ? ' on' : ''), onclick: () => {
-        if (on && L.pick.length === 1) { msg('至少要留一種題型'); return; }
-        L.pick = on ? L.pick.filter((x) => x !== t.id) : [...L.pick, t.id];
-        L.grade = ''; L.done = true;                           // 自己勾過就不算某個年級的預設組合
-        ctx.onChange(); draw();
-      } },
-      h('span', { class: 'tick' }, on ? '✓' : ''),
-      h('span', { class: 'tname' }, t.name, h('small', {}, t.grade)),
-      h('span', { class: 'tsample' }, sample(t.id)));
-    })]));
-    return [ctx.guide ? h('div', { class: 'newbest' }, '答題模式要先選題目：選幼兒園或一年級，也可以自己勾') : null,
-      ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null,                  // 引導時按鈕放最上面，不用捲到底
-      h('p', {}, '題目會唸出來，還不認識字也能玩。', h('br'), '戰鬥時題目一直在，答對符咒會變快，答錯不會怎樣。'),
-      h('h2', {}, '想練什麼'), gradeRow, h('p', { class: 'small' }, `已選 ${L.pick.length} 種題型`), list,
-      ctx.guide ? h('button', { class: 'go', onpointerdown: leave }, '選好了，回首頁開始') : null];
+    const now = L.grade || '';
+    let armed = '';                                                    // 進這頁的同一下手指，放開時會點到剛出現的卡，所以要在卡上重新按下才算（鍵盤的 detail 是 0）
+    const cards = h('div', { class: 'qcards' }, GRADES.map(([name, ids]) =>
+      h('button', { class: 'qcard' + (now === name ? ' on' : ''), 'data-grade': name, onpointerdown: () => { armed = name; }, onclick: (e) => { if (armed === name || e.detail === 0) begin(name, ids); } },
+        h('i', {}, FACE[name]), h('b', {}, name), h('small', {}, now === name ? '上次選的' : SAY[name]))));
+    const flip = h('button', { class: 'link qown', onclick: () => { own = !own; draw(); } }, own ? '回到快選' : '想自己勾題型');
+    return own ? [flip, ...ownList()] : [h('p', { class: 'qlead' }, '點一個就開始。題目會唸出來。'), cards, flip];
+  }
+  function ownList() {
+    const go = h('button', { class: 'go', onclick: () => { if (draft.length) begin('', draft); } });
+    const label = () => { go.textContent = draft.length ? `用這 ${draft.length} 種題目開始` : '先勾一種題型'; go.disabled = !draft.length; };
+    label();
+    return [h('div', { class: 'topiclist' }, ['數學', '注音', '國語'].flatMap((sub) => [h('h2', {}, sub), ...TOPICS.filter((t) => t.sub === sub).map((t) => {
+      const on = () => draft.includes(t.id), tick = h('span', { class: 'tick' }, on() ? '✓' : '');
+      return h('button', { class: 'topic' + (on() ? ' on' : ''), 'aria-pressed': String(on()), onclick: (e) => {
+        draft = on() ? draft.filter((x) => x !== t.id) : [...draft, t.id];
+        tick.textContent = on() ? '✓' : ''; e.currentTarget.classList.toggle('on', on()); e.currentTarget.setAttribute('aria-pressed', String(on())); label();
+      } }, tick, h('span', { class: 'tname' }, t.name, h('small', {}, t.grade)), h('span', { class: 'tsample' }, sample(t.id)));
+    })])), h('div', { class: 'qgo' }, go)];
   }
 
   function record() {
@@ -76,8 +82,8 @@ export function renderLearn(root, ctx) {
 
   function draw() {
     remount(root, 'learn', h('div', { class: 'card wide learn' },
-      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: leave }, '返回'), h('h1', {}, '學習'), h('span', {})),
-      ctx.guide ? null : tabs(), ...(tab === 'set' ? settings() : record()), h('div', { class: 'msg' }, '')));
+      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: leave }, '返回'), h('h1', {}, ctx.guide ? '想練什麼？' : '學習'), h('span', {})),
+      ctx.guide ? null : tabs(), ...(tab === 'set' ? settings() : record())));
   }
   draw();
 }

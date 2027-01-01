@@ -786,3 +786,21 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .quizbar .qopt.right { background: #9fe07f; border-color: #2f7d1f; } .quizbar .qopt.wrong { background: #f3b3a8; border-color: #b03324; }
 .quizbar .qnote { position: absolute; left: 50%; top: calc(-20 * var(--u)); transform: translate(-50%, -50%); padding: calc(5 * var(--u)) calc(18 * var(--u)); border-radius: 99px; background: #2b2622; color: #fff; font-size: max(13px, calc(24 * var(--u))); font-weight: 900; white-space: nowrap; }
 .quizbar .qnote:empty { display: none; }
+
+/* 選題頁（2027-01-01）：點一張卡就開打。標題列下面一律留空，木牌按鈕的厚度才不會壓到下一行 */
+.uptop { margin-bottom: 12px; }
+.qlead { margin: 10px 0; font-weight: 700; }
+.qcards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.qcard { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 116px; padding: 8px 6px; font: inherit; color: var(--ink); background: #fffaf0; border: 3px solid var(--ink); border-radius: 12px 5px 14px 5px; box-shadow: 3px 4px 0 var(--ink); cursor: pointer; }
+.qcard i { font-style: normal; font-weight: 900; font-size: 40px; line-height: 1.15; }
+.qcard b { font-weight: 900; font-size: 20px; }
+.qcard small { font-weight: 700; font-size: 13px; color: #6a5a48; }
+.qcard.on { background: #ffe7a8; }
+.qcard:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.qown { display: block; margin: 12px auto 0; min-height: 44px; }
+.qgo { position: sticky; bottom: -16px; margin: 10px -20px -16px; padding: 8px 20px 14px; background: var(--paper); border-top: 2px solid rgba(43, 38, 34, .25); }
+.qgo .go { margin: 0; }
+.qgo .go:disabled { filter: grayscale(.8); opacity: .75; cursor: default; }
+.card.learn { max-width: 720px; }
+@media (min-width: 620px) { .qcards { grid-template-columns: repeat(3, 1fr); } .qcard { min-height: 140px; } }
+@media (max-height: 720px) { .qcard { min-height: 98px; padding: 5px 4px; } .qcard i { font-size: 32px; } .qcard b { font-size: 18px; } .qlead { margin: 8px 0; } .qcards { gap: 9px; } .qown { margin-top: 6px; } }

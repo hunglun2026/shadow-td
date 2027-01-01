@@ -1,39 +1,39 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=6aaf2b2b';
-import { EN, initLang } from './i18n/index.js?v=6aaf2b2b';
-import { renderHeroes } from './ui/hero-select.js?v=6aaf2b2b';
-import { newGame, runResult, snapshot } from './core/game.js?v=6aaf2b2b';
-import { CFG } from './core/config.js?v=6aaf2b2b';
-import { BattleScene } from './render/scene.js?v=6aaf2b2b';
-import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=6aaf2b2b';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=6aaf2b2b';
-import { renderAccount } from './ui/account.js?v=6aaf2b2b';
-import { renderLearn } from './ui/learn.js?v=6aaf2b2b';
-import { renderAchieve } from './ui/achieve.js?v=6aaf2b2b';
-import { claimable } from './meta/achieve.js?v=6aaf2b2b';
-import { TOPIC_BY_ID } from './data/topics.js?v=6aaf2b2b';
-import { renderHome } from './ui/home.js?v=6aaf2b2b';
-import { h } from './ui/dom.js?v=6aaf2b2b';
-import { renderGrow } from './ui/grow.js?v=6aaf2b2b';
-import { renderQuest } from './ui/quest.js?v=6aaf2b2b';
-import { renderBag } from './ui/bag.js?v=6aaf2b2b';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=6aaf2b2b';
-import { renderRank } from './ui/rank.js?v=6aaf2b2b';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=6aaf2b2b';
-import { renderBackup } from './ui/backup.js?v=6aaf2b2b';
-import { renderCodex } from './ui/codex.js?v=6aaf2b2b';
-import { renderAbout } from './ui/about.js?v=6aaf2b2b';
-import { renderSound } from './ui/sound.js?v=6aaf2b2b';
-import { startQuizBar } from './ui/quiz-bar.js?v=6aaf2b2b';
-import { startCoach } from './ui/coach.js?v=6aaf2b2b';
-import { renderStages } from './ui/stages.js?v=6aaf2b2b';
-import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=6aaf2b2b';
-import { renderOver } from './ui/over.js?v=6aaf2b2b';
-import { showArtPick } from './ui/art-pick.js?v=6aaf2b2b';
-import { artUrl, hasArt } from './data/icons.js?v=6aaf2b2b';
-import { THEMES } from './data/stages.js?v=6aaf2b2b';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=6aaf2b2b';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=6aaf2b2b';
+import { HARD } from './core/boss.js?v=a564d3ce';
+import { EN, initLang } from './i18n/index.js?v=a564d3ce';
+import { renderHeroes } from './ui/hero-select.js?v=a564d3ce';
+import { newGame, runResult, snapshot } from './core/game.js?v=a564d3ce';
+import { CFG } from './core/config.js?v=a564d3ce';
+import { BattleScene } from './render/scene.js?v=a564d3ce';
+import { loadProfile, saveProfile, settleRun, parseProfile } from './meta/profile.js?v=a564d3ce';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=a564d3ce';
+import { renderAccount } from './ui/account.js?v=a564d3ce';
+import { renderLearn } from './ui/learn.js?v=a564d3ce';
+import { renderAchieve } from './ui/achieve.js?v=a564d3ce';
+import { claimable } from './meta/achieve.js?v=a564d3ce';
+import { TOPIC_BY_ID } from './data/topics.js?v=a564d3ce';
+import { renderHome } from './ui/home.js?v=a564d3ce';
+import { h } from './ui/dom.js?v=a564d3ce';
+import { renderGrow } from './ui/grow.js?v=a564d3ce';
+import { renderQuest } from './ui/quest.js?v=a564d3ce';
+import { renderBag } from './ui/bag.js?v=a564d3ce';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=a564d3ce';
+import { renderRank } from './ui/rank.js?v=a564d3ce';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=a564d3ce';
+import { renderBackup } from './ui/backup.js?v=a564d3ce';
+import { renderCodex } from './ui/codex.js?v=a564d3ce';
+import { renderAbout } from './ui/about.js?v=a564d3ce';
+import { renderSound } from './ui/sound.js?v=a564d3ce';
+import { startQuizBar } from './ui/quiz-bar.js?v=a564d3ce';
+import { startCoach } from './ui/coach.js?v=a564d3ce';
+import { renderStages } from './ui/stages.js?v=a564d3ce';
+import { initAudio, music, sfx, audioStatus } from './render/audio.js?v=a564d3ce';
+import { renderOver } from './ui/over.js?v=a564d3ce';
+import { showArtPick } from './ui/art-pick.js?v=a564d3ce';
+import { artUrl, hasArt } from './data/icons.js?v=a564d3ce';
+import { THEMES } from './data/stages.js?v=a564d3ce';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=a564d3ce';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=a564d3ce';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -160,9 +160,9 @@ function showAchieve() {
   stopGame(); ui.classList.add('show');
   renderAchieve(ui, { profile, onBack: showHome, onChange: save });
 }
-function showLearn(tab, guide = false) {
+function showLearn(tab, guide = false, kind = '') {
   stopGame(); ui.classList.add('show');
-  renderLearn(ui, { profile, tab, guide, onBack: showHome, onChange: save });
+  renderLearn(ui, { profile, tab, guide, onBack: showHome, onChange: save, onStart: () => startRun(kind) });   // 選完題目直接開打，主角用上次那位
 }
 function showAccount(note = '') {
   stopGame(); ui.classList.add('show');
@@ -201,13 +201,13 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 const TOWER_CFG = { TOWER: { floorsPerStage: 2 }, WAVE_LEN: 16, FUN: true, SIMPLE: true };
 // 開局前選主角
 function chooseHero(kind = '') {
-  if (!fun && kind !== 'tower' && !profile.learn.done) { showLearn('set', true); return; }
+  if (!fun && kind !== 'tower' && !profile.learn.done) { showLearn('set', true, kind); return; }
   stopGame(); ui.classList.add('show');
   renderHeroes(ui, { profile, onBack: showHome, onPick: (id) => { profile.who = id; save(); startRun(kind); } });
 }
 function startRun(kind = '') {
   const daily = kind === 'daily', tower = kind === 'tower';
-  if (!fun && !tower && !profile.learn.done) { showLearn('set', true); return; }                   // 答題模式還沒選過題目：先去選，選完再按開始
+  if (!fun && !tower && !profile.learn.done) { showLearn('set', true, kind); return; }             // 答題模式還沒選過題目：先去選，選完就直接開打
   stopGame();
   claimPending();                                               // 開新局前先領掉還沒補發的暫存，不讓新局蓋掉
   music.play('bgm_battle');

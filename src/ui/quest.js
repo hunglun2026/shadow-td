@@ -1,6 +1,6 @@
 // 任務頁：連續簽到（7 天一輪）＋今天的 3 個任務。規則在 meta/quest.js。
-import { h, remount } from './dom.js?v=6aaf2b2b';
-import { questState, claimQuest, loginState, claimLogin, LOGIN_REWARD, ALL_DONE_BONUS } from '../meta/quest.js?v=6aaf2b2b';
+import { h, remount } from './dom.js?v=a564d3ce';
+import { questState, claimQuest, loginState, claimLogin, LOGIN_REWARD, ALL_DONE_BONUS } from '../meta/quest.js?v=a564d3ce';
 
 export function renderQuest(root, ctx) {
   const p = ctx.profile, today = ctx.today;

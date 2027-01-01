@@ -1,10 +1,10 @@
 // 召喚師的靈獸（2026-12-31 Steve：依照當下升級，可以召喚更強的）。三選一選到哪一種，就一直帶著那一隻；再選一次就進化成大獸、神獸。
 // 開場先跟一隻小靈狐，不會空手。出牌＝下令：所有靈獸馬上撲向出牌的地方再出手一次；放五行大招時全體怒吼，下一次出手威力加倍。
 // 位置只有一維距離（跟怪同一把尺），左右站位由畫面決定。數字在 BEAST，文字在 data/arts.js。
-import { BEASTS } from '../data/arts.js?v=6aaf2b2b';
-import { artLv, artPow, val, spdOf, pctDmg, pairOn, alive, every } from './arts.js?v=6aaf2b2b';
-import { atkOf, enemiesNear, inBand, healMul } from './damage.js?v=6aaf2b2b';
-import { hitWith } from './reactions.js?v=6aaf2b2b';
+import { BEASTS } from '../data/arts.js?v=a564d3ce';
+import { artLv, artPow, val, spdOf, pctDmg, pairOn, alive, every } from './arts.js?v=a564d3ce';
+import { atkOf, enemiesNear, inBand, healMul } from './damage.js?v=a564d3ce';
+import { hitWith } from './reactions.js?v=a564d3ce';
 
 const L = [1, 1.5, 2.1];                                       // 三階的威力
 export const BEAST = {
