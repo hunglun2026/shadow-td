@@ -18,13 +18,19 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/art/ui_panel.webp?v=b1">
-<link rel="stylesheet" href="style.css?v=96ba706a">
+<link rel="stylesheet" href="style.css?v=59c5b9c6">
 </head>
 <body>
 <div id="game"></div>
 <div id="loading" aria-live="polite"><div class="ldtext">準備中…</div><div class="ldbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="ldfill"></i></div></div>
 <div id="fatal" style="display:none;position:fixed;inset:0;z-index:99;background:#fff;color:#3a2a52;font:700 18px/1.7 system-ui,sans-serif;padding:24px;overflow:auto"></div>
 <script>
+  // 測試用：?debug=1&new=1 用全新進度玩。整個儲存空間換成記憶體版，不讀也不寫這台的存檔與登入，關掉就沒了
+  if (/[?&]debug=1/.test(location.search) && /[?&]new=1/.test(location.search)) (function () {
+    var m = {};
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+      getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = {}; } } });
+  })();
   // 程式載入出錯時顯示原因（不要讓學生看到一片空白）
   function showFatal(msg) {
     var el = document.getElementById('fatal');
@@ -32,12 +38,24 @@
     el.textContent = '遊戲載入失敗。請按 Ctrl+Shift+R（手機：關掉分頁重開）重新整理。\n\n錯誤：' + msg;
     el.style.whiteSpace = 'pre-wrap';
   }
-  window.addEventListener('error', function (e) { showFatal(e.message || 'script error'); });
-  window.addEventListener('unhandledrejection', function (e) { showFatal(String(e.reason)); });
+  // 首頁還沒出來就出錯，或 12 秒還沒出來：先自動重新載入一次（多半是剛更新、某個檔案還沒送到），再不行才顯示錯誤
+  function started() { var u = document.getElementById('ui'); return !!(u && u.firstChild); }
+  function again() {
+    try { if (started() || sessionStorage.getItem('shadow-td-retry')) return false; sessionStorage.setItem('shadow-td-retry', '1'); } catch (e) { return false; }
+    setTimeout(function () { location.reload(); }, 1500); return true;
+  }
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target.tagName === 'SCRIPT') { if (!again()) showFatal('檔案沒有載到'); return; }
+    if (e.target && e.target !== window) return;                 // 圖片、聲音沒載到：遊戲自己有備用畫面
+    if (!again()) showFatal(e.message || 'script error');
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) { if (!again()) showFatal(String(e.reason)); });
+  setTimeout(function () { if (!started()) again(); }, 12000);
+  window.addEventListener('load', function () { setTimeout(function () { if (started()) try { sessionStorage.removeItem('shadow-td-retry'); } catch (e) { /* 沒差 */ } }, 8000); });
 </script>
 <div class="screen" id="ui"></div>
 <div class="screen pickscreen" id="pickui"></div>
 <script src="lib/phaser.min.js?v=3.90.0"></script>
-<script type="module" src="src/main.js?v=96ba706a"></script>
+<script type="module" src="src/main.js?v=59c5b9c6"></script>
 </body>
 </html>

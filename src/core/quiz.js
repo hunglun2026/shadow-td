@@ -1,12 +1,12 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=96ba706a';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=96ba706a';
-import { addXp } from './picks.js?v=96ba706a';
-import { bonusShot } from './hero.js?v=96ba706a';
-import { dealDamage } from './damage.js?v=96ba706a';
-import { XP_QUIZ } from '../data/progression.js?v=96ba706a';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=96ba706a';
+import { ELEMENTS } from '../data/spells.js?v=59c5b9c6';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=59c5b9c6';
+import { addXp } from './picks.js?v=59c5b9c6';
+import { bonusShot } from './hero.js?v=59c5b9c6';
+import { dealDamage } from './damage.js?v=59c5b9c6';
+import { XP_QUIZ } from '../data/progression.js?v=59c5b9c6';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=59c5b9c6';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {

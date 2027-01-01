@@ -1,10 +1,10 @@
 // 新手帶路（2027-01-01 重做：Steve 擔心小朋友不知道怎麼玩）：一次一步，唸給他聽，小手指著該點的地方，等他真的做到才換下一步。
 // 等他動手的時候戰場放慢（不是停住）。兩種模式各帶一次；首頁最下面「怎麼玩」可以再看一次。
-import { h } from './dom.js?v=96ba706a';
-import { GUIDE } from '../data/guide.js?v=96ba706a';
-import { charmReady } from '../core/charms.js?v=96ba706a';
-import { charmPos } from '../render/layout.js?v=96ba706a';
-import { say, stopSay } from '../render/audio.js?v=96ba706a';
+import { h } from './dom.js?v=59c5b9c6';
+import { GUIDE } from '../data/guide.js?v=59c5b9c6';
+import { charmReady } from '../core/charms.js?v=59c5b9c6';
+import { charmPos } from '../render/layout.js?v=59c5b9c6';
+import { say, stopSay } from '../render/audio.js?v=59c5b9c6';
 
 export function startCoach(g, getPhaser, onDone, force = false) {
   if (!force && /[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示

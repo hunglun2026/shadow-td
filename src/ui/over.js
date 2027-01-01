@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=96ba706a';
-import { SCROLL, STAR } from '../data/progression.js?v=96ba706a';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=96ba706a';
-import { GEAR, gearName } from '../data/gear.js?v=96ba706a';
-import { CFG } from '../core/config.js?v=96ba706a';
-import { stageInfo } from '../data/stages.js?v=96ba706a';
-import { HARD } from '../core/boss.js?v=96ba706a';
-import { STYLE_BY_ID } from '../core/styles.js?v=96ba706a';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=96ba706a';
-import { CHARMS } from '../core/charms.js?v=96ba706a';
-import { topicName } from '../data/topics.js?v=96ba706a';
-import { lossTip } from '../core/field.js?v=96ba706a';
-import { shareResult } from './share.js?v=96ba706a';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=96ba706a';
-import { hasArt, artUrl } from '../data/icons.js?v=96ba706a';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=96ba706a';
+import { h, mount } from './dom.js?v=59c5b9c6';
+import { SCROLL, STAR } from '../data/progression.js?v=59c5b9c6';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=59c5b9c6';
+import { GEAR, gearName } from '../data/gear.js?v=59c5b9c6';
+import { CFG } from '../core/config.js?v=59c5b9c6';
+import { stageInfo } from '../data/stages.js?v=59c5b9c6';
+import { HARD } from '../core/boss.js?v=59c5b9c6';
+import { STYLE_BY_ID } from '../core/styles.js?v=59c5b9c6';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=59c5b9c6';
+import { CHARMS } from '../core/charms.js?v=59c5b9c6';
+import { topicName } from '../data/topics.js?v=59c5b9c6';
+import { lossTip } from '../core/field.js?v=59c5b9c6';
+import { shareResult } from './share.js?v=59c5b9c6';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=59c5b9c6';
+import { hasArt, artUrl } from '../data/icons.js?v=59c5b9c6';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=59c5b9c6';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {

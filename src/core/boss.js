@@ -2,16 +2,16 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=96ba706a';
-import { dealDamage } from './damage.js?v=96ba706a';
-import { ensureCard, drawCard } from './hand.js?v=96ba706a';
-import { hurtHero, spawnEnemy } from './enemies.js?v=96ba706a';
+import { NEXT } from './chain.js?v=59c5b9c6';
+import { dealDamage } from './damage.js?v=59c5b9c6';
+import { ensureCard, drawCard } from './hand.js?v=59c5b9c6';
+import { hurtHero, spawnEnemy } from './enemies.js?v=59c5b9c6';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
-  { name: '困難', hp: 1.25, dmg: 1.3, gold: 1.4, time: 0.9 },
-  { name: '惡夢', hp: 1.6, dmg: 1.7, gold: 2, time: 0.8 },
-  { name: '地獄', hp: 2.1, dmg: 2.2, gold: 3, time: 0.7 },
+  { name: '困難', hp: 1.5, dmg: 1.6, gold: 1.4, time: 0.9 },
+  { name: '惡夢', hp: 2.3, dmg: 2.6, gold: 2, time: 0.8 },
+  { name: '地獄', hp: 3.6, dmg: 4, gold: 3, time: 0.7 },
 ];
 export const hardOf = (g) => HARD[g.cfg.HARD | 0] || HARD[0];
 export const CLUTCH = 1.8;                                  // 蓄力條最後幾秒算「壓秒」，畫面把這一段畫成金色

@@ -1,14 +1,14 @@
 // 手牌區（直式）：下方一排，最多 5 張。點一下就施放（自動瞄準），按住會顯示說明。
-import { HERO_POS, TOP, BOT } from './layout.js?v=96ba706a';
-import { CFG } from '../core/config.js?v=96ba706a';
-import { castAuto } from '../core/game.js?v=96ba706a';
-import { linkOf, chainNow } from '../core/chain.js?v=96ba706a';
-import { ultNeed } from '../core/arts.js?v=96ba706a';
-import { breakEl, inGold } from '../core/boss.js?v=96ba706a';
-import { chainTip } from './chainfx.js?v=96ba706a';
-import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=96ba706a';
-import { W } from './layout.js?v=96ba706a';
-import { fit } from './skin.js?v=96ba706a';
+import { HERO_POS, TOP, BOT } from './layout.js?v=59c5b9c6';
+import { CFG } from '../core/config.js?v=59c5b9c6';
+import { castAuto } from '../core/game.js?v=59c5b9c6';
+import { linkOf, chainNow } from '../core/chain.js?v=59c5b9c6';
+import { ultNeed } from '../core/arts.js?v=59c5b9c6';
+import { breakEl, inGold } from '../core/boss.js?v=59c5b9c6';
+import { chainTip } from './chainfx.js?v=59c5b9c6';
+import { EL_NAME, EL_COLOR, EL_CSS, TIER_NAME, TIER_CSS, LV_MUL, lvTier, spellOf } from '../data/spells.js?v=59c5b9c6';
+import { W } from './layout.js?v=59c5b9c6';
+import { fit } from './skin.js?v=59c5b9c6';
 
 const FONT = '"Noto Sans TC", sans-serif';
 // 牌桌範圍（補牌條與連招格的下面，到畫面底）：一排就放大置中，兩排就平分高度
