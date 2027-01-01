@@ -1,5 +1,5 @@
 // 戰場上的緞帶與視窗（2026-12-30 從 scene.js 拆出來重畫）：波次開場的紅緞帶、暫停視窗。
-import { FONT, makeBtn } from './skin.js?v=1d2d7d4a';
+import { FONT, makeBtn } from './skin.js?v=7e9d90de';
 
 const T = (s, y, size, color, stroke = 0) => s.add.text(0, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#4a120a', strokeThickness: stroke, align: 'center' }).setOrigin(0.5).setResolution(1.5);
 
@@ -13,7 +13,7 @@ export function ribbon(scene, title, sub = '', boss = false, hold = 750) {
   if (t.width > 330) t.setScale(330 / t.width);                     // 緞帶中間平的部分約 340 寬，字太長就縮
   parts.push(t);
   if (sub) { const u = T(scene, 82, 27, boss ? '#ffc9a8' : '#fff3d6', 5).setText(sub); if (u.width > 640) u.setScale(640 / u.width); parts.push(u); }
-  const box = scene._rib = scene.add.container(-420, scene.g?.charms && !boss ? 250 : 330, parts).setDepth(32).setScale(scene.g?.charms && !boss ? k * 0.8 : k).setAlpha(0);
+  const box = scene._rib = scene.add.container(-420, scene.g?.charms && !boss ? 214 : 330, parts).setDepth(61).setScale(scene.g?.charms && !boss ? k * 0.8 : k).setAlpha(0);
   scene.tweens.chain({ targets: box, tweens: [
     { x: 360, alpha: 1, duration: 260, ease: 'Back.easeOut' },
     { x: 366, duration: hold + (boss ? 350 : 0) },

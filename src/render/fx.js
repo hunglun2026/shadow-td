@@ -1,9 +1,9 @@
-import { ART_ADD } from '../../assets/art/list.js?v=1d2d7d4a';
+import { ART_ADD } from '../../assets/art/list.js?v=7e9d90de';
 // 特效與飄字。全部用物件池，遊戲中途不建新物件，避免卡頓。
 const FONT = '"Noto Sans TC", sans-serif';
-import { WALL_Y } from './layout.js?v=1d2d7d4a';
-import { inkBoom } from './inkfx.js?v=1d2d7d4a';
-import { FW, FH, GY, NF } from './toon.js?v=1d2d7d4a';
+import { WALL_Y } from './layout.js?v=7e9d90de';
+import { inkBoom } from './inkfx.js?v=7e9d90de';
+import { FW, FH, GY, NF } from './toon.js?v=7e9d90de';
 const ADD_SET = new Set(ART_ADD || []);                  // 真實感黑底特效用疊加混合（build_art 產生清單）
 // 飛行時間（秒）：Steve 2026-12-17「發射的弓箭或技能慢一點，一點都不寫實」。核心傷害是當下算好的，
 // scene.js 會依這些時間把飄字、受擊閃光、死亡延到彈體真的抵達才出，所以慢飛不會變成「先死再中箭」
@@ -123,7 +123,7 @@ export class Fx {
 
   text(x, y, str, color = '#ffffff', size = 22, low = false) {
     if (low && this.busy()) return;
-    if (size < 30 && this.nText >= (low ? 3 : 5)) return;   // 30 以上是波次、反應、合成這類重要提示，照出；一般傷害字最多 4 個、全部最多 7 個（後期一出手就是一整排，疊在一起也看不清）
+    if (size < 30 && this.nText >= (low ? 2 : 4)) return;   // 30 以上是波次、反應、合成這類重要提示，照出；一般傷害字最多 4 個、全部最多 7 個（後期一出手就是一整排，疊在一起也看不清）
     y = Math.max(y, TEXT_TOP);                           // 怪從上方出來，傷害數字會飄進上方資訊列：最高只到這裡
     const o = this._take(this.texts, () => {
       const t = this.scene.add.text(0, 0, '', { fontFamily: FONT, fontStyle: '900' });

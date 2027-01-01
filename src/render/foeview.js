@@ -2,16 +2,16 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=1d2d7d4a';
-import { EL_COLOR } from '../data/spells.js?v=1d2d7d4a';
-import { FOE_SHEET } from '../../assets/art/list.js?v=1d2d7d4a';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=1d2d7d4a';
-import { WarpSprite } from './warp.js?v=1d2d7d4a';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=1d2d7d4a';
-import { poof } from './inkfx.js?v=1d2d7d4a';
-import { bossEnter, bossFall } from './bossfx.js?v=1d2d7d4a';
-import { WeakView } from './weakview.js?v=1d2d7d4a';
-import { BossMoves } from './bossmoves.js?v=1d2d7d4a';
+import { CFG } from '../core/config.js?v=7e9d90de';
+import { EL_COLOR } from '../data/spells.js?v=7e9d90de';
+import { FOE_SHEET } from '../../assets/art/list.js?v=7e9d90de';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=7e9d90de';
+import { WarpSprite } from './warp.js?v=7e9d90de';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=7e9d90de';
+import { poof } from './inkfx.js?v=7e9d90de';
+import { bossEnter, bossFall } from './bossfx.js?v=7e9d90de';
+import { WeakView } from './weakview.js?v=7e9d90de';
+import { BossMoves } from './bossmoves.js?v=7e9d90de';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));
@@ -99,7 +99,7 @@ export class FoeView {
       s.setRotation((walking && !s.big ? Math.sin(ph) * 0.025 : 0) + (sk ? sk.spin : 0) + (mv ? mv.rot || 0 : 0));
       if (s.big) this._bend(s, e, q.x, f, atk, gt, dt, rage);
       if (s.big && !s.seen && fade >= 1) { s.seen = true; bossEnter(sc, this, s, e); }
-      this._hold(e, s, q, foot, fade); this.weak.draw(e, this.hp, q.x, top, fade, now);
+      this._hold(e, s, q, foot, fade); this.weak.draw(e, this.hp, q.x, top, fade, now, m.bw * sz, m.bh * sz);
       if (fade < 0.6 || (e.swarm && !e.rs && !(e.sh > 0)) || sc.bv.covers(q.x, top, q.y)) continue;                                                      // 還在浮現中的怪不畫血條與狀態點
       this._bars(e, m, q, top, foot, now);
     }

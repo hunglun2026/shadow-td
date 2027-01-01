@@ -1,7 +1,7 @@
 // 傷害與狀態的共用函式（施放、主角射箭、神通、召喚都走這裡）
 // g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／summon／quiz），結算頁用來顯示各來源傷害
-import { WEAK } from './weak.js?v=1d2d7d4a';
-import { artsDamage, artsCull, eyeCrit, eyeDmg, atkUpOf } from './arts.js?v=1d2d7d4a';
+import { WEAK } from './weak.js?v=7e9d90de';
+import { artsDamage, artsCull, eyeCrit, eyeDmg, atkUpOf } from './arts.js?v=7e9d90de';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul * (g.charms ? atkUpOf(g) : 1);
 
@@ -36,7 +36,7 @@ export function dealDamage(g, e, amount) {
   artsCull(g, e);                                                        // 神通：斬妖令
   if (e.hp <= 0) {
     e.dead = true;
-    g.kills++;
+    g.kills++; if (g.charms && !g.cfg.STUDY) comboKill(g);
     g.events.push({ type: 'kill', x: e.x, id: e.id, boss: !!e.def.boss });
   }
 }
@@ -67,4 +67,12 @@ export function enemiesNear(g, x, radius) {
     if (Math.abs(e.x - x) <= r) out.push(e);
   }
   return out;
+}
+
+// 連殺獎勵（2027-01-02 Muse 第 22 輪：三張都在等的時候沒事做）：1.6 秒內連續打倒滿 10 隻，最快要好的符咒馬上好；8 秒內最多一次
+function comboKill(g) {
+  const k = g.speed || 1; g.comboN = g.t - (g.comboAt ?? -9) < 1.6 * k ? g.comboN + 1 : 1; g.comboAt = g.t;
+  if (g.comboN < g.cfg.SIMPLE_MODE.combo || g.t - (g.comboGot ?? -99) < 8 * k) return;
+  const cd = g.charms.cd, id = Object.keys(cd).filter((x) => cd[x] > 0).sort((a, b) => cd[a] - cd[b])[0]; if (!id) return;
+  cd[id] = 0; g.comboGot = g.t; g.comboN = 0; g.events.push({ type: 'combo_ready', id });
 }

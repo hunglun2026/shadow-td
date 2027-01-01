@@ -1,21 +1,21 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=1d2d7d4a';
-import { SCROLL, STAR } from '../data/progression.js?v=1d2d7d4a';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=1d2d7d4a';
-import { GEAR, gearName } from '../data/gear.js?v=1d2d7d4a';
-import { CFG } from '../core/config.js?v=1d2d7d4a';
-import { stageInfo } from '../data/stages.js?v=1d2d7d4a';
-import { HARD } from '../core/boss.js?v=1d2d7d4a';
-import { PATH_BY_ID } from '../data/paths.js?v=1d2d7d4a';
-import { STYLE_BY_ID } from '../core/styles.js?v=1d2d7d4a';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=1d2d7d4a';
-import { CHARMS } from '../core/charms.js?v=1d2d7d4a';
-import { topicName } from '../data/topics.js?v=1d2d7d4a';
-import { lossTip } from '../core/field.js?v=1d2d7d4a';
-import { shareResult } from './share.js?v=1d2d7d4a';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=1d2d7d4a';
-import { hasArt, artUrl } from '../data/icons.js?v=1d2d7d4a';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=1d2d7d4a';
+import { h, mount } from './dom.js?v=7e9d90de';
+import { SCROLL, STAR } from '../data/progression.js?v=7e9d90de';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=7e9d90de';
+import { GEAR, gearName } from '../data/gear.js?v=7e9d90de';
+import { CFG } from '../core/config.js?v=7e9d90de';
+import { stageInfo } from '../data/stages.js?v=7e9d90de';
+import { HARD } from '../core/boss.js?v=7e9d90de';
+import { PATH_BY_ID } from '../data/paths.js?v=7e9d90de';
+import { STYLE_BY_ID } from '../core/styles.js?v=7e9d90de';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=7e9d90de';
+import { CHARMS } from '../core/charms.js?v=7e9d90de';
+import { topicName } from '../data/topics.js?v=7e9d90de';
+import { lossTip } from '../core/field.js?v=7e9d90de';
+import { shareResult } from './share.js?v=7e9d90de';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=7e9d90de';
+import { hasArt, artUrl } from '../data/icons.js?v=7e9d90de';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=7e9d90de';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -186,7 +186,7 @@ export function renderOver(root, ctx) {
   if (g.won) confetti(root);
   // 結算跳出來的位置剛好在答題鈕與符咒上面，小朋友還在連點：前 1 秒不算，還在連點就繼續擋（停手半秒才算數，最多 3 秒），不然會直接跳過結算（2027-01-01 Muse 試玩遇到）
   const card = root.firstElementChild, t0 = performance.now(); let busy = t0 + 500, eat = false;
-  card.addEventListener('pointerdown', (e) => { const n = performance.now(); eat = n < t0 + 5000 && (n < t0 + 1600 || n < busy + 900); if (eat) { busy = n; e.stopPropagation(); e.preventDefault(); } }, true);
+  card.addEventListener('pointerdown', (e) => { const n = performance.now(); eat = n < t0 + 6000 && (n < t0 + 2000 || n < busy + 1400); if (eat) { busy = n; e.stopPropagation(); e.preventDefault(); } }, true);
   card.addEventListener('click', (e) => { if (eat && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
-  card.classList.add('wait'); setTimeout(() => card.classList.remove('wait'), 1600);
+  card.classList.add('wait'); setTimeout(() => card.classList.remove('wait'), 2000);
 }

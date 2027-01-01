@@ -1263,7 +1263,6 @@ Boss 出現|Boss
 獸王吼|Beast Roar
 靈獸出手快三成|Beasts attack 30% faster
 靈獸出手快六成|Beasts attack 60% faster
-靈獸出手快一倍|Beasts attack twice as fast
 獸群狂奔|Stampede
 每 9 秒一群靈狐衝過戰場|Every 9s a fox pack charges through
 靈狐更多、更痛|More foxes, more damage
@@ -1543,23 +1542,34 @@ Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來
 這場的定型：{}|Path this run: {}
 用對符咒破殼 {} 隻|Shells broken with the right charm: {}
 連射手|Rapid Archer
-射箭快一倍|Shoots twice as fast
-每一箭輕一點|Each arrow is a bit weaker
+射箭速度 x2|Fire rate x2
+每一箭 -13%|Arrow damage -13%
+每一箭 x1.9|Arrow damage x1.9
+射箭速度 -25%|Fire rate -25%
+符箭手|Charm Archer
+符咒等待 -45%，威力 x1.5|Charm wait -45%, power x1.5
+符咒等待 -45%，威力 x1.6|Charm wait -45%, power x1.6
+射箭速度 -10%|Fire rate -10%
+符咒和法術等待 -45%|Charm and spell wait -45%
+威力 -5%|Power -5%
+符咒威力 x2.5|Charm power x2.5
+等待 +15%|Wait +15%
+法球手|Orb Mage
+法球速度 x2.5|Orb rate x2.5
+符咒威力 -10%|Charm power -10%
+靈獸出手 x2|Beast attack rate x2
+每一下 -13%|Hit damage -13%
+靈獸每一下 x1.9|Beast damage x1.9
+出手 -25%|Attack rate -25%
+符獸使|Charm Summoner
+靈獸出手 -10%|Beast attack rate -10%
+殼還在！|Shell still on!
 重箭手|Heavy Archer
-每一箭痛兩倍|Each arrow hits twice as hard
-射得慢一點|Shoots a bit slower
 快手法師|Quick Mage
-符咒和法術快很多|Charms and spells recharge much faster
-威力小一點|Slightly less power
 大法師|Grand Mage
-符咒和法術超級痛|Charms and spells hit super hard
-要多等一下|Slightly longer wait
 快攻獸群|Swift Pack
 靈獸出手快一倍|Beasts attack twice as fast
-每一下輕一點|Each hit is a bit weaker
 重擊獸王|Mighty King
-靈獸每一下痛兩倍|Beasts hit twice as hard
-出手慢一點|Attacks a bit slower
 點我打斷！|Tap me!
 連對 5 題！三張符咒馬上可以用|5 in a row! All charms ready
 全場凍住！|FROZEN!

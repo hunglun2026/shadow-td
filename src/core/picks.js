@@ -1,9 +1,9 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=1d2d7d4a';
-import { CFG } from './config.js?v=1d2d7d4a';
-import { rollStyles, STYLE_BY_ID } from './styles.js?v=1d2d7d4a';
-import { rollArts, takeArt } from './arts.js?v=1d2d7d4a';
-import { pathDue, pathsOf, PATH_BY_ID } from '../data/paths.js?v=1d2d7d4a';
+import { XP_NEED } from '../data/progression.js?v=7e9d90de';
+import { CFG } from './config.js?v=7e9d90de';
+import { rollStyles, STYLE_BY_ID } from './styles.js?v=7e9d90de';
+import { rollArts, takeArt } from './arts.js?v=7e9d90de';
+import { pathDue, rollPaths, PATH_BY_ID } from '../data/paths.js?v=7e9d90de';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
@@ -34,7 +34,7 @@ export function openPickIfAny(g) {
     g.pickWait = undefined;
   }
   const style = g.arts.styleDue; if (style) g.arts.styleDue = false; else g.arts.due--; if (g.f) { g.f.pickAt = g.t + 8; g.f.dangerCd = Math.max(g.f.dangerCd, 2.5); for (const e of g.enemies) if (e.def.boss) e.throwT = Math.max(e.throwT ?? 0, 2); }      // 選完先讓人看清楚場面，再出紅圈
-  g.pick = style ? { choices: rollStyles(g), style: true, asked: true } : pathDue(g) ? { choices: pathsOf(g.who), path: true } : { choices: rollArts(g) };
+  g.pick = style ? { choices: rollStyles(g), style: true, asked: true } : pathDue(g) ? { choices: rollPaths(g), path: true } : { choices: rollArts(g) };
   g.events.push({ type: 'pick' });
 }
 
