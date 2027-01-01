@@ -1,9 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=ce26e547';
-import { styleUlt, styleUltNeed } from './styles.js?v=ce26e547';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=ce26e547';
-import { hitWith } from './reactions.js?v=ce26e547';
-import { drawCard, upgradeCard } from './hand.js?v=ce26e547';
+import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=0d8cae63';
+import { styleUlt, styleUltNeed } from './styles.js?v=0d8cae63';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=0d8cae63';
+import { hitWith } from './reactions.js?v=0d8cae63';
+import { drawCard, upgradeCard } from './hand.js?v=0d8cae63';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -12,6 +12,9 @@ export const PILL_IDS = PILLS.map((p) => p.id);
 // 裝備對神通的加成：靈符加固定傷害、法冠縮短間隔
 export const artPow = (g) => 1 + g.meta.skillDmg;
 export const artCd = (g) => 1 - g.meta.cdr;
+// 簡單模式的基本功：攻擊力、攻擊速度選了幾次
+export const atkUpOf = (g) => 1 + g.cfg.SIMPLE_MODE.atkUp * artLv(g, 'atk');
+export const spdOf = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'spd');
 export const multiOf = (g) => val(g, 'multi');
 export const pairOn = (g, name) => !!(g.arts && g.arts.pairs[name]);
 // 距離下一次抉擇還差多少（0~1，畫面的進度條用）
@@ -40,20 +43,30 @@ export function artsKill(g, e) {
 }
 
 // 三選一：第一次給看得見、馬上有感的；之後已經有的、跟手上湊得成相生的比較容易出現
-const OPENERS = ['multi', 'storm', 'corpse', 'sword', 'echo', 'star', 'spark', 'tornado', 'bolt', 'fox', 'turtle', 'tiger', 'bear', 'eagle'];
+const OPENERS = ['multi', 'storm', 'corpse', 'sword', 'echo', 'star', 'cfire', 'cbolt', 'bounce', 'spark', 'tornado', 'bolt', 'fox', 'turtle', 'tiger', 'bear', 'eagle'];
+const BASE = ARTS.filter((a) => a.base).map((a) => a.id);
 export function rollArts(g) {
+  if (!g.charms) return rollFx(g, 3);
+  const a = g.arts, base = BASE.filter((id) => (a.have[id] || 0) < maxOf(ART_BY_ID[id]));
+  const first = !g.runPicks && !a.order.length, take = first ? base : base.length ? [g.rng.pick(base)] : [];      // 簡單模式：第一次三張＝攻擊力、攻擊速度、一種效果；之後至少一張基本功
+  const fx = rollFx(g, 3 - take.length, false), out = [...take, ...fx];
+  for (const id of base) if (out.length < 3 && !out.includes(id)) out.push(id);
+  for (const p of PILLS) if (out.length < 3) out.push(p.id);
+  return out;
+}
+function rollFx(g, count, pills = true) {
   const a = g.arts, full = a.order.length >= PACE.maxKinds;
-  let pool = artsOf(g.who).filter((x) => (g.f || !x.hands) && (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
+  let pool = artsOf(g.who).filter((x) => (g.charms ? !x.old : g.f || !/^c(fire|ice|bolt)$/.test(x.id)) && (g.f || !x.hands) && (a.have[x.id] || 0) < 3 && (a.have[x.id] || !full));
   if (!a.order.length) pool = pool.filter((x) => OPENERS.includes(x.id));
   const mate = (id) => PAIRS.some((p) => (p.a === id && a.have[p.b]) || (p.b === id && a.have[p.a]));
   const wt = (x) => (a.have[x.id] ? 2 : 1) * (!a.have[x.id] && mate(x.id) ? 2.2 : 1);
   const out = [];
-  while (out.length < 3 && pool.length) {
+  while (out.length < count && pool.length) {
     let r = g.rng.next() * pool.reduce((s, x) => s + wt(x), 0), i = 0;
     for (; i < pool.length - 1; i++) { r -= wt(pool[i]); if (r <= 0) break; }
     out.push(pool.splice(i, 1)[0].id);
   }
-  for (const p of PILLS) if (out.length < 3) out.push(p.id);
+  if (pills) for (const p of PILLS) if (out.length < count) out.push(p.id);
   return out;
 }
 export function takeArt(g, id) {
@@ -66,9 +79,11 @@ export function takeArt(g, id) {
     g.events.push({ type: 'art', id, lv: 1, name: pill.name });
     return;
   }
-  if (!a.have[id]) a.order.push(id);
+  const base = ART_BY_ID[id].base;
+  if (!a.have[id] && !base) a.order.push(id);
   a.have[id] = (a.have[id] || 0) + 1;
   if (g.f && a.have[id] === 3 && !a.style) a.styleDue = true;                       // 第一次圓滿：接著選打法（core/styles.js）
+  if (base) { g.events.push({ type: 'art', id, lv: 1, name: `${ART_BY_ID[id].name} ${a.have[id]} 級` }); return; }
   g.events.push({ type: 'art', id, lv: a.have[id], name: artName(ART_BY_ID[id], a.have[id]) });
   for (const p of PAIRS) if (a.have[p.a] && a.have[p.b] && !a.pairs[p.name]) { a.pairs[p.name] = true; g.events.push({ type: 'art_pair', name: p.name, t: p.t }); }
 }
@@ -77,7 +92,7 @@ export function takeArt(g, id) {
 export function artsDamage(g, e) {
   if (!g.arts) return 1;
   let m = 1;
-  if (e.def.boss || e.def.mini || e.def.size > 40) m *= g.f ? 1 : val(g, 'giant') || 1;
+  if (e.def.boss || e.def.mini || e.def.size > 40) m *= g.f || g.charms ? 1 : val(g, 'giant') || 1;
   const fr = artLv(g, 'frost');
   if (fr && (g.src === 'arrow' || e.frostT > g.t)) { if (fr === 3 && e.frostT > g.t) m *= 1.3; if (g.src === 'arrow') e.frostT = g.t + 2.5; }
   return m;
@@ -98,7 +113,7 @@ const some = (g, list, n) => { const p = [...list], out = []; while (p.length &&
 export function artsShot(g, t, base, k = 1) {
   if (!g.arts) return;
   const gi = artLv(g, 'giant');                          // 獵王：同一隻大怪中滿幾箭就炸一次，連旁邊的小怪一起
-  if (g.f && gi && !t.dead && t.def.size > 40 && (t.mk = (t.mk || 0) + 1) >= [0, 12, 9, 6][gi]) {
+  if ((g.f || g.charms) && gi && !t.dead && t.def.size > 40 && (t.mk = (t.mk || 0) + 1) >= (g.f ? [0, 12, 9, 6] : [0, 5, 4, 3])[gi]) {
     t.mk = 0; g.events.push({ type: 'hunt', x: t.x, id: t.id, lx: t.lx, lv: gi });
     dealDamage(g, t, base * 5 + pctDmg(g, t, 0.5 + 0.2 * gi));
     for (const o of inBand(g, t.lx, 70 + gi * 40, () => enemiesNear(g, t.x, 70 + gi * 30))) if (o !== t) dealDamage(g, o, base * 2 + pctDmg(g, o, 0.3));

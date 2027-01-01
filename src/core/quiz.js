@@ -1,10 +1,10 @@
 // 答題與自動補給。符咒定時自動來；答題模式在選神通前出一題。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=ce26e547';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=ce26e547';
-import { addXp } from './picks.js?v=ce26e547';
-import { XP_QUIZ } from '../data/progression.js?v=ce26e547';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=ce26e547';
+import { ELEMENTS } from '../data/spells.js?v=0d8cae63';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=0d8cae63';
+import { addXp } from './picks.js?v=0d8cae63';
+import { XP_QUIZ } from '../data/progression.js?v=0d8cae63';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=0d8cae63';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -26,6 +26,7 @@ function giveCard(g) { if (!drawCard(g)) upgradeCard(g); }
 // 連對超載：每連對 5 題，補一張 3 階牌（連對 10 題以上補 4 階），4 秒內施放的第一張牌免費 +2 階
 function overdrive(g) {
   const q = g.quiz, C = g.cfg.QUIZ;
+  if (g.charms) { for (const id of Object.keys(g.charms.cd)) g.charms.cd[id] = 0; g.events.push({ type: 'charm_all' }); return; }      // 簡單模式：三張符咒馬上都好
   const lv = q.streak >= 10 ? 4 : 3;
   if (g.hand.length < g.cfg.HAND_MAX) addCard(g, g.rng.pick(ELEMENTS), g.rng.int(3), lv);
   else { upgradeCard(g); upgradeCard(g); }

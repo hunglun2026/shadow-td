@@ -1,12 +1,13 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=ce26e547';
-import { ELEMENTS, EL_NAME, EL_INK, SPELLS, REACTIONS, RARITY_NAME } from '../data/spells.js?v=ce26e547';
-import { NEXT } from '../core/chain.js?v=ce26e547';
-import { hasArt, artUrl } from '../data/icons.js?v=ce26e547';
-import { ENEMIES } from '../data/enemies.js?v=ce26e547';
-import { BESTIARY } from '../data/bestiary.js?v=ce26e547';
-import { HEROES } from '../data/heroes.js?v=ce26e547';
-import { artIcon, PACE, ARTS, ART_BY_ID, PAIRS, SCHOOL } from '../data/arts.js?v=ce26e547';
+import { h, mount } from './dom.js?v=0d8cae63';
+import { EL_INK } from '../data/spells.js?v=0d8cae63';
+import { iceCanvas } from '../render/ice-icon.js?v=0d8cae63';
+import { CHARMS } from '../core/charms.js?v=0d8cae63';
+import { hasArt, artUrl } from '../data/icons.js?v=0d8cae63';
+import { ENEMIES } from '../data/enemies.js?v=0d8cae63';
+import { BESTIARY } from '../data/bestiary.js?v=0d8cae63';
+import { HEROES } from '../data/heroes.js?v=0d8cae63';
+import { artIcon, PACE, LIVE_ARTS, ART_BY_ID, LIVE_PAIRS, SCHOOL } from '../data/arts.js?v=0d8cae63';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -28,38 +29,32 @@ function monsterTab(ctx) {
 function artTab() {
   const row = (a) => h('div', { class: 'mon artrow', style: `border-left:7px solid ${SCHOOL[a.school][1]}` },
     h('img', { class: 'monimg', src: artUrl(artIcon(a, 3)), alt: '' }),
-    h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, `${i + 1}　`, h('span', {}, a.names ? `${a.names[i]}：` : ''), h('span', {}, s)))));
+    h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, a.base ? '每選一次　' : `${i + 1}　`, h('span', {}, a.names ? `${a.names[i]}：` : ''), h('span', {}, s)))));
   const groups = [...HEROES.map((x) => [x.id, x.name, '專屬神通']), ['', '三位都有', '']];
-  return [h('h2', {}, `神通：每關約 12 次三選一，最多帶 ${PACE.maxKinds} 種，出關歸零`),
-    ...groups.flatMap(([id, n, t]) => [h('h2', {}, h('span', {}, n), t ? '　' : '', h('span', {}, t)), h('div', { class: 'monlist' }, ARTS.filter((a) => (a.who || '') === id).map(row))]),
+  return [h('h2', {}, `三選一：每關約 14 次，神通最多帶 ${PACE.maxKinds} 種，出關歸零`),
+    ...groups.flatMap(([id, n, t]) => [h('h2', {}, h('span', {}, n), t ? '　' : '', h('span', {}, t)), h('div', { class: 'monlist' }, LIVE_ARTS.filter((a) => (a.who || '') === id).map(row))]),
     h('h2', {}, '相生：兩種都有，多一個效果'),
-    h('div', { class: 'reacts' }, PAIRS.map((p) => h('div', { class: 'react' }, h('b', {}, p.name), h('span', {}, h('span', {}, ART_BY_ID[p.a].name), '＋', h('span', {}, ART_BY_ID[p.b].name)), h('span', {}, p.t))))];
+    h('div', { class: 'reacts' }, LIVE_PAIRS.map((p) => h('div', { class: 'react' }, h('b', {}, p.name), h('span', {}, h('span', {}, ART_BY_ID[p.a].name), '＋', h('span', {}, ART_BY_ID[p.b].name)), h('span', {}, p.t))))];
 }
 
+const CHARM_TEXT = {
+  fire: ['丟到怪最多的地方，炸傷一大片，地上再燒 3 秒。', '怪擠在一起的時候用。'],
+  ice: ['場上所有的怪都凍住 3 秒。凍住的怪，受傷多五成。', '快擋不住的時候用。Boss 蓄力時點它，就能打斷。'],
+  bolt: ['劈血最多的 3 隻怪，傷害最高，還會暈住 1 秒。', '大隻的怪、Boss 來的時候用。'],
+};
 export function renderCodex(root, ctx, tab = 'cards') {
-  const reactions = REACTIONS.map((r) => h('div', { class: 'react' },
-    h('b', {}, r.name), h('span', {}, `${r.how} → ${r.effect}`)));
-  const groups = ELEMENTS.map((el) => h('div', { class: 'cgroup', style: `border-color:${EL_INK[el]}` },
-    h('div', { class: 'ctitle', style: `background:${EL_INK[el]}` }, hasArt('el_' + el) ? h('img', { class: 'cticon', src: artUrl('el_' + el), alt: '' }) : null, `${EL_NAME[el]}系`),
-    SPELLS[el].map((s, r) => h('div', { class: 'cardinfo' },
-      h('div', { class: 'cname' }, s.name, h('small', {}, `　${RARITY_NAME[r]}色牌　${s.role}`)),
-      h('div', { class: 'cdesc' }, s.desc),
-      h('div', { class: 'chint' }, s.hint)))));
+  const groups = CHARMS.map((c) => h('div', { class: 'cgroup', style: `border-color:${EL_INK[c.el]}` },
+    h('div', { class: 'ctitle', style: `background:${EL_INK[c.el]}` }, c.id === 'ice' ? iceCanvas('cticon') : hasArt('el_' + c.el) ? h('img', { class: 'cticon', src: artUrl('el_' + c.el), alt: '' }) : null, c.name),
+    h('div', { class: 'cardinfo' }, h('div', { class: 'cname' }, c.t, h('small', {}, `　冷卻 ${c.cd} 秒`)), h('div', { class: 'cdesc' }, CHARM_TEXT[c.id][0]), h('div', { class: 'chint' }, CHARM_TEXT[c.id][1]))));
   mount(root, h('div', { class: 'card wide codex' },
     h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'), h('h1', {}, '圖鑑'), h('span', {})),
     h('div', { class: 'tabs' },
-      h('button', { class: 'go alt sm' + (tab === 'cards' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'cards') }, '符咒牌'),
+      h('button', { class: 'go alt sm' + (tab === 'cards' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'cards') }, '符咒'),
       h('button', { class: 'go alt sm' + (tab === 'mon' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'mon') }, '怪物'),
       h('button', { class: 'go alt sm' + (tab === 'art' ? ' on' : ''), onpointerdown: () => renderCodex(root, ctx, 'art') }, '神通')),
-    ...(tab === 'mon' ? monsterTab(ctx) : tab === 'art' ? artTab() : [h('h2', {}, '元素反應：先上狀態，再用對的元素打，傷害更高'),
-    h('div', { class: 'reacts' }, reactions),
-    h('p', { class: 'tip' }, '狀態來源：水弄濕、火燃燒、木中毒、水冰凍。每個反應用完狀態就消失，所以要換招。'),
-    h('h2', {}, '跑位：只打得到正前方，所以要一直跑'),
-    h('p', { class: 'tip' }, '手指左右拖就能跑。珠子要自己去撿，藍珠補牌、火珠連射、紅心回血。地上出現紅圈就快離開。'),
-    h('h2', {}, '五行連招：點發亮的牌，連 5 張存一顆大招'),
-    h('div', { class: 'reacts' }, Object.entries(NEXT).map(([el, to]) => h('div', { class: 'link5' }, h('b', {}, `${EL_NAME[el]}之後`), h('span', {}, Object.entries(to).map(([t, name]) => `${EL_NAME[t]}（${name}）`).join('、'))))),
-    h('p', { class: 'tip' }, '8 秒內接下一張才算。先把牌存著、想好順序，再一口氣打完最厲害。打開「自動」不會接連招。'),
-    h('h2', {}, '六種元素 x 每種 3 張牌'),
+    ...(tab === 'mon' ? monsterTab(ctx) : tab === 'art' ? artTab() : [h('h2', {}, '三張符咒，點一下就放'),
     h('div', { class: 'cols6' }, groups),
-    h('p', { class: 'tip' }, '每張牌有 1~10 階：手牌最多 5 張，滿了之後的補給，會讓最低階的牌升一階；湊三張一樣的也會合成升階。階數越高威力越大（10 階是 1 階的 12.5 倍）。手牌點一下就會自動施放在最划算的位置。')])));
+    h('p', { class: 'tip' }, '主角會自己瞄準射擊，不用管他。符咒放完要等一下才能再放，先點冰符凍住，再點火符或雷符最痛。'),
+    h('h2', {}, '三選一，慢慢變強'),
+    h('p', { class: 'tip' }, '一開始射得很慢。打倒怪會升級，從攻擊力、攻擊速度、神通裡選一個，只在這一關有效。')])));
 }

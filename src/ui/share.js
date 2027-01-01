@@ -1,9 +1,9 @@
 // 戰績圖（2026-12-31）：結算頁按「分享戰績」就在瀏覽器裡畫一張 1080x1350 的圖，手機跳出系統分享，電腦直接下載。
 // 圖只在玩家自己的裝置上產生，不上傳；玩家自己決定要不要傳給別人。
-import { artUrl, hasArt } from '../data/icons.js?v=ce26e547';
-import { HARD } from '../core/boss.js?v=ce26e547';
-import { stageInfo } from '../data/stages.js?v=ce26e547';
-import { T } from '../i18n/index.js?v=ce26e547';
+import { artUrl, hasArt } from '../data/icons.js?v=0d8cae63';
+import { HARD } from '../core/boss.js?v=0d8cae63';
+import { stageInfo } from '../data/stages.js?v=0d8cae63';
+import { T } from '../i18n/index.js?v=0d8cae63';
 
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const W = 1080, H = 1350, F = (px) => `900 ${px}px "Noto Sans TC", sans-serif`;
@@ -24,7 +24,7 @@ export async function drawCard(g, name = '') {
   x.fillStyle = 'rgba(248,240,220,.96)'; x.strokeStyle = '#34241a'; x.lineWidth = 8; x.beginPath(); x.rect(70, 900, 940, 290); x.fill(); x.stroke();
   const cell = (k, v, n) => { const cx = 190 + n * 233; text(String(v), 1010, 72, '#a3280f', '', cx, 215); text(k, 1088, 34, '#5a4c3e', '', cx, 215); };
   text(`${name ? name + '　' : ''}${g.cfg.TOWER || g.cfg.DAILY ? i.region : `${i.region}・${hard.name}難度`}`, 946, 36, '#34241a', '', W / 2, 880);
-  cell('擊敗', g.kills, 0); cell('五行大招', g.chain.ults, 1); cell('最高連招', g.chain.max, 2); cell('打斷 Boss', g.breaks | 0, 3);
+  cell('擊敗', g.kills, 0); cell('放符咒', g.nCast | 0, 1); cell('最高連殺', g.maxStreak | 0, 2); cell('打斷 Boss', g.breaks | 0, 3);
   text(g.won ? '你過得了這關嗎？' : '換你來守看看', 1150, 38, '#2f5d3a', '');
   text('shadow.hunglun.com', 1270, 60, '#ffffff');
   return c;

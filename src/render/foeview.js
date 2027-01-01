@@ -1,12 +1,12 @@
 // 怪物在戰場上的樣子（2027-01-01 從 scene.js 搬出來）。只讀 g.enemies，不放規則；Boss 的登場、倒下在 bossfx.js。
 // 每種怪一張六格姿勢表（tools/foe_sheets.py：站、左步、右步、蓄力、爆發、被打退）。出手前會先擺蓄力姿勢，看得出誰要打人。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=ce26e547';
-import { EL_COLOR } from '../data/spells.js?v=ce26e547';
-import { FOE_SHEET } from '../../assets/art/list.js?v=ce26e547';
-import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=ce26e547';
-import { WarpSprite } from './warp.js?v=ce26e547';
-import { bossEnter, bossFall } from './bossfx.js?v=ce26e547';
+import { CFG } from '../core/config.js?v=0d8cae63';
+import { EL_COLOR } from '../data/spells.js?v=0d8cae63';
+import { FOE_SHEET } from '../../assets/art/list.js?v=0d8cae63';
+import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=0d8cae63';
+import { WarpSprite } from './warp.js?v=0d8cae63';
+import { bossEnter, bossFall } from './bossfx.js?v=0d8cae63';
 
 const STAND = 0, WALK = [1, 0, 2, 0], WIND = 3, HIT = 4, HURT = 5, PX = 1 / 1.7;
 const SQUASH_MS = 120, WIND_S = 0.3, HIT_S = 0.26;

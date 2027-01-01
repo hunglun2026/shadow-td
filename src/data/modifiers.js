@@ -3,9 +3,9 @@
 // 規則在 core 各處讀 g.env、g.affix（id 字串）；這裡只放資料與挑選規則，不碰規則細節。
 
 export const ENVS = [
-  { id: 'storm', name: '雷暴之夜', short: '雷傷 +35%', desc: '雷系傷害（符咒、落雷、感電）+35%' },
-  { id: 'overload', name: '元素過載', short: '反應強、箭變弱', desc: '元素反應傷害 +40%，但箭的普通傷害 -20%' },
-  { id: 'wind', name: '疾風補給', short: '補牌快、怪也快', desc: '符咒補給快 20%，但怪跑得快 10%' },
+  { id: 'storm', name: '雷暴之夜', short: '雷傷 +35%', desc: '打雷的傷害（雷符、落雷）+35%' },
+  { id: 'overload', name: '符咒過載', short: '符咒強、箭變弱', desc: '符咒傷害 +40%，但箭的傷害 -20%' },
+  { id: 'wind', name: '疾風', short: '符咒快、怪也快', desc: '符咒冷卻快 20%，但怪跑得快 10%' },
 ];
 export const AFFIXES = [
   { id: 'berserk', name: '狂暴', short: '殘血加速', desc: '血量低於 30% 的怪移動快 40%' },

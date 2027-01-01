@@ -38,6 +38,9 @@ export const CFG = {
   // 親手守牆時：every 補牌幾秒一次（撿珠子會加快）；ultSwarm／ultPct 手動大招打小怪、大怪幾成血；cardW 符咒打主角正前方左右各多寬；
   // src 各種傷害的倍率（站對位置的普攻是主力，其他是幫手）；hp 怪血量、dmg 怪傷害、swarmDmg 小怪啃牆再幾倍（漏掉一群要會痛）、bossStop Boss 停在哪（不走到牆邊揮拳，改成一直砸紅區，躲得掉才公平）、swarm 小怪隻數、speed 走多快、ease 第 1、2 關怪血打幾折（還在學操作）
   HANDS_MODE: { refill: [9, 5, 2, 1], every: 7, ultSwarm: 0.8, ultPct: 0.12, cardW: 175, src: { arrow: 1, spell: 0.92, chain: 1, brk: 1, mage: 0.7, beast: 0.8, other: 0.7 }, hp: 1.06, ease: [0.82, 0.78, 0.9, 0.95], dmg: 1.5, swarmDmg: 5, bossStop: 470, swarm: 1.25, speed: 1.55 },
+  // 簡單模式（core/charms.js）：every 主角多久射一次（各主角倍率在 data/heroes.js 的 slow）；atkUp／spdUp 每選一次攻擊力、攻擊速度加多少；hp 怪血量（每關少 hpDrop、最低 hpMin：原本的曲線後面太陡）、dmg 怪傷害；ease 前幾關怪血打幾折；swarm 小怪隻數倍率；speed 怪走多快；shot 普攻威力倍率、pct 普攻另外照怪血量算的那份
+  SIMPLE: false,
+  SIMPLE_MODE: { every: 1.7, shot: 1.5, pct: 1.5, atkUp: 0.35, spdUp: 0.25, hp: 2.3, hpDrop: 0.035, hpMin: 1.35, dmg: 1.7, ease: [0.5, 0.66, 0.8, 0.9], swarm: 3.2, speed: 1.15, xpEvery: 5, boss: { general: 2, summoner: 2.9, warlord: 1.3 } },
   FUN: false,           // 完全娛樂模式：不用答題，系統定時自動給「答對」的獎勵
   AUTO_CAST_EVERY: 1.5, // 快轉自動出牌：幾個遊戲秒出一張（約等於一般學生一倍速的出牌節奏）
   // 五行連招（core/chain.js，只在 FUN）：assist＝連招進行中，補牌補到「接得上」的機率（不幫的話只會點亮牌的人幾乎放不出大招）；need 張接滿放大招；mul＝第 1~5 連的傷害倍率；swarmPct／pct／bossPct＝大招打小怪群、大型怪、Boss 最大血量的幾成（大型怪調高會變必勝，2026-12-30 用 agency_sim 量過）

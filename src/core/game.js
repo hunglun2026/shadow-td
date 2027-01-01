@@ -1,41 +1,45 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { markBits, markCount, STYLE_AT } from './marks.js?v=ce26e547';
-import { shieldCap } from './damage.js?v=ce26e547';
-import { CFG } from './config.js?v=ce26e547';
-import { makeRng } from './rng.js?v=ce26e547';
-import { ELEMENTS } from '../data/spells.js?v=ce26e547';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=ce26e547';
-import { newProfile, derive } from '../meta/profile.js?v=ce26e547';
-import { drawCard } from './hand.js?v=ce26e547';
-import { updateZones, updateSummons } from './cast.js?v=ce26e547';
-import { lookOf } from '../data/daily.js?v=ce26e547';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=ce26e547';
-import { updateHero } from './hero.js?v=ce26e547';
-import { newBeasts, updateBeasts } from './beasts.js?v=ce26e547';
-import { heroIdOf } from '../data/heroes.js?v=ce26e547';
-import { modifiersOf } from '../data/modifiers.js?v=ce26e547';
-import { newQuiz, supply } from './quiz.js?v=ce26e547';
-import { updateSkills } from './skills.js?v=ce26e547';
-import { openPickIfAny } from './picks.js?v=ce26e547';
-import { newLog } from '../meta/learn.js?v=ce26e547';
-import { newChain, openingEls } from './chain.js?v=ce26e547';
-import { updateBoss, hardOf } from './boss.js?v=ce26e547';
-import { newArts, artsWave, updateArts } from './arts.js?v=ce26e547';
-import { autoCastStep } from './autocast.js?v=ce26e547';
-import { newField, updateField, assignLanes } from './field.js?v=ce26e547';
-import { GEAR } from '../data/gear.js?v=ce26e547';
-import { ENEMIES } from '../data/enemies.js?v=ce26e547';
+import { markBits, markCount, STYLE_AT } from './marks.js?v=0d8cae63';
+import { shieldCap } from './damage.js?v=0d8cae63';
+import { CFG } from './config.js?v=0d8cae63';
+import { makeRng } from './rng.js?v=0d8cae63';
+import { ELEMENTS } from '../data/spells.js?v=0d8cae63';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=0d8cae63';
+import { newProfile, derive } from '../meta/profile.js?v=0d8cae63';
+import { drawCard } from './hand.js?v=0d8cae63';
+import { updateZones, updateSummons } from './cast.js?v=0d8cae63';
+import { lookOf } from '../data/daily.js?v=0d8cae63';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=0d8cae63';
+import { updateHero } from './hero.js?v=0d8cae63';
+import { newBeasts, updateBeasts } from './beasts.js?v=0d8cae63';
+import { heroIdOf } from '../data/heroes.js?v=0d8cae63';
+import { modifiersOf } from '../data/modifiers.js?v=0d8cae63';
+import { newQuiz, supply } from './quiz.js?v=0d8cae63';
+import { updateSkills } from './skills.js?v=0d8cae63';
+import { openPickIfAny } from './picks.js?v=0d8cae63';
+import { newLog } from '../meta/learn.js?v=0d8cae63';
+import { newChain, openingEls } from './chain.js?v=0d8cae63';
+import { updateBoss, hardOf } from './boss.js?v=0d8cae63';
+import { newArts, artsWave, updateArts } from './arts.js?v=0d8cae63';
+import { autoCastStep } from './autocast.js?v=0d8cae63';
+import { newCharms, updateCharms } from './charms.js?v=0d8cae63';
+import { addXp } from './picks.js?v=0d8cae63';
+import { XP_QUIZ } from '../data/progression.js?v=0d8cae63';
+import { newField, updateField, assignLanes } from './field.js?v=0d8cae63';
+import { GEAR } from '../data/gear.js?v=0d8cae63';
+import { ENEMIES } from '../data/enemies.js?v=0d8cae63';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=ce26e547';
-export { moveTo } from './field.js?v=ce26e547';
-export { answerPick } from './quiz.js?v=ce26e547';
-export { choosePick, rerollPick } from './picks.js?v=ce26e547';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=0d8cae63';
+export { useCharm } from './charms.js?v=0d8cae63';
+export { moveTo } from './field.js?v=0d8cae63';
+export { answerPick } from './quiz.js?v=0d8cae63';
+export { choosePick, rerollPick } from './picks.js?v=0d8cae63';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   const cfg = { ...CFG, ...cfgOverride };
   if (cfg.FUN) cfg.ENTER_X = cfg.FUN_ENTER_X;                          // 娛樂模式：交戰線往前移，怪群衝到場地中間才開打，不會一進場就死在最上面
-  if (cfg.FUN && !('SWARM' in cfgOverride)) cfg.SWARM = cfg.FUN_SWARM(Math.max(1, cfg.stage | 0)) * (cfg.HANDS ? cfg.HANDS_MODE.swarm : 1);   // 娛樂模式：怪更多、每隻更弱
+  if (cfg.FUN && !('SWARM' in cfgOverride)) cfg.SWARM = cfg.SIMPLE ? cfg.SIMPLE_MODE.swarm : cfg.FUN_SWARM(Math.max(1, cfg.stage | 0)) * (cfg.HANDS ? cfg.HANDS_MODE.swarm : 1);   // 娛樂模式：怪更多、每隻更弱
   const rng = makeRng(seed);
   const prof = profile || newProfile();
   const meta = derive(prof);
@@ -52,6 +56,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   g.who = cfg.WHO || heroIdOf(prof);                                      // 這局上場的主角（一局只有一位）；cfg.WHO 可強制指定（測試與模擬用）
   g.chain = newChain();
   if (cfg.HANDS) { g.f = newField(); g.shots = []; g.pearls = []; g.dangers = []; cfg.FUN_EVERY = cfg.HANDS_MODE.every; }      // 親手守牆（field.js）
+  if (cfg.SIMPLE) { g.charms = newCharms(); cfg.SHIELD = null; cfg.BOSS_SCALE = { ...cfg.BOSS_SCALE, ...cfg.SIMPLE_MODE.boss }; }      // 簡單模式（charms.js）
   g.arts = newArts(cfg); g.beasts = newBeasts(g);
   g.quiz = newQuiz(rng, prof.learn || null);
   g.learnLog = newLog();                                                  // 這局的答題紀錄，結算時併進存檔的 learn
@@ -63,7 +68,7 @@ export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
   g.drawEvery = cfg.DRAW_EVERY / (1 + meta.drawSpd) / (g.env === 'wind' ? 1.2 : 1);   // 靈巧戒；疾風補給再快 20%
   g.drawT = g.drawEvery;
   g.hero.shield = meta.startShield;                                       // 護符：開局就有護盾
-  if (cfg.FUN && cfg.FUN_START) { g.waveT = cfg.FUN_START.wait; for (const el of openingEls(g, cfg.FUN_START.cards)) drawCard(g, el); }   // 娛樂模式：一開場手上就有牌可以想
+  if (cfg.FUN && cfg.FUN_START) { g.waveT = cfg.FUN_START.wait; if (!g.charms) for (const el of openingEls(g, cfg.FUN_START.cards)) drawCard(g, el); }   // 娛樂模式：一開場手上就有牌可以想
   return g;
 }
 
@@ -102,7 +107,7 @@ function startWave(g) {
     g.hpMul *= Math.max(1, g.hero.atk / (g.cfg.HERO.atk * atkRef(g.stage, H))) ** H.over;          // 等級練太高時怪跟著硬一些，但追不上：練功一定有感
     g.hpMul *= 1 + H.ramp * Math.min(1, 0.1 + 0.2 * g.stage) * ((tw ? g.wave : g.wn) - 1) ** 2;      // 神通一路變強，怪也要一路變硬；試煉塔不歸零，跟著層數一直加
   }
-  g.hpMul *= hardOf(g).hp * (g.f ? g.cfg.HANDS_MODE.hp * (g.cfg.TOWER ? 1 : g.cfg.HANDS_MODE.ease[g.stage - 1] ?? Math.max(0.8, 1.03 - 0.013 * g.stage)) : 1);
+  g.hpMul *= hardOf(g).hp * (g.charms ? Math.max(g.cfg.SIMPLE_MODE.hpMin, g.cfg.SIMPLE_MODE.hp - g.cfg.SIMPLE_MODE.hpDrop * g.stage) * (g.cfg.TOWER ? 1 : g.cfg.SIMPLE_MODE.ease[g.stage - 1] ?? 1) : g.f ? g.cfg.HANDS_MODE.hp * (g.cfg.TOWER ? 1 : g.cfg.HANDS_MODE.ease[g.stage - 1] ?? Math.max(0.8, 1.03 - 0.013 * g.stage)) : 1);
   g.spawns = waveSpec(g.wn, g.rng, g.stage, last, g.cfg.SWARM, g.cfg.FUN ? g.cfg.FUN_SPREAD : undefined);
   if (g.cfg.FUN) {                                                       // 娛樂模式：小怪一團一團衝進來（平均散開的話會一隻一隻被射掉，畫面永遠空空的）
     const C = g.cfg.FUN_CLUMPS;
@@ -193,13 +198,17 @@ export function step(g, dt) {
   }
 
   const fr = g.t < (g.frenzyUntil || 0) ? 2.6 : 1;      // 狂熱時間：補牌計時走得更快
+  if (g.charms) { updateCharms(g, dt); if ((g.autoT -= dt) <= 0) { g.autoT = g.cfg.SIMPLE_MODE.xpEvery; addXp(g, XP_QUIZ + g.meta.quizXp); } return tail(g, dt); }
   g.drawT -= dt * fr;                              // 時間補牌（保底）
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.drawEvery : 0;
 
   const rf = g.f ? g.cfg.HANDS_MODE.refill[g.hand.length] || 1 : 1;
   if (g.cfg.FUN && (g.autoT -= dt * fr * rf) <= 0) { g.autoT = g.cfg.FUN_EVERY * (g.env === 'wind' ? 0.8 : 1); supply(g, rf); }   // 娛樂模式自動補給；親手守牆手牌越少補得越快（HANDS_MODE.refill），手上永遠有得選
   autoCastStep(g, dt);                             // 快轉自動出牌（開關在畫面上）
-
+  tail(g, dt);
+}
+// 每一步的後半：法術、怪、Boss、主角
+function tail(g, dt) {
   for (const e of g.enemies) e.slow = 1;
   updateZones(g, dt);
   updateBeasts(g, dt);                             // 召喚師的靈獸（要在怪移動之前，水龜才拖得住）

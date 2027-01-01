@@ -1,12 +1,12 @@
 // 戰場介面：上方羊皮紙資訊欄（暫停、聲音、波次、下一種神通還差多少、本波倒數）、神通列、主角血條、牌桌上緣的補牌條。外觀都在 skin.js。
-import { SHIFT, TOP } from './layout.js?v=ce26e547';
-import { CFG } from '../core/config.js?v=ce26e547';
-import { artProgress } from '../core/arts.js?v=ce26e547';
-import { isMuted, setMuted, initAudio } from './audio.js?v=ce26e547';
-import { SkillHud } from './skill-hud.js?v=ce26e547';
-import { drawChain } from './chainfx.js?v=ce26e547';
-import { themeOf } from '../data/stages.js?v=ce26e547';
-import { FONT, bar, makeBtn, fit } from './skin.js?v=ce26e547';
+import { SHIFT, TOP } from './layout.js?v=0d8cae63';
+import { CFG } from '../core/config.js?v=0d8cae63';
+import { artProgress } from '../core/arts.js?v=0d8cae63';
+import { isMuted, setMuted, initAudio } from './audio.js?v=0d8cae63';
+import { SkillHud } from './skill-hud.js?v=0d8cae63';
+import { drawChain } from './chainfx.js?v=0d8cae63';
+import { themeOf } from '../data/stages.js?v=0d8cae63';
+import { FONT, bar, makeBtn, fit } from './skin.js?v=0d8cae63';
 
 const DARK = '#3a2a1c', CREAM = '#fff3dc';
 // 羊皮紙上的字用深褐、不描邊；戰場與木桌上的字用米白加深色描邊
@@ -31,7 +31,7 @@ export class Hud {
   // 娛樂模式沒有答題面板：牌桌上緣畫「下一張符咒」倒數條（手牌滿了就停在滿並顯示提示）
   supply(b) {
     const g = this.g;
-    if (!g.cfg.FUN) return;
+    if (!g.cfg.FUN || g.charms) return;
     if (!this.sup) this.sup = T(this.scene, 180, 1027, 17, '#ffffff', 0.5, 4).setDepth(51);
     const full = g.hand.length >= g.cfg.HAND_MAX, k = full ? 1 : 1 - Math.max(0, g.autoT) / g.cfg.FUN_EVERY;
     bar(b, 20, 1015, 320, 24, k, full ? 0xf0a92c : 0x4fb3e6);
@@ -46,7 +46,7 @@ export class Hud {
     b.clear();
     // 本波倒數：沿著羊皮紙下緣一整條
     bar(b, 14, TOP + 58, 692, 7, g.waveT / c.WAVE_LEN, g.bossWave ? 0xe0503a : 0xf2b632);
-    if (g.arts) { bar(b, 566, TOP + 36, 138, 9, artProgress(g), 0xf2a52c); put(this.xpTxt.setY(TOP + 19), '下一種神通', 138); }      // 離下一次神通還差多少
+    if (g.arts) { bar(b, 566, TOP + 36, 138, 9, artProgress(g), 0xf2a52c); put(this.xpTxt.setY(TOP + 19), g.charms ? '下次三選一' : '下一種神通', 138); }      // 離下一次神通還差多少
     this.supply(b);
     drawChain(this, b);
     // 主角血條：數字寫在條上；護盾疊在上緣

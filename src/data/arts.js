@@ -4,22 +4,28 @@
 // who＝誰抽得到（不寫＝三位都有）；t＝三階各自的一句話；v＝三階的數字；school＝流派
 const A = 'archer', M = 'mage', S = 'summoner';
 export const ARTS = [
+  // 基本功（只在簡單模式）：每次三選一一定有，不佔神通的格子，可以一直選到 max 級
+  { id: 'atk', base: true, max: 6, name: '攻擊力', school: 'base', icon: 'ic_power', v: [], t: ['攻擊力 +35%'] },
+  { id: 'spd', base: true, max: 6, name: '攻擊速度', school: 'base', icon: 'art_swift', v: [], t: ['射得更快 +25%'] },
   // 弓箭手：物理攻擊
   { id: 'multi', who: A, name: '連珠箭', school: 'arrow', icon: 'grp_arrow', v: [1, 2, 4], t: ['每次多射 1 發', '每次多射 2 發', '變成一發射穿整排的大箭'] },
   { id: 'storm', who: A, name: '萬箭齊發', school: 'arrow', icon: 'art_storm', v: [8, 14, 24], t: ['每射 5 次，落下 8 支箭', '每射 5 次，落下 14 支箭', '每射 4 次，落下 24 支箭'] },
   { id: 'bounce', who: A, name: '彈射箭', school: 'arrow', icon: 'art_bounce', v: [1, 2, 4], t: ['箭會再彈到 1 隻怪', '箭會再彈到 2 隻怪', '箭會再彈到 4 隻怪'] },
   { id: 'corpse', who: A, name: '爆裂箭', school: 'arrow', icon: 'art_blast', v: [0.1, 0.14, 0.17], t: ['小怪倒下會爆炸', '爆炸威力更大', '爆炸會一路連環炸'] },
   { id: 'frost', who: A, name: '寒冰箭', school: 'arrow', icon: 'art_icearrow', v: [0.75, 0.6, 0.6], t: ['中箭的怪走慢一點', '中箭的怪慢四成', '走慢的怪多痛三成'] },
-  { id: 'eye', who: A, name: '鷹眼', school: 'phys', icon: 'art_eye', v: [0.12, 0.24, 0.4], t: ['站穩射箭，三成會暴擊', '站穩射箭，六成會暴擊', '站穩射箭，每箭都暴擊'] },
+  { id: 'eye', who: A, name: '鷹眼', school: 'phys', icon: 'art_eye', v: [0.3, 0.6, 1], t: ['三成的箭會暴擊', '六成的箭會暴擊', '每一箭都暴擊'] },
   { id: 'sword', who: A, name: '御劍術', school: 'phys', icon: 'art_sword', v: [3, 5, 9], t: ['每 4 秒飛出 3 把劍', '每 4 秒飛出 5 把劍', '每 4 秒飛出 9 把劍'] },
-  { id: 'giant', who: A, name: '獵王', school: 'phys', icon: 'art_giant', v: [1.2, 1.4, 1.7], t: ['大怪每中 12 箭，炸一次', '大怪每中 9 箭，炸更大', '每中 6 箭就炸，波及全團'] },
+  { id: 'giant', who: A, name: '獵王', school: 'phys', icon: 'art_giant', v: [1.2, 1.4, 1.7], t: ['大怪每中 5 箭，炸一次', '大怪每中 4 箭，炸更大', '每中 3 箭就炸，波及旁邊'] },
   { id: 'cull', who: A, name: '斬妖令', school: 'phys', icon: 'art_cull', v: [0.2, 0.35, 0.5], t: ['小怪剩兩成血就倒下', '小怪剩三成多就倒下', '小怪剩一半血就倒下'] },
   // 魔法師：符咒、連招、法術
-  { id: 'echo', who: M, name: '分身符', school: 'card', icon: 'art_echo', v: [0.5, 1, 1], t: ['每張符咒再放一次，威力一半', '再放的那次也是全力', '再放兩次，一牌變三牌'] },
-  { id: 'huge', who: M, name: '大字符', school: 'card', icon: 'art_huge', v: [1.3, 1.6, 2], t: ['符咒範圍加大三成', '符咒範圍加大六成', '符咒範圍變成兩倍'] },
-  { id: 'refill', who: M, name: '生生不息', school: 'card', icon: 'art_refill', v: [5, 4, 3], t: ['每出 5 張牌，補一張', '每出 4 張牌，補一張', '每出 3 張牌就補一張'] },
-  { id: 'spark', who: M, name: '引雷訣', school: 'chain', icon: 'art_spark', v: [2, 4, 7], t: ['連招接上就劈 2 道雷', '連招接上就劈 4 道雷', '連招接上就劈 7 道雷'] },
-  { id: 'ult', who: M, name: '五行歸一', school: 'chain', icon: 'art_ult', v: [1.6, 2.2, 2.2], t: ['五行大招威力 x1.6', '五行大招威力 x2.2', '只要四連就放大招'] },
+  { id: 'cfire', who: M, name: '火符精通', school: 'card', icon: 'el_fire', v: [1, 2, 3], t: ['火符的爆炸更痛五成', '火海燒得更久、更痛', '一次炸兩個地方'] },
+  { id: 'cice', who: M, name: '冰符精通', school: 'card', icon: 'el_water', v: [1, 2, 3], t: ['冰符多凍 1.5 秒', '凍住的怪一直掉血', '冰符等的時間少四成'] },
+  { id: 'cbolt', who: M, name: '雷符精通', school: 'card', icon: 'el_thunder', v: [1, 2, 3], t: ['雷符多劈 2 隻', '雷符更痛五成', '雷會再跳到旁邊的怪'] },
+  { id: 'echo', old: true, who: M, name: '分身符', school: 'card', icon: 'art_echo', v: [0.5, 1, 1], t: ['每張符咒再放一次，威力一半', '再放的那次也是全力', '再放兩次，一牌變三牌'] },
+  { id: 'huge', old: true, who: M, name: '大字符', school: 'card', icon: 'art_huge', v: [1.3, 1.6, 2], t: ['符咒範圍加大三成', '符咒範圍加大六成', '符咒範圍變成兩倍'] },
+  { id: 'refill', who: M, name: '生生不息', school: 'card', icon: 'art_refill', v: [0.2, 0.33, 0.45], t: ['符咒等的時間少兩成', '符咒等的時間少三成', '符咒等的時間快少一半'] },
+  { id: 'spark', old: true, who: M, name: '引雷訣', school: 'chain', icon: 'art_spark', v: [2, 4, 7], t: ['連招接上就劈 2 道雷', '連招接上就劈 4 道雷', '連招接上就劈 7 道雷'] },
+  { id: 'ult', old: true, who: M, name: '五行歸一', school: 'chain', icon: 'art_ult', v: [1.6, 2.2, 2.2], t: ['五行大招威力 x1.6', '五行大招威力 x2.2', '只要四連就放大招'] },
   { id: 'star', who: M, name: '天降隕石', school: 'magic', icon: 'art_star', v: [1, 1, 3], t: ['每 7 秒砸下一顆隕石', '每 5 秒砸下一顆隕石', '每 5 秒砸下三顆隕石'] },
   { id: 'tornado', who: M, name: '龍捲風', school: 'magic', icon: 'sk_tornado', v: [1, 2, 3], t: ['每 7 秒一道龍捲風捲住怪', '龍捲風更大、更痛', '一次兩道，來回交叉掃'] },
   { id: 'bolt', who: M, name: '落雷', school: 'magic', icon: 'sk_bolt', v: [1, 2, 3], t: ['每 5 秒劈 3 道落雷', '每 5 秒劈 6 道落雷', '落雷還會跳到旁邊的怪'] },
@@ -43,13 +49,16 @@ export const ARTS = [
   { id: 'shade', hands: true, name: '影分身', school: 'move', icon: 'art_shade', v: [0.5, 0.8, 1.2], t: ['身後多一個影子跟著射', '影子的威力變大', '影子比本人還厲害'] },
   { id: 'leech', name: '吸血符', school: 'guard', icon: 'art_leech', v: [12, 8, 5], t: ['每打倒 12 隻回一次血', '每打倒 8 隻回一次血', '每打倒 5 隻回一次血'] },
 ];
-export const artsOf = (who) => ARTS.filter((a) => !a.who || a.who === who);
+// 簡單模式用得到的神通（old＝跟手牌、連招綁在一起的，hands＝要自己跑位的，都不出）
+export const LIVE_ARTS = ARTS.filter((a) => !a.old && !a.hands);
+export const artsOf = (who) => ARTS.filter((a) => !a.base && (!a.who || a.who === who));
+export const maxOf = (a) => a.max || 3;
 export const BEASTS = ARTS.filter((a) => a.beast);
 // 某一階的名字與圖：靈獸每進化一階就換名字、換長相，其他神通三階都一樣
 export const artName = (a, lv) => (a.names ? a.names[Math.max(1, Math.min(3, lv)) - 1] : a.name);
 export const artIcon = (a, lv) => (a.beast ? `beast_${a.id}_${Math.max(1, Math.min(3, lv || 1))}` : a.icon);
 export const ART_BY_ID = Object.fromEntries(ARTS.map((a) => [a.id, a]));
-export const SCHOOL = { arrow: ['箭術', '#a8741c'], phys: ['武藝', '#d0642a'], card: ['符咒', '#c8452f'], chain: ['連招', '#8a4fc0'], magic: ['法術', '#3a68b0'], beast: ['靈獸', '#3f8a4a'], pack: ['獸群', '#b0702a'], guard: ['護身', '#2f7f8f'], move: ['身法', '#2f8f6a'] };
+export const SCHOOL = { base: ['基本功', '#b5452c'], arrow: ['箭術', '#a8741c'], phys: ['武藝', '#d0642a'], card: ['符咒', '#c8452f'], chain: ['連招', '#8a4fc0'], magic: ['法術', '#3a68b0'], beast: ['靈獸', '#3f8a4a'], pack: ['獸群', '#b0702a'], guard: ['護身', '#2f7f8f'], move: ['身法', '#2f8f6a'] };
 export const TIER_NAME = ['初學', '進階', '圓滿'];
 // 相生：兩種神通都有就多一個效果。卡片上會提示，讓人知道該湊什麼
 // 只有同一位主角湊得到的才列
@@ -57,6 +66,8 @@ export const PAIRS = [
   { a: 'corpse', b: 'frost', name: '冰爆', t: '爆炸會凍住旁邊的怪' },
   { a: 'echo', b: 'spark', name: '雙重引雷', t: '引雷訣多劈一倍的雷' },
   { a: 'sword', b: 'cull', name: '劍斬', t: '飛劍傷害變兩倍' },
+  { a: 'cfire', b: 'cbolt', name: '天雷地火', t: '點火符時，再劈兩道雷' },
+  { a: 'cice', b: 'refill', name: '寒氣逼人', t: '點冰符時，火符、雷符少等 3 秒' },
   { a: 'star', b: 'huge', name: '滅世', t: '隕石範圍加大六成' },
   { a: 'leech', b: 'guard', name: '血盾', t: '滿血時，回血變成護盾' },
   { a: 'storm', b: 'bounce', name: '箭海', t: '落下的箭多一半' },
@@ -73,6 +84,7 @@ export const PAIRS = [
   { a: 'roar', b: 'pack', name: '萬獸奔騰', t: '獸群一次多來一倍' },
   { a: 'thorn', b: 'star', name: '荊棘火海', t: '荊棘又毒又燒，多痛四成', id: 'fire_thorn' },
 ];
+export const LIVE_PAIRS = PAIRS.filter((p) => [p.a, p.b].every((id) => LIVE_ARTS.some((a) => a.id === id)));
 export const PAIR_BY_ID = Object.fromEntries(PAIRS.filter((p) => p.id).map((p) => [p.id, p]));
 // 丹藥：神通都圓滿、能選的不夠三個時補進來，吃了馬上有效，可以一直拿
 export const PILLS = [

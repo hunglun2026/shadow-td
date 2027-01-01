@@ -1,13 +1,16 @@
 // 主角自動射箭：多射幾發、彈射、箭雨都由神通決定（core/arts.js）。
-import { dealDamage, atkOf } from './damage.js?v=ce26e547';
-import { pctDmg, artsShot, artsVolley, multiOf } from './arts.js?v=ce26e547';
-import { orbEl, orbHit } from './heroes.js?v=ce26e547';
-import { HERO_OF } from '../data/heroes.js?v=ce26e547';
+import { dealDamage, atkOf } from './damage.js?v=0d8cae63';
+import { pctDmg, artsShot, artsVolley, multiOf, spdOf, atkUpOf } from './arts.js?v=0d8cae63';
+import { orbEl, orbHit } from './heroes.js?v=0d8cae63';
+import { HERO_OF } from '../data/heroes.js?v=0d8cae63';
+
+// 簡單模式：一開始射很慢，三選一選「攻擊速度」才越射越快
+export const shotGap = (g) => { const H = HERO_OF[g.who], S = g.cfg.SIMPLE_MODE; return (g.charms ? S.every * H.slow / spdOf(g) : g.cfg.HERO.shotEvery * H.every) / (1 + g.meta.spd); };
 
 // 射一發到目標：弓箭手是箭，魔法師與召喚師是法球
 function shoot(g, t, base) {
-  if (g.who === 'archer') { g.events.push({ type: 'arrow', tx: t.x, tid: t.id }); dealDamage(g, t, base + pctDmg(g, t, 0.12)); }
-  else orbHit(g, t, orbEl(g), base);
+  if (g.who === 'archer') { g.events.push({ type: 'arrow', tx: t.x, tid: t.id }); dealDamage(g, t, base + pctDmg(g, t, g.charms ? g.cfg.SIMPLE_MODE.pct * atkUpOf(g) : 0.12)); }
+  else orbHit(g, t, orbEl(g), base + (g.charms ? pctDmg(g, t, g.cfg.SIMPLE_MODE.pct * 0.6 * atkUpOf(g)) : 0));
   artsShot(g, t, base);                                                          // 神通：彈射箭
 }
 
@@ -28,9 +31,9 @@ export function updateHero(g, dt) {
   const alive = g.enemies.filter((e) => !e.dead && !e.cloaked && e.x - g.cfg.HERO_X <= g.cfg.HERO.range).sort((a, b) => (b.def.treasure ? 1 : 0) - (a.def.treasure ? 1 : 0) || a.x - b.x);   // 寶藏怪在射程內就優先射牠
   if (!alive.length) return;
   const H = HERO_OF[g.who];
-  h.cd = g.cfg.HERO.shotEvery * H.every / (1 + g.meta.spd);
+  h.cd = shotGap(g);
   h.volleys++;
-  const base = atkOf(g) * g.cfg.HERO.shotPct * H.shot;
+  const base = atkOf(g) * g.cfg.HERO.shotPct * H.shot * (g.charms ? g.cfg.SIMPLE_MODE.shot : 1);
   if (n >= 4) bigShot(g, alive, base);
   else for (let k = 0; k <= n; k++) shoot(g, alive[k % alive.length], base);      // 多射的優先打不同的怪
   artsVolley(g, base);                                                           // 神通：萬箭齊發

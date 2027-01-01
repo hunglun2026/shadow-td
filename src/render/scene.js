@@ -1,34 +1,35 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { FORMS } from '../core/field.js?v=ce26e547';
-import { CFG } from '../core/config.js?v=ce26e547';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=ce26e547';
-import { step } from '../core/game.js?v=ce26e547';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=ce26e547';
-import { buildTextures } from './textures.js?v=ce26e547';
-import { THEMES } from '../data/stages.js?v=ce26e547';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=ce26e547';
-import { HandUI } from './hand-ui.js?v=ce26e547';
-import { Hud } from './hud.js?v=ce26e547';
-import { sfx, music } from './audio.js?v=ce26e547';
-import { shakeOn } from './prefs.js?v=ce26e547';
-import { ART, ART_V } from '../../assets/art/list.js?v=ce26e547';
-import { tierOf } from '../data/arts.js?v=ce26e547';
-import { PTS_PER_LV } from '../data/progression.js?v=ce26e547';
-import { HeroView } from './heroview.js?v=ce26e547';
-import { ZoneView, SUCKED } from './zones.js?v=ce26e547';
-import { BeastView } from './beastview.js?v=ce26e547';
-import { artEvent, rainMs } from './artfx.js?v=ce26e547';
-import { chainEvent } from './chainfx.js?v=ce26e547';
-import { BossFx, bossEvent } from './bossfx.js?v=ce26e547';
-import { FoeView } from './foeview.js?v=ce26e547';
-import { rockImpact } from './rockfx.js?v=ce26e547';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=ce26e547';
-import { Ambience } from './ambience.js?v=ce26e547';
-import { ActView } from './actview.js?v=ce26e547';
-import { Drive } from './drive.js?v=ce26e547';
-import { makeBtn } from './skin.js?v=ce26e547';
-import { ribbon, PauseBox } from './panels.js?v=ce26e547';
+import { FORMS } from '../core/field.js?v=0d8cae63';
+import { CFG } from '../core/config.js?v=0d8cae63';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=0d8cae63';
+import { step } from '../core/game.js?v=0d8cae63';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=0d8cae63';
+import { buildTextures } from './textures.js?v=0d8cae63';
+import { THEMES } from '../data/stages.js?v=0d8cae63';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=0d8cae63';
+import { HandUI } from './hand-ui.js?v=0d8cae63';
+import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=0d8cae63';
+import { Hud } from './hud.js?v=0d8cae63';
+import { sfx, music } from './audio.js?v=0d8cae63';
+import { shakeOn } from './prefs.js?v=0d8cae63';
+import { ART, ART_V } from '../../assets/art/list.js?v=0d8cae63';
+import { tierOf } from '../data/arts.js?v=0d8cae63';
+import { PTS_PER_LV } from '../data/progression.js?v=0d8cae63';
+import { HeroView } from './heroview.js?v=0d8cae63';
+import { ZoneView, SUCKED } from './zones.js?v=0d8cae63';
+import { BeastView } from './beastview.js?v=0d8cae63';
+import { artEvent, rainMs } from './artfx.js?v=0d8cae63';
+import { chainEvent } from './chainfx.js?v=0d8cae63';
+import { BossFx, bossEvent } from './bossfx.js?v=0d8cae63';
+import { FoeView } from './foeview.js?v=0d8cae63';
+import { rockImpact } from './rockfx.js?v=0d8cae63';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=0d8cae63';
+import { Ambience } from './ambience.js?v=0d8cae63';
+import { ActView } from './actview.js?v=0d8cae63';
+import { Drive } from './drive.js?v=0d8cae63';
+import { makeBtn } from './skin.js?v=0d8cae63';
+import { ribbon, PauseBox } from './panels.js?v=0d8cae63';
 
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
@@ -61,7 +62,7 @@ export class BattleScene extends Phaser.Scene {
     this.hero = new HeroView(this, this.g);              // 主角（heroview.js）：三位共用，一局只有一位
     this.air = new Ambience(this, this.g);                   // 影子、雲影、飄浮物、四周壓暗（ambience.js）
     this.fx = new Fx(this);
-    this.hand = new HandUI(this, this.g, this.fx);
+    this.hand = new (this.g.charms ? CharmUI : HandUI)(this, this.g, this.fx);
     this.hud = new Hud(this, this.g);
     this.bossFx = new BossFx(this, this.g);               // Boss 蓄力警告牌（bossfx.js）
     this.zv = new ZoneView(this, this.g);                 // 地面效果、龍捲風、召喚獸、吸怪（zones.js）
@@ -77,7 +78,7 @@ export class BattleScene extends Phaser.Scene {
     this.speedBtn = makeBtn(this, { x: 640, y: 138, w: 134, h: 42, size: 19, text: '快轉 x1', onDown: () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.g.speed = this.speed; syncAuto(); } });
     this.autoBtn = makeBtn(this, { x: 640, y: 192, w: 134, h: 42, size: 19, onDown: () => { autoOn = !autoOn; try { localStorage.setItem('shadow-td-auto2', autoOn ? '1' : '0'); } catch (e) { /* 存不了就算了 */ } syncAuto(); } });
     const syncAuto = () => {
-      const showAuto = this.speed > 1 || this.g.cfg.FUN;
+      const showAuto = !this.g.charms && (this.speed > 1 || this.g.cfg.FUN);      // 簡單模式沒有自動出牌：符咒一定要自己點
       this.g.autoCast = autoOn && showAuto;
       this.speedBtn.label(`快轉 x${this.speed}`).color(this.speed > 1 ? 'red' : 'paper');
       this.autoBtn.show(showAuto).label(`自動 ${autoOn ? '開' : '關'}`).color(autoOn ? 'green' : 'paper');
@@ -230,6 +231,7 @@ export class BattleScene extends Phaser.Scene {
       else if (ev.type === 'pierce') { const b = P(ev.tx, ev.tid); addLag(ev.tid, arrowSec(Math.hypot(b.x - hp.x, b.y - 24 - hp.y)) * 1000); }
       else if (ev.type === 'orb') { const b = P(ev.tx, ev.tid), f = this.hero.muzzle(); addLag(ev.tid, orbSec(Math.hypot(b.x - f.x, b.y - 24 - f.y)) * 1000); }
       else if (ev.type === 'cast' && (ev.skill === 'meteor' || ev.skill === 'ice' || ev.skill === 'rock')) frameLag = FALL_SEC * 1000;
+      else if (ev.type === 'charm') frameLag = Math.max(frameLag, CHARM_LAG[ev.id] * 1000);
       else if (ev.type === 'cast' && !ev.arrowBlast && ev.kind !== 'heal') frameLag = Math.max(frameLag, (CAST_FLY_SEC + 0.15) * 1000);   // 主角丟出的符咒要飛過去，傷害字等它到
     }
     if (frameLag) this.lagUntil = now + frameLag;                   // 冰塊、暈眩星星也等法術落地才出現
@@ -239,7 +241,7 @@ export class BattleScene extends Phaser.Scene {
       if (ms > 0) { this.foes.holdUntil.set(id, Math.max(this.foes.holdUntil.get(id) || 0, now + ms + 40)); this.time.delayedCall(ms, f); } else f();
     };
     for (const ev of g.events) {
-      if ((this.act && this.act.event(ev, P, now)) || this.bv.event(ev, P, now) || chainEvent(this, ev) || bossEvent(this, ev) || artEvent(this, ev, P, once)) continue;
+      if (charmEvent(this, ev, P, now) || (this.act && this.act.event(ev, P, now)) || this.bv.event(ev, P, now) || chainEvent(this, ev) || bossEvent(this, ev) || artEvent(this, ev, P, once)) continue;
       switch (ev.type) {
         case 'orb': {                                     // 元素法球：從法杖飛向目標，命中炸出該元素的爆發
           const b = P(ev.tx, ev.tid), from = this.hero.muzzle();
@@ -393,7 +395,7 @@ export class BattleScene extends Phaser.Scene {
         case 'frenzy': {                                  // 倒數第二波：狂熱時間，補牌加速 8 秒，把存的牌轟出去
           const r = this.add.rectangle(360, 640, 720, 4000, 0xffd23f, 0.0).setDepth(88);
           this.tweens.add({ targets: r, alpha: { from: 0.22, to: 0 }, duration: 1200, onComplete: () => r.destroy() });
-          fx.text(360, 300, '狂熱時間！補牌加速', '#ffd23f', 44); sfx.level(); this.frenzyShow = now + 8000; break;
+          fx.text(360, 300, g.charms ? '狂熱時間！符咒冷卻加速' : '狂熱時間！補牌加速', '#ffd23f', 44); sfx.level(); this.frenzyShow = now + 8000; break;
         }
         case 'wave': this._banner(ev.n); sfx.wave(); music.play(g.bossWave || (ev.n % 5 === 0 && ev.n >= 10 && !g.cfg.TOWER) ? 'bgm_boss' : 'bgm_battle'); if (this.onWave) this.onWave(g); break;   // 大 Boss 波換 Boss 曲
         case 'sword': {

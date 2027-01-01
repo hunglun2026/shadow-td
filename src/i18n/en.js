@@ -742,7 +742,7 @@ Boss 蓄力：{}|Boss charging: {}
 使用書學習天罰|Use to learn Judgment
 點上面任何一格，這裡會出現詳情與操作。|Tap any slot above to see details here.
 略過引導|Skip tutorial
-符咒牌會定時自動補給，看下面的倒數條|New cards arrive automatically. Watch the bar below
+符咒牌會定時守城，看下面的倒數條|New cards arrive automatically. Watch the bar below
 ▼ 點一下下面的符咒牌，就會施放|▼ Tap a card below to cast it
 打中了！|Nice hit!
 三張一樣的牌會自動合成，階數越高越強|3 matching cards merge into a stronger one
@@ -800,7 +800,7 @@ Boss 蓄力：{}|Boss charging: {}
 施放符咒，守住村子的大門|Cast talismans. Hold the village gate.
 難度|Difficulty
 金幣 x{}|Gold x{}
-不用答題，符咒自動補給（進度與排行榜另算）|Cards arrive automatically. Just play!
+不用答題，符咒守城（進度與排行榜另算）|Cards arrive automatically. Just play!
 開始守護|Play
 第 {} 關　{}　Boss：{}|Stage {1} · {3}
 守衛將軍、召喚領主|Stone General & Swarm Lord
@@ -836,11 +836,11 @@ Boss 蓄力：{}|Boss charging: {}
 金幣 +|Gold +
 本局金幣 +|Gold this run +
 難度與裝備加成 +{}|Difficulty and gear bonus +{}
-自動補給|Supply
-撐過 {} 波 {}　Boss {}　自動補給 {}　通關 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Supply {} · Clear {} · Treasure and early clears {}
-撐過 {} 波 {}　Boss {}　自動補給 {}　通關 {}|{} waves {} · Boss {} · Supply {} · Clear {}
-撐過 {} 波 {}　Boss {}　自動補給 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Supply {} · Treasure and early clears {}
-撐過 {} 波 {}　Boss {}　自動補給 {}|{} waves {} · Boss {} · Supply {}
+守城|Defense
+撐過 {} 波 {}　Boss {}　守城 {}　通關 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Defense {} · Clear {} · Treasure and early clears {}
+撐過 {} 波 {}　Boss {}　守城 {}　通關 {}|{} waves {} · Boss {} · Defense {} · Clear {}
+撐過 {} 波 {}　Boss {}　守城 {}　寶藏與提早清場 {}|{} waves {} · Boss {} · Defense {} · Treasure and early clears {}
+撐過 {} 波 {}　Boss {}　守城 {}|{} waves {} · Boss {} · Defense {}
 每日挑戰：今天的獎勵已經領過了|Daily: reward already claimed today
 每日挑戰獎勵　金幣 +{}（本週 {}/{} 天）|Daily reward: gold +{} ({}/{} days this week)
 每日挑戰：這次沒通關，再試一次就能領獎勵|Daily: not cleared yet. Try again for the reward
@@ -1368,4 +1368,112 @@ Boss 只剩 {}% 的血！|Boss had {}% HP left!
 點發亮的牌接連招，接滿 5 張就存一顆大招|Tap glowing cards. A 5-chain stores an ultimate
 大招存好了！等怪最多的時候再按|Ultimate stored! Save it for a big crowd
 ▼ 點符咒牌，打正前方一大片|▼ Tap a card to blast what is in front
+攻擊力 +35%|Attack +35%
+射得更快 +25%|Shoot 25% faster
+{} {} 級|{} Lv {}
+{} 級|Lv {}
+基本功|Basics
+火符|Fire
+冰符|Ice
+雷符|Bolt
+炸傷一大片|Blast a crowd
+凍住全場|Freeze all
+劈最硬的|Hit toughest
+天雷地火|Storm of Fire
+寒氣逼人|Deep Chill
+三成的箭會暴擊|30% of arrows crit
+六成的箭會暴擊|60% of arrows crit
+每一箭都暴擊|Every arrow crits
+大怪每中 5 箭，炸一次|Big foes blow up every 5 hits
+大怪每中 4 箭，炸更大|Every 4 hits, a bigger blast
+每中 3 箭就炸，波及旁邊|Every 3 hits, hurting all nearby
+火符精通|Fire Mastery
+火符的爆炸更痛五成|Fire hits 50% harder
+火海燒得更久、更痛|The fire burns longer and hotter
+一次炸兩個地方|Blasts two spots at once
+冰符精通|Ice Mastery
+冰符多凍 1.5 秒|Ice freezes 1.5s longer
+凍住的怪一直掉血|Frozen foes keep losing HP
+冰符等的時間少四成|Ice is ready 40% sooner
+雷符精通|Bolt Mastery
+雷符多劈 2 隻|Bolt hits 2 more foes
+雷符更痛五成|Bolt hits 50% harder
+雷會再跳到旁邊的怪|Bolts jump to nearby foes
+符咒等的時間少兩成|Charms ready 20% sooner
+符咒等的時間少三成|Charms ready 33% sooner
+符咒等的時間快少一半|Charms ready 45% sooner
+點火符時，再劈兩道雷|Fire also drops two bolts
+點冰符時，火符、雷符少等 3 秒|Ice takes 3s off Fire and Bolt
+點雷符劈牠，蓄力時點冰符打斷。|Hit it with Bolt. Use Ice to stop its charge.
+來不及射，直接點冰符或火符。|Too fast to shoot. Use Ice or Fire.
+血最厚的 Boss，蓄力後重擊城牆。|The toughest boss. Charges up, then smashes the wall.
+蓄力時點冰符打斷，趁牠凍住再點雷符。|Use Ice to stop its charge, then Bolt while it is frozen.
+一直叫小怪出來，蓄力成功會叫更多並回血。|Keeps calling minions. A full charge calls more and heals it.
+火符清小怪，雷符留給牠。|Fire for the minions, Bolt for the boss.
+血量低於一半就狂暴，走得更快、打得更痛。|Goes berserk below half HP: faster and stronger.
+血剩一半前把冰符、雷符留好，狂暴後一起用。|Save Ice and Bolt for when it goes berserk.
+符咒大補|Mighty Charms
+三張符咒的威力多五成|All charms are 50% stronger
+符咒連發|Rapid Charms
+符咒冷卻快一倍|Charms recharge twice as fast
+打雷的傷害 +35%|Lightning damage +35%
+符咒過載|Charm Overload
+符咒傷害 +40%，箭變弱|Charms +40%, arrows weaker
+一箭一箭射，越升級越快、越多支|Starts slow. Upgrades add speed and arrows
+自己會瞄準，你只管點符咒|Aims alone. You just tap charms
+符咒最強|Best charms
+法球會炸開，打到旁邊的怪|Orbs burst and hit nearby foes
+三張符咒最痛，還能再升級|Strongest charms, and they level up
+靈獸自己會打，點符咒時一起撲上去|Beasts fight alone and pounce on every charm
+三選一選靈獸，進化三次變神獸|Pick a beast 3 times to evolve it fully
+打雷的傷害（雷符、落雷）+35%|Lightning damage +35%
+符咒強、箭變弱|Strong charms, weak arrows
+符咒傷害 +40%，但箭的傷害 -20%|Charms +40%, arrows -20%
+符咒快、怪也快|Fast charms, fast foes
+符咒冷卻快 20%，但怪跑得快 10%|Charms 20% faster, foes 10% faster
+升級！選一個|Level up! Pick one
+同一種可以一直選，越選越強|Pick the same one again to make it stronger
+主角會自己瞄準射擊，你不用管|Your hero aims and shoots alone
+怪擠成一團了，點火符炸牠們|They are bunched up. Tap Fire!
+快擋不住時，點冰符凍住全場|Too close? Tap Ice to freeze them all
+大隻的來了，點雷符劈牠|A big one! Tap Bolt
+Boss 在蓄力！點冰符打斷|The boss is charging! Tap Ice
+每選一次　|Each pick  
+三選一：每關約 14 次，神通最多帶 {} 種，出關歸零|About 14 picks a stage, up to {} powers, reset each stage
+丟到怪最多的地方，炸傷一大片，地上再燒 3 秒。|Blasts the biggest crowd and burns the ground for 3s.
+怪擠在一起的時候用。|Use it on a crowd.
+場上所有的怪都凍住 3 秒。凍住的怪，受傷多五成。|Freezes every foe for 3s. Frozen foes take 50% more damage.
+快擋不住的時候用。Boss 蓄力時點它，就能打斷。|Use it in danger, or to stop a charging boss.
+劈血最多的 3 隻怪，傷害最高，還會暈住 1 秒。|Hits the 3 toughest foes for huge damage and stuns them 1s.
+大隻的怪、Boss 來的時候用。|Use it on big foes and bosses.
+　冷卻 {} 秒|  {}s cooldown
+三張符咒，點一下就放|Three charms, one tap each
+主角會自己瞄準射擊，不用管他。符咒放完要等一下才能再放，先點冰符凍住，再點火符或雷符最痛。|Your hero aims and shoots alone. Each charm needs time to recharge. Ice first, then Fire or Bolt, hurts the most.
+三選一，慢慢變強|Pick one of three and grow
+一開始射得很慢。打倒怪會升級，從攻擊力、攻擊速度、神通裡選一個，只在這一關有效。|You start slow. Defeat foes to pick attack, attack speed or a power. It lasts for this stage only.
+Boss 蓄力時點冰符，就能打斷牠的大招|Tap Ice while the boss charges to stop its attack
+這局放了 {} 次符咒。亮起來就點，可以放更多次|You used {} charms. Tap them as soon as they glow
+怪擠在一起時點它|use it on a crowd
+怪靠到牆邊時點它|use it when foes reach the wall
+大隻的怪來時點它|use it on big foes
+{}只用了 {} 次，{}|{} was used only {} times: {}
+攻擊力和攻擊速度也要選，光靠神通打不動後面的怪|Pick attack and attack speed too. Powers alone are not enough later
+火符 {} 次　冰符 {} 次　雷符 {} 次|Fire {} · Ice {} · Bolt {}
+打斷 Boss 蓄力 {} 次　被打中 {} 次（點冰符可以打斷）|Interrupts {} · hits taken {} (tap Ice to interrupt)
+攻擊力 {} 級　攻擊速度 {} 級|Attack Lv {}  Attack speed Lv {}
+（點冰符可以打斷）| (tap Ice to interrupt)
+放符咒|Charms
+最高連殺|Best streak
+不用答題，點符咒、選升級就好（進度與排行榜另算）|No quiz. Just tap charms and pick upgrades
+快點冰符打斷牠！|Tap Ice to stop it!
+下次蓄力時，點冰符打斷|Next time it charges, tap Ice
+場上還沒有怪|No foes yet
+還要 {} 秒|{}s to go
+點我打斷！|Tap me!
+連對 5 題！三張符咒馬上可以用|5 in a row! All charms ready
+火符！|FIRE!
+全場凍住！|FROZEN!
+雷符！|BOLT!
+下次三選一|Next pick
+狂熱時間！符咒冷卻加速|Frenzy! Charms recharge faster
 `;

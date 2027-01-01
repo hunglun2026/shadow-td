@@ -1,11 +1,11 @@
 // 五行連招的畫面（規則在 core/chain.js）：手牌上方的 5 格計數、連招大字、五行大招演出、第一次看到發亮牌的提示
-import { chainNow, chainLeft } from '../core/chain.js?v=ce26e547';
-import { EL_CSS, EL_COLOR } from '../data/spells.js?v=ce26e547';
-import { bar } from './skin.js?v=ce26e547';
-import { castSpread } from './inkfx.js?v=ce26e547';
-import { HERO_POS, WALL_Y } from './layout.js?v=ce26e547';
-import { sfx } from './audio.js?v=ce26e547';
-import { ultNeed } from '../core/arts.js?v=ce26e547';
+import { chainNow, chainLeft } from '../core/chain.js?v=0d8cae63';
+import { EL_CSS, EL_COLOR } from '../data/spells.js?v=0d8cae63';
+import { bar } from './skin.js?v=0d8cae63';
+import { castSpread } from './inkfx.js?v=0d8cae63';
+import { HERO_POS, WALL_Y } from './layout.js?v=0d8cae63';
+import { sfx } from './audio.js?v=0d8cae63';
+import { ultNeed } from '../core/arts.js?v=0d8cae63';
 
 const FONT = '"Noto Sans TC", sans-serif', TIP_KEY = 'shadow-td-chain-tip';
 const ULT_EL = ['water', 'wood', 'fire', 'earth', 'thunder'];
@@ -14,7 +14,7 @@ const seenTip = () => { try { return localStorage.getItem(TIP_KEY) === '1'; } ca
 // 連招計數：牌桌上緣右側 5 個石槽，接上一張就嵌進那張牌的元素圖，差一張時最後一格會呼吸發亮；下面一條是還剩多少時間。b＝hud 每幀重畫的 graphics
 export function drawChain(hud, b) {
   const g = hud.g, s = hud.scene;
-  if (!g.cfg.FUN) return;
+  if (!g.cfg.FUN || g.charms) return;
   const need = g.cfg.CHAIN.need, full = ultNeed(g, need), n = chainNow(g), now = s.time.now, X = (i) => 484 + i * 49, Y = 1024;
   if (!hud.chainT) {
     hud.chainT = s.add.text(392, Y + 2, '', { fontFamily: FONT, fontSize: '26px', fontStyle: '900', color: '#ffd23f', stroke: '#2b1c10', strokeThickness: 5 }).setOrigin(0.5).setDepth(51);

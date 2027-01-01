@@ -1,18 +1,19 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=ce26e547';
-import { SCROLL, STAR } from '../data/progression.js?v=ce26e547';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=ce26e547';
-import { GEAR, gearName } from '../data/gear.js?v=ce26e547';
-import { CFG } from '../core/config.js?v=ce26e547';
-import { stageInfo } from '../data/stages.js?v=ce26e547';
-import { HARD } from '../core/boss.js?v=ce26e547';
-import { STYLE_BY_ID } from '../core/styles.js?v=ce26e547';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=ce26e547';
-import { lossTip } from '../core/field.js?v=ce26e547';
-import { shareResult } from './share.js?v=ce26e547';
-import { SRC_INFO } from '../data/arts.js?v=ce26e547';
-import { hasArt, artUrl } from '../data/icons.js?v=ce26e547';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=ce26e547';
+import { h, mount } from './dom.js?v=0d8cae63';
+import { SCROLL, STAR } from '../data/progression.js?v=0d8cae63';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=0d8cae63';
+import { GEAR, gearName } from '../data/gear.js?v=0d8cae63';
+import { CFG } from '../core/config.js?v=0d8cae63';
+import { stageInfo } from '../data/stages.js?v=0d8cae63';
+import { HARD } from '../core/boss.js?v=0d8cae63';
+import { STYLE_BY_ID } from '../core/styles.js?v=0d8cae63';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=0d8cae63';
+import { CHARMS } from '../core/charms.js?v=0d8cae63';
+import { lossTip } from '../core/field.js?v=0d8cae63';
+import { shareResult } from './share.js?v=0d8cae63';
+import { SRC_INFO } from '../data/arts.js?v=0d8cae63';
+import { hasArt, artUrl } from '../data/icons.js?v=0d8cae63';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=0d8cae63';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -81,9 +82,18 @@ function ahead(g) {
   return h('div', { class: 'small' }, `下一關：${n.region}，Boss 是${n.boss}`);
 }
 
+// 簡單模式輸了：講一件下次做得到的事
+function charmTip(g) {
+  if (g.won) return null;
+  const u = g.charms.used, all = CHARMS.reduce((a, c) => a + u[c.id], 0), few = [...CHARMS].sort((a, b) => u[a.id] - u[b.id])[0];
+  if ((g.hits | 0) > (g.breaks | 0)) return 'Boss 蓄力時點冰符，就能打斷牠的大招';
+  if (all < g.t / 9) return `這局放了 ${all} 次符咒。亮起來就點，可以放更多次`;
+  if (u[few.id] < all * 0.2) return `${few.name}只用了 ${u[few.id]} 次，${{ fire: '怪擠在一起時點它', ice: '怪靠到牆邊時點它', bolt: '大隻的怪來時點它' }[few.id]}`;
+  return '攻擊力和攻擊速度也要選，光靠神通打不動後面的怪';
+}
 // 輸了：Boss 還剩多少血、這局為什麼輸（親手守牆才有）
 function loss(g) {
-  const tip = lossTip(g); if (!tip) return null;
+  const tip = g.charms ? charmTip(g) : lossTip(g); if (!tip) return null;
   const b = g.enemies.filter((e) => e.def.boss && !e.dead), left = b.length ? Math.max(1, Math.round(100 * b.reduce((a, e) => a + e.hp, 0) / b.reduce((a, e) => a + e.maxHp, 0))) : 0;
   const last = CFG.STAGE_WAVES - g.wave;
   return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip));
@@ -109,7 +119,7 @@ export function renderOver(root, ctx) {
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
       g.won && !g.cfg.DAILY && sum.stars < 3 ? h('div', { class: 'small' }, g.f ? `這局血量最低掉到 ${Math.round(100 * (g.f.low ?? 1))}%，守在 ${100 * (sum.stars < 2 ? STAR.low[0] : STAR.low[1])}% 以上就有 ${sum.stars + 1} 顆星` : '過關時血量保留越多，星星越多，寶箱只能領一次') : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '本局金幣 +', h('span', { id: 'goldnum' }, '0')),
-      h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${!g.cfg.STUDY ? '自動補給' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
+      h('div', { class: 'small' }, `撐過 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}　${!g.cfg.STUDY ? '守城' : `答對 ${g.quiz.correct} 題`} ${sum.parts.quiz}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
       extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
       sum.daily ? h('div', { class: 'gearget dailyget' }, sum.daily.again ? '每日挑戰：今天的獎勵已經領過了' : sum.daily.won ? `每日挑戰獎勵　金幣 +${sum.daily.ling + sum.daily.scrolls * SCROLL.gold}（本週 ${sum.daily.week.n}/${sum.daily.week.need} 天）` : '每日挑戰：這次沒通關，再試一次就能領獎勵') : null,
       sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,
@@ -120,8 +130,10 @@ export function renderOver(root, ctx) {
       null),
     h('div', { class: 'small', id: 'rankline' }, ''),
     h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
+    g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
+    g.arts && (g.arts.have.atk || g.arts.have.spd) ? h('div', { class: 'small' }, `攻擊力 ${g.arts.have.atk | 0} 級　攻擊速度 ${g.arts.have.spd | 0} 級`) : null,
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
-    (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（亮紅光的牌可以打斷）' : ''}`) : null,
+    (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（點冰符可以打斷）' : ''}`) : null,
     g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,
     g.f && g.f.bestDodge < 9 ? h('div', { class: 'small' }, `最驚險的一次閃開，落石前 ${g.f.bestDodge.toFixed(2)} 秒`) : null,
     g.bestClutch < 9 ? h('div', { class: 'small' }, `最晚的一次打斷，只剩 ${g.bestClutch.toFixed(1)} 秒`) : null,

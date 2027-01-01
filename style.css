@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=a59e26dc") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=7c249c8e") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -772,3 +772,4 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
   .heropick .herocard2 small + small { display: none; }
   .heropick .hpic { height: 78px; } .card.heropick { padding: 14px 18px; gap: 7px; }
 }
+.apips.alv { font-weight: 900; font-size: 17px; line-height: 1; color: #a3280f; }

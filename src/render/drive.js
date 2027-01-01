@@ -1,7 +1,7 @@
 // 親手守牆的操作：手指在戰場上左右拖，主角跟著跑；點一下就跑到那裡。滑鼠按住＝跟著游標跑。
 // 鍵盤：左右鍵或 A、D 跑，1～5 出牌，空白鍵放大招。只送出「想去哪」（core/field.js 的 moveTo），不放規則。
-import { moveTo, useUlt } from '../core/game.js?v=ce26e547';
-import { ACT } from '../core/field.js?v=ce26e547';
+import { moveTo, useUlt } from '../core/game.js?v=0d8cae63';
+import { ACT } from '../core/field.js?v=0d8cae63';
 
 const GAIN = 1.35;                                         // 手指滑 1，主角跑 1.35：拇指不用橫跨整個螢幕
 

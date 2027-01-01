@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=ce26e547';
-import { dealDamage } from './damage.js?v=ce26e547';
-import { ensureCard, drawCard } from './hand.js?v=ce26e547';
-import { hurtHero, spawnEnemy } from './enemies.js?v=ce26e547';
+import { NEXT } from './chain.js?v=0d8cae63';
+import { dealDamage } from './damage.js?v=0d8cae63';
+import { ensureCard, drawCard } from './hand.js?v=0d8cae63';
+import { hurtHero, spawnEnemy } from './enemies.js?v=0d8cae63';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -23,6 +23,11 @@ const SKILL = { general: '震地重擊', warlord: '狂暴重斬', summoner: '蟲
 const stepsOf = (g, e) => (e.def.mini ? 1 : Math.min(3, 1 + (g.stage >= 6 ? 1 : 0) + (g.stage >= 25 ? 1 : 0)));
 
 function begin(g, e) {
+  if (g.charms) {                                                                // 簡單模式：蓄力一律用冰符打斷，蓄力時冰符馬上好
+    const dur = (g.cfg.BOSS.time + (g.stage <= 3 ? 2.5 : 0)) * hardOf(g).time * (g.speed || 1);
+    g.charge = { id: e.id, need: ['water'], i: 0, until: g.t + dur, dur, name: SKILL[e.type] || '大招' }; g.charms.cd.ice = 0;
+    g.events.push({ type: 'charge', id: e.id, x: e.x, name: g.charge.name }); return;
+  }
   const B = g.cfg.BOSS, n = stepsOf(g, e), els = [...new Set(g.hand.map((c) => c.el))];
   const need = [els.length ? g.rng.pick(els) : g.rng.pick(Object.keys(NEXT))];
   while (need.length < n) need.push(g.rng.pick(Object.keys(NEXT[need[need.length - 1]])));
@@ -72,6 +77,8 @@ export function chargeCast(g, el, ult) {
   c.i++;
   if (c.i >= c.need.length) broken(g, e); else g.events.push({ type: 'charge_step', id: e.id, x: e.x, el });
 }
+// 簡單模式：點冰符就打斷
+export function chargeBreak(g) { const c = g.charge, e = c && g.enemies.find((x) => x.id === c.id && !x.dead); if (e) broken(g, e); }
 // 這張牌是不是現在要拿來打斷的（畫面用來標示）
 export const breakEl = (g) => (g.charge ? g.charge.need[g.charge.i] : '');
 
