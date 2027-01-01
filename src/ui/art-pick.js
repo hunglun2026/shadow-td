@@ -1,14 +1,14 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=90b5a3bf';
-import { voiceBtn } from './voice-btn.js?v=90b5a3bf';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=90b5a3bf';
-import { HERO_OF } from '../data/heroes.js?v=90b5a3bf';
-import { STYLE_BY_ID } from '../core/styles.js?v=90b5a3bf';
-import { sfx, say, stopSay } from '../render/audio.js?v=90b5a3bf';
-import { choosePick, rerollPick } from '../core/game.js?v=90b5a3bf';
-import { hasArt, artUrl } from '../data/icons.js?v=90b5a3bf';
+import { h, mount } from './dom.js?v=868ce104';
+import { voiceBtn } from './voice-btn.js?v=868ce104';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=868ce104';
+import { HERO_OF } from '../data/heroes.js?v=868ce104';
+import { STYLE_BY_ID } from '../core/styles.js?v=868ce104';
+import { sfx, say, stopSay } from '../render/audio.js?v=868ce104';
+import { choosePick, rerollPick } from '../core/game.js?v=868ce104';
+import { hasArt, artUrl } from '../data/icons.js?v=868ce104';
 
-const GUARD_MS = 350, LATE_MS = 700;      // LATE_MS：剛跳出來這段時間點在符咒的位置，代表本來是要點符咒，記下來選完就放
+const GUARD_MS = 350;      // 選卡時點在符咒的位置：記下來選完就放，不吃掉（2027-01-02 Muse 第 20 輪：只留 0.7 秒不夠）
 //                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
 
@@ -35,7 +35,8 @@ export function showArtPick(root, g, onDone, missed = () => null) {
     box.forEach((c, k) => c.classList.add(k === i ? 'chosen' : 'gone'));
     setTimeout(() => { window.removeEventListener('keydown', key); root.removeEventListener('pointerdown', late, true); choosePick(g, i); root.classList.remove('show'); onDone(); }, 230);
   };
-  const late = (e) => { if (!done && performance.now() - open < (e.target.closest('button') ? GUARD_MS : LATE_MS)) missed(e.clientX, e.clientY); };
+  const late = (e) => { if (done || (e.target.closest('button') && performance.now() - open >= GUARD_MS)) return; const name = missed(e.clientX, e.clientY); if (!name) return;
+    let t = root.querySelector('.heldtip'); if (!t) { t = h('div', { class: 'heldtip' }); (root.querySelector('.artpick') || root).appendChild(t); } t.textContent = `${name}記下了，選完就放！`; };
   const open = performance.now(); root.addEventListener('pointerdown', late, true);
   const key = (e) => { const i = ['1', '2', '3'].indexOf((e.code || '').replace(/^(Digit|Numpad)/, '')); if (i >= 0) take(i); };
   const draw = () => {

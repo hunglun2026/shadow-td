@@ -2,15 +2,15 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=90b5a3bf';
-import { EL_COLOR } from '../data/spells.js?v=90b5a3bf';
-import { FOE_SHEET } from '../../assets/art/list.js?v=90b5a3bf';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=90b5a3bf';
-import { WarpSprite } from './warp.js?v=90b5a3bf';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=90b5a3bf';
-import { poof } from './inkfx.js?v=90b5a3bf';
-import { bossEnter, bossFall } from './bossfx.js?v=90b5a3bf';
-import { BossMoves } from './bossmoves.js?v=90b5a3bf';
+import { CFG } from '../core/config.js?v=868ce104';
+import { EL_COLOR } from '../data/spells.js?v=868ce104';
+import { FOE_SHEET } from '../../assets/art/list.js?v=868ce104';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=868ce104';
+import { WarpSprite } from './warp.js?v=868ce104';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=868ce104';
+import { poof } from './inkfx.js?v=868ce104';
+import { bossEnter, bossFall } from './bossfx.js?v=868ce104';
+import { BossMoves } from './bossmoves.js?v=868ce104';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));
@@ -120,7 +120,7 @@ export class FoeView {
       hp.lineStyle(5, c, pulse).strokeCircle(q.x, cy, rad).lineStyle(2, 0xffffff, pulse * 0.8).strokeCircle(q.x, cy, rad - 4);
       for (let i = 0; i < e.rs; i++) hp.fillStyle(c, 1).fillCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - (e.rs - 1) * 9 + i * 18, cy - rad - 8, 6);
     }
-    if (e.hp < e.maxHp) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, 6).fillStyle(0xff6b6b, 1).fillRect(q.x - w / 2, top, w * e.hp / e.maxHp, 6);
+    if (e.hp < e.maxHp) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top, w, e.def.boss ? 10 : 6).fillStyle(e.def.boss ? 0xc06bff : 0xff6b6b, 1).fillRect(q.x - w / 2, top, w * e.hp / e.maxHp, e.def.boss ? 10 : 6);
     if (e.sh > 0) hp.fillStyle(0x2b2622, 0.7).fillRect(q.x - w / 2, top - 8, w, 5).fillStyle(0x6bb8ff, 1).fillRect(q.x - w / 2, top - 8, w * Math.min(1, e.sh / (e.def.armor * e.maxHp)), 5);
     let dx = 0;                                                                     // 元素狀態小圓點：濕、燃燒、中毒
     for (const [k, color] of Object.entries(STATUS_DOT)) if (e.st[k] > this.g.t) { hp.fillStyle(color, 1).fillCircle(q.x - 16 + dx, top - 8, 5).lineStyle(2, 0xffffff, 1).strokeCircle(q.x - 16 + dx, top - 8, 5); dx += 13; }
@@ -148,6 +148,6 @@ export class FoeView {
     this.falling++; s.setFrame(HURT, false, false).clearTint().setDepth(12.6);
     s.setTintFill(0xffffff); this.sc.time.delayedCall(70, () => s.clearTint());
     const o = { t: 0 }, x0 = s.x, y0 = s.y, kx = s.scaleX, ky = s.scaleY, dir = -s.face, up = 84 + Math.random() * 44, far = 50 + Math.random() * 60, turn = dir * (4.2 + Math.random() * 1.6);   // 頭昏眼花地往上彈、翻一圈再縮小不見
-    this.sc.tweens.add({ targets: o, t: 1, duration: 520, onUpdate: () => { const t = o.t, k = t < 0.15 ? 1 + t * 2 : 1.3 - (t - 0.15) * 0.45;      /* 往鏡頭方向彈一下，別的怪擋不到 */ s.setPosition(x0 + dir * far * t, y0 - 4 * up * t * (1 - t) + 18 * t * t).setRotation(turn * t).setScale(kx * k, ky * k).setAlpha(t < 0.85 ? 1 : (1 - t) / 0.15); }, onComplete: () => { this.falling--; poof(this.sc.fx, s.x, s.y - 10, 58); back(); } });
+    this.sc.tweens.add({ targets: o, t: 1, duration: 520, onUpdate: () => { const t = o.t, k = t < 0.15 ? 1 + t * 2 : 1.3 - (t - 0.15) * 0.45;      /* 往鏡頭方向彈一下，別的怪擋不到 */ s.setPosition(x0 + dir * far * t, y0 - 4 * up * t * (1 - t) + 18 * t * t).setRotation(turn * t).setScale(kx * k, ky * k).setAlpha(t < 0.85 ? 1 : (1 - t) / 0.15); }, onComplete: () => { this.falling--; if (this.falling < 6) poof(this.sc.fx, s.x, s.y - 10, 58); back(); } });
   }
 }

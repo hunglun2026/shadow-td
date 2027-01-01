@@ -1,10 +1,10 @@
 // 神通的戰場畫面（規則在 core/arts.js）：箭雨、小怪爆炸、斬妖、護盾，還有拿到神通與湊成相生的提示。只讀事件，不改規則。
-import { ART_BY_ID } from '../data/arts.js?v=90b5a3bf';
-import { WALL_Y } from './layout.js?v=90b5a3bf';
-import { arrowSec } from './fx.js?v=90b5a3bf';
-import { rays, poof } from './inkfx.js?v=90b5a3bf';
-import { ribbon } from './panels.js?v=90b5a3bf';
-import { sfx } from './audio.js?v=90b5a3bf';
+import { ART_BY_ID } from '../data/arts.js?v=868ce104';
+import { WALL_Y } from './layout.js?v=868ce104';
+import { arrowSec } from './fx.js?v=868ce104';
+import { rays, poof } from './inkfx.js?v=868ce104';
+import { ribbon } from './panels.js?v=868ce104';
+import { sfx } from './audio.js?v=868ce104';
 
 const RAIN_H = 430, RAIN_MAX = 14;                                // 箭從多高落下；同一波最多畫幾支（其餘只出命中）
 export const rainMs = (i) => arrowSec(RAIN_H) * 1000 + Math.min(i, RAIN_MAX) * 28;   // 傷害字要等這麼久才出

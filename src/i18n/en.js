@@ -1316,7 +1316,9 @@ Boss 出現|Boss
 大招 {}/{}|Ult {}/{}
 補牌|Card!
 閃開落石 {} 次　被砸中 {} 次　珠子 {}/{}|Rocks dodged {} · Hit {} · Pearls {}/{}
-再撐 {} 波就見到 Boss！|{} more waves to the Boss!
+再撐 {} 波就是最後一波！|{} more waves to the final wave!
+三選一選了 {} 次|Upgrades picked: {}
+{}記下了，選完就放！|{} saved. It fires after you pick!
 圓滿！選這一局的打法|Mastered! Pick a playstyle
 一局只選一次，選了就換一種玩法|One pick per run. It changes how you play
 打法|Style
@@ -1531,9 +1533,8 @@ Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來
 還要 {} 秒|{}s to go
 點我打斷！|Tap me!
 連對 5 題！三張符咒馬上可以用|5 in a row! All charms ready
-火符！|FIRE!
 全場凍住！|FROZEN!
-雷符！|BOLT!
+
 下次三選一|Next pick
 狂熱時間！符咒冷卻加速|Frenzy! Charms recharge faster
 `;

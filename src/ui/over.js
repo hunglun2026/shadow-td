@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=90b5a3bf';
-import { SCROLL, STAR } from '../data/progression.js?v=90b5a3bf';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=90b5a3bf';
-import { GEAR, gearName } from '../data/gear.js?v=90b5a3bf';
-import { CFG } from '../core/config.js?v=90b5a3bf';
-import { stageInfo } from '../data/stages.js?v=90b5a3bf';
-import { HARD } from '../core/boss.js?v=90b5a3bf';
-import { STYLE_BY_ID } from '../core/styles.js?v=90b5a3bf';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=90b5a3bf';
-import { CHARMS } from '../core/charms.js?v=90b5a3bf';
-import { topicName } from '../data/topics.js?v=90b5a3bf';
-import { lossTip } from '../core/field.js?v=90b5a3bf';
-import { shareResult } from './share.js?v=90b5a3bf';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=90b5a3bf';
-import { hasArt, artUrl } from '../data/icons.js?v=90b5a3bf';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=90b5a3bf';
+import { h, mount } from './dom.js?v=868ce104';
+import { SCROLL, STAR } from '../data/progression.js?v=868ce104';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=868ce104';
+import { GEAR, gearName } from '../data/gear.js?v=868ce104';
+import { CFG } from '../core/config.js?v=868ce104';
+import { stageInfo } from '../data/stages.js?v=868ce104';
+import { HARD } from '../core/boss.js?v=868ce104';
+import { STYLE_BY_ID } from '../core/styles.js?v=868ce104';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=868ce104';
+import { CHARMS } from '../core/charms.js?v=868ce104';
+import { topicName } from '../data/topics.js?v=868ce104';
+import { lossTip } from '../core/field.js?v=868ce104';
+import { shareResult } from './share.js?v=868ce104';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=868ce104';
+import { hasArt, artUrl } from '../data/icons.js?v=868ce104';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=868ce104';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -122,7 +122,7 @@ function loss(g) {
   const tip = g.charms ? charmTip(g) : lossTip(g); if (!tip) return null;
   const b = g.enemies.filter((e) => e.def.boss && !e.dead), left = b.length ? Math.max(1, Math.round(100 * b.reduce((a, e) => a + e.hp, 0) / b.reduce((a, e) => a + e.maxHp, 0))) : 0;
   const last = g.cfg.STAGE_WAVES - g.wave;
-  return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip), g.cfg.STUDY && !g.cfg.DAILY && !g.cfg.TOWER && g.cfg.EASE < 3 ? h('div', { class: 'small' }, '下一次怪會輕一點打，再試試看！') : null);
+  return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就是最後一波！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip), g.cfg.STUDY && !g.cfg.DAILY && !g.cfg.TOWER && g.cfg.EASE < 3 ? h('div', { class: 'small' }, '下一次怪會輕一點打，再試試看！') : null);
 }
 
 export function renderOver(root, ctx) {
@@ -158,6 +158,7 @@ export function renderOver(root, ctx) {
     h('details', { class: 'overmore', ontoggle: (e) => { if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, h('summary', {}, '看這局的詳細數字'),
       h('div', { class: 'small srcs' }, h('b', {}, '金幣來源'), [sum.parts.waves && `守住 ${g.won ? g.wave : sum.cleared} 波 +${sum.parts.waves}`, sum.parts.boss && `打倒 Boss +${sum.parts.boss}`, sum.parts.quiz && (g.cfg.STUDY ? `答對 ${g.quiz.correct} 題 +${sum.parts.quiz}` : `守城 +${sum.parts.quiz}`), g.won && sum.parts.clear && `通關 +${sum.parts.clear}`, sum.parts.treasure && `寶藏與提早清場 +${sum.parts.treasure}`].filter(Boolean).map((t) => h('span', {}, t))),
       extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
+      g.charms && g.runPicks ? h('div', { class: 'small' }, `三選一選了 ${g.runPicks} 次`) : null,
       h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}`),
       g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
       g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).filter((a) => g.arts.have[a.id]).map((a) => `${a.name} ${g.arts.have[a.id]} 級`).join('　')) : null,
@@ -182,7 +183,7 @@ export function renderOver(root, ctx) {
   if (g.won) confetti(root);
   // 結算跳出來的位置剛好在答題鈕與符咒上面，小朋友還在連點：前 1 秒不算，還在連點就繼續擋（停手半秒才算數，最多 3 秒），不然會直接跳過結算（2027-01-01 Muse 試玩遇到）
   const card = root.firstElementChild, t0 = performance.now(); let busy = t0 + 500, eat = false;
-  card.addEventListener('pointerdown', (e) => { const n = performance.now(); eat = n < t0 + 3000 && (n < t0 + 1000 || n < busy + 500); if (eat) { busy = n; e.stopPropagation(); e.preventDefault(); } }, true);
+  card.addEventListener('pointerdown', (e) => { const n = performance.now(); eat = n < t0 + 5000 && (n < t0 + 1600 || n < busy + 900); if (eat) { busy = n; e.stopPropagation(); e.preventDefault(); } }, true);
   card.addEventListener('click', (e) => { if (eat && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
-  card.classList.add('wait'); setTimeout(() => card.classList.remove('wait'), 1000);
+  card.classList.add('wait'); setTimeout(() => card.classList.remove('wait'), 1600);
 }

@@ -1,12 +1,12 @@
 // 打怪掉落：攻擊珠、回血、升階（當局有效）、金幣與裝備（帶回家）。掉出後立刻自動吸收，不用玩家去點。
-import { shieldCap } from './damage.js?v=90b5a3bf';
-import { DROP } from '../data/progression.js?v=90b5a3bf';
-import { upgradeCard } from './hand.js?v=90b5a3bf';
-import { addXp } from './picks.js?v=90b5a3bf';
-import { artsKill } from './arts.js?v=90b5a3bf';
-import { XP_KILL, SHARD_EXCHANGE } from '../data/progression.js?v=90b5a3bf';
-import { GEAR } from '../data/gear.js?v=90b5a3bf';
-import { SCROLL } from '../data/progression.js?v=90b5a3bf';
+import { shieldCap } from './damage.js?v=868ce104';
+import { DROP } from '../data/progression.js?v=868ce104';
+import { upgradeCard } from './hand.js?v=868ce104';
+import { addXp } from './picks.js?v=868ce104';
+import { artsKill } from './arts.js?v=868ce104';
+import { XP_KILL, SHARD_EXCHANGE } from '../data/progression.js?v=868ce104';
+import { GEAR } from '../data/gear.js?v=868ce104';
+import { SCROLL } from '../data/progression.js?v=868ce104';
 
 // 小怪偶爾掉金幣（以前是符片，結算再換成一樣多的金幣）
 function coin(g, e, n) {
@@ -37,8 +37,8 @@ function fireOrb(g, e) {
 
 function woodOrb(g, e) {
   const h = g.hero;
-  if (h.hp < h.max) h.hp = Math.min(h.max, h.hp + DROP.woodHeal);
-  else h.shield = Math.min(shieldCap(g), h.shield + DROP.woodHeal);
+  if (h.hp < h.max) h.hp = Math.min(h.max, h.hp + DROP.woodHeal * (g.plan ? g.cfg.SIMPLE_MODE.orb : 1));
+  else h.shield = Math.min(shieldCap(g), h.shield + DROP.woodHeal * (g.plan ? g.cfg.SIMPLE_MODE.orb : 1));
   g.events.push({ type: 'drop', kind: 'wood', x: e.x, id: e.id });
 }
 

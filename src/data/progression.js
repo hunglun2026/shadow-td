@@ -43,7 +43,7 @@ export const REWARD = {
 };
 
 // 三星：過關時剩下的血量比例。二星、三星各有一次寶箱（每關每種模式只能領一次）
-export const STAR = { two: 0.5, three: 0.85, chest: { 2: (stage) => 150 + 20 * stage, 3: (stage) => 300 + 40 * stage } };
+export const STAR = { two: 0.3, three: 0.6, chest: { 2: (stage) => 150 + 20 * stage, 3: (stage) => 300 + 40 * stage } };
 // 親手守牆：看整場血量最低掉到幾成（最後補滿不算），要全程守得漂亮才有三星
 STAR.low = [0.35, 0.65];
 export const starsLow = (low) => (low >= STAR.low[1] ? 3 : low >= STAR.low[0] ? 2 : 1);

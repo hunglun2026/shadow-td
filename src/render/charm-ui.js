@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=90b5a3bf';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=90b5a3bf';
-import { useCharm } from '../core/game.js?v=90b5a3bf';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=90b5a3bf';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=90b5a3bf';
-import { FONT, fit } from './skin.js?v=90b5a3bf';
-import { sfx } from './audio.js?v=90b5a3bf';
-import { iceIcon } from './ice-icon.js?v=90b5a3bf';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=868ce104';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=868ce104';
+import { useCharm } from '../core/game.js?v=868ce104';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=868ce104';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=868ce104';
+import { FONT, fit } from './skin.js?v=868ce104';
+import { sfx } from './audio.js?v=868ce104';
+import { iceIcon } from './ice-icon.js?v=868ce104';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -66,7 +66,7 @@ export class CharmUI {
       s.bg.setPosition(x, y).setScale(q / 3); s.icon.setPosition(x, y - 21 * q).setScale(46 * q / s.icon.frame.height);
       fit(s.name.setPosition(x, y + 17 * q), 60 * q); fit(s.sub.setPosition(x, y + 36 * q), 58 * q);
       s.glow.setVisible(ok).setPosition(x, y).setScale(q * 0.5).setAlpha(brk ? 1 : 0.45 + 0.3 * Math.sin(now / 260 + i)).setTint(brk ? 0xff4a2a : EL_COLOR[c.el]);
-      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(brk && this.g.cfg.STUDY)); s.tag.setVisible(brk).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText('點我打斷！');
+      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(brk && this.g.cfg.STUDY)); s.tag.setVisible(brk && (this.g.stage <= 2 || !!this.g.cfg.STUDY)).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText('點我打斷！');
       if (!ok) {
         const r = Math.min(1, m.cd[c.id] / m.max[c.id]), H = 108 * q, top = y - 55 * q, n = String(Math.ceil(m.cd[c.id]));
         b.fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, H, 8 * q).fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, Math.max(18, H * r), 8 * q);
@@ -114,7 +114,7 @@ export function charmEvent(s, ev, P, now) {
     for (const [n, x] of ev.at.entries()) {
       const y = Math.max(GROUND_Y + 60, Math.min(WALL_Y - 60, distY(x))), ry = ev.r * PX_PER * 0.8;
       throwCharm(fx, 'fire', hx, hy, 360, y, FLY, () => {
-        if (!n) { tint(s, 0xff6a1a, 0.3, 380); title(s, '火符！', '#ffd23f', '#7a1f0f'); s.hitstop = Math.max(s.hitstop, 0.08); }
+        if (!n) { tint(s, 0xff6a1a, 0.3, 380); s.hitstop = Math.max(s.hitstop, 0.08); }
         s._shake(320, 0.009); fx.glow(360, y, 640, 0xff8a2a, 0.45, 0.9, 25); sfx.crit();
         castSpread(fx, 'fire', 360, y - ry * 0.55, ry * 0.7, { lite: true, delay: 0.08 }); castSpread(fx, 'fire', 360, y + ry * 0.35, ry); 
       });
@@ -132,7 +132,7 @@ export function charmEvent(s, ev, P, now) {
     const d = s.add.rectangle(360, 640, 720, 4000, 0x0e0820, 0.55).setDepth(10.5);
     s.tweens.add({ targets: d, alpha: 0, delay: 420, duration: 300, onComplete: () => d.destroy() });
     s.time.delayedCall(190, () => {
-      tint(s, 0xe6ccff, 0.5, 200); title(s, '雷符！', '#f0d9ff', '#4a1d86'); s._shake(300, 0.011); s.hitstop = Math.max(s.hitstop, 0.1); sfx.cast('thunder'); sfx.crit();
+      tint(s, 0xe6ccff, 0.5, 200); s._shake(300, 0.011); s.hitstop = Math.max(s.hitstop, 0.1); sfx.cast('thunder'); sfx.crit();
       ev.at.forEach(([x, id]) => {
         const q = P(x, id);
         for (let k = 0; k < 2; k++) s.time.delayedCall(k * 110, () => fx.bolt(q.x + (Math.random() - 0.5) * 120, -40, q.x, q.y - 10, 3));

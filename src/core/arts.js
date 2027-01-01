@@ -1,12 +1,14 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=90b5a3bf';
-import { styleUlt, styleUltNeed } from './styles.js?v=90b5a3bf';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=90b5a3bf';
-import { hitWith } from './reactions.js?v=90b5a3bf';
-import { drawCard, upgradeCard } from './hand.js?v=90b5a3bf';
+import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=868ce104';
+import { styleUlt, styleUltNeed } from './styles.js?v=868ce104';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=868ce104';
+import { hitWith } from './reactions.js?v=868ce104';
+import { drawCard, upgradeCard } from './hand.js?v=868ce104';
 
 // 三選一的節奏：一般關卡（短版波次）用簡單模式的 pace，一場約 5 次；試煉塔、每日挑戰與舊玩法照 PACE。回傳 [第一次, 之後每隔幾波, 太久沒跳幾秒補一次]
 export const paceOf = (cfg) => { const p = cfg.SIMPLE && !cfg.TOWER && !cfg.DAILY && cfg.SIMPLE_MODE.pace; return p ? [p[0], p[cfg.STUDY ? 2 : 1], p[3]] : [PACE.first, PACE.every, PACE.slow]; };
+// 一般關卡：第一次三選一最早幾秒、之後至少隔幾秒（開場只做「點符咒」一件事，2027-01-02 Muse 第 20 輪）
+const gateOf = (g, i) => (g.plan ? g.cfg.SIMPLE_MODE.gate[i] * (g.speed || 1) : 0);
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: paceOf(cfg)[0], due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
 export const val = (g, id) => { const n = artLv(g, id); return n ? ART_BY_ID[id].v[n - 1] : 0; };
@@ -39,7 +41,7 @@ export function artsKill(g, e) {
   const a = g.arts;
   if (!a) return;
   a.got += e.art || 0;
-  while (a.got >= a.next) { a.next += paceOf(g.cfg)[1]; a.due++; a.idle = 0; }
+  while (a.got >= a.next && g.t >= (a.gate ?? gateOf(g, 0))) { a.gate = g.t + gateOf(g, 1); a.next += paceOf(g.cfg)[1]; a.due++; a.idle = 0; }
   const n = val(g, 'leech');
   if (n && ++a.kills >= n) {
     a.kills = 0;
@@ -165,7 +167,7 @@ export function every(g, id, s0, dt) { const c = g.arts.cd, secs = s0 * artCd(g)
 export function updateArts(g, dt) {
   const a = g.arts;
   if (!a) return;
-  if (!a.due && g.wave && (a.idle = (a.idle || 0) + dt) > paceOf(g.cfg)[2] / (g.runPicks ? 1 : 2) && a.lateN !== g.wave) { a.idle = 0; a.lateN = g.wave; a.due++; }   // 每波最多補一次
+  if (!a.due && g.wave && (a.idle = (a.idle || 0) + dt) > paceOf(g.cfg)[2] / (g.runPicks ? 1 : 2) && a.lateN !== g.wave && g.t >= (a.gate ?? gateOf(g, 0))) { a.gate = g.t + gateOf(g, 1); a.idle = 0; a.lateN = g.wave; a.due++; }   // 每波最多補一次
   g.src = 'art';
   for (const b of a.q.splice(0, 6)) {                                      // 爆爆妖：一步最多處理 6 個，連環炸看得出一個接一個
     g.events.push({ type: 'corpse', x: b.x, id: b.id });

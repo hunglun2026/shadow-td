@@ -1,14 +1,14 @@
 // 施放符咒：瞬間範圍、持續區域、召喚、連鎖閃電、落雷、回復。資料在 data/spells.js。
-import { spellOf, LV_MUL } from '../data/spells.js?v=90b5a3bf';
-import { aimX } from './aim.js?v=90b5a3bf';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=90b5a3bf';
-import { hitWith, mark } from './reactions.js?v=90b5a3bf';
-import { chainHit, chainFinish, ultBlast } from './chain.js?v=90b5a3bf';
-import { chargeCast, breakEl } from './boss.js?v=90b5a3bf';
-import { heroCast } from './heroes.js?v=90b5a3bf';
-import { HERO_OF } from '../data/heroes.js?v=90b5a3bf';
-import { styleSpell } from './styles.js?v=90b5a3bf';
-import { artsCast, spellScale, pctDmg } from './arts.js?v=90b5a3bf';
+import { spellOf, LV_MUL } from '../data/spells.js?v=868ce104';
+import { aimX } from './aim.js?v=868ce104';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=868ce104';
+import { hitWith, mark } from './reactions.js?v=868ce104';
+import { chainHit, chainFinish, ultBlast } from './chain.js?v=868ce104';
+import { chargeCast, breakEl } from './boss.js?v=868ce104';
+import { heroCast } from './heroes.js?v=868ce104';
+import { HERO_OF } from '../data/heroes.js?v=868ce104';
+import { styleSpell } from './styles.js?v=868ce104';
+import { artsCast, spellScale, pctDmg } from './arts.js?v=868ce104';
 
 // 這張牌現在的實際強度：階級（合成與手牌滿了的補給升上去）x 連招 x 主角
 function powerOf(g, el, stage, spell) {
