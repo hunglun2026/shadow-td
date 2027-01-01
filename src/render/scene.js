@@ -1,36 +1,37 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { FORMS } from '../core/field.js?v=6494b256';
-import { CFG } from '../core/config.js?v=6494b256';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=6494b256';
-import { step } from '../core/game.js?v=6494b256';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=6494b256';
-import { buildTextures } from './textures.js?v=6494b256';
-import { THEMES } from '../data/stages.js?v=6494b256';
-import { battleArt, needOf } from './needs.js?v=6494b256';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=6494b256';
-import { HandUI } from './hand-ui.js?v=6494b256';
-import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=6494b256';
-import { Hud } from './hud.js?v=6494b256';
-import { sfx, music } from './audio.js?v=6494b256';
-import { shakeOn } from './prefs.js?v=6494b256';
-import { ART_V } from '../../assets/art/list.js?v=6494b256';
-import { tierOf } from '../data/arts.js?v=6494b256';
-import { PTS_PER_LV } from '../data/progression.js?v=6494b256';
-import { HeroView } from './heroview.js?v=6494b256';
-import { ZoneView, SUCKED } from './zones.js?v=6494b256';
-import { BeastView } from './beastview.js?v=6494b256';
-import { artEvent, rainMs } from './artfx.js?v=6494b256';
-import { chainEvent } from './chainfx.js?v=6494b256';
-import { BossFx, bossEvent } from './bossfx.js?v=6494b256';
-import { FoeView } from './foeview.js?v=6494b256';
-import { rockImpact } from './rockfx.js?v=6494b256';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=6494b256';
-import { Ambience } from './ambience.js?v=6494b256';
-import { ActView } from './actview.js?v=6494b256';
-import { Drive } from './drive.js?v=6494b256';
-import { makeBtn } from './skin.js?v=6494b256';
-import { ribbon, PauseBox } from './panels.js?v=6494b256';
+import { FORMS } from '../core/field.js?v=39da1df6';
+import { CFG } from '../core/config.js?v=39da1df6';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=39da1df6';
+import { step } from '../core/game.js?v=39da1df6';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=39da1df6';
+import { buildTextures } from './textures.js?v=39da1df6';
+import { THEMES } from '../data/stages.js?v=39da1df6';
+import { battleArt, needOf } from './needs.js?v=39da1df6';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=39da1df6';
+import { HandUI } from './hand-ui.js?v=39da1df6';
+import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=39da1df6';
+import { Hud } from './hud.js?v=39da1df6';
+import { sfx, music } from './audio.js?v=39da1df6';
+import { shakeOn } from './prefs.js?v=39da1df6';
+import { ART_V } from '../../assets/art/list.js?v=39da1df6';
+import { tierOf } from '../data/arts.js?v=39da1df6';
+import { HERO_OF } from '../data/heroes.js?v=39da1df6';
+import { PTS_PER_LV } from '../data/progression.js?v=39da1df6';
+import { HeroView } from './heroview.js?v=39da1df6';
+import { ZoneView, SUCKED } from './zones.js?v=39da1df6';
+import { BeastView } from './beastview.js?v=39da1df6';
+import { artEvent, rainMs } from './artfx.js?v=39da1df6';
+import { chainEvent } from './chainfx.js?v=39da1df6';
+import { BossFx, bossEvent } from './bossfx.js?v=39da1df6';
+import { FoeView } from './foeview.js?v=39da1df6';
+import { rockImpact } from './rockfx.js?v=39da1df6';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=39da1df6';
+import { Ambience } from './ambience.js?v=39da1df6';
+import { ActView } from './actview.js?v=39da1df6';
+import { Drive } from './drive.js?v=39da1df6';
+import { makeBtn } from './skin.js?v=39da1df6';
+import { ribbon, PauseBox } from './panels.js?v=39da1df6';
 
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
@@ -428,7 +429,7 @@ export class BattleScene extends Phaser.Scene {
     if (C.TOWER) { ribbon(this, `試煉塔 第 ${n} 層`, this.g.bossWave ? 'Boss！' : '', this.g.bossWave); return; }
     const boss = n % 5 === 0 && n >= 10, mid = n === 7 || n === 13;
     const fm = FORMS[this.g.f?.form];
-    ribbon(this, `第 ${n} 波`, boss ? '大 Boss 出現！' : mid ? '中型 Boss！' : fm ? `${fm.name}：${fm.tip}` : '', boss, fm ? 1000 : 750);
+    ribbon(this, `第 ${n} 波`, boss ? '大 Boss 出現！' : mid ? '中型 Boss！' : fm ? `${fm.name}：${fm.tip}` : n === 1 && C.SIMPLE ? `${HERO_OF[this.g.who].name}　第 ${this.g.stage} 關` : '', boss, fm ? 1000 : 750);
   }
 
   // 施放的手繪特效：技能各有自己的樣子，符咒依元素在三條路上炸開。回傳 false 代表圖還沒載入

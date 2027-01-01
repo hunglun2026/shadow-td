@@ -1,9 +1,10 @@
 // 神通的戰場畫面（規則在 core/arts.js）：箭雨、小怪爆炸、斬妖、護盾，還有拿到神通與湊成相生的提示。只讀事件，不改規則。
-import { WALL_Y } from './layout.js?v=6494b256';
-import { arrowSec } from './fx.js?v=6494b256';
-import { rays, poof } from './inkfx.js?v=6494b256';
-import { ribbon } from './panels.js?v=6494b256';
-import { sfx } from './audio.js?v=6494b256';
+import { ART_BY_ID } from '../data/arts.js?v=39da1df6';
+import { WALL_Y } from './layout.js?v=39da1df6';
+import { arrowSec } from './fx.js?v=39da1df6';
+import { rays, poof } from './inkfx.js?v=39da1df6';
+import { ribbon } from './panels.js?v=39da1df6';
+import { sfx } from './audio.js?v=39da1df6';
 
 const RAIN_H = 430, RAIN_MAX = 14;                                // 箭從多高落下；同一波最多畫幾支（其餘只出命中）
 export const rainMs = (i) => arrowSec(RAIN_H) * 1000 + Math.min(i, RAIN_MAX) * 28;   // 傷害字要等這麼久才出
@@ -34,7 +35,7 @@ export function artEvent(s, ev, P, once) {
     case 'art': {
       const full = ev.lv >= 3;
       rays(fx, s.heroX ?? 360, WALL_Y + 20, full ? 560 : 380, full ? 1.1 : 0.7, 9.8);
-      fx.text(360, 330, full && !ev.style ? `${ev.name}　圓滿！` : ev.name, full ? '#ffd23f' : '#fff3dc', full ? 48 : 36);
+      if (!(full && ART_BY_ID[ev.id]?.beast)) fx.text(360, 330, full && !ev.style ? `${ev.name}　圓滿！` : ev.name, full ? '#ffd23f' : '#fff3dc', full ? 48 : 36);
       sfx.level(); s.hero.cheer(s.time.now - 300);
       if (full) s._shake(180, 0.004);
       return true;

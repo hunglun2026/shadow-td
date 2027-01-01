@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=6494b256';
-import { SCROLL, STAR } from '../data/progression.js?v=6494b256';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=6494b256';
-import { GEAR, gearName } from '../data/gear.js?v=6494b256';
-import { CFG } from '../core/config.js?v=6494b256';
-import { stageInfo } from '../data/stages.js?v=6494b256';
-import { HARD } from '../core/boss.js?v=6494b256';
-import { STYLE_BY_ID } from '../core/styles.js?v=6494b256';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=6494b256';
-import { CHARMS } from '../core/charms.js?v=6494b256';
-import { topicName } from '../data/topics.js?v=6494b256';
-import { lossTip } from '../core/field.js?v=6494b256';
-import { shareResult } from './share.js?v=6494b256';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=6494b256';
-import { hasArt, artUrl } from '../data/icons.js?v=6494b256';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=6494b256';
+import { h, mount } from './dom.js?v=39da1df6';
+import { SCROLL, STAR } from '../data/progression.js?v=39da1df6';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=39da1df6';
+import { GEAR, gearName } from '../data/gear.js?v=39da1df6';
+import { CFG } from '../core/config.js?v=39da1df6';
+import { stageInfo } from '../data/stages.js?v=39da1df6';
+import { HARD } from '../core/boss.js?v=39da1df6';
+import { STYLE_BY_ID } from '../core/styles.js?v=39da1df6';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=39da1df6';
+import { CHARMS } from '../core/charms.js?v=39da1df6';
+import { topicName } from '../data/topics.js?v=39da1df6';
+import { lossTip } from '../core/field.js?v=39da1df6';
+import { shareResult } from './share.js?v=39da1df6';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=39da1df6';
+import { hasArt, artUrl } from '../data/icons.js?v=39da1df6';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=39da1df6';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -141,7 +141,7 @@ export function renderOver(root, ctx) {
     g.won && !g.cfg.DAILY ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
     timeLine(g),
     sum.grow && sum.grow.to > sum.grow.from ? h('div', { class: 'growget' }, h('b', {}, '自動變強！'), h('span', {}, `戰力 ${sum.grow.from} → ${sum.grow.to}`)) : null,
-    gotCards(g), loss(g), versus(g), markRows(g, sum, profile), ahead(g),
+    gotCards(g), studyLine(g, sum.study), loss(g), versus(g), markRows(g, sum, profile), ahead(g),
     h('div', { class: 'rewards' },
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
@@ -154,10 +154,9 @@ export function renderOver(root, ctx) {
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
       null),
     h('div', { class: 'small', id: 'rankline' }, ''),
-    h('details', { class: 'overmore' }, h('summary', {}, '看這局的詳細數字'),
+    h('details', { class: 'overmore', ontoggle: (e) => { if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, h('summary', {}, '看這局的詳細數字'),
       h('div', { class: 'small srcs' }, h('b', {}, '金幣來源'), [sum.parts.waves && `守住 ${g.won ? g.wave : sum.cleared} 波 +${sum.parts.waves}`, sum.parts.boss && `打倒 Boss +${sum.parts.boss}`, sum.parts.quiz && (g.cfg.STUDY ? `答對 ${g.quiz.correct} 題 +${sum.parts.quiz}` : `守城 +${sum.parts.quiz}`), g.won && sum.parts.clear && `通關 +${sum.parts.clear}`, sum.parts.treasure && `寶藏與提早清場 +${sum.parts.treasure}`].filter(Boolean).map((t) => h('span', {}, t))),
       extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
-      studyLine(g, sum.study),
       h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}`),
       g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
       g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).filter((a) => g.arts.have[a.id]).map((a) => `${a.name} ${g.arts.have[a.id]} 級`).join('　')) : null,

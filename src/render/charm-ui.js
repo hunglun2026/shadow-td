@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=6494b256';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=6494b256';
-import { useCharm } from '../core/game.js?v=6494b256';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=6494b256';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=6494b256';
-import { FONT, fit } from './skin.js?v=6494b256';
-import { sfx } from './audio.js?v=6494b256';
-import { iceIcon } from './ice-icon.js?v=6494b256';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=39da1df6';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=39da1df6';
+import { useCharm } from '../core/game.js?v=39da1df6';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=39da1df6';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=39da1df6';
+import { FONT, fit } from './skin.js?v=39da1df6';
+import { sfx } from './audio.js?v=39da1df6';
+import { iceIcon } from './ice-icon.js?v=39da1df6';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -37,7 +37,7 @@ export class CharmUI {
     if (g.over || g.pick || this.scene.paused) return;
     s.at = now;
     if (useCharm(g, s.c.id)) return;
-    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) - 34, charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 34);
+    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 34);
   }
 
   // 答對一題：三張符咒一起跳一下，還在等的寫「快 4 秒」，看得懂答題幫到什麼
@@ -60,7 +60,7 @@ export class CharmUI {
       s.bg.setPosition(x, y).setScale(q / 3); s.icon.setPosition(x, y - 21 * q).setScale(46 * q / s.icon.frame.height);
       fit(s.name.setPosition(x, y + 17 * q), 60 * q); fit(s.sub.setPosition(x, y + 36 * q), 58 * q);
       s.glow.setVisible(ok).setPosition(x, y).setScale(q * 0.5).setAlpha(brk ? 1 : 0.45 + 0.3 * Math.sin(now / 260 + i)).setTint(brk ? 0xff4a2a : EL_COLOR[c.el]);
-      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.tag.setVisible(brk).setPosition(x, y - 62 * q); if (brk) s.tag.setText('點我打斷！');
+      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(brk && this.g.cfg.STUDY)); s.tag.setVisible(brk).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText('點我打斷！');
       if (!ok) {
         const r = Math.min(1, m.cd[c.id] / m.max[c.id]), H = 108 * q, top = y - 55 * q, n = String(Math.ceil(m.cd[c.id]));
         b.fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, H, 8 * q).fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, Math.max(18, H * r), 8 * q);
@@ -114,9 +114,9 @@ export function charmEvent(s, ev, P, now) {
       });
     }
   } else if (ev.id === 'ice') {
-    sfx.cast('water');
+    sfx.cast('water'); const brk = g.events.some((e) => e.type === 'charge_break');      // 打斷 Boss 時大字只留「打斷！」，不要跟「全場凍住！」疊在一起
     s.time.delayedCall(200, () => {
-      tint(s, 0xbfeaff, 0.6, 420); title(s, '全場凍住！', '#e6fbff', '#1d5f96'); s._shake(240, 0.006); s.hitstop = Math.max(s.hitstop, 0.1); sfx.react();
+      tint(s, 0xbfeaff, 0.6, 420); if (!brk) title(s, '全場凍住！', '#e6fbff', '#1d5f96'); s._shake(240, 0.006); s.hitstop = Math.max(s.hitstop, 0.1); sfx.react();
       const on = g.enemies.filter((e) => !e.dead).slice(0, 9);
       on.forEach((e, i) => { const q = P(e.x, e.id); inkBoom(fx, 'ice', q.x, q.y, e.def.size > 40 ? 150 : 96, { lite: i > 3 }); });
       const secs = 2.6, frost = s.add.rectangle(360, (GROUND_Y + WALL_Y) / 2, 720, WALL_Y - GROUND_Y + 60, 0x9fdcff, 0.3).setDepth(4.9);      // 地面泛一層冰藍，凍住多久就留多久

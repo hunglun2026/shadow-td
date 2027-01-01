@@ -717,7 +717,7 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .overarts .aown { margin: 0 auto 2px; }
 @media (prefers-reduced-motion: reduce) { .artcard { animation: none; } }
 /* 結算頁：主要兩顆按鈕黏在畫面下緣，不用捲到底才按得到下一關 */
-.overbar { position: sticky; bottom: -2px; z-index: 3; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.5fr) minmax(0, .9fr); gap: 10px; margin: 8px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 234, 212, 0), #f5ead4 26%); }
+.overbar { position: sticky; bottom: -2px; z-index: 3; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.5fr) minmax(0, .9fr); gap: 10px; margin: 8px -4px 0; padding: 12px 4px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(245, 234, 212, 0), #f5ead4 12%); }
 .overbar .go { width: 100%; margin: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; font-size: clamp(16px, 4.6vw, 22px); }
 /* 圖鑑三個分頁平分一列，英文字長也不溢出 */
 .codex .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
