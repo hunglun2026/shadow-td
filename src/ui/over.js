@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=18c21ca4';
-import { SCROLL, STAR } from '../data/progression.js?v=18c21ca4';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=18c21ca4';
-import { GEAR, gearName } from '../data/gear.js?v=18c21ca4';
-import { CFG } from '../core/config.js?v=18c21ca4';
-import { stageInfo } from '../data/stages.js?v=18c21ca4';
-import { HARD } from '../core/boss.js?v=18c21ca4';
-import { STYLE_BY_ID } from '../core/styles.js?v=18c21ca4';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=18c21ca4';
-import { CHARMS } from '../core/charms.js?v=18c21ca4';
-import { topicName } from '../data/topics.js?v=18c21ca4';
-import { lossTip } from '../core/field.js?v=18c21ca4';
-import { shareResult } from './share.js?v=18c21ca4';
-import { SRC_INFO } from '../data/arts.js?v=18c21ca4';
-import { hasArt, artUrl } from '../data/icons.js?v=18c21ca4';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=18c21ca4';
+import { h, mount } from './dom.js?v=323097a5';
+import { SCROLL, STAR } from '../data/progression.js?v=323097a5';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=323097a5';
+import { GEAR, gearName } from '../data/gear.js?v=323097a5';
+import { CFG } from '../core/config.js?v=323097a5';
+import { stageInfo } from '../data/stages.js?v=323097a5';
+import { HARD } from '../core/boss.js?v=323097a5';
+import { STYLE_BY_ID } from '../core/styles.js?v=323097a5';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=323097a5';
+import { CHARMS } from '../core/charms.js?v=323097a5';
+import { topicName } from '../data/topics.js?v=323097a5';
+import { lossTip } from '../core/field.js?v=323097a5';
+import { shareResult } from './share.js?v=323097a5';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=323097a5';
+import { hasArt, artUrl } from '../data/icons.js?v=323097a5';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=323097a5';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -79,6 +79,19 @@ function versus(g) {
     : a.won ? '' : b.wave > a.wave ? `比上一局多撐 ${b.wave - a.wave} 波` : '';
   return t ? h('div', { class: 'gearget' }, t) : null;
 }
+// 計時：過關的話跟自己以前最快的那次比（每關、每種模式各記一個，只存在這台的瀏覽器）
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function timeLine(g) {
+  const now = h('span', {}, `⏱ 用時 ${mmss(g.t)}`); let note = '';
+  if (g.won && !g.cfg.DAILY && !g.cfg.TOWER && (g.speed || 1) <= 1) {
+    try {
+      const all = JSON.parse(localStorage.getItem('shadow-td-best') || '{}'), k = `${g.cfg.STUDY ? 'q' : 'f'}${g.stage}`, old = all[k], t = Math.floor(g.t);
+      if (!old || t < old) { all[k] = t; localStorage.setItem('shadow-td-best', JSON.stringify(all)); }
+      note = !old ? '' : t < old ? `最快紀錄！快了 ${old - t} 秒` : `最快 ${mmss(old)}`;
+    } catch (e) { /* 存不了就不比 */ }
+  }
+  return h('div', { class: 'overtime' }, now, note ? h('b', {}, `　${note}`) : null);
+}
 // 挑戰印記：這關三個各做到哪，拿到的打亮
 function markRows(g, sum, profile) {
   if (!markOn(g)) return null;
@@ -102,7 +115,7 @@ function charmTip(g) {
   if ((g.hits | 0) > (g.breaks | 0)) return 'Boss 蓄力時點冰符，就能打斷牠的大招';
   if (all < g.t / 9) return `這局放了 ${all} 次符咒。亮起來就點，可以放更多次`;
   if (u[few.id] < all * 0.2) return `${few.name}只用了 ${u[few.id]} 次，${{ fire: '怪擠在一起時點它', ice: '怪靠到牆邊時點它', bolt: '大隻的怪來時點它' }[few.id]}`;
-  return '攻擊力和攻擊速度也要選，光靠神通打不動後面的怪';
+  return `「${baseOf(g.who).map((a) => a.name).join('」「')}」也要選，光靠神通打不動後面的怪`;
 }
 // 輸了：Boss 還剩多少血、這局為什麼輸（親手守牆才有）
 function loss(g) {
@@ -126,6 +139,7 @@ export function renderOver(root, ctx) {
     sum.tower ? h('div', { class: 'newbest' }, sum.tower.newBest ? `新紀錄！最高第 ${sum.tower.best} 層` : `最高紀錄第 ${sum.tower.best} 層`)
     : g.won && g.cfg.DAILY ? h('div', { class: 'newbest' }, '今日挑戰完成') : g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     g.won && !g.cfg.DAILY ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
+    timeLine(g),
     sum.grow && sum.grow.to > sum.grow.from ? h('div', { class: 'growget' }, h('b', {}, '自動變強！'), h('span', {}, `戰力 ${sum.grow.from} → ${sum.grow.to}`)) : null,
     gotCards(g), loss(g), versus(g), markRows(g, sum, profile), ahead(g),
     h('div', { class: 'rewards' },
@@ -143,9 +157,9 @@ export function renderOver(root, ctx) {
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
       null),
     h('div', { class: 'small', id: 'rankline' }, ''),
-    h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}　用時 ${Math.floor(g.t / 60)} 分 ${String(Math.floor(g.t % 60)).padStart(2, '0')} 秒`),
+    h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}`),
     g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
-    g.arts && (g.arts.have.atk || g.arts.have.spd) ? h('div', { class: 'small' }, `攻擊力 ${g.arts.have.atk | 0} 級　攻擊速度 ${g.arts.have.spd | 0} 級`) : null,
+    g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).map((a) => `${a.name} ${g.arts.have[a.id] | 0} 級`).join('　')) : null,
     g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
     (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（點冰符可以打斷）' : ''}`) : null,
     g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,

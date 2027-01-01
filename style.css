@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=2de9fd79") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=a43d81da") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -827,3 +827,49 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .gotrow span { padding: 3px 10px; border-radius: 10px; background: #fff; border: 2px solid #e0a52a; font-weight: 900; font-size: 19px; animation: gotin .35s backwards; } @keyframes gotin { from { opacity: 0; transform: scale(.3); } }
 .coach { width: max-content; max-width: min(94vw, 520px); top: 15%; } .coach .coachskip { margin-top: 3px; }
 .homefoot { flex-wrap: nowrap; } .homefoot .link, .homefoot > * { white-space: nowrap; } @media (max-width: 400px) { .homefoot { gap: 6px; } .homefoot .link { font-size: 12.5px; padding-left: 2px; padding-right: 2px; } .homefoot > * { font-size: 11.5px; } }
+
+/* 語音開關、計時、注音練習（2027-01-02） */
+.voicebtn { flex: none; min-height: 44px; padding: 0 12px; font-family: inherit; font-size: 15px; font-weight: 900; white-space: nowrap; color: #fff; background: #2f8a5a; border: 3px solid #34241a; border-radius: 22px; cursor: pointer; }
+.voicebtn.off { background: #8d7f6c; }
+.artpick .voicebtn { justify-self: end; margin: -6px 0; }
+.uptop:has(.voicebtn) { flex-wrap: nowrap; gap: 6px; }
+.uptop:has(.voicebtn) h1 { font-size: clamp(17px, 4.9vw, 24px); padding-inline: 16px; min-width: 0; white-space: nowrap; }
+.zytabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.zytabs button { min-height: 46px; padding: 0 2px; font-family: inherit; font-weight: 900; font-size: 18px; color: #34241a; background: #e9dcb8; border: 3px solid #34241a; border-radius: 12px; white-space: nowrap; cursor: pointer; }
+.zytabs .on { background: #c8452f; color: #fff3dc; }
+.zypage .uptop { margin: 0; }
+.overtime { font-weight: 900; font-size: 18px; color: var(--ink); margin: 2px 0 4px; }
+b.tico.zyico { display: grid; place-items: center; font-size: 27px; font-weight: 900; color: #fff3dc !important; background: #c8452f; border: 3px solid #34241a; border-radius: 12px; line-height: 1; }
+.qlinks { display: flex; justify-content: center; gap: 18px; margin-top: 12px; } html[lang="en"] .homefoot .link { padding-inline: 2px; letter-spacing: -.3px; padding-inline: 0 !important; font-size: 11.5px !important; } .qlinks .link.link { margin: 0; white-space: nowrap; }
+.card.wide.zypage { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.zypage > * { flex: none; margin: 0; }
+.zybig { position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; padding: 6px 30px 6px 8px; font: inherit; color: var(--ink); background: #fffaf0; border: 4px solid #34241a; border-radius: 16px; box-shadow: 0 4px 0 #34241a; cursor: pointer; text-align: left; }
+.zybig > b { font-size: 68px; line-height: 1.1; font-weight: 900; color: #c8452f; min-width: 74px; text-align: center; }
+.zybig > i { font-style: normal; font-size: 50px; line-height: 1; }
+.zybig > span { white-space: nowrap; font-size: 25px; font-weight: 900; }
+.zybig small { display: block; font-size: 17px; font-weight: 700; color: #5a4c3e; }
+.zybig em, .zyask em { position: absolute; right: 10px; top: 8px; font-style: normal; font-size: 22px; }
+.zygrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.zygrid button { --c: #c8452f; font-family: inherit; font-weight: 900; font-size: 25px; line-height: 1; min-height: 46px; padding: 0; color: #34241a; background: #fffaf0; border: 3px solid var(--c); border-radius: 11px; cursor: pointer; }
+.zygrid .g1 { --c: #2f7fb8; } .zygrid .g2 { --c: #2f8a5a; } .zygrid .g3 { --c: #8a4fc0; }
+.zygrid .on { background: var(--c); color: #fff; }
+.zychips { display: flex; gap: 6px; justify-content: center; }
+.zychips button { flex: 1; min-height: 44px; padding: 0 4px; font-family: inherit; font-weight: 800; font-size: 15px; line-height: 1; color: #34241a; background: #fffaf0; border: 2px solid #7a5a3a; border-radius: 22px; white-space: nowrap; cursor: pointer; }
+.zychips .on { background: #34241a; color: #fff3dc; }
+.zydots { display: flex; gap: 7px; justify-content: center; }
+.zydots i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #7a5a3a; background: #fffaf0; }
+.zydots .on { background: #4db36c; } .zydots .now { background: #ffd23f; scale: 1.25; }
+.zyask { position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 148px; padding: 10px; font: inherit; color: var(--ink); background: #fffaf0; border: 4px solid #34241a; border-radius: 18px; box-shadow: 0 4px 0 #34241a; cursor: pointer; }
+.zyask b { font-size: 62px; line-height: 1.15; font-weight: 900; } .zyask span { font-size: 21px; font-weight: 900; }
+.zyask.hear b { font-size: 74px; animation: zyPulse 1.6s ease-in-out infinite; }
+@keyframes zyPulse { 50% { transform: scale(1.1); } }
+.zyopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.zyopts button { min-height: 92px; padding: 4px; font-family: inherit; font-weight: 900; font-size: 44px; line-height: 1.1; color: #34241a; background: #ffe9b0; border: 4px solid #34241a; border-radius: 16px; box-shadow: 0 5px 0 #34241a; cursor: pointer; }
+.zyopts .right { background: #7fd694; } .zyopts .wrong { background: #f0a08f; } .zyopts .dim { opacity: .45; }
+.zynote { text-align: center; min-height: 28px; font-size: 18px; font-weight: 800; color: #5a4c3e; }
+.zydone { display: grid; justify-items: center; gap: 8px; padding: 12px; } .zydone b { font-size: 30px; } .zydone p { margin: 0; font-size: 17px; font-weight: 700; }
+.zystars { font-size: 60px; line-height: 1; color: #f0a91c; letter-spacing: 6px; }
+.zybad { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .zybad button { min-width: 54px; min-height: 54px; font-family: inherit; font-weight: 900; font-size: 28px; line-height: 1; color: #34241a; background: #ffe9b0; border: 3px solid #34241a; border-radius: 12px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .zyask.hear b { animation: none; } }
+@media (max-height: 660px) { .card.wide.zypage { gap: 7px; } .zybig > i { font-size: 40px; } .zydone { padding: 4px; } .zystars { font-size: 44px; } .zygrid { gap: 5px; } .zygrid button { min-height: 44px; } .zybig > b { font-size: 54px; } .zyask { min-height: 116px; } .zyopts button { min-height: 78px; } }
+.overtime b { color: #b5452c; }

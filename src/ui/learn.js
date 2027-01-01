@@ -1,8 +1,9 @@
 // 學習設定與紀錄（規格：筆記/學習系統規格-v1.md）。設定頁：選參考年級或自己勾題型；紀錄頁：正確率、每天練習量、錯題本。
 // 只改 profile.learn，存檔交給 ctx.onChange（main.js 的 save，有登入會同步到雲端）。
-import { h, remount } from './dom.js?v=18c21ca4';
-import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=18c21ca4';
-import { makeRng } from '../core/rng.js?v=18c21ca4';
+import { h, remount } from './dom.js?v=323097a5';
+import { voiceBtn } from './voice-btn.js?v=323097a5';
+import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=323097a5';
+import { makeRng } from '../core/rng.js?v=323097a5';
 
 const pct = (r, w) => (r + w ? Math.round((100 * r) / (r + w)) : 0);
 const sample = (id) => { const q = TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)); return q.t && q.pic && [...q.pic].length < 3 ? `${q.pic} ${q.t}` : q.s; };      // 固定種子：範例題每次一樣，不會一直跳
@@ -34,7 +35,7 @@ export function renderLearn(root, ctx) {
       h('button', { class: 'qcard' + (now === name ? ' on' : ''), 'data-grade': name, onpointerdown: () => { armed = name; }, onclick: (e) => { if (armed === name || e.detail === 0) begin(name, ids); } },
         h('i', {}, FACE[name]), h('b', {}, name), h('small', {}, now === name ? '上次選的' : SAY[name]))));
     const flip = h('button', { class: 'link qown', onclick: () => { own = !own; draw(); } }, own ? '回到快選' : '想自己勾題型');
-    return own ? [flip, ...ownList()] : [h('p', { class: 'qlead' }, '點一個就開始。題目會唸出來。'), cards, flip];
+    return own ? [flip, ...ownList()] : [h('p', { class: 'qlead' }, '點一個就開始。題目會唸出來。'), cards, h('div', { class: 'qlinks' }, h('button', { class: 'link zygo', 'data-go': 'zhuyin', onclick: ctx.onZhuyin }, 'ㄅㄆㄇ 練注音'), flip)];
   }
   function ownList() {
     const go = h('button', { class: 'go', onclick: () => { if (draft.length) begin('', draft); } });
@@ -82,7 +83,7 @@ export function renderLearn(root, ctx) {
 
   function draw() {
     remount(root, 'learn', h('div', { class: 'card wide learn' },
-      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: leave }, '返回'), h('h1', {}, ctx.guide ? '想練什麼？' : '學習'), h('span', {})),
+      h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: leave }, '返回'), h('h1', {}, ctx.guide ? '想練什麼？' : '學習'), voiceBtn()),
       ctx.guide ? null : tabs(), ...(tab === 'set' ? settings() : record())));
   }
   draw();

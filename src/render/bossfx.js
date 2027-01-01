@@ -1,14 +1,14 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { iceIcon } from './ice-icon.js?v=18c21ca4';
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=18c21ca4';
-import { FONT, bar, fit } from './skin.js?v=18c21ca4';
-import { rays, poof } from './inkfx.js?v=18c21ca4';
-import { P, TOP, HERO_POS } from './layout.js?v=18c21ca4';
-import { landDust } from './beastfx.js?v=18c21ca4';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=18c21ca4';
-import { markOn, marksOf } from '../core/marks.js?v=18c21ca4';
-import { sfx } from './audio.js?v=18c21ca4';
-import { WIND, HIT, HURT } from './foeframes.js?v=18c21ca4';
+import { iceIcon } from './ice-icon.js?v=323097a5';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=323097a5';
+import { FONT, bar, fit } from './skin.js?v=323097a5';
+import { rays, poof } from './inkfx.js?v=323097a5';
+import { P, TOP } from './layout.js?v=323097a5';
+import { landDust } from './beastfx.js?v=323097a5';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=323097a5';
+import { markOn, marksOf } from '../core/marks.js?v=323097a5';
+import { sfx } from './audio.js?v=323097a5';
+import { WIND, HIT, HURT } from './foeframes.js?v=323097a5';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -53,12 +53,7 @@ export class BossFx {
     const gold = this.g.f ? Math.min(1, CLUTCH * sp / c.dur) : 0, inGold = late, bx = 360 - w / 2 + 26, bw = w - 52;
     bar(b, bx, y + 64, bw, 13, k, inGold ? (now % 200 < 100 ? 0xfff3a0 : 0xffc21a) : 0xe8573f);
     if (gold) b.fillStyle(0xffd23f, inGold ? 0 : 0.55).fillRect(bx, y + 64, bw * gold, 13).fillStyle(0xfff3d6, 1).fillRect(bx + bw * gold - 2, y + 58, 4, 25);      // 金色段：走進這裡才打斷，多補兩張牌
-    const e = this.g.enemies.find((o) => o.id === c.id);                                       // Boss 身上：越來越小的聚氣圈＋吸進去的火星
-    if (e) {
-      const q = P(e.x, e.id), r = 60 + 130 * k;
-      b.lineStyle(6, 0xff5a2a, 0.85).strokeCircle(q.x, q.y - 60, r).lineStyle(2, 0xffe36b, 0.9).strokeCircle(q.x, q.y - 60, r - 7);
-      if (now - (this.sparkAt || 0) > 90) { this.sparkAt = now; const a = Math.random() * 6.28; s.fx.spr('glow', q.x + Math.cos(a) * 130, q.y - 60 + Math.sin(a) * 130, { x2: q.x, y2: q.y - 60, w: 34, w2: 10, dur: 0.4, a0: 0.9, a1: 0.2, tint: 0xff7a3a, add: true, depth: 24 }); }
-    }
+    // 魔王身上的動作與特效在 bossmoves.js（以前這裡只畫一個越縮越小的圈）
   }
 }
 
@@ -115,8 +110,7 @@ export function bossEvent(s, ev) {
       big(s, '打斷！', '#ffd23f', Y() + 20); fx.text(360, Y() + 95, `金幣 +${ev.v}`, '#ffe9a8', 30); if (ev.clutch) { const m = markOn(s.g) && marksOf(s.g.stage).find((x) => x.id === 'clutch'); big(s, m && m.v(s.g) <= m.n ? `壓秒打斷 ${m.v(s.g)}/${m.n}！補兩張牌` : '壓秒打斷！補兩張牌', '#9ff0ff', Y() + 160, 50); }
       s._shake(260, 0.007); s.hitstop = Math.max(s.hitstop, 0.16); sfx.crit(); sfx.level(); return true;
     case 'charge_hit':
-      s.foes.pose(ev.id, HIT, 520);
-      flash(s, 0xd81f0c, 0.5, 480); fx.boom('earth', s.heroX ?? 360, HERO_POS.y - 20, 340);
+      s.foes.moves.hit(ev); flash(s, 0xd81f0c, 0.4, 420);
       big(s, `${ev.name}！`, '#ff8a6a', 560); fx.text(360, 640, s.g.charms ? '下次蓄力時，點冰符打斷' : '沒打斷！看紅框的牌', '#ffd9c2', 30); s._shake(520, 0.013); s.hitstop = Math.max(s.hitstop, 0.12); sfx.boss(); sfx.hurt(); return true;
     default: return false;
   }

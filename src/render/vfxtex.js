@@ -68,4 +68,23 @@ export function buildVfxTextures(scene) {
   chunk(scene, 'toon_boulder', 412, 200);                                 // 從天上掉的巨岩：跟碎石同一種畫法
   for (let i = 0; i < 3; i++) puff(scene, `dust_puff_${i}`, 7 + i * 53, 160);
   crack(scene, 'rock_crack', 5, 220, 110);
+  buildBossTextures(scene);
+}
+
+// 魔王大招用的圖（render/bossmoves.js）：平塗色塊加墨線，跟場上的怪同一種畫法
+function buildBossTextures(scene) {
+  const mk = (key, W, H, draw) => { const cv = scene.textures.createCanvas(key, W, H), x = cv.getContext(); x.lineJoin = x.lineCap = 'round'; draw(x); cv.refresh(); };
+  const shape = (x, pts, fill, lw = 6) => { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.fillStyle = fill; x.fill(); if (lw) { x.strokeStyle = INK; x.lineWidth = lw; x.stroke(); } };
+  mk('boss_slash', 200, 260, (x) => {                                          // 刀氣：朝右的新月，三層顏色
+    for (const [c, a, b, w] of [[INK, 118, 84, 0], ['#d8341c', 112, 80, 0], ['#ff8a2a', 104, 82, 0], ['#ffe27a', 95, 86, 0]]) { x.beginPath(); x.ellipse(70, 130, a, a + 8, 0, -1.25, 1.25); x.ellipse(70 - (112 - b) * 0.5, 130, b, a + 2, 0, 1.2, -1.2, true); x.closePath(); x.fillStyle = c; x.fill(); if (w) x.stroke(); }
+  });
+  mk('boss_claw', 70, 240, (x) => { shape(x, [[60, 6], [42, 120], [8, 234], [20, 116]], '#fff6dc', 8); shape(x, [[56, 20], [38, 120], [14, 216], [24, 116]], '#ff6a3a', 0); });
+  mk('boss_spike', 120, 120, (x) => { shape(x, [[8, 114], [22, 62], [36, 84], [58, 8], [76, 72], [92, 46], [112, 114]], '#9a8468'); shape(x, [[58, 14], [74, 74], [64, 108], [48, 108]], '#c9b592', 0); shape(x, [[22, 68], [34, 88], [30, 108], [16, 108]], '#c9b592', 0); });
+  mk('boss_hole', 160, 70, (x) => { for (const [c, k] of [[INK, 1], ['#7b3fc0', 0.9], ['#2a1240', 0.72]]) { x.beginPath(); x.ellipse(80, 35, 76 * k, 32 * k, 0, 0, 6.3); x.fillStyle = c; x.fill(); } });
+  mk('boss_bug', 90, 110, (x) => { x.strokeStyle = INK; x.lineWidth = 7; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(45 + s * 20, 42 + i * 18); x.lineTo(45 + s * 40, 32 + i * 22); x.stroke(); }
+    x.beginPath(); x.ellipse(45, 50, 27, 36, 0, 0, 6.3); x.fillStyle = '#8a4fd0'; x.fill(); x.stroke(); x.beginPath(); x.ellipse(45, 88, 18, 14, 0, 0, 6.3); x.fillStyle = '#5b2c96'; x.fill(); x.stroke();
+    x.beginPath(); x.ellipse(36, 40, 7, 13, 0.3, 0, 6.3); x.fillStyle = '#c79bff'; x.fill(); for (const s of [-1, 1]) { x.beginPath(); x.arc(45 + s * 8, 90, 4.5, 0, 6.3); x.fillStyle = '#ffe36b'; x.fill(); } });
+  mk('boss_seal', 320, 130, (x) => { x.translate(160, 65); x.scale(1, 0.4); x.strokeStyle = '#b46bff'; for (const [r, w] of [[150, 9], [126, 4], [70, 5]]) { x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, 0, 6.3); x.stroke(); }
+    x.lineWidth = 6; for (const o of [0, Math.PI / 3]) { x.beginPath(); for (let i = 0; i <= 3; i++) { const a = o + i * 2.0944; x.lineTo(Math.cos(a) * 126, Math.sin(a) * 126); } x.stroke(); }
+    x.fillStyle = '#e6c8ff'; for (let i = 0; i < 12; i++) { const a = i * 0.5236; x.beginPath(); x.arc(Math.cos(a) * 138, Math.sin(a) * 138, 6, 0, 6.3); x.fill(); } });
 }

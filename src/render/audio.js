@@ -1,5 +1,5 @@
 // 音效與背景音樂（2026-12-12 改版，Steve：「音效超難聽、一點都不成熟」）
-import { EN } from '../i18n/index.js?v=18c21ca4';
+import { EN } from '../i18n/index.js?v=323097a5';
 // 原本即時用方波、鋸齒波嗶一聲；改成播放 tools/build_sfx.py 離線合成的音檔（assets/sfx，每種 3 個變化版），
 // 背景音樂是 Gemini Lyria 生的樂曲（assets/music）。做法照 audio-design 技能：
 //   - 兩條音量線路：音效 → sfxBus、音樂 → musicBus → duck（Boss 出現時把音樂壓低一下），最後過壓縮器防爆音
@@ -7,8 +7,8 @@ import { EN } from '../i18n/index.js?v=18c21ca4';
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=18c21ca4';
-import { VOICE_V } from '../../assets/voice/list.js?v=18c21ca4';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=323097a5';
+import { VOICE_V } from '../../assets/voice/list.js?v=323097a5';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;
@@ -21,9 +21,10 @@ const voiceEnds = [];                              // 每個正在播的聲音�
 const MAX_VOICES = 7;
 const SFX_VOL = 0.9, MUSIC_VOL = 0.42;            // 滑桿在 100% 時的音量（等於 2026-12-12 的舊音量）
 // 玩家可調的音量（0~1），存在瀏覽器。預設：音樂 40%（Steve 2026-12-14：背景音樂太大聲，比舊的小約 8 dB）、音效 80%
-const LS_M = 'shadow-td-vol-music', LS_S = 'shadow-td-vol-sfx';
+const LS_M = 'shadow-td-vol-music', LS_S = 'shadow-td-vol-sfx', LS_V = 'shadow-td-vol-voice', LS_VON = 'shadow-td-voice';
 const loadVol = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return v >= 0 && v <= 1 ? v : d; } catch (e) { return d; } };
-let volM = loadVol(LS_M, 0.4), volS = loadVol(LS_S, 0.8);
+let volM = loadVol(LS_M, 0.4), volS = loadVol(LS_S, 0.8), volV = loadVol(LS_V, 0.9), vOn = true;
+try { vOn = localStorage.getItem(LS_VON) !== '0'; } catch (e) { /* 沒有儲存空間就預設開 */ }
 const recent = [];                                  // 最近 0.4 秒內播過的音效時間，怪多時用來限制連發
 const LOW = new Set(['hit', 'arrow', 'kill', 'click']);   // 高頻率的小聲音：太密就直接省略（不是大事件）
 
@@ -105,12 +106,13 @@ function play(name, vol = 1, force = false, rate = 1) {          // rate：額�
   src.start();
 }
 
-// 音量設定（聲音設定頁用）：kind 是 'music' 或 'sfx'，v 是 0~1
-export const getVol = (kind) => (kind === 'music' ? volM : volS);
+// 音量設定（聲音設定頁用）：kind 是 'music'、'sfx'、'voice'，v 是 0~1
+export const getVol = (kind) => (kind === 'music' ? volM : kind === 'voice' ? volV : volS);
 export function setVol(kind, v) {
   v = Math.max(0, Math.min(1, v));
-  try { localStorage.setItem(kind === 'music' ? LS_M : LS_S, String(v)); } catch (e) { /* 沒有儲存空間就這次有效 */ }
+  try { localStorage.setItem(kind === 'music' ? LS_M : kind === 'voice' ? LS_V : LS_S, String(v)); } catch (e) { /* 沒有儲存空間就這次有效 */ }
   if (kind === 'music') { volM = v; if (musicBus) musicBus.gain.setTargetAtTime(MUSIC_VOL * v, ctx.currentTime, 0.03); }
+  else if (kind === 'voice') volV = v;
   else { volS = v; if (sfxBus) sfxBus.gain.setTargetAtTime(SFX_VOL * v, ctx.currentTime, 0.03); }
 }
 export const SFX_NAMES = Object.keys(MIXV);
@@ -126,18 +128,26 @@ function duckMusic(depth = 0.35, hold = 1.2) {
 }
 
 // 唸題目（答題模式）：同一時間只唸一句，唸的時候音樂壓低。按喇叭與自動唸都走這裡；全部靜音時不出聲
-const voices = new Map(); let talking = null, talkN = 0;
-export async function say(file) {
+// 語音開關（2027-01-02 Steve：要可以隨時開關）：關掉＝不自動唸；自己點喇叭（force）照樣會唸，聽力題才答得出來
+export const voiceOn = () => vOn;
+export function setVoice(v) { vOn = !!v; try { localStorage.setItem(LS_VON, vOn ? '1' : '0'); } catch (e) { /* 這次有效 */ } if (!vOn) stopSay(); }
+const voices = new Map(), VOICE_KEEP = 48; let talking = null, talkN = 0;      // 解碼後的聲音很占記憶體，只留最近用過的幾句
+function voiceOf(file) {
+  let p = voices.get(file); if (p) voices.delete(file);
+  p = p || new Promise((ok, no) => fetch(`assets/voice/${file}.mp3?v=${VOICE_V}`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a, ok, no)).catch(no));
+  voices.set(file, p); p.catch(() => voices.delete(file));
+  if (voices.size > VOICE_KEEP) voices.delete(voices.keys().next().value);
+  return p;
+}
+export function preSay(files) { if (ctx && !muted && vOn && !EN) for (const f of files) if (f) voiceOf(f).catch(() => {}); }      // 先載好，要唸的時候才不會慢半拍
+export async function say(file, force = false) {
   stopSay();
-  if (!ctx || muted || !file || EN) return false;      // 語音只有中文，英文版不唸
+  if (!ctx || muted || !file || EN || (!vOn && !force)) return false;      // 語音只有中文，英文版不唸
   const my = ++talkN;
-  let b = voices.get(file);
-  if (!b) {
-    try { b = await new Promise((ok, no) => fetch(`assets/voice/${file}.mp3?v=${VOICE_V}`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a, ok, no)).catch(no)); } catch (e) { return false; }
-    voices.set(file, b);
-  }
+  let b;
+  try { b = await voiceOf(file); } catch (e) { return false; }
   if (my !== talkN || muted) return false;                     // 載入途中已經換題
-  const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = b; v.gain.value = 1.15 * Math.max(0.35, volS);
+  const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = b; v.gain.value = 1.3 * volV;
   s.connect(v).connect(master); duckMusic(0.3, b.duration); s.start(); talking = s; say.last = file;
   return b.duration;
 }

@@ -1,10 +1,10 @@
 // 召喚師的靈獸（2026-12-31 Steve：依照當下升級，可以召喚更強的）。三選一選到哪一種，就一直帶著那一隻；再選一次就進化成大獸、神獸。
 // 開場先跟一隻小靈狐，不會空手。出牌＝下令：所有靈獸馬上撲向出牌的地方再出手一次；放五行大招時全體怒吼，下一次出手威力加倍。
 // 位置只有一維距離（跟怪同一把尺），左右站位由畫面決定。數字在 BEAST，文字在 data/arts.js。
-import { BEASTS } from '../data/arts.js?v=18c21ca4';
-import { artLv, artPow, val, spdOf, pctDmg, pairOn, alive, every } from './arts.js?v=18c21ca4';
-import { atkOf, enemiesNear, inBand, healMul } from './damage.js?v=18c21ca4';
-import { hitWith } from './reactions.js?v=18c21ca4';
+import { BEASTS } from '../data/arts.js?v=323097a5';
+import { artLv, artPow, val, beastSpd, pctDmg, pairOn, alive, every } from './arts.js?v=323097a5';
+import { atkOf, enemiesNear, inBand, healMul } from './damage.js?v=323097a5';
+import { hitWith } from './reactions.js?v=323097a5';
 
 const L = [1, 1.5, 2.1];                                       // 三階的威力
 export const BEAST = {
@@ -69,7 +69,7 @@ export function updateBeasts(g, dt) {
   syncBeasts(g);
   g.src = 'beast';
   let list = alive(g); if (g.f) { const mine = list.filter((e) => Math.abs(e.lx - g.f.x) < 210 + e.def.size * 0.6); if (mine.length) list = mine; }      // 親手守牆：靈獸跟著主角，優先打主角正前方的
-  const fast = (val(g, 'roar') || 1) * (g.charms ? spdOf(g) : 1), home = g.cfg.HERO_X + 120;
+  const fast = g.charms ? beastSpd(g) : 1, home = g.cfg.HERO_X + 120;
   for (const b of g.beasts) {
     b.cd -= dt * fast;
     const C = BEAST[b.id], i = b.lv - 1;
@@ -89,6 +89,12 @@ export function updateBeasts(g, dt) {
     if (b.cd > 0 || !t || t.dead) continue;
     b.wind = BEAST.wind[b.id]; b.aim = t; b.cd = C.cd;
     g.events.push({ type: 'beast_wind', id: b.id, lv: b.lv, tx: t.x, tid: t.id, sec: b.wind });
+  }
+  const rl = artLv(g, 'roar');
+  if (rl && list.some((e) => e.x < 640) && every(g, 'roar', val(g, 'roar'), dt)) {                         // 獸王吼：把靠近的怪嚇退，進階嚇呆，圓滿讓靈獸馬上再出手
+    g.events.push({ type: 'beast_roar', lv: rl });
+    for (const e of list) { if (e.def.boss || e.def.noKnock || e.x > 640) continue; e.x += 60 + 25 * rl; e.stagger = g.t + 0.3; if (rl >= 2) e.stun = Math.max(e.stun, g.t + 0.8); }
+    if (rl >= 3) for (const b of g.beasts) b.cd = Math.min(b.cd, 0.1);
   }
   const lv = artLv(g, 'pack');
   if (lv && list.length && every(g, 'pack', BEAST.pack.cd, dt)) {                                    // 獸群狂奔：從城牆衝到遠處，掃過全場

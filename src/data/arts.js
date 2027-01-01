@@ -1,12 +1,17 @@
 // 神通：這一關才有的能力，三階（紙、銀、金），出關歸零。局內唯一的三選一：永久累積的只有等級與裝備。
-// 2026-12-31 Steve：三種職業的三選一要區分開來。弓箭手只出箭與劍、魔法師只出符咒與法術、召喚師只出靈獸（選幾次就進化幾階）；只有護身兩種共用。
+// 2026-12-31 Steve：三種職業的三選一要區分開來。弓箭手只出箭與劍、魔法師只出符咒與法術、召喚師只出靈獸（選幾次就進化幾階）。
 // 一局最多 PACE.maxKinds 種，帶滿之後只會升階。這裡只放文字與數字，規則在 core/arts.js（法術在 core/skills.js、靈獸在 core/beasts.js）。
 // who＝誰抽得到（不寫＝三位都有）；t＝三階各自的一句話；v＝三階的數字；school＝流派
 const A = 'archer', M = 'mage', S = 'summoner';
 export const ARTS = [
-  // 基本功（只在簡單模式）：每次三選一一定有，不佔神通的格子，可以一直選到 max 級
-  { id: 'atk', base: true, max: 6, name: '攻擊力', school: 'base', icon: 'ic_power', v: [], t: ['攻擊力 +35%'] },
-  { id: 'spd', base: true, max: 6, name: '攻擊速度', school: 'base', icon: 'art_swift', v: [], t: ['射得更快 +25%'] },
+  // 基本功（只在簡單模式）：每次三選一一定有，不佔神通的格子，可以一直選到 max 級。pow＝更痛、fast＝更快
+  // 2027-01-02 Steve：法師出「攻擊速度」毫無意義，三位要徹底分開。每位各兩種，只寫自己真的用得到的；三位沒有任何一張共用的卡
+  { id: 'atk', who: A, base: 'pow', max: 6, name: '攻擊力', school: 'baseA', icon: 'ic_power', v: [], t: ['每一箭更痛 +35%'] },
+  { id: 'spd', who: A, base: 'fast', max: 6, name: '攻擊速度', school: 'baseA', icon: 'art_swift', v: [], t: ['射箭更快 +25%'] },
+  { id: 'mpow', who: M, base: 'pow', max: 6, name: '法力', school: 'baseM', icon: 'art_ult', v: [], t: ['符咒和法術更痛'] },
+  { id: 'mcd', who: M, base: 'fast', max: 6, name: '快念咒', school: 'baseM', icon: 'art_refill', v: [], t: ['符咒和法術更快好'] },
+  { id: 'bpow', who: S, base: 'pow', max: 6, name: '獸力', school: 'baseS', icon: 'beast_attack', v: [], t: ['靈獸打得更痛 +35%'] },
+  { id: 'bfast', who: S, base: 'fast', max: 6, name: '獸速', school: 'baseS', icon: 'beast_run0', v: [], t: ['靈獸出手更快 +25%'] },
   // 弓箭手：物理攻擊
   { id: 'multi', who: A, name: '連珠箭', school: 'arrow', icon: 'grp_arrow', v: [1, 2, 4], t: ['每次多射 1 發', '每次多射 2 發', '變成一發射穿整排的大箭'] },
   { id: 'storm', who: A, name: '萬箭齊發', school: 'arrow', icon: 'art_storm', v: [8, 14, 24], t: ['每射 5 次，落下 8 支箭', '每射 5 次，落下 14 支箭', '每射 4 次，落下 24 支箭'] },
@@ -23,7 +28,7 @@ export const ARTS = [
   { id: 'cbolt', who: M, name: '雷符精通', school: 'card', icon: 'el_thunder', v: [1, 2, 3], t: ['雷符多劈 2 隻', '雷符更痛五成', '雷會再跳到旁邊的怪'] },
   { id: 'echo', old: true, who: M, name: '分身符', school: 'card', icon: 'art_echo', v: [0.5, 1, 1], t: ['每張符咒再放一次，威力一半', '再放的那次也是全力', '再放兩次，一牌變三牌'] },
   { id: 'huge', old: true, who: M, name: '大字符', school: 'card', icon: 'art_huge', v: [1.3, 1.6, 2], t: ['符咒範圍加大三成', '符咒範圍加大六成', '符咒範圍變成兩倍'] },
-  { id: 'refill', who: M, name: '生生不息', school: 'card', icon: 'art_refill', v: [0.2, 0.33, 0.45], t: ['符咒等的時間少兩成', '符咒等的時間少三成', '符咒等的時間快少一半'] },
+  { id: 'refill', old: true, who: M, name: '生生不息', school: 'card', icon: 'art_refill', v: [0.2, 0.33, 0.45], t: ['符咒等的時間少兩成', '符咒等的時間少三成', '符咒等的時間快少一半'] },
   { id: 'spark', old: true, who: M, name: '引雷訣', school: 'chain', icon: 'art_spark', v: [2, 4, 7], t: ['連招接上就劈 2 道雷', '連招接上就劈 4 道雷', '連招接上就劈 7 道雷'] },
   { id: 'ult', old: true, who: M, name: '五行歸一', school: 'chain', icon: 'art_ult', v: [1.6, 2.2, 2.2], t: ['五行大招威力 x1.6', '五行大招威力 x2.2', '只要四連就放大招'] },
   { id: 'star', who: M, name: '天降隕石', school: 'magic', icon: 'art_star', v: [1, 1, 3], t: ['每 7 秒砸下一顆隕石', '每 5 秒砸下一顆隕石', '每 5 秒砸下三顆隕石'] },
@@ -39,23 +44,24 @@ export const ARTS = [
   { id: 'tiger', who: S, beast: 'thunder', name: '雷虎', names: ['小雷虎', '閃電虎', '雷霆神虎'], school: 'beast', v: [1, 1.8, 3], t: ['專門撲咬最硬的怪', '長大了，咬得更痛', '每次撲咬都放出閃電'] },
   { id: 'eagle', who: S, beast: 'wind', name: '風鷹', names: ['小風鷹', '疾風鷹', '天空神鷹'], school: 'beast', v: [1, 1.8, 3], t: ['搧風把怪吹回去', '長大了，吹得更遠', '一搧就吹退整片怪'] },
   { id: 'bear', who: S, beast: 'earth', name: '石熊', names: ['小石熊', '岩甲熊', '山岳神熊'], school: 'beast', v: [1, 1.8, 3], t: ['重踏地面，震暈怪', '長大了，震得更廣', '山搖地動，震暈一大片'] },
-  { id: 'roar', who: S, name: '獸王吼', school: 'pack', icon: 'art_roar', v: [1.3, 1.6, 2], t: ['靈獸出手快三成', '靈獸出手快六成', '靈獸出手快一倍'] },
+  { id: 'roar', who: S, name: '獸王吼', school: 'pack', icon: 'art_roar', v: [8, 8, 7], t: ['每 8 秒大吼，把怪嚇退', '吼得更響，怪會嚇呆', '一吼，靈獸馬上再出手'] },
   { id: 'pack', who: S, name: '獸群狂奔', school: 'pack', icon: 'art_pack', v: [1, 1.8, 3], t: ['每 9 秒一群靈狐衝過戰場', '靈狐更多、更痛', '獸群踏過，還會撞暈怪'] },
-  // 三位共用：護身
-  { id: 'guard', name: '護城罡氣', school: 'guard', icon: 'art_guard', v: [0.03, 0.04, 0.05], t: ['每 9 秒長出護盾', '每 7 秒長出更厚的護盾', '每 5 秒長盾，順便推開怪'] },
+  // 護身：魔法師的護盾、弓箭手的回血（召喚師靠靈鹿）
+  { id: 'guard', who: M, name: '護身結界', school: 'guard', icon: 'art_guard', v: [0.03, 0.04, 0.05], t: ['每 9 秒長出護盾', '每 7 秒長出更厚的護盾', '每 5 秒長盾，順便推開怪'] },
   // 跟走位有關的三種（只有親手守牆才抽得到，規則在 core/field.js）
   { id: 'swift', hands: true, name: '疾風步', school: 'move', icon: 'art_swift', v: [1.25, 1.5, 1.8], t: ['跑動時，射擊和補牌都變快', '跑動時，射得更快、補得更快', '跑動時，射擊快一倍'] },
   { id: 'magnet', hands: true, name: '引靈訣', school: 'move', icon: 'art_magnet', v: [1.7, 2.6, 4], t: ['撿珠子時，震退牆邊的怪', '珠子吸更遠，震得更廣', '震退之外，還會震暈怪'] },
   { id: 'shade', hands: true, name: '影分身', school: 'move', icon: 'art_shade', v: [0.5, 0.8, 1.2], t: ['身後多一個影子跟著射', '影子的威力變大', '影子比本人還厲害'] },
-  { id: 'leech', name: '吸血符', school: 'guard', icon: 'art_leech', v: [12, 8, 5], t: ['每打倒 12 隻回一次血', '每打倒 8 隻回一次血', '每打倒 5 隻回一次血'] },
+  { id: 'leech', who: A, name: '吸血箭', school: 'guard', icon: 'art_leech', v: [12, 8, 5], t: ['每打倒 12 隻回一次血', '每打倒 8 隻回一次血', '每打倒 5 隻回一次血'] },
 ];
 // 簡單模式用得到的神通（old＝跟手牌、連招綁在一起的，hands＝要自己跑位的，都不出）
 export const LIVE_ARTS = ARTS.filter((a) => !a.old && !a.hands);
 export const artsOf = (who) => ARTS.filter((a) => !a.base && (!a.who || a.who === who));
+export const baseOf = (who) => ARTS.filter((a) => a.base && a.who === who);      // 這位的兩種基本功：[更痛, 更快]
 export const maxOf = (a) => a.max || 3;
 export const BEASTS = ARTS.filter((a) => a.beast);
 // 答題模式把三張卡唸出來（tools/build_voice.py 錄）：檔名 a_<id>_<階>。符號與數字改成小朋友聽得懂的話
-const SAY_BASE = { atk: '攻擊力，打得更痛', spd: '攻擊速度，射得更快' };
+const SAY_BASE = { atk: '攻擊力，每一箭更痛', spd: '攻擊速度，射箭更快', mpow: '法力，符咒和法術更痛', mcd: '快念咒，符咒和法術更快好', bpow: '獸力，靈獸打得更痛', bfast: '獸速，靈獸出手更快' };
 export const artVoice = (id, lv) => `a_${id}${SAY_BASE[id] || PILL_BY_ID[id] ? '' : '_' + lv}`;
 export const artVoiceList = () => [...Object.entries(SAY_BASE).map(([id, t]) => [`a_${id}`, t]), ...PILLS.map((p) => [`a_${p.id}`, `${p.name}，${p.t[0]}`]),
   ...LIVE_ARTS.filter((a) => !a.base).flatMap((a) => [1, 2, 3].map((lv) => [`a_${a.id}_${lv}`, `${artName(a, lv)}，${a.t[lv - 1]}`]))];
@@ -63,7 +69,7 @@ export const artVoiceList = () => [...Object.entries(SAY_BASE).map(([id, t]) => 
 export const artName = (a, lv) => (a.names ? a.names[Math.max(1, Math.min(3, lv)) - 1] : a.name);
 export const artIcon = (a, lv) => (a.beast ? `beast_${a.id}_${Math.max(1, Math.min(3, lv || 1))}` : a.icon);
 export const ART_BY_ID = Object.fromEntries(ARTS.map((a) => [a.id, a]));
-export const SCHOOL = { base: ['基本功', '#b5452c'], arrow: ['箭術', '#a8741c'], phys: ['武藝', '#d0642a'], card: ['符咒', '#c8452f'], chain: ['連招', '#8a4fc0'], magic: ['法術', '#3a68b0'], beast: ['靈獸', '#3f8a4a'], pack: ['獸群', '#b0702a'], guard: ['護身', '#2f7f8f'], move: ['身法', '#2f8f6a'] };
+export const SCHOOL = { baseA: ['弓箭基本功', '#b5452c'], baseM: ['法術基本功', '#6a3fc0'], baseS: ['靈獸基本功', '#2f8a5a'], arrow: ['箭術', '#a8741c'], phys: ['武藝', '#d0642a'], card: ['符咒', '#c8452f'], chain: ['連招', '#8a4fc0'], magic: ['法術', '#3a68b0'], beast: ['靈獸', '#3f8a4a'], pack: ['獸群', '#b0702a'], guard: ['護身', '#2f7f8f'], move: ['身法', '#2f8f6a'] };
 export const TIER_NAME = ['初學', '進階', '圓滿'];
 // 相生：兩種神通都有就多一個效果。卡片上會提示，讓人知道該湊什麼
 // 只有同一位主角湊得到的才列
@@ -72,9 +78,9 @@ export const PAIRS = [
   { a: 'echo', b: 'spark', name: '雙重引雷', t: '引雷訣多劈一倍的雷' },
   { a: 'sword', b: 'cull', name: '劍斬', t: '飛劍傷害變兩倍' },
   { a: 'cfire', b: 'cbolt', name: '天雷地火', t: '點火符時，再劈兩道雷' },
-  { a: 'cice', b: 'refill', name: '寒氣逼人', t: '點冰符時，火符、雷符少等 3 秒' },
+  { a: 'cice', b: 'ice', name: '寒氣逼人', t: '點冰符時，火符、雷符少等 3 秒' },
   { a: 'star', b: 'huge', name: '滅世', t: '隕石範圍加大六成' },
-  { a: 'leech', b: 'guard', name: '血盾', t: '滿血時，回血變成護盾' },
+  { a: 'leech', b: 'cull', name: '血盾', t: '滿血時，回血變成護盾' },
   { a: 'storm', b: 'bounce', name: '箭海', t: '落下的箭多一半' },
   { a: 'ult', b: 'refill', name: '周而復始', t: '放完大招補 2 張牌' },
   // tint／emit：龍捲風的顏色（render/tornado.js）

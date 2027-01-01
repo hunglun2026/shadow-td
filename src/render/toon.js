@@ -131,8 +131,8 @@ function vines(f, g, r, sway) {
 function grain(x, w, h) { x.globalCompositeOperation = 'source-atop'; const r = rng(9); for (let i = 0; i < 900; i++) { x.fillStyle = r() > 0.5 ? 'rgba(255,250,235,.09)' : 'rgba(70,45,25,.07)'; x.beginPath(); x.arc(r() * w, r() * h, 4 + r() * 17, 0, TAU); x.fill(); } x.globalCompositeOperation = 'source-over'; }
 
 export const TOON = Object.keys(DRAW);
-export function buildToon(scene) {
-  for (const name of TOON) {
+export function buildToon(scene, only = null) {
+  for (const name of only || TOON) {
     const key = `toon_${name}`; if (scene.textures.exists(key)) continue;
     const cv = scene.textures.createCanvas(key, FW * NF, FH * 2), x = cv.getContext(), loop = name[0] === 'z';
     for (let v = 0; v < 2; v++) for (let n = 0; n < NF; n++) {
@@ -142,6 +142,7 @@ export function buildToon(scene) {
     }
     grain(x, FW * NF, FH * 2); cv.refresh();
   }
+  if (only) return;
   // 符咒紙：主角丟出去的就是這張
   for (const [el, ch] of Object.entries({ fire: '火', water: '水', earth: '土', wind: '風', thunder: '雷', wood: '木' })) {
     const key = `charm_${el}`; if (scene.textures.exists(key)) continue;

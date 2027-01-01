@@ -2,14 +2,14 @@
 // 以前主角自己跑、自己瞄，站哪裡都一樣。現在：玩家左右拖主角，普攻只打正前方，箭會真的飛、會射空；
 // 怪成群從不同位置衝來；大怪會往主角站的地方砸東西（紅色區塊，要跑開）；怪掉的珠子要跑過去撿，撿到補牌變快。
 // 左右位置用畫面同一把尺（0~720）；前後仍是 e.x（離主角的距離）。這裡只放規則，畫面在 render/actview.js。
-import { atkOf, dealDamage } from './damage.js?v=18c21ca4';
-import { hitWith } from './reactions.js?v=18c21ca4';
-import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=18c21ca4';
-import { orbEl } from './heroes.js?v=18c21ca4';
-import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=18c21ca4';
-import { hardOf } from './boss.js?v=18c21ca4';
-import { styleRate, styleShot, styleRed, riskOn } from './styles.js?v=18c21ca4';
-import { drawCard } from './hand.js?v=18c21ca4';
+import { atkOf, dealDamage } from './damage.js?v=323097a5';
+import { hitWith } from './reactions.js?v=323097a5';
+import { artsShot, artsVolley, multiOf, pctDmg, val, artLv } from './arts.js?v=323097a5';
+import { orbEl } from './heroes.js?v=323097a5';
+import { hurtHero, enrage, spawnEnemy } from './enemies.js?v=323097a5';
+import { hardOf } from './boss.js?v=323097a5';
+import { styleRate, styleShot, styleRed, riskOn } from './styles.js?v=323097a5';
+import { drawCard } from './hand.js?v=323097a5';
 
 export const ACT = {
   MIN: 76, MAX: 644, RANGE: 860,

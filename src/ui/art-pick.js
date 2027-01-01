@@ -1,10 +1,12 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=18c21ca4';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=18c21ca4';
-import { STYLE_BY_ID } from '../core/styles.js?v=18c21ca4';
-import { sfx, say, stopSay } from '../render/audio.js?v=18c21ca4';
-import { choosePick, rerollPick } from '../core/game.js?v=18c21ca4';
-import { hasArt, artUrl } from '../data/icons.js?v=18c21ca4';
+import { h, mount } from './dom.js?v=323097a5';
+import { voiceBtn } from './voice-btn.js?v=323097a5';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=323097a5';
+import { HERO_OF } from '../data/heroes.js?v=323097a5';
+import { STYLE_BY_ID } from '../core/styles.js?v=323097a5';
+import { sfx, say, stopSay } from '../render/audio.js?v=323097a5';
+import { choosePick, rerollPick } from '../core/game.js?v=323097a5';
+import { hasArt, artUrl } from '../data/icons.js?v=323097a5';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
@@ -59,7 +61,8 @@ export function showArtPick(root, g, onDone) {
     });
     const owned = g.arts.order.map((id) => h('span', { class: `aown tier${have[id]}` }, hasArt(artIcon(ART_BY_ID[id], have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], have[id])), alt: '' }) : ART_BY_ID[id].name));
     mount(root, h('div', { class: 'artpick' },
-      h('h1', {}, g.charms ? '升級！選一個' : g.arts.order.length >= PACE.maxKinds ? (g.who === 'summoner' ? '讓靈獸更強' : '讓神通更強') : g.who === 'summoner' ? `召喚第 ${g.arts.order.length + 1} 隻靈獸` : `選第 ${g.arts.order.length + 1} 種神通`),
+      h('h1', {}, g.charms ? `${HERO_OF[g.who].name}升級！選一個` : g.arts.order.length >= PACE.maxKinds ? (g.who === 'summoner' ? '讓靈獸更強' : '讓神通更強') : g.who === 'summoner' ? `召喚第 ${g.arts.order.length + 1} 隻靈獸` : `選第 ${g.arts.order.length + 1} 種神通`),
+      g.cfg.STUDY || g.coached ? voiceBtn((on) => { if (on) read(); else { readN++; root.querySelectorAll('.artcard').forEach((c) => c.classList.remove('reading')); } }) : null,
       h('div', { class: 'artcards' }, cards),
       h('div', { class: 'artfoot' },
         owned.length ? h('div', { class: 'aowns' }, owned) : h('div', { class: 'asub' }, g.who === 'summoner' ? '同一隻再選就進化，三次變神獸' : '同一種可以一直選，越選越強'),

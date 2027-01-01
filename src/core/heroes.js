@@ -1,10 +1,10 @@
 // 三位主角的專長（資料在 data/heroes.js）。普通攻擊的流程在 hero.js，三位共用，神通誰都吃得到；這裡只管不一樣的地方。
-import { atkOf, enemiesNear, dealDamage } from './damage.js?v=18c21ca4';
-import { artsShot, pctDmg } from './arts.js?v=18c21ca4';
-import { hitWith } from './reactions.js?v=18c21ca4';
-import { commandBeasts } from './beasts.js?v=18c21ca4';
-import { ELEMENTS } from '../data/spells.js?v=18c21ca4';
-import { fanShot } from './field.js?v=18c21ca4';
+import { atkOf, enemiesNear, dealDamage } from './damage.js?v=323097a5';
+import { artsShot, pctDmg } from './arts.js?v=323097a5';
+import { hitWith } from './reactions.js?v=323097a5';
+import { commandBeasts } from './beasts.js?v=323097a5';
+import { ELEMENTS } from '../data/spells.js?v=323097a5';
+import { fanShot } from './field.js?v=323097a5';
 
 export const HERO_CFG = {
   QUICK: { n: 3, dmg: 1.8, pct: 0.6, push: 75 },          // 弓箭手出牌連射：幾箭、每箭是普攻幾倍、加小怪幾成血、把怪射退多遠

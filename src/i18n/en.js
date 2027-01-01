@@ -1222,6 +1222,34 @@ Boss 出現|Boss
 重踏地面，震暈怪|Stomps the ground and stuns foes
 長大了，震得更廣|Bigger, with a wider stomp
 山搖地動，震暈一大片|An earthquake that stuns a crowd
+每一箭更痛 +35%|Arrows hit harder +35%
+射箭更快 +25%|Shoot faster +25%
+法力|Magic Power
+符咒和法術更痛|Charms and spells hit harder
+快念咒|Quick Cast
+符咒和法術更快好|Charms and spells recharge faster
+獸力|Beast Power
+靈獸打得更痛 +35%|Beasts hit harder +35%
+獸速|Beast Speed
+靈獸出手更快 +25%|Beasts attack faster +25%
+弓箭基本功|Archer basics
+法術基本功|Mage basics
+靈獸基本功|Beast basics
+吸血箭|Leech Arrow
+護身結界|Ward
+血盾|Blood Shield
+每 8 秒大吼，把怪嚇退|Roars every 8s and scares foes back
+吼得更響，怪會嚇呆|Louder roar that stuns foes
+一吼，靈獸馬上再出手|Each roar makes beasts strike again
+吼！！|ROAR!!
+{}升級！選一個|{} levels up! Pick one
+三選一：三位主角的升級完全不同，神通最多帶 {} 種，出關歸零|Each hero has their own upgrades. Up to {} powers, reset each stage
+一開始射得很慢。打倒怪會升級，選一張卡變強，只在這一關有效。|You start slow. Defeat foes to level up and pick a card. It lasts for this stage.
+「{}」也要選，光靠神通打不動後面的怪|Pick "{}" too. Powers alone are not enough later
+⏱ 用時 {}|⏱ Time {}
+最快紀錄！快了 {} 秒|New best! {}s faster
+最快 {}|Best {}
+擊敗 {} 隻{}|Defeated {}{}
 獸王吼|Beast Roar
 靈獸出手快三成|Beasts attack 30% faster
 靈獸出手快六成|Beasts attack 60% faster

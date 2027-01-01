@@ -1,9 +1,9 @@
 // 神通的戰場畫面（規則在 core/arts.js）：箭雨、小怪爆炸、斬妖、護盾，還有拿到神通與湊成相生的提示。只讀事件，不改規則。
-import { WALL_Y } from './layout.js?v=18c21ca4';
-import { arrowSec } from './fx.js?v=18c21ca4';
-import { rays, poof } from './inkfx.js?v=18c21ca4';
-import { ribbon } from './panels.js?v=18c21ca4';
-import { sfx } from './audio.js?v=18c21ca4';
+import { WALL_Y } from './layout.js?v=323097a5';
+import { arrowSec } from './fx.js?v=323097a5';
+import { rays, poof } from './inkfx.js?v=323097a5';
+import { ribbon } from './panels.js?v=323097a5';
+import { sfx } from './audio.js?v=323097a5';
 
 const RAIN_H = 430, RAIN_MAX = 14;                                // 箭從多高落下；同一波最多畫幾支（其餘只出命中）
 export const rainMs = (i) => arrowSec(RAIN_H) * 1000 + Math.min(i, RAIN_MAX) * 28;   // 傷害字要等這麼久才出
@@ -29,7 +29,8 @@ export function artEvent(s, ev, P, once) {
     case 'push': fx.spr('ground_ring', ev.lx, WALL_Y - 30, { w: 90, w2: ev.r * 2.3, dur: 0.38, a0: 1, a1: 0, tint: 0x9fe4ff, depth: 13.2 }); fx.glow(ev.lx, WALL_Y - 40, ev.r * 2, 0x9fe4ff, 0.3, 0.6, 13); return true;
     case 'risk': fx.spr('ground_ring', ev.lx, WALL_Y - 40, { w: 120, w2: 1100, dur: 0.5, a0: 1, a1: 0, tint: 0x9fd8ff, depth: 13.2 }); s._shake(200, 0.009); s.hitstop = Math.max(s.hitstop, 0.1); fx.text(360, 470, '險招爆發！', '#ffb23a', 56); for (let i = 0; i < 4; i++) fx.boom('thunder', 120 + i * 160, 520 + (i % 2) * 90, 150); sfx.hit('boss'); return true;
     case 'cull': { const q = P(ev.x, ev.id); fx.burst(q.x, q.y - 24, 0xe0402a, 6); return true; }
-    case 'guard': fx.ring(360, WALL_Y + 40, 380, 0xffd86b, 60); fx.text(360, WALL_Y + 6, '護城罡氣', '#ffe9a0', 24); return true;
+    case 'guard': fx.ring(360, WALL_Y + 40, 380, 0xffd86b, 60); fx.text(360, WALL_Y + 6, '護身結界', '#ffe9a0', 24); return true;
+    case 'beast_roar': fx.spr('ground_ring', 360, WALL_Y - 20, { w: 120, w2: 1000, dur: 0.5, a0: 1, a1: 0, tint: 0xffb84a, depth: 13.2 }); fx.spr('art_roar', 360, WALL_Y - 120, { w: 90, w2: 210, dur: 0.55, a0: 1, a1: 0, depth: 26 }); fx.text(360, WALL_Y - 250, '吼！！', '#ffb23a', 46); s._shake(200, 0.006); sfx.boss(); return true;
     case 'art': {
       const full = ev.lv >= 3;
       rays(fx, s.heroX ?? 360, WALL_Y + 20, full ? 560 : 380, full ? 1.1 : 0.7, 9.8);

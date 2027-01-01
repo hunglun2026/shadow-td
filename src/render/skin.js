@@ -1,7 +1,7 @@
 // 戰場介面的外觀（2026-12-30 Steve：提升整個遊戲質感）：上方羊皮紙資訊欄、下方木頭牌桌、按鈕、進度條、符咒牌的貼圖與共用做法。
 // 為什麼集中在這裡：原本文字、圓點、色塊按鈕各畫各的，四種按鈕四種長相。現在全部用同一套墨線、同一個光源（左上亮、右下暗）。
 // 貼圖用 canvas 畫成 2～3 倍解析度再縮小顯示，手機上才不會糊。位置由 hud.js、hand-ui.js 決定，這裡不管版面。
-import { ELEMENTS, EL_COLOR } from '../data/spells.js?v=18c21ca4';
+import { ELEMENTS, EL_COLOR } from '../data/spells.js?v=323097a5';
 
 export const fit = (t, max, k = 1) => t.setScale(Math.min(k, max * k / Math.max(1, t.width * k)));      // 字太長就縮到框內（英文比中文長）
 export const FONT = '"Noto Sans TC", sans-serif';
@@ -37,6 +37,8 @@ function btnTex(scene, w, h, color) {
 }
 // 圖示：暫停、聲音開關、快轉
 const ICONS = {
+  voice: (x) => { x.beginPath(); x.roundRect(3, 6, 26, 17, 6); x.fill(); x.beginPath(); x.moveTo(9, 21); x.lineTo(8, 28); x.lineTo(16, 22); x.closePath(); x.fill(); x.fillStyle = '#fff3dc'; for (const i of [10, 16, 22]) { x.beginPath(); x.arc(i, 14.5, 2, 0, 6.3); x.fill(); } },
+  novoice: (x) => { ICONS.voice(x); x.lineCap = 'round'; x.strokeStyle = '#fff3dc'; x.lineWidth = 7; x.beginPath(); x.moveTo(5, 28); x.lineTo(27, 4); x.stroke(); x.strokeStyle = '#c0392b'; x.lineWidth = 3.4; x.stroke(); },
   pause: (x) => { rr(x, 9, 7, 6, 18, 2); x.fill(); rr(x, 18, 7, 6, 18, 2); x.fill(); },
   sound: (x) => { x.beginPath(); x.moveTo(5, 13); x.lineTo(10, 13); x.lineTo(17, 7); x.lineTo(17, 25); x.lineTo(10, 19); x.lineTo(5, 19); x.closePath(); x.fill(); x.lineWidth = 2.6; x.beginPath(); x.arc(17, 16, 6, -0.9, 0.9); x.stroke(); x.beginPath(); x.arc(17, 16, 11, -0.9, 0.9); x.stroke(); },
   mute: (x) => { x.beginPath(); x.moveTo(5, 13); x.lineTo(10, 13); x.lineTo(17, 7); x.lineTo(17, 25); x.lineTo(10, 19); x.lineTo(5, 19); x.closePath(); x.fill(); x.lineWidth = 3; x.beginPath(); x.moveTo(21, 12); x.lineTo(29, 20); x.moveTo(29, 12); x.lineTo(21, 20); x.stroke(); },

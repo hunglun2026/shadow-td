@@ -1,11 +1,11 @@
 // 簡單模式（2027-01-01 Steve：越簡單越好）：主角自己瞄準射擊，玩家只做兩件事：點三張固定的符咒、升級時三選一。
 // 符咒沒有手牌、不用抽，按了就等冷卻。火＝炸一大片，冰＝凍住全場（凍住的怪受傷多五成，也能打斷 Boss 蓄力），雷＝狠劈最硬的幾隻。
 // cfg.SIMPLE 開了才有 g.charms；畫面在 render/charm-ui.js
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=18c21ca4';
-import { artLv, val, alive, pairOn } from './arts.js?v=18c21ca4';
-import { chargeBreak } from './boss.js?v=18c21ca4';
-import { commandBeasts } from './beasts.js?v=18c21ca4';
-import { HERO_OF } from '../data/heroes.js?v=18c21ca4';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=323097a5';
+import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=323097a5';
+import { chargeBreak } from './boss.js?v=323097a5';
+import { commandBeasts } from './beasts.js?v=323097a5';
+import { HERO_OF } from '../data/heroes.js?v=323097a5';
 
 export const CHARMS = [
   { id: 'fire', el: 'fire', name: '火符', t: '炸傷一大片', cd: 12 },
@@ -21,7 +21,7 @@ export const POW = {
 };
 const kind = (e) => (e.def.boss ? 3 : e.def.mini ? 2 : e.def.size > 40 ? 1 : 0);
 const fade = (g) => (g.cfg.TOWER ? 1 / (1 + (g.wave / g.cfg.FUN_TOWER_FADE) ** 2) : 1);      // 試煉塔沒有終點，比例傷害要隨層數變弱
-const hurt = (g, e, atk, share, k = 1, el = '') => dealDamage(g, e, (atk * atkOf(g) + e.maxHp * share[kind(e)] * fade(g) * (1 + 0.1 * artLv(g, 'atk'))) * k * HERO_OF[g.who].spell * (g.cfg.CHARM_POW || 1) * (g.env === 'overload' ? 1.4 : g.env === 'storm' && el === 'thunder' ? 1.35 : 1));
+const hurt = (g, e, atk, share, k = 1, el = '') => dealDamage(g, e, (atk * atkOf(g) + e.maxHp * share[kind(e)] * fade(g) * (1 + (g.who === 'mage' ? g.cfg.SIMPLE_MODE.magePow : 0.1) * powLv(g))) * k * HERO_OF[g.who].spell * (g.cfg.CHARM_POW || 1) * (g.env === 'overload' ? 1.4 : g.env === 'storm' && el === 'thunder' ? 1.35 : 1));
 
 export const newCharms = () => ({ cd: { fire: 0, ice: 0, bolt: 0 }, max: { fire: 1, ice: 1, bolt: 1 }, used: { fire: 0, ice: 0, bolt: 0 } });
 export const charmReady = (g, id) => g.charms.cd[id] <= 0;
@@ -69,7 +69,7 @@ export function useCharm(g, id) {
   if (!m || !c || g.over || g.pick || !charmReady(g, id)) return false;
   const list = alive(g);
   if (!list.length && !(id === 'ice' && g.charge)) return false;
-  m.cd[id] = m.max[id] = c.cd * (id === 'ice' && artLv(g, 'cice') >= 3 ? 0.6 : 1) * (1 - (val(g, 'refill') || 0));
+  m.cd[id] = m.max[id] = c.cd * (id === 'ice' && artLv(g, 'cice') >= 3 ? 0.6 : 1) * castCd(g);
   m.used[id]++; g.nCast = (g.nCast | 0) + 1;
   const src = g.src; g.src = 'spell'; g.band = null;
   const ev = { type: 'charm', id, r: POW[id].r || 0, lv: charmTier(g, id) };      // 先放事件：畫面要先知道符咒飛出去，傷害字才會等它

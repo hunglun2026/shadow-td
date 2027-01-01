@@ -1,9 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, ARTS, artsOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=18c21ca4';
-import { styleUlt, styleUltNeed } from './styles.js?v=18c21ca4';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=18c21ca4';
-import { hitWith } from './reactions.js?v=18c21ca4';
-import { drawCard, upgradeCard } from './hand.js?v=18c21ca4';
+import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=323097a5';
+import { styleUlt, styleUltNeed } from './styles.js?v=323097a5';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=323097a5';
+import { hitWith } from './reactions.js?v=323097a5';
+import { drawCard, upgradeCard } from './hand.js?v=323097a5';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -11,9 +11,12 @@ export const val = (g, id) => { const n = artLv(g, id); return n ? ART_BY_ID[id]
 export const PILL_IDS = PILLS.map((p) => p.id);
 // 裝備對神通的加成：靈符加固定傷害、法冠縮短間隔
 export const artPow = (g) => 1 + g.meta.skillDmg;
-export const artCd = (g) => 1 - g.meta.cdr;
-// 簡單模式的基本功：攻擊力、攻擊速度選了幾次
-export const atkUpOf = (g) => 1 + g.cfg.SIMPLE_MODE.atkUp * artLv(g, 'atk');
+export const artCd = (g) => (1 - g.meta.cdr) * castCd(g);
+// 簡單模式的基本功（各主角各兩種，data/arts.js）：更痛的選了幾次、弓箭手射多快、靈獸出手多快、法師的符咒與法術等多久
+export const powLv = (g) => artLv(g, 'atk') + artLv(g, 'mpow') + artLv(g, 'bpow');
+export const beastSpd = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'bfast');
+export const castCd = (g) => 1 - g.cfg.SIMPLE_MODE.cdUp * artLv(g, 'mcd');
+export const atkUpOf = (g) => 1 + g.cfg.SIMPLE_MODE.atkUp * powLv(g);
 export const spdOf = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'spd');
 export const multiOf = (g) => val(g, 'multi');
 export const pairOn = (g, name) => !!(g.arts && g.arts.pairs[name]);
@@ -36,7 +39,7 @@ export function artsKill(g, e) {
   const n = val(g, 'leech');
   if (n && ++a.kills >= n) {
     a.kills = 0;
-    const h = g.hero, v = healMul(g) * h.max * 0.04;
+    const h = g.hero, v = healMul(g) * h.max * 0.06;
     if (pairOn(g, '血盾') && h.hp >= h.max) h.shield = Math.min(shieldCap(g), h.shield + v); else h.hp = Math.min(h.max, h.hp + v);
   }
   if (artLv(g, 'corpse') && !e.def.boss && !e.def.mini && (e.boomed | 0) < (artLv(g, 'corpse') === 3 ? 3 : 1)) a.q.push({ x: e.x, lx: e.lx, id: e.id, gen: (e.boomed | 0) + 1, dmg: e.maxHp * val(g, 'corpse') });
@@ -44,12 +47,11 @@ export function artsKill(g, e) {
 
 // 三選一：第一次給看得見、馬上有感的；之後已經有的、跟手上湊得成相生的比較容易出現
 const OPENERS = ['multi', 'storm', 'corpse', 'sword', 'echo', 'star', 'cfire', 'cbolt', 'bounce', 'spark', 'tornado', 'bolt', 'fox', 'turtle', 'tiger', 'bear', 'eagle'];
-const BASE = ARTS.filter((a) => a.base).map((a) => a.id);
 export function rollArts(g) {
   if (!g.charms) return rollFx(g, 3);
-  const a = g.arts, base = BASE.filter((id) => (a.have[id] || 0) < maxOf(ART_BY_ID[id]));
+  const a = g.arts, BASE = baseOf(g.who).map((x) => x.id), base = BASE.filter((id) => (a.have[id] || 0) < maxOf(ART_BY_ID[id]));
   const snub = (a.last || []).some((id) => BASE.includes(id)) && !BASE.includes(a.took);      // 上次有基本功卻沒選：這次讓位給效果，不然同一張一直佔著
-  const fresh = base.filter((id) => !(a.last || []).includes(id)), first = !g.runPicks && !a.order.length, take = first ? base : base.length && !snub ? [g.rng.pick(fresh.length ? fresh : base)] : [];      // 簡單模式：第一次三張＝攻擊力、攻擊速度、一種效果；之後至少一張基本功
+  const fresh = base.filter((id) => !(a.last || []).includes(id)), first = !g.runPicks && !a.order.length, take = first ? base : base.length && !snub ? [g.rng.pick(fresh.length ? fresh : base)] : [];      // 簡單模式：第一次三張＝自己的兩種基本功、一種效果；之後至少一張基本功
   const fx = rollFx(g, 3 - take.length, false), out = [...take, ...fx]; a.last = out;
   for (const id of base) if (out.length < 3 && !out.includes(id)) out.push(id);
   for (const p of PILLS) if (out.length < 3) out.push(p.id);

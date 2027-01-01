@@ -1,8 +1,10 @@
 // 聲音與畫面：音樂與音效各一條音量滑桿、靜音開關，和逐一試聽（覺得哪個聲音難聽就能直接說出名字）。
 // 規則與播放在 render/audio.js；這裡只管畫面。
-import { h, mount } from './dom.js?v=18c21ca4';
-import { shakeOn, setShake } from '../render/prefs.js?v=18c21ca4';
-import { getVol, setVol, isMuted, setMuted, initAudio, testSfx, SFX_NAMES } from '../render/audio.js?v=18c21ca4';
+import { h, mount } from './dom.js?v=323097a5';
+import { EN } from '../i18n/index.js?v=323097a5';
+import { voiceBtn } from './voice-btn.js?v=323097a5';
+import { shakeOn, setShake } from '../render/prefs.js?v=323097a5';
+import { getVol, setVol, isMuted, setMuted, initAudio, testSfx, SFX_NAMES, say } from '../render/audio.js?v=323097a5';
 
 const NAME = {
   arrow: '射箭', hit: '打中怪', crit: '暴擊', kill: '擊倒怪', hurt: '主角受傷', heal: '回血',
@@ -19,7 +21,7 @@ export function renderSound(root, ctx) {
     const input = h('input', {
       type: 'range', min: '0', max: '100', step: '5', value: String(Math.round(getVol(kind) * 100)), class: 'volrange', 'aria-label': label,
       oninput: (e) => { initAudio(); setVol(kind, e.target.value / 100); out.textContent = pct(getVol(kind)); },
-      onchange: () => { if (kind === 'sfx') testSfx('hit'); },                      // 放開滑桿時響一聲，才知道現在多大聲
+      onchange: () => { if (kind === 'sfx') testSfx('hit'); if (kind === 'voice') say('ok_2', true); },                      // 放開滑桿時響一聲，才知道現在多大聲
     });
     return h('div', { class: 'volrow' }, h('div', { class: 'volhead' }, h('span', {}, label), out), input, h('small', {}, hint));
   };
@@ -31,6 +33,8 @@ export function renderSound(root, ctx) {
     h('h1', {}, '聲音與畫面'),
     slider('背景音樂', 'music', '覺得太吵就往左拉。'),
     slider('音效', 'sfx', '放開滑桿會響一聲打中的聲音。'),
+    EN ? null : slider('語音', 'voice', '放開滑桿會說一句。關掉語音後，點題目上的喇叭還是會唸。'),
+    voiceBtn(),
     muteBtn,
     h('h2', {}, '畫面'),
     shakeBtn,

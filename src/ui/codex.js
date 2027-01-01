@@ -1,13 +1,13 @@
 // 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=18c21ca4';
-import { EL_INK } from '../data/spells.js?v=18c21ca4';
-import { iceCanvas } from '../render/ice-icon.js?v=18c21ca4';
-import { CHARMS } from '../core/charms.js?v=18c21ca4';
-import { hasArt, artUrl } from '../data/icons.js?v=18c21ca4';
-import { ENEMIES } from '../data/enemies.js?v=18c21ca4';
-import { BESTIARY } from '../data/bestiary.js?v=18c21ca4';
-import { HEROES } from '../data/heroes.js?v=18c21ca4';
-import { artIcon, PACE, LIVE_ARTS, ART_BY_ID, LIVE_PAIRS, SCHOOL } from '../data/arts.js?v=18c21ca4';
+import { h, mount } from './dom.js?v=323097a5';
+import { EL_INK } from '../data/spells.js?v=323097a5';
+import { iceCanvas } from '../render/ice-icon.js?v=323097a5';
+import { CHARMS } from '../core/charms.js?v=323097a5';
+import { hasArt, artUrl } from '../data/icons.js?v=323097a5';
+import { ENEMIES } from '../data/enemies.js?v=323097a5';
+import { BESTIARY } from '../data/bestiary.js?v=323097a5';
+import { HEROES } from '../data/heroes.js?v=323097a5';
+import { artIcon, PACE, LIVE_ARTS, ART_BY_ID, LIVE_PAIRS, SCHOOL } from '../data/arts.js?v=323097a5';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
@@ -30,8 +30,8 @@ function artTab() {
   const row = (a) => h('div', { class: 'mon artrow', style: `border-left:7px solid ${SCHOOL[a.school][1]}` },
     h('img', { class: 'monimg', src: artUrl(artIcon(a, 3)), alt: '' }),
     h('div', { class: 'montext' }, h('b', {}, a.name, h('small', {}, `　${SCHOOL[a.school][0]}`)), a.t.map((s, i) => h('div', { class: 'montrait' }, a.base ? '每選一次　' : `${i + 1}　`, h('span', {}, a.names ? `${a.names[i]}：` : ''), h('span', {}, s)))));
-  const groups = [...HEROES.map((x) => [x.id, x.name, '專屬神通']), ['', '三位都有', '']];
-  return [h('h2', {}, `三選一：每關約 14 次，神通最多帶 ${PACE.maxKinds} 種，出關歸零`),
+  const groups = [...HEROES.map((x) => [x.id, x.name, '專屬神通'])];
+  return [h('h2', {}, `三選一：三位主角的升級完全不同，神通最多帶 ${PACE.maxKinds} 種，出關歸零`),
     ...groups.flatMap(([id, n, t]) => [h('h2', {}, h('span', {}, n), t ? '　' : '', h('span', {}, t)), h('div', { class: 'monlist' }, LIVE_ARTS.filter((a) => (a.who || '') === id).map(row))]),
     h('h2', {}, '相生：兩種都有，多一個效果'),
     h('div', { class: 'reacts' }, LIVE_PAIRS.map((p) => h('div', { class: 'react' }, h('b', {}, p.name), h('span', {}, h('span', {}, ART_BY_ID[p.a].name), '＋', h('span', {}, ART_BY_ID[p.b].name)), h('span', {}, p.t))))];
@@ -56,5 +56,5 @@ export function renderCodex(root, ctx, tab = 'cards') {
     h('div', { class: 'cols6' }, groups),
     h('p', { class: 'tip' }, '主角會自己瞄準射擊，不用管他。符咒放完要等一下才能再放，先點冰符凍住，再點火符或雷符最痛。'),
     h('h2', {}, '三選一，慢慢變強'),
-    h('p', { class: 'tip' }, '一開始射得很慢。打倒怪會升級，從攻擊力、攻擊速度、神通裡選一個，只在這一關有效。')])));
+    h('p', { class: 'tip' }, '一開始射得很慢。打倒怪會升級，選一張卡變強，只在這一關有效。')])));
 }

@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=18c21ca4';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=18c21ca4';
-import { useCharm } from '../core/game.js?v=18c21ca4';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=18c21ca4';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=18c21ca4';
-import { FONT, fit } from './skin.js?v=18c21ca4';
-import { sfx } from './audio.js?v=18c21ca4';
-import { iceIcon } from './ice-icon.js?v=18c21ca4';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=323097a5';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=323097a5';
+import { useCharm } from '../core/game.js?v=323097a5';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=323097a5';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=323097a5';
+import { FONT, fit } from './skin.js?v=323097a5';
+import { sfx } from './audio.js?v=323097a5';
+import { iceIcon } from './ice-icon.js?v=323097a5';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
