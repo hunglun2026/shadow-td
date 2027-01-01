@@ -1,38 +1,58 @@
-// 新手帶路（2026-12-17，對標 Brotato、Survivor.io：做完一步才出現下一步，不用先讀一整面字）。只在第一局顯示。
-// 提示是浮在畫面上的小氣泡（不擋操作），靠輪詢遊戲狀態判斷玩家做完沒。
-import { h } from './dom.js?v=031ffcac';
+// 新手帶路（2027-01-01 重做：Steve 擔心小朋友不知道怎麼玩）：一次一步，唸給他聽，小手指著該點的地方，等他真的做到才換下一步。
+// 等他動手的時候戰場放慢（不是停住）。兩種模式各帶一次；首頁最下面「怎麼玩」可以再看一次。
+import { h } from './dom.js?v=18c21ca4';
+import { GUIDE } from '../data/guide.js?v=18c21ca4';
+import { charmReady } from '../core/charms.js?v=18c21ca4';
+import { charmPos } from '../render/layout.js?v=18c21ca4';
+import { say, stopSay } from '../render/audio.js?v=18c21ca4';
 
-export function startCoach(g, fun, onDone) {
-  if (/[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示
-  const bubble = h('div', { class: 'coach', role: 'status', 'aria-live': 'polite' });
-  const msg = h('span', {});
-  const skip = h('button', { class: 'coachskip', onpointerdown: () => finish() }, '略過引導');      // 不想看的人隨時可以關掉，之後也不再出現
-  bubble.append(msg, skip);
-  document.body.append(bubble);
-  const say = (txt) => { msg.textContent = txt; bubble.classList.toggle('show', !!txt); };
-  const t0 = performance.now(), age = () => (performance.now() - t0) / 1000;
-  let step = 0, stepAt = 0, done = false;
-  const next = () => { step++; stepAt = age(); };
-  // 每一步都等玩家真的做到才換下一步（太久就自己跳過）。Boss 蓄力是臨時插進來的
-  const u = g.charms.used, big = () => g.enemies.some((e) => !e.dead && e.def.size > 40 && e.x < g.cfg.ENTER_X);
+export function startCoach(g, getPhaser, onDone, force = false) {
+  if (!force && /[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示
+  const study = !!g.cfg.STUDY;
+  const msg = h('span', {}), bubble = h('div', { class: 'coach', role: 'status', 'aria-live': 'polite' }, msg, h('button', { class: 'coachskip', onpointerdown: () => { learned(); stop(); } }, '略過引導'));
+  const hand = h('div', { class: 'coachhand', 'aria-hidden': 'true' }, '👆');
+  document.body.append(bubble, hand); g.coached = true;
+  let step = 0, at = performance.now(), now = '', saved = false, talkTill = 0;
+  const age = () => (performance.now() - at) / 1000;
+  const learned = () => { if (!saved) { saved = true; onDone(); } };
+
+  // 換一句：氣泡、語音一起換。g.coachTalk 讓題目先別唸，唸完引導再接著唸題目
+  const line = (id) => {
+    if (id === now) return;
+    now = id; msg.textContent = id ? GUIDE[id] : ''; bubble.classList.toggle('show', !!id);
+    if (!id) return;
+    g.coachTalk = true; talkTill = performance.now() + 4500;
+    say(id).then((d) => { talkTill = Math.min(talkTill, performance.now() + (d || 1.6) * 1000 + 150); });
+  };
+  const point = (xy) => { hand.classList.toggle('show', !!xy); if (xy) hand.style.transform = `translate(${xy[0]}px, ${xy[1]}px)`; };
+  const charmXY = (i) => { const ph = getPhaser(), cv = ph && ph.canvas; if (!cv) return null; const r = cv.getBoundingClientRect(), k = r.width / 720, [x, y] = charmPos(i, study); return [r.left + x * k, r.top + (y + (ph.scale.height - 1280) / 2) * k]; };
+  const answerXY = () => { const b = !g.quiz.done && document.querySelectorAll('.quizbar.show .qopt')[g.quiz.cur.ans]; if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.62]; };
+
+  const u = g.charms.used, live = () => g.enemies.filter((e) => !e.dead && e.x < g.cfg.ENTER_X), ready = (id) => charmReady(g, id);
+  // [句子, 做到了沒, 最久等幾秒, 什麼時候開始教, 手指指哪裡]
   const STEPS = [
-    ['主角會自己瞄準射擊，你不用管', () => g.kills > 2, 6],
-    ['怪擠成一團了，點火符炸牠們', () => u.fire > 0, 15, () => g.enemies.filter((e) => !e.dead && e.x < g.cfg.ENTER_X).length > 3],
-    ['快擋不住時，點冰符凍住全場', () => u.ice > 0, 15, () => g.enemies.some((e) => !e.dead && e.x < 420)],
-    ['大隻的來了，點雷符劈牠', () => u.bolt > 0, 15, big],
+    [g.who === 'archer' ? 'g_hi' : 'g_him', () => age() > 4.9, 9, () => live().length > 0],
+    ...(study ? [['g_quiz', () => g.quiz.correct > 0, 40, () => true, answerXY], ['g_good', () => age() > 5.1, 9, () => true]] : []),
+    ['g_fire', () => u.fire > 0, 20, () => ready('fire') && live().length > 2, () => charmXY(0)],
+    ['g_ice', () => u.ice > 0, 20, () => ready('ice') && live().some((e) => e.x < 520), () => charmXY(1)],
+    ['g_bolt', () => u.bolt > 0, 20, () => ready('bolt') && live().some((e) => e.def.size > 40), () => charmXY(2)],
+    ['g_go', () => age() > 4, 8, () => true],
   ];
   const tick = () => {
-    if (g.over) return finish();
-    if (g.pick) return say('');
-    if (g.charge) return say('Boss 在蓄力！點冰符打斷');
+    if (g.over) return stop();
+    const ph = getPhaser(), sc = ph && ph.scene && ph.scene.getScene('battle');
+    if (g.coachTalk && performance.now() > talkTill) { g.coachTalk = false; g.askAgain = true; }
+    const idle = () => { g.slowmo = 1; point(null); };
+    if (g.pick || !sc || sc.paused || !g.wave) { idle(); g.coachTalk = false; bubble.classList.remove('show'); now = ''; at = performance.now(); return; }      // 三選一自己會唸（art-pick.js）
+    if (g.charge) { line('g_boss'); point(charmXY(1)); g.slowmo = 0.5; return; }                          // 魔王蓄力：臨時插進來，放慢讓他來得及點
     const s = STEPS[step];
-    if (!s) return finish();
-    const a = age() - stepAt;
-    if (s[1]() || a > s[2]) { next(); return; }
-    if (s[3] && !s[3]()) { stepAt = age(); return say(''); }
-    say(s[0]);
+    if (!s) { idle(); return line(''); }                                                                  // 都教完了，留著只等第一次蓄力
+    if (now !== s[0]) { if (s[1]()) { if (s[4]) next(); return; } if (!s[3]()) { idle(); line(''); at = performance.now(); return; } at = performance.now(); line(s[0]); }
+    if (s[1]() || age() > s[2]) { next(); return; }
+    point(s[4] ? s[4]() : null); g.slowmo = s[4] ? 0.3 : 1;
   };
-  const timer = setInterval(tick, 300);
-  function finish() { if (done) return; done = true; clearInterval(timer); bubble.remove(); onDone(); }
-  return () => { done = true; clearInterval(timer); bubble.remove(); };
+  const next = () => { step++; at = performance.now(); g.slowmo = 1; point(null); if (step >= STEPS.length) learned(); };
+  const timer = setInterval(tick, 150);
+  function stop() { clearInterval(timer); g.slowmo = 1; g.coachTalk = false; g.coached = false; stopSay(); bubble.remove(); hand.remove(); }
+  return stop;
 }

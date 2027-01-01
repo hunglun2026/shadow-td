@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=031ffcac';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=031ffcac';
-import { useCharm } from '../core/game.js?v=031ffcac';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=031ffcac';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=031ffcac';
-import { FONT, fit } from './skin.js?v=031ffcac';
-import { sfx } from './audio.js?v=031ffcac';
-import { iceIcon } from './ice-icon.js?v=031ffcac';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=18c21ca4';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=18c21ca4';
+import { useCharm } from '../core/game.js?v=18c21ca4';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=18c21ca4';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=18c21ca4';
+import { FONT, fit } from './skin.js?v=18c21ca4';
+import { sfx } from './audio.js?v=18c21ca4';
+import { iceIcon } from './ice-icon.js?v=18c21ca4';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -79,6 +79,13 @@ export function charmEvent(s, ev, P, now) {
   const fx = s.fx, g = s.g;
   if (ev.type === 'charm_ready') { s.hand.ready(ev.id); return true; }
   if (ev.type === 'charm_all') { fx.text(360, 360, '連對 5 題！三張符咒馬上可以用', '#ffe36b', 32); sfx.level(); return true; }
+  if (ev.type === 'star_burst') {                                         // 集滿五顆星：星星從天上砸到每隻怪身上
+    tint(s, 0xfff1a8, 0.6, 420); title(s, '答題大招！', '#ffe36b', '#8a3a00'); s.hero.cast(now, true); sfx.level(); s._shake(420, 0.011);
+    fx.text(360, 470, '三張符咒都好了！', '#ffffff', 36);
+    ev.at.slice(0, 14).forEach(([x, id], i) => { const q = P(x, id), st = s.add.text(q.x + 160, q.y - 620, '★', { fontFamily: FONT, fontSize: '84px', color: '#ffd23f', stroke: '#8a4a00', strokeThickness: 8 }).setOrigin(0.5).setDepth(60);
+      s.tweens.add({ targets: st, x: q.x, y: q.y - 20, rotation: 5, delay: i * 45, duration: 330, ease: 'Quad.easeIn', onComplete: () => { st.destroy(); inkBoom(fx, 'fire', q.x, q.y, 110, { lite: i > 3 }); rays(fx, q.x, q.y - 20, 240, 0.4, 24.5); if (i < 4) sfx.crit(); } }); });
+    return true;
+  }
   if (ev.type === 'quiz_ok') { s.hand.cheer(ev); return true; }
   if (ev.type !== 'charm') return false;
   s.hero.cast(now, true);

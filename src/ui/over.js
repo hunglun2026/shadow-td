@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=031ffcac';
-import { SCROLL, STAR } from '../data/progression.js?v=031ffcac';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=031ffcac';
-import { GEAR, gearName } from '../data/gear.js?v=031ffcac';
-import { CFG } from '../core/config.js?v=031ffcac';
-import { stageInfo } from '../data/stages.js?v=031ffcac';
-import { HARD } from '../core/boss.js?v=031ffcac';
-import { STYLE_BY_ID } from '../core/styles.js?v=031ffcac';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=031ffcac';
-import { CHARMS } from '../core/charms.js?v=031ffcac';
-import { topicName } from '../data/topics.js?v=031ffcac';
-import { lossTip } from '../core/field.js?v=031ffcac';
-import { shareResult } from './share.js?v=031ffcac';
-import { SRC_INFO } from '../data/arts.js?v=031ffcac';
-import { hasArt, artUrl } from '../data/icons.js?v=031ffcac';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=031ffcac';
+import { h, mount } from './dom.js?v=18c21ca4';
+import { SCROLL, STAR } from '../data/progression.js?v=18c21ca4';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=18c21ca4';
+import { GEAR, gearName } from '../data/gear.js?v=18c21ca4';
+import { CFG } from '../core/config.js?v=18c21ca4';
+import { stageInfo } from '../data/stages.js?v=18c21ca4';
+import { HARD } from '../core/boss.js?v=18c21ca4';
+import { STYLE_BY_ID } from '../core/styles.js?v=18c21ca4';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=18c21ca4';
+import { CHARMS } from '../core/charms.js?v=18c21ca4';
+import { topicName } from '../data/topics.js?v=18c21ca4';
+import { lossTip } from '../core/field.js?v=18c21ca4';
+import { shareResult } from './share.js?v=18c21ca4';
+import { SRC_INFO } from '../data/arts.js?v=18c21ca4';
+import { hasArt, artUrl } from '../data/icons.js?v=18c21ca4';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=18c21ca4';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -52,6 +52,13 @@ function statRows(stats, secs) {
 function weak(g) {
   const w = Object.entries(g.learnLog.t).filter(([, [, n]]) => n >= 2).sort((a, b) => b[1][1] - a[1][1])[0];
   return w ? `。「${topicName(w[0])}」可以多練` : '';
+}
+// 這局答對的東西一張張列出來，看得到自己會了什麼
+const gotText = (q) => ({ count: () => `${[...q.pic][0]}×${q.right}`, big: () => `${q.right} 最大`, zyhear: () => q.right, zyread: () => `${q.pic} ${q.right}`, opp: () => `${q.pic}↔${q.right}`, meas: () => `${q.pic} ${q.t.replace('（　）', q.right)}` }[q.topic] || (() => (q.pic ? `${q.pic} ${q.right}` : q.stem.replace(/[?？]/, q.right))))();
+export function gotCards(g) {
+  const list = g.cfg.STUDY ? [...new Set(g.quiz.got.map(gotText))] : [];
+  return list.length ? h('div', { class: 'gotbox' }, h('b', {}, `答對 ${g.quiz.correct} 題！這些你都會了`), h('div', { class: 'gotrow' }, list.slice(0, 15).map((t, i) => h('span', { style: `animation-delay:${0.5 + i * 0.09}s` }, t))),
+    g.quiz.bursts ? h('div', { class: 'small' }, `放了 ${g.quiz.bursts} 次答題大招`) : null) : null;
 }
 // 這局的學習成果（娛樂模式沒有答題，不顯示）
 function studyLine(g, st) {
@@ -101,7 +108,7 @@ function charmTip(g) {
 function loss(g) {
   const tip = g.charms ? charmTip(g) : lossTip(g); if (!tip) return null;
   const b = g.enemies.filter((e) => e.def.boss && !e.dead), left = b.length ? Math.max(1, Math.round(100 * b.reduce((a, e) => a + e.hp, 0) / b.reduce((a, e) => a + e.maxHp, 0))) : 0;
-  const last = CFG.STAGE_WAVES - g.wave;
+  const last = g.cfg.STAGE_WAVES - g.wave;
   return h('div', { class: 'losstip' }, !left && !g.cfg.TOWER && !g.cfg.DAILY && g.wave >= 3 && last > 0 ? h('b', {}, `再撐 ${last} 波就見到 Boss！`) : null, left ? h('b', {}, `Boss 只剩 ${left}% 的血！`) : null, h('span', {}, tip));
 }
 
@@ -120,7 +127,7 @@ export function renderOver(root, ctx) {
     : g.won && g.cfg.DAILY ? h('div', { class: 'newbest' }, '今日挑戰完成') : g.won ? h('div', { class: 'newbest' }, g.stage >= CFG.MAX_STAGE ? `${CFG.MAX_STAGE} 關全破！恭喜你` : sum.newStage ? '新關卡解鎖！' : '再次通關') : (sum.newBest ? h('div', { class: 'newbest' }, '新紀錄！') : null),
     g.won && !g.cfg.DAILY ? h('div', { class: 'overstars' }, [1, 2, 3].map((i) => h('span', { class: 'ostar' + (i <= sum.stars ? ' on' : ''), style: `animation-delay:${0.25 + i * 0.28}s` }, i <= sum.stars ? '★' : '☆'))) : null,
     sum.grow && sum.grow.to > sum.grow.from ? h('div', { class: 'growget' }, h('b', {}, '自動變強！'), h('span', {}, `戰力 ${sum.grow.from} → ${sum.grow.to}`)) : null,
-    loss(g), versus(g), markRows(g, sum, profile), ahead(g),
+    gotCards(g), loss(g), versus(g), markRows(g, sum, profile), ahead(g),
     h('div', { class: 'rewards' },
       sum.hard ? h('div', { class: 'gearget' }, `${HARD[sum.hard].name}難度：金幣 x${HARD[sum.hard].gold}${sum.hardBonus ? `　首次通關獎金 +${sum.hardBonus}` : ''}`) : null,
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,

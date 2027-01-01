@@ -1,10 +1,10 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=031ffcac';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=031ffcac';
-import { STYLE_BY_ID } from '../core/styles.js?v=031ffcac';
-import { sfx, say, stopSay } from '../render/audio.js?v=031ffcac';
-import { choosePick, rerollPick } from '../core/game.js?v=031ffcac';
-import { hasArt, artUrl } from '../data/icons.js?v=031ffcac';
+import { h, mount } from './dom.js?v=18c21ca4';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=18c21ca4';
+import { STYLE_BY_ID } from '../core/styles.js?v=18c21ca4';
+import { sfx, say, stopSay } from '../render/audio.js?v=18c21ca4';
+import { choosePick, rerollPick } from '../core/game.js?v=18c21ca4';
+import { hasArt, artUrl } from '../data/icons.js?v=18c21ca4';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));
@@ -15,6 +15,7 @@ export function showArtPick(root, g, onDone) {
   const read = async () => {
     const my = ++readN, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await wait(450);
+    if (g.coached && !g.runPicks) { const d = await say('g_pick'); if (my !== readN || done) return; await wait((d || 1) * 1000 + 150); }
     for (let i = 0; i < g.pick?.choices.length; i++) {
       if (my !== readN || done || !g.pick) return;
       const id = g.pick.choices[i], box = root.querySelectorAll('.artcard'), d = await say(artVoice(id, Math.min(3, (g.arts.have[id] || 0) + 1)));
@@ -62,10 +63,10 @@ export function showArtPick(root, g, onDone) {
       h('div', { class: 'artcards' }, cards),
       h('div', { class: 'artfoot' },
         owned.length ? h('div', { class: 'aowns' }, owned) : h('div', { class: 'asub' }, g.who === 'summoner' ? '同一隻再選就進化，三次變神獸' : '同一種可以一直選，越選越強'),
-        g.rerolls > 0 ? h('button', { class: 'go alt sm', onpointerdown: () => { if (done || performance.now() - t0 < GUARD_MS) return; rerollPick(g); draw(); if (g.cfg.STUDY) read(); } }, `重抽（剩 ${g.rerolls} 次）`) : null)));
+        g.rerolls > 0 ? h('button', { class: 'go alt sm', onpointerdown: () => { if (done || performance.now() - t0 < GUARD_MS) return; rerollPick(g); draw(); if (g.cfg.STUDY || g.coached) read(); } }, `重抽（剩 ${g.rerolls} 次）`) : null)));
   };
   draw();
-  if (g.cfg.STUDY) read();
+  if (g.cfg.STUDY || g.coached) read();
   window.addEventListener('keydown', key);
   root.classList.add('show');
 }

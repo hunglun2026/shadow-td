@@ -1,9 +1,9 @@
 // 主角在戰場上的樣子（2027-01-01：三位共用一套，取代 scene.js 的 _syncHero、teammate.js、data/hero_anim.js）。只讀 g 與事件，不放規則。
 // 每位一張六格姿勢表 hm_<誰>（tools/hero_sheets.py：備戰、跑一、跑二、蓄力、出手、歡呼），都朝右上畫，往左打就翻面；呼吸、披風、慣性靠 warp.js 變形。
-import { HERO_SHEET } from '../../assets/art/list.js?v=031ffcac';
-import { HERO_POS } from './layout.js?v=031ffcac';
-import { WarpSprite } from './warp.js?v=031ffcac';
-import { squash } from './foeview.js?v=031ffcac';
+import { HERO_SHEET } from '../../assets/art/list.js?v=18c21ca4';
+import { HERO_POS } from './layout.js?v=18c21ca4';
+import { WarpSprite } from './warp.js?v=18c21ca4';
+import { squash } from './foeview.js?v=18c21ca4';
 
 const READY = 0, RUN = [1, 2], WIND = 3, HIT = 4, CHEER = 5, PX = 1 / 1.7;
 const PATROL = [120, 600], SPEED = 300;                    // 沿城牆跑位的範圍與最高速度；起步與到站都平滑加減速

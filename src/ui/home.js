@@ -3,15 +3,15 @@
 // 從畫面拿掉的說明（記在這裡）：「選擇關卡（目前第 N 關）」→ 關卡顯示在開始鈕；「學習設定與紀錄（目前：九九乘法）」→ 點學習進去看；
 // 「登入／建立帳號（換電腦也能接著玩）」→ 帳號格，登入後右上角綠點；「最高第 N 波」不再放首頁。
 // 第一次進來只有開始鈕、圖鑑、學習、帳號（降低新手負擔），第一局打完才出現其他。
-import { h, mount } from './dom.js?v=031ffcac';
-import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=031ffcac';
-import { UNLOCK } from '../data/progression.js?v=031ffcac';
-import { nameProblem, NAME_MAX } from '../core/names.js?v=031ffcac';
-import { VERSION } from '../version.js?v=031ffcac';
-import { hasArt, artUrl } from '../data/icons.js?v=031ffcac';
-import { stageInfo } from '../data/stages.js?v=031ffcac';
-import { HARD } from '../core/boss.js?v=031ffcac';
-import { EN, switchLang } from '../i18n/index.js?v=031ffcac';
+import { h, mount } from './dom.js?v=18c21ca4';
+import { power, ptsFree, unlocked, renamesLeft, NAME_CHANGES } from '../meta/profile.js?v=18c21ca4';
+import { UNLOCK } from '../data/progression.js?v=18c21ca4';
+import { nameProblem, NAME_MAX } from '../core/names.js?v=18c21ca4';
+import { VERSION } from '../version.js?v=18c21ca4';
+import { hasArt, artUrl } from '../data/icons.js?v=18c21ca4';
+import { stageInfo } from '../data/stages.js?v=18c21ca4';
+import { HARD } from '../core/boss.js?v=18c21ca4';
+import { EN, switchLang } from '../i18n/index.js?v=18c21ca4';
 
 const ico = (k, cls = 'tico') => (hasArt(k) ? h('img', { class: cls, src: artUrl(k), alt: '' }) : h('b', { class: cls + ' none' }, ''));
 
@@ -81,6 +81,7 @@ export function renderHome(root, ctx) {
       h('div', { class: 'tilegrid', style: tiles.filter(Boolean).length < 5 ? `grid-template-columns: repeat(${tiles.filter(Boolean).length}, 1fr); max-width: ${tiles.filter(Boolean).length * 78}px` : null }, tiles),   // 5 個一排；不到 5 個（新玩家）就置中、不拉太寬
       h('div', { class: 'homefoot' },                                  // 聲音、關於、版本號併成一列；版本號固定顯示在主畫面底部（商用標準：不藏在選單裡）。備份入口已拿掉（Steve 2026-12-16：以登入帳號為主）
         h('button', { class: 'link', 'data-go': 'sound', onpointerdown: ctx.onSound }, '聲音'),
+        h('button', { class: 'link', 'data-go': 'howto', onpointerdown: ctx.onHowto }, '怎麼玩'),
         h('button', { class: 'link', 'data-go': 'about', onpointerdown: ctx.onAbout }, '關於與隱私'),
         h('button', { class: 'link', 'data-go': 'lang', 'data-raw': true, onclick: switchLang }, EN ? '中文' : 'English'),
         ctx.account ? h('span', { class: 'acct' }, `帳號 ${ctx.account}`) : null,

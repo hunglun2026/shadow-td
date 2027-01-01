@@ -1445,11 +1445,16 @@ Boss 只剩 {}% 的血！|Boss had {}% HP left!
 符咒冷卻快 20%，但怪跑得快 10%|Charms 20% faster, foes 10% faster
 升級！選一個|Level up! Pick one
 同一種可以一直選，越選越強|Pick the same one again to make it stronger
-主角會自己瞄準射擊，你不用管|Your hero aims and shoots alone
-怪擠成一團了，點火符炸牠們|They are bunched up. Tap Fire!
-快擋不住時，點冰符凍住全場|Too close? Tap Ice to freeze them all
-大隻的來了，點雷符劈牠|A big one! Tap Bolt
-Boss 在蓄力！點冰符打斷|The boss is charging! Tap Ice
+怪物來了！主角會自己射箭，你來幫忙！|Monsters! Your hero shoots alone. Help out!
+怪物來了！主角會自己攻擊，你來幫忙！|Monsters! Your hero attacks alone. Help out!
+怪物好多！點火符，炸牠們！|So many! Tap Fire!
+怪物靠近了！點冰符，凍住牠們！|Too close! Tap Ice to freeze them!
+大隻的來了！點雷符，劈牠！|A big one! Tap Bolt!
+選一個主角，一起出發！|Pick a hero and go!
+升級了！選一張你喜歡的卡！|Level up! Pick a card you like!
+你學會了！守住城牆，打倒大魔王！|You got it! Hold the wall and beat the boss!
+怎麼玩|How to play
+魔王要放大招了！快點冰符！|The boss is charging! Tap Ice!
 每選一次　|Each pick  
 三選一：每關約 14 次，神通最多帶 {} 種，出關歸零|About 14 picks a stage, up to {} powers, reset each stage
 丟到怪最多的地方，炸傷一大片，地上再燒 3 秒。|Blasts the biggest crowd and burns the ground for 3s.

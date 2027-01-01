@@ -1,15 +1,16 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=031ffcac';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=031ffcac';
-import { addXp } from './picks.js?v=031ffcac';
-import { bonusShot } from './hero.js?v=031ffcac';
-import { XP_QUIZ } from '../data/progression.js?v=031ffcac';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=031ffcac';
+import { ELEMENTS } from '../data/spells.js?v=18c21ca4';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=18c21ca4';
+import { addXp } from './picks.js?v=18c21ca4';
+import { bonusShot } from './hero.js?v=18c21ca4';
+import { dealDamage } from './damage.js?v=18c21ca4';
+import { XP_QUIZ } from '../data/progression.js?v=18c21ca4';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=18c21ca4';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
-  const q = { recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, cur: null, retry: false, maxStreak: 0, learn };
+  const q = { recent: [], lockUntil: 0, correct: 0, wrong: 0, streak: 0, stars: 0, bursts: 0, got: [], cur: null, retry: false, maxStreak: 0, learn };
   q.cur = nextQuestion(q, rng);
   return q;
 }
@@ -27,13 +28,21 @@ function giveCard(g) { if (!drawCard(g)) upgradeCard(g); }
 // 連對超載：每連對 5 題，補一張 3 階牌（連對 10 題以上補 4 階），4 秒內施放的第一張牌免費 +2 階
 function overdrive(g) {
   const q = g.quiz, C = g.cfg.QUIZ;
-  if (g.charms) { for (const id of Object.keys(g.charms.cd)) g.charms.cd[id] = 0; g.events.push({ type: 'charm_all' }); return; }      // 簡單模式：三張符咒馬上都好
   const lv = q.streak >= 10 ? 4 : 3;
   if (g.hand.length < g.cfg.HAND_MAX) addCard(g, g.rng.pick(ELEMENTS), g.rng.int(3), lv);
   else { upgradeCard(g); upgradeCard(g); }
   g.overUntil = g.t + C.overSecs;
   g.overFree = true;
   g.events.push({ type: 'overdrive', lv });
+}
+
+// 答對一題一顆星，答錯不扣；集滿就放大招：全場的怪都受傷、三張符咒馬上好。每個小朋友一場都放得到幾次（2027-01-01 Steve：答題要有成就感）
+function starBurst(g) {
+  const q = g.quiz, B = g.cfg.QUIZ.burst, src = g.src;
+  q.stars = 0; q.bursts++; for (const id of Object.keys(g.charms.cd)) g.charms.cd[id] = 0;
+  const on = g.enemies.filter((e) => !e.dead && e.x < g.cfg.ENTER_X);
+  g.events.push({ type: 'star_burst', at: on.map((e) => [e.x, e.id]) });
+  g.src = 'star'; for (const e of on) dealDamage(g, e, e.maxHp * (e.def.boss ? B.boss : e.def.mini ? B.mini : B.mob)); g.src = src;
 }
 
 // 兩種模式共用；補給不算答題，不動題目也不動答對數
@@ -51,8 +60,9 @@ export function answerQuiz(g, i) {
     q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak);
     if (g.charms) g.events.push({ type: 'quiz_ok', cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
     if (g.charms) for (const id of Object.keys(g.charms.cd)) if (g.charms.cd[id] > 0 && (g.charms.cd[id] -= C.charmCut) <= 0) { g.charms.cd[id] = 0; g.events.push({ type: 'charm_ready', id }); }
-    if (q.streak % C.overEvery === 0) overdrive(g);
+    q.got.push({ topic: q.cur.topic, stem: q.cur.stem, pic: q.cur.pic, right: q.cur.right, t: q.cur.t });
     bonusShot(g);
+    if (g.charms) { if (++q.stars >= C.starNeed) starBurst(g); } else if (q.streak % C.overEvery === 0) overdrive(g);
   } else { q.wrong++; q.streak = 0; }
   return ok;
 }

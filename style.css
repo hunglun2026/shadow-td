@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=94d994af") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=2de9fd79") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -815,3 +815,15 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .quizbar .qdue { display: none; position: absolute; left: 50%; top: calc(-28 * var(--u)); translate: -50% 0; padding: 2px 14px; border-radius: 99px; background: #ffd23f; color: #4a2c00; font-weight: 900; font-size: max(16px, calc(32 * var(--u))); white-space: nowrap; pointer-events: none; }
 .quizbar.due:not(.ok):not(.bad) .qdue { display: block; animation: qgood .9s infinite; }
 .overbar .go { min-width: 0; margin-left: 0; margin-right: 0; } @media (max-width: 420px) { .card.over .overbar { gap: 7px; margin-left: -26px; margin-right: -26px; } .card.over .overbar .go { font-size: 16px; padding-left: 0; padding-right: 0; border-left-width: 8px; border-right-width: 8px; letter-spacing: 0; white-space: nowrap; } }
+.coach { bottom: auto; top: 20%; font-size: 21px; } .coach span { display: block; }
+.coachhand { position: fixed; left: 0; top: 0; z-index: 13; pointer-events: none; opacity: 0; transition: opacity .15s; } .coachhand.show { opacity: 1; }
+.coachhand { text-indent: -26px; white-space: nowrap; font-size: 62px; line-height: 1; width: 0; height: 0; } .coachhand.show::before { content: ''; position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; box-sizing: border-box; border: 7px solid #ffd23f; border-radius: 50%; animation: coachring 1s infinite; }
+@keyframes coachring { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.quizbar .qstars { position: absolute; right: calc(6 * var(--u)); top: calc(-46 * var(--u)); display: flex; gap: calc(2 * var(--u)); padding: 0 calc(8 * var(--u)); background: #2b2622cc; border-radius: 99px; font-size: calc(36 * var(--u)); line-height: 1.25; pointer-events: none; }
+.quizbar .qstars i { font-style: normal; color: #7d7263; } .quizbar .qstars i.on { color: #ffd23f; } .quizbar .qstars i.new { animation: qgood .4s; } .quizbar.bad .qstars { visibility: hidden; }
+.quizbar.hey { animation: qhey .4s 3; } @keyframes qhey { 50% { translate: 0 -6px; } }
+.qfly { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 14; color: #ffd23f; font-size: 26px; line-height: 0; pointer-events: none; text-shadow: 0 2px 0 #8a4a00; }
+.gotbox { margin: 8px 0; padding: 8px 10px; border: 3px solid #e0a52a; border-radius: 14px; background: #fff6d2; font-size: 18px; } .gotrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 2px; }
+.gotrow span { padding: 3px 10px; border-radius: 10px; background: #fff; border: 2px solid #e0a52a; font-weight: 900; font-size: 19px; animation: gotin .35s backwards; } @keyframes gotin { from { opacity: 0; transform: scale(.3); } }
+.coach { width: max-content; max-width: min(94vw, 520px); top: 15%; } .coach .coachskip { margin-top: 3px; }
+.homefoot { flex-wrap: nowrap; } .homefoot .link, .homefoot > * { white-space: nowrap; } @media (max-width: 400px) { .homefoot { gap: 6px; } .homefoot .link { font-size: 12.5px; padding-left: 2px; padding-right: 2px; } .homefoot > * { font-size: 11.5px; } }

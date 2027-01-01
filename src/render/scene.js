@@ -1,35 +1,35 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { FORMS } from '../core/field.js?v=031ffcac';
-import { CFG } from '../core/config.js?v=031ffcac';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=031ffcac';
-import { step } from '../core/game.js?v=031ffcac';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=031ffcac';
-import { buildTextures } from './textures.js?v=031ffcac';
-import { THEMES } from '../data/stages.js?v=031ffcac';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=031ffcac';
-import { HandUI } from './hand-ui.js?v=031ffcac';
-import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=031ffcac';
-import { Hud } from './hud.js?v=031ffcac';
-import { sfx, music } from './audio.js?v=031ffcac';
-import { shakeOn } from './prefs.js?v=031ffcac';
-import { ART, ART_V } from '../../assets/art/list.js?v=031ffcac';
-import { tierOf } from '../data/arts.js?v=031ffcac';
-import { PTS_PER_LV } from '../data/progression.js?v=031ffcac';
-import { HeroView } from './heroview.js?v=031ffcac';
-import { ZoneView, SUCKED } from './zones.js?v=031ffcac';
-import { BeastView } from './beastview.js?v=031ffcac';
-import { artEvent, rainMs } from './artfx.js?v=031ffcac';
-import { chainEvent } from './chainfx.js?v=031ffcac';
-import { BossFx, bossEvent } from './bossfx.js?v=031ffcac';
-import { FoeView } from './foeview.js?v=031ffcac';
-import { rockImpact } from './rockfx.js?v=031ffcac';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=031ffcac';
-import { Ambience } from './ambience.js?v=031ffcac';
-import { ActView } from './actview.js?v=031ffcac';
-import { Drive } from './drive.js?v=031ffcac';
-import { makeBtn } from './skin.js?v=031ffcac';
-import { ribbon, PauseBox } from './panels.js?v=031ffcac';
+import { FORMS } from '../core/field.js?v=18c21ca4';
+import { CFG } from '../core/config.js?v=18c21ca4';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=18c21ca4';
+import { step } from '../core/game.js?v=18c21ca4';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=18c21ca4';
+import { buildTextures } from './textures.js?v=18c21ca4';
+import { THEMES } from '../data/stages.js?v=18c21ca4';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=18c21ca4';
+import { HandUI } from './hand-ui.js?v=18c21ca4';
+import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=18c21ca4';
+import { Hud } from './hud.js?v=18c21ca4';
+import { sfx, music } from './audio.js?v=18c21ca4';
+import { shakeOn } from './prefs.js?v=18c21ca4';
+import { ART, ART_V } from '../../assets/art/list.js?v=18c21ca4';
+import { tierOf } from '../data/arts.js?v=18c21ca4';
+import { PTS_PER_LV } from '../data/progression.js?v=18c21ca4';
+import { HeroView } from './heroview.js?v=18c21ca4';
+import { ZoneView, SUCKED } from './zones.js?v=18c21ca4';
+import { BeastView } from './beastview.js?v=18c21ca4';
+import { artEvent, rainMs } from './artfx.js?v=18c21ca4';
+import { chainEvent } from './chainfx.js?v=18c21ca4';
+import { BossFx, bossEvent } from './bossfx.js?v=18c21ca4';
+import { FoeView } from './foeview.js?v=18c21ca4';
+import { rockImpact } from './rockfx.js?v=18c21ca4';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=18c21ca4';
+import { Ambience } from './ambience.js?v=18c21ca4';
+import { ActView } from './actview.js?v=18c21ca4';
+import { Drive } from './drive.js?v=18c21ca4';
+import { makeBtn } from './skin.js?v=18c21ca4';
+import { ribbon, PauseBox } from './panels.js?v=18c21ca4';
 
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
@@ -93,7 +93,7 @@ export class BattleScene extends Phaser.Scene {
     const g = this.g, dt = Math.min(0.1, deltaMs / 1000);
     if (this.onReady) { const f = this.onReady; this.onReady = null; requestAnimationFrame(() => requestAnimationFrame(f)); }   // 第一幀畫出來後再通知
     if (this.hitstop > 0) this.hitstop -= dt;             // 停頓：規則暫停，畫面與特效照常
-    else if (!this.paused) this.acc += dt * this.speed * SLOW;
+    else if (!this.paused) this.acc += dt * this.speed * SLOW * (g.slowmo || 1);      // slowmo：新手帶路等他動手時放慢（ui/coach.js）
     while (this.acc >= CFG.STEP && !g.over && !g.pick) {
       for (const e of g.enemies) e.px = e.x;              // 記下這一步之前的位置，畫面在「上一步→這一步」之間補間
       step(g, CFG.STEP); this.acc -= CFG.STEP;

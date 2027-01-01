@@ -102,7 +102,7 @@ export const PILL_BY_ID = Object.fromEntries(PILLS.map((p) => [p.id, p]));
 export const PACE = { first: 0.35, every: 0.75, maxKinds: 4, slow: 24 };       // slow：打得慢的人最多隔幾秒也會給一次，不然越弱越拿不到
 // 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
 export const SRC_INFO = {
-  arrow: ['主角攻擊', '#f4a742'], art: ['其他神通', '#e8823c'], mage: ['魔法師', '#a06bff'], spell: ['符咒', '#e0556b'], chain: ['五行大招', '#ffd23f'], brk: ['打斷 Boss', '#ff8a5a'], summon: ['召喚獸', '#d9a52a'], beast: ['靈獸', '#4f9a4a'],
+  star: ['答題大招', '#ffd23f'], arrow: ['主角攻擊', '#f4a742'], art: ['其他神通', '#e8823c'], mage: ['魔法師', '#a06bff'], spell: ['符咒', '#e0556b'], chain: ['五行大招', '#ffd23f'], brk: ['打斷 Boss', '#ff8a5a'], summon: ['召喚獸', '#d9a52a'], beast: ['靈獸', '#4f9a4a'],
   tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'], ice: ['冰柱', '#4aa8ff'], thorn: ['荊棘叢', '#4fb534'], rock: ['巨岩', '#c9952a'],
 };
 // 法術特效分三階（事件的 lv 由 core/skills.js 給）：1 一般、2 變大、3 進化換圖

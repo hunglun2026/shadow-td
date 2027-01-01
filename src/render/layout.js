@@ -34,6 +34,7 @@ export const setWall = (theme) => { WALL_Y = (WALL_TOP[theme] ?? 748) - 4 + BG_D
 // 答題模式：主角站高一點（setLayout(false)），中間空出來放題目條，符咒往下移。回傳題目條的 [上緣, 高]
 const QY = 856;
 export const charmTop = (study) => (study ? 1052 + Math.min(40, BOT * 0.4) : 1004);
+export const charmPos = (i, study) => { const y = charmTop(study); return [W / 2 + (i - 1) * 232, y + (1274 + BOT - y) / 2]; };      // 第 i 張符咒的中心（帶路的小手指用）
 export const QUIZ = () => [QY, charmTop(true) - QY - 10];
 
 export const distY = (d) => Y_NEAR - (d - HERO_D) * PX_PER;
