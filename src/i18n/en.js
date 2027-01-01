@@ -851,6 +851,14 @@ Boss 蓄力：{}|Boss charging: {}
 通關 +{}|Clear +{}
 寶藏與提早清場 +{}|Treasure and early clears +{}
 下一次怪會輕一點打，再試試看！|Monsters will hit a little softer next time. Try again!
+一箭一隻，擠在一起時點火符最划算。|One arrow each. Use Fire when they bunch up.
+點雷符劈牠，或用冰符拖住牠。|Zap it with Thunder, or hold it with Ice.
+點冰符凍住，再點雷符最痛。|Freeze it with Ice, then hit it with Thunder.
+分裂後點火符，一次收拾。|Use Fire after it splits to clear them all.
+點冰符凍住牠，再打就破盾。|Freeze it with Ice and the next hit breaks the shield.
+隱形時打不到，等牠現身再點符咒。|You cannot hit it while invisible. Wait until it shows up.
+點冰符凍住牠，牠就不能射你。|Freeze it with Ice and it cannot shoot you.
+不用答題，點符咒、選升級就好|No quiz. Just tap charms and pick upgrades
 看這局的詳細數字|Show the numbers
 每日挑戰：今天的獎勵已經領過了|Daily: reward already claimed today
 每日挑戰獎勵　金幣 +{}（本週 {}/{} 天）|Daily reward: gold +{} ({}/{} days this week)
@@ -1510,7 +1518,6 @@ Boss 蓄力時點冰符，就能打斷牠的大招|Tap Ice while the boss charge
 （點冰符可以打斷）| (tap Ice to interrupt)
 放符咒|Charms
 最高連殺|Best streak
-不用答題，點符咒、選升級就好（進度與排行榜另算）|No quiz. Just tap charms and pick upgrades
 快點冰符打斷牠！|Tap Ice to stop it!
 下次蓄力時，點冰符打斷|Next time it charges, tap Ice
 場上還沒有怪|No foes yet

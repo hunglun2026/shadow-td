@@ -1,17 +1,17 @@
-// 圖鑑：兩個分頁，符咒牌（元素反應與 18 張牌）、怪物（15 種，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
-import { h, mount } from './dom.js?v=59c5b9c6';
-import { EL_INK } from '../data/spells.js?v=59c5b9c6';
-import { iceCanvas } from '../render/ice-icon.js?v=59c5b9c6';
-import { CHARMS } from '../core/charms.js?v=59c5b9c6';
-import { hasArt, artUrl } from '../data/icons.js?v=59c5b9c6';
-import { ENEMIES } from '../data/enemies.js?v=59c5b9c6';
-import { BESTIARY } from '../data/bestiary.js?v=59c5b9c6';
-import { HEROES } from '../data/heroes.js?v=59c5b9c6';
-import { artIcon, PACE, LIVE_ARTS, ART_BY_ID, LIVE_PAIRS, SCHOOL } from '../data/arts.js?v=59c5b9c6';
+// 圖鑑：兩個分頁，符咒（三張）、神通、怪物（，打到那一關才解鎖，內容在 data/bestiary.js）（首頁可看，遊戲中也不用背）
+import { h, mount } from './dom.js?v=14c5da30';
+import { EL_INK } from '../data/spells.js?v=14c5da30';
+import { iceCanvas } from '../render/ice-icon.js?v=14c5da30';
+import { CHARMS } from '../core/charms.js?v=14c5da30';
+import { hasArt, artUrl } from '../data/icons.js?v=14c5da30';
+import { ENEMIES } from '../data/enemies.js?v=14c5da30';
+import { BESTIARY } from '../data/bestiary.js?v=14c5da30';
+import { HEROES } from '../data/heroes.js?v=14c5da30';
+import { artIcon, PACE, LIVE_ARTS, ART_BY_ID, LIVE_PAIRS, SCHOOL } from '../data/arts.js?v=14c5da30';
 
 // 怪物圖鑑：打到那一關才解鎖，沒到的顯示剪影與「第 N 關起出現」
 function monsterTab(ctx) {
-  const reached = (ctx.profile.cleared || 0) + 1;
+  const reached = Math.max(ctx.profile.cleared | 0, ctx.profile.funCleared | 0) + 1;
   const open = BESTIARY.filter((m) => reached >= m.from).length;
   const rows = BESTIARY.map((m) => {
     const ok = reached >= m.from, def = ENEMIES[m.type], key = 'e_' + m.type;

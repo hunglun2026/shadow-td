@@ -1,6 +1,6 @@
 // 成就（2026-12-12）：學習與遊戲兩類，達成後到成就頁按「領取」拿金幣。只讀存檔裡已有的數字，不改規則。
 // cur(p) 回傳目前進度，goal 是目標；達成＝cur >= goal。領過的記在 p.ach[id] = 1。
-import { plusOf } from './gear.js?v=59c5b9c6';
+import { plusOf } from './gear.js?v=14c5da30';
 
 const total = (o) => Object.values(o || {}).reduce((a, v) => a + (Array.isArray(v) ? v[0] : 0), 0);   // 學習紀錄裡答對總數
 function bestDays(days = {}) {                                // 最長連續練習天數
@@ -19,9 +19,9 @@ const maxPlus = (p) => Math.max(0, ...(p.gear ? p.gear.lv.map((lv) => (lv > 0 ? 
 const A = (id, cat, name, desc, goal, cur, gold) => ({ id, cat, name, desc, goal, cur, gold });
 export const ACHIEVEMENTS = [
   A('q50', 'learn', '小小學者', '答題模式累計答對 50 題', 50, (p) => total(p.learn && p.learn.t), 500),
-  A('q300', 'learn', '算術高手', '累計答對 300 題', 300, (p) => total(p.learn && p.learn.t), 2000),
+  A('q300', 'learn', '答題高手', '累計答對 300 題', 300, (p) => total(p.learn && p.learn.t), 2000),
   A('q1000', 'learn', '千題達人', '累計答對 1000 題', 1000, (p) => total(p.learn && p.learn.t), 8000),
-  A('q5000', 'learn', '算術宗師', '累計答對 5000 題', 5000, (p) => total(p.learn && p.learn.t), 40000),
+  A('q5000', 'learn', '答題宗師', '累計答對 5000 題', 5000, (p) => total(p.learn && p.learn.t), 40000),
   A('s10', 'learn', '連對十題', '一局裡連續答對 10 題', 10, (p) => p.bestStreak | 0, 800),
   A('s30', 'learn', '專注力滿分', '一局裡連續答對 12 題', 12, (p) => p.bestStreak | 0, 5000),
   A('fix5', 'learn', '錯題剋星', '錯題本裡的題目畢業 5 題', 5, (p) => p.fixed | 0, 1500),
