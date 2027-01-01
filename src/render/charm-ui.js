@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=7e9d90de';
-import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=7e9d90de';
-import { useCharm } from '../core/game.js?v=7e9d90de';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=7e9d90de';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=7e9d90de';
-import { FONT, fit } from './skin.js?v=7e9d90de';
-import { sfx } from './audio.js?v=7e9d90de';
-import { iceIcon } from './ice-icon.js?v=7e9d90de';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=c60eae1c';
+import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=c60eae1c';
+import { useCharm } from '../core/game.js?v=c60eae1c';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=c60eae1c';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=c60eae1c';
+import { FONT, fit } from './skin.js?v=c60eae1c';
+import { sfx } from './audio.js?v=c60eae1c';
+import { iceIcon } from './ice-icon.js?v=c60eae1c';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -55,7 +55,7 @@ export class CharmUI {
   // 答對一題：三張符咒一起跳一下，還在等的寫「快 4 秒」，看得懂答題幫到什麼
   cheer(ev) {
     const now = this.scene.time.now, y = charmTop(this.g.cfg.STUDY) + 40;
-    this.slots.forEach((s, i) => { s.readyAt = now; if (!ev.ids.includes(s.c.id)) return;
+    this.slots.forEach((s, i) => { s.readyAt = now; if (!ev.ids.includes(s.c.id)) return; s.cheerTill = now + 1250;
       const t = this.scene.add.text(W / 2 + (i - 1) * CW, y, s.c.id === ev.now ? '好了！' : `快 ${ev.cut} 秒！`, { fontFamily: FONT, fontSize: '40px', fontStyle: '900', color: '#b6ff7a', stroke: '#1d3a12', strokeThickness: 9 }).setOrigin(0.5).setDepth(47).setScale(0.5);      // 要在符咒卡（40～46）前面
       this.scene.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); this.scene.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 950, duration: 300, onComplete: () => t.destroy() }); });
   }
@@ -72,7 +72,7 @@ export class CharmUI {
       s.bg.setPosition(x, y).setScale(q / 3); s.icon.setPosition(x, y - 21 * q).setScale(46 * q / s.icon.frame.height);
       fit(s.name.setPosition(x, y + 17 * q), 60 * q); fit(s.sub.setPosition(x, y + 36 * q), 58 * q);
       s.glow.setVisible(ok).setPosition(x, y).setScale(q * 0.5).setAlpha(brk ? 1 : 0.45 + 0.3 * Math.sin(now / 260 + i)).setTint(brk ? 0xff4a2a : EL_COLOR[c.el]);
-      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(s.tag.visible && this.g.cfg.STUDY)); s.tag.setVisible(want || (brk && !knowsBreak(g) && (g.stage <= 2 || !!g.cfg.STUDY))).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText(want ? '點我破殼！' : '點我打斷！');
+      s.key.setPosition(x, y + 53 * q); s.num.setVisible(!ok).setPosition(x, y - 4 * q); s.sub.setVisible(!(s.tag.visible && this.g.cfg.STUDY)); s.tag.setVisible(!(s.cheerTill > now) && (want || (brk && !knowsBreak(g) && (g.stage <= 2 || !!g.cfg.STUDY)))).setPosition(x, y + (this.g.cfg.STUDY ? 32 : -62) * q); if (brk) s.tag.setText(want ? '點我破殼！' : '點我打斷！');
       if (!ok) {
         const r = Math.min(1, m.cd[c.id] / m.max[c.id]), H = 108 * q, top = y - 55 * q, n = String(Math.ceil(m.cd[c.id]));
         b.fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, H, 8 * q).fillStyle(0x140a04, 0.42).fillRoundedRect(x - 36 * q, top, 72 * q, Math.max(18, H * r), 8 * q);
@@ -112,7 +112,7 @@ export function charmEvent(s, ev, P, now) {
     return true;
   }
   if (ev.type === 'quiz_ok') { s.hand.cheer(ev); return true; }
-  if (ev.type === 'shell_hold') { s.foes.weak.hold(ev.at.map((a) => a[1]), now); ev.at.forEach(([x, id], i) => { if (i < 2) { const q = P(x, id); fx.text(q.x, q.y - 96, '殼還在！', '#cfe6ff', 30); } }); sfx.hit('shell'); return true; }
+  if (ev.type === 'shell_hold') { s.foes.weak.hold(ev.at.map((a) => a[1]), now); s.bigTill = now + 1000; fx.text(360, 390, `殼還在！要點${CHARMS.find((c) => c.id === ev.need).name}！`, '#cfe6ff', 46); sfx.hit('shell'); return true; }
   if (ev.type === 'combo_ready') { s.hand.cheer({ ids: [ev.id], now: ev.id, cut: 0 }); return true; }
   if (ev.type === 'crack') { s.slowTill = Math.max(s.slowTill || 0, now + 450); ev.at.slice(0, 12).forEach(([x, id]) => s.time.delayedCall(ev.id === 'fire' ? 320 : 200, () => { const q = P(x, id); fx.burst(q.x, q.y - 40, 0xffffff, 9); fx.hit(q.x, q.y - 30); })); s.bigTill = s.time.now + 900; fx.text(360, 390, `破殼 x${ev.at.length}！`, '#ffd23f', 44); sfx.react(); return true; }
   if (ev.type !== 'charm') return false;

@@ -1,15 +1,15 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { knowsBreak } from './charm-ui.js?v=7e9d90de';
-import { iceIcon } from './ice-icon.js?v=7e9d90de';
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=7e9d90de';
-import { FONT, bar, fit } from './skin.js?v=7e9d90de';
-import { rays, poof } from './inkfx.js?v=7e9d90de';
-import { P, TOP } from './layout.js?v=7e9d90de';
-import { landDust } from './beastfx.js?v=7e9d90de';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=7e9d90de';
-import { markOn, marksOf } from '../core/marks.js?v=7e9d90de';
-import { sfx } from './audio.js?v=7e9d90de';
-import { WIND, HIT, HURT } from './foeframes.js?v=7e9d90de';
+import { knowsBreak } from './charm-ui.js?v=c60eae1c';
+import { iceIcon } from './ice-icon.js?v=c60eae1c';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=c60eae1c';
+import { FONT, bar, fit } from './skin.js?v=c60eae1c';
+import { rays, poof } from './inkfx.js?v=c60eae1c';
+import { P, TOP } from './layout.js?v=c60eae1c';
+import { landDust } from './beastfx.js?v=c60eae1c';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=c60eae1c';
+import { markOn, marksOf } from '../core/marks.js?v=c60eae1c';
+import { sfx } from './audio.js?v=c60eae1c';
+import { WIND, HIT, HURT } from './foeframes.js?v=c60eae1c';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -22,6 +22,19 @@ export class BossFx {
     this.ic = [0, 1, 2].map(() => ({ glow: scene.add.image(0, 0, 'glow').setDepth(62.5).setBlendMode(Phaser.BlendModes.ADD).setVisible(false), im: scene.add.image(0, 0, '__DEFAULT').setDepth(63).setVisible(false) }));
   }
 
+  // 簡單模式的警告牌：左上角一小條（冰符圖示、招式名、剩多少時間），不蓋住 Boss 的動作（2027-01-02 Muse 第 23 輪）
+  _tiny(c, k, urgent, now) {
+    const g = this.g, b = this.b, w = 400, h = 92, x = 222, y = TOP + 142, cd = g.charms.cd.ice, left = x - w / 2 + 54, mid = x + 40;
+    b.fillStyle(0x34140c, 0.9).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14).lineStyle(4, urgent && now % 240 < 120 ? 0xffe36b : 0xe8573f, 1).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
+    const line = cd > g.charge.until - g.t ? '冰符還沒好，撐住！' : cd > 0 ? `冰符再 ${Math.ceil(cd)} 秒就好！` : knowsBreak(g) || (g.stage > 2 && !g.cfg.STUDY) ? '' : '快點冰符打斷牠！', title = line ? `${c.name}：${line}` : `Boss 蓄力：${c.name}`;
+    if (this.ti !== title) { this.ti = title; fit(this.title.setText(title), w - 112); }
+    this.title.setPosition(mid, y - 12); this.hint.setVisible(false);
+    this.ic.forEach((q, i) => { q.im.setVisible(i === 0); q.glow.setVisible(false); });
+    b.fillStyle(0xf3e4c2, 1).fillCircle(left, y, 30).lineStyle(4, 0xffd23f, 1).strokeCircle(left, y, 30);
+    this.ic[0].im.setTexture(iceIcon(this.scene)); this.ic[0].im.setPosition(left, y).setScale(40 / this.ic[0].im.frame.height).setAlpha(1);
+    bar(b, left + 42, y + 16, w - 112, 13, k, 0xe8573f);
+  }
+
   sync() {
     const c = this.g.charge, s = this.scene, now = s.time.now, on = !!c && !this.g.over;
     this.b.clear();
@@ -32,7 +45,7 @@ export class BossFx {
     const sp = this.g.speed || 1, k = Math.min(1, chargeLeft(this.g) * sp / c.dur), y = Y(), n = c.need.length, urgent = k < 0.35;
     if (!this.shown) { this.shown = true; for (const o of [this.red, this.title, this.hint]) o.setVisible(true); }
     this.red.setAlpha(0.07 + (1 - k) * 0.1 + 0.05 * Math.sin(now / (urgent ? 60 : 130)));
-    const w = 404, h = 172, b = this.b;                                                        // 警告牌：深紅底、墨框、金邊，跟羊皮紙介面明顯不同，一眼知道是危險
+    const b = this.b, tiny = !!this.g.charms; if (tiny) return this._tiny(c, k, urgent, now); const w = 404, h = 172;                                                        // 警告牌：深紅底、墨框、金邊，跟羊皮紙介面明顯不同，一眼知道是危險
     b.fillStyle(0x34140c, 0.78).fillRoundedRect(360 - w / 2, y - h / 2, w, h, 16).lineStyle(5, 0x1d0a05, 1).strokeRoundedRect(360 - w / 2, y - h / 2, w, h, 16).lineStyle(3, urgent && now % 240 < 120 ? 0xffe36b : 0xe8573f, 1).strokeRoundedRect(360 - w / 2 + 5, y - h / 2 + 5, w - 10, h - 10, 12);
     const title = `Boss 蓄力：${c.name}`, hint = this.g.charms ? (this.g.charms.cd.ice > this.g.charge.until - this.g.t ? '冰符還沒好，撐住！' : this.g.charms.cd.ice > 0 ? `冰符再 ${Math.ceil(this.g.charms.cd.ice)} 秒就好！` : knowsBreak(this.g) || (this.g.stage > 2 && !this.g.cfg.STUDY) ? ' ' : '快點冰符打斷牠！') : `${n > 1 ? '依序打出' : '打出'}「${c.need.map((e) => EL_NAME[e]).join(' → ')}」打斷牠！`, late = isGold(this.g);
     if (this.ti !== title) { this.ti = title; fit(this.title.setText(title), w - 34); }

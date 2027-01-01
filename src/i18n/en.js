@@ -1563,7 +1563,10 @@ Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來
 出手 -25%|Attack rate -25%
 符獸使|Charm Summoner
 靈獸出手 -10%|Beast attack rate -10%
-殼還在！|Shell still on!
+殼還在！要點{}！|Shell still on! Use {}!
+{}：冰符還沒好，撐住！|{}: Ice not ready, hold on!
+{}：冰符再 {} 秒就好！|{}: Ice ready in {}s!
+{}：快點冰符打斷牠！|{}: Tap Ice to stop it!
 重箭手|Heavy Archer
 快手法師|Quick Mage
 大法師|Grand Mage

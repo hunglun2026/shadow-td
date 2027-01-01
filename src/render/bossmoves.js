@@ -2,13 +2,13 @@
 // 規則在 core/boss.js：蓄力時間到的那一刻主角受傷。所以出手的動作從「蓄力剩 LEAP 秒」開始演，打到主角的瞬間剛好對上規則；
 // 中途被冰符打斷就從半空掉回原位。時間一律看 g.t（遊戲暫停、停格時動作跟著停）。
 // state() 回傳 { f 哪一格, x, y 離原位多少, z 離地多高, rot, sx, sy }，由 foeview.js 套到圖上；貼圖在 vfxtex.js 的 buildBossTextures。
-import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=7e9d90de';
-import { HERO_POS, WALL_Y, P } from './layout.js?v=7e9d90de';
-import { chargeLeft } from '../core/boss.js?v=7e9d90de';
-import { rockImpact } from './rockfx.js?v=7e9d90de';
-import { poof, rays } from './inkfx.js?v=7e9d90de';
-import { landDust } from './beastfx.js?v=7e9d90de';
-import { sfx } from './audio.js?v=7e9d90de';
+import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=c60eae1c';
+import { HERO_POS, WALL_Y, P } from './layout.js?v=c60eae1c';
+import { chargeLeft } from '../core/boss.js?v=c60eae1c';
+import { rockImpact } from './rockfx.js?v=c60eae1c';
+import { poof, rays } from './inkfx.js?v=c60eae1c';
+import { landDust } from './beastfx.js?v=c60eae1c';
+import { sfx } from './audio.js?v=c60eae1c';
 
 const R = (a, b) => a + Math.random() * (b - a), cl = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k;
 const LEAP = { general: 0.95, warlord: 0.7, summoner: 0.8, cat: 0.62 }, BACK = { general: 0.75, warlord: 0.85, summoner: 0.8, cat: 0.8 };

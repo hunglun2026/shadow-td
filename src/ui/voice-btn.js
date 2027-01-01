@@ -1,8 +1,8 @@
 // 語音開關（2027-01-02 Steve：語音要可以隨時開關）：放在會自動唸的每一頁右上角；戰場上的那顆在 render/hud.js。
 // 關掉＝不自動唸，喇叭照樣點得出聲音（聽聲音選注音才答得出來）。英文版沒有語音，不放。
-import { h } from './dom.js?v=7e9d90de';
-import { EN } from '../i18n/index.js?v=7e9d90de';
-import { voiceOn, setVoice, initAudio } from '../render/audio.js?v=7e9d90de';
+import { h } from './dom.js?v=c60eae1c';
+import { EN } from '../i18n/index.js?v=c60eae1c';
+import { voiceOn, setVoice, initAudio } from '../render/audio.js?v=c60eae1c';
 
 export function voiceBtn(onChange) {
   if (EN) return h('span', {});

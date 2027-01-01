@@ -3,7 +3,7 @@
 // 一局最多 PACE.maxKinds 種，帶滿之後只會升階。這裡只放文字與數字，規則在 core/arts.js（法術在 core/skills.js、靈獸在 core/beasts.js）。
 // who＝誰抽得到（不寫＝三位都有）；t＝三階各自的一句話；v＝三階的數字；school＝流派
 const A = 'archer', M = 'mage', S = 'summoner';
-import { PATHS, PATH_BY_ID } from './paths.js?v=7e9d90de';
+import { PATHS, PATH_BY_ID } from './paths.js?v=c60eae1c';
 export const ARTS = [
   // 基本功（只在簡單模式）：每次三選一一定有，不佔神通的格子，可以一直選到 max 級。pow＝更痛、fast＝更快
   // 2027-01-02 Steve：法師出「攻擊速度」毫無意義，三位要徹底分開。每位各兩種，只寫自己真的用得到的；三位沒有任何一張共用的卡
