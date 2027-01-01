@@ -1,20 +1,20 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=323097a5';
-import { SCROLL, STAR } from '../data/progression.js?v=323097a5';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=323097a5';
-import { GEAR, gearName } from '../data/gear.js?v=323097a5';
-import { CFG } from '../core/config.js?v=323097a5';
-import { stageInfo } from '../data/stages.js?v=323097a5';
-import { HARD } from '../core/boss.js?v=323097a5';
-import { STYLE_BY_ID } from '../core/styles.js?v=323097a5';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=323097a5';
-import { CHARMS } from '../core/charms.js?v=323097a5';
-import { topicName } from '../data/topics.js?v=323097a5';
-import { lossTip } from '../core/field.js?v=323097a5';
-import { shareResult } from './share.js?v=323097a5';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=323097a5';
-import { hasArt, artUrl } from '../data/icons.js?v=323097a5';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=323097a5';
+import { h, mount } from './dom.js?v=86d4fad8';
+import { SCROLL, STAR } from '../data/progression.js?v=86d4fad8';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=86d4fad8';
+import { GEAR, gearName } from '../data/gear.js?v=86d4fad8';
+import { CFG } from '../core/config.js?v=86d4fad8';
+import { stageInfo } from '../data/stages.js?v=86d4fad8';
+import { HARD } from '../core/boss.js?v=86d4fad8';
+import { STYLE_BY_ID } from '../core/styles.js?v=86d4fad8';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=86d4fad8';
+import { CHARMS } from '../core/charms.js?v=86d4fad8';
+import { topicName } from '../data/topics.js?v=86d4fad8';
+import { lossTip } from '../core/field.js?v=86d4fad8';
+import { shareResult } from './share.js?v=86d4fad8';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=86d4fad8';
+import { hasArt, artUrl } from '../data/icons.js?v=86d4fad8';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=86d4fad8';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -147,31 +147,32 @@ export function renderOver(root, ctx) {
       sum.chest ? h('div', { class: 'gearget' }, `星級寶箱　金幣 +${sum.chest}`) : null,
       g.won && !g.cfg.DAILY && (sum.stars < 3 || !g.f) ? h('div', { class: 'small' }, g.f ? `這局血量最低掉到 ${Math.round(100 * (g.f.low ?? 1))}%，守在 ${100 * (sum.stars < 2 ? STAR.low[0] : STAR.low[1])}% 以上就有 ${sum.stars + 1} 顆星` : sum.stars > 2 ? `過關時剩 ${Math.round(100 * g.hero.hp / g.hero.max)}% 的血，${100 * STAR.three}% 以上就是 3 顆星` : `過關時剩 ${Math.round(100 * g.hero.hp / g.hero.max)}% 的血，剩 ${100 * (sum.stars < 2 ? STAR.two : STAR.three)}% 以上就有 ${sum.stars + 1} 顆星`) : null,
       h('div', { class: 'big' }, hasArt('ic_coin') ? h('img', { class: 'coinico', src: artUrl('ic_coin'), alt: '' }) : null, '本局金幣 +', h('span', { id: 'goldnum' }, '0')),
-      h('div', { class: 'small' }, `金幣來源：守住 ${sum.cleared} 波 ${sum.parts.waves}　Boss ${sum.parts.boss}${g.cfg.STUDY ? `　答對 ${g.quiz.correct} 題 ${sum.parts.quiz}` : sum.parts.quiz ? `　守城 ${sum.parts.quiz}` : ''}${g.won ? `　通關 ${sum.parts.clear}` : ''}${sum.parts.treasure ? `　寶藏與提早清場 ${sum.parts.treasure}` : ''}`),
-      extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
       sum.daily ? h('div', { class: 'gearget dailyget' }, sum.daily.again ? '每日挑戰：今天的獎勵已經領過了' : sum.daily.won ? `每日挑戰獎勵　金幣 +${sum.daily.ling + sum.daily.scrolls * SCROLL.gold}（本週 ${sum.daily.week.n}/${sum.daily.week.need} 天）` : '每日挑戰：這次沒通關，再試一次就能領獎勵') : null,
       sum.daily && sum.daily.week.bonus ? h('div', { class: 'gearget dailyget' }, `本週大獎！金幣 +${sum.daily.week.bonus.ling}`) : null,
-      studyLine(g, sum.study),
       sum.scrolls ? h('div', { class: 'gearget' }, `掉到幸運寶袋！金幣 +${sum.scrolls * SCROLL.gold}`) : null,
       sum.tower && sum.tower.floors.length ? h('div', { class: 'gearget' }, `試煉塔里程碑：第一次爬過第 ${sum.tower.floors.join('、')} 層，送裝備 ${sum.tower.floors.length} 件`) : null,
       gearRows.length ? h('div', { class: 'gears' }, gearRows) : null,
       null),
     h('div', { class: 'small', id: 'rankline' }, ''),
-    h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}`),
-    g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
-    g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).map((a) => `${a.name} ${g.arts.have[a.id] | 0} 級`).join('　')) : null,
-    g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
-    (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（點冰符可以打斷）' : ''}`) : null,
-    g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,
-    g.f && g.f.bestDodge < 9 ? h('div', { class: 'small' }, `最驚險的一次閃開，落石前 ${g.f.bestDodge.toFixed(2)} 秒`) : null,
-    g.bestClutch < 9 ? h('div', { class: 'small' }, `最晚的一次打斷，只剩 ${g.bestClutch.toFixed(1)} 秒`) : null,
-    g.f ? h('div', { class: 'small' }, `閃開落石 ${g.f.dodged} 次　被砸中 ${g.f.hit} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
-    g.arts && g.arts.style ? h('div', { class: 'small' }, `這局的打法：${STYLE_BY_ID[g.arts.style].name}`) : null,
-    g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
-    h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t)),
+    h('details', { class: 'overmore' }, h('summary', {}, '看這局的詳細數字'),
+      h('div', { class: 'small srcs' }, h('b', {}, '金幣來源'), [sum.parts.waves && `守住 ${g.won ? g.wave : sum.cleared} 波 +${sum.parts.waves}`, sum.parts.boss && `打倒 Boss +${sum.parts.boss}`, sum.parts.quiz && (g.cfg.STUDY ? `答對 ${g.quiz.correct} 題 +${sum.parts.quiz}` : `守城 +${sum.parts.quiz}`), g.won && sum.parts.clear && `通關 +${sum.parts.clear}`, sum.parts.treasure && `寶藏與提早清場 +${sum.parts.treasure}`].filter(Boolean).map((t) => h('span', {}, t))),
+      extra > 0 ? h('div', { class: 'small' }, `難度與裝備加成 +${extra}`) : null,
+      studyLine(g, sum.study),
+      h('div', { class: 'small' }, `擊敗 ${g.kills} 隻${g.maxStreak >= 5 ? `　最高連殺 ${g.maxStreak}` : ''}`),
+      g.charms ? h('div', { class: 'small' }, `火符 ${g.charms.used.fire} 次　冰符 ${g.charms.used.ice} 次　雷符 ${g.charms.used.bolt} 次`) : null,
+      g.charms && g.arts ? h('div', { class: 'small' }, baseOf(g.who).map((a) => `${a.name} ${g.arts.have[a.id] | 0} 級`).join('　')) : null,
+      g.chain && g.chain.max >= 2 ? h('div', { class: 'small' }, `五行大招 ${g.chain.ults} 次　最高 ${g.chain.max} 連${g.chain.ults ? '' : '（點發亮的牌，接滿 5 張就放大招）'}`) : null,
+      (g.breaks | 0) + (g.hits | 0) ? h('div', { class: 'small' }, `打斷 Boss 蓄力 ${g.breaks | 0} 次　被打中 ${g.hits | 0} 次${g.hits ? '（點冰符可以打斷）' : ''}`) : null,
+      g.f && (g.f.perfect || g.clutch) ? h('div', { class: 'gearget' }, `完美閃開 ${g.f.perfect | 0} 次　壓秒打斷 ${g.clutch | 0} 次`) : null,
+      g.f && g.f.bestDodge < 9 ? h('div', { class: 'small' }, `最驚險的一次閃開，落石前 ${g.f.bestDodge.toFixed(2)} 秒`) : null,
+      g.bestClutch < 9 ? h('div', { class: 'small' }, `最晚的一次打斷，只剩 ${g.bestClutch.toFixed(1)} 秒`) : null,
+      g.f ? h('div', { class: 'small' }, `閃開落石 ${g.f.dodged} 次　被砸中 ${g.f.hit} 次　珠子 ${g.f.got}/${g.f.got + g.f.lost}`) : null,
+      g.arts && g.arts.style ? h('div', { class: 'small' }, `這局的打法：${STYLE_BY_ID[g.arts.style].name}`) : null,
+      g.arts && g.arts.order.length ? h('div', { class: 'overarts' }, g.arts.order.map((id) => h('figure', {}, h('div', { class: `aown tier${g.arts.have[id]}` }, hasArt(artIcon(ART_BY_ID[id], g.arts.have[id])) ? h('img', { src: artUrl(artIcon(ART_BY_ID[id], g.arts.have[id])), alt: '' }) : null), artName(ART_BY_ID[id], g.arts.have[id])))) : null,
+      h('div', { class: 'stats' }, h('div', { class: 'small' }, '各來源傷害'), statRows(g.stats, g.t))),
     profile.manual ? h('p', {}, `現在有金幣 ${profile.ling}，可以去變強`) : null,
-    g.cfg.FUN ? h('button', { class: 'go alt sharebtn', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; let m = ''; try { m = await shareResult(g, profile.name); } catch (err) { m = '這個瀏覽器存不了圖'; } b.disabled = false; b.textContent = m || '分享戰績'; } }, '分享戰績') : null,
-    g.won && !g.cfg.DAILY && !g.cfg.TOWER && g.stage < CFG.MAX_STAGE ? h('button', { class: 'go alt', onpointerdown: ctx.onAgain }, '再打這一關') : null,
+    h('div', { class: 'qlinks' }, g.cfg.FUN ? h('button', { class: 'link sharebtn', onclick: async (e) => { const b = e.currentTarget; b.disabled = true; let m = ''; try { m = await shareResult(g, profile.name); } catch (err) { m = '這個瀏覽器存不了圖'; } b.disabled = false; b.textContent = m || '分享戰績'; } }, '分享戰績') : null,
+      g.won && !g.cfg.DAILY && !g.cfg.TOWER && g.stage < CFG.MAX_STAGE ? h('button', { class: 'link', onpointerdown: ctx.onAgain }, '再打這一關') : null),
     h('div', { class: 'overbar' },
       h('button', { class: 'go alt homebtn', 'aria-label': '回首頁', onpointerdown: ctx.onHome }, '首頁'),
       g.won && !g.cfg.DAILY && g.stage < CFG.MAX_STAGE ? h('button', { class: 'go', onpointerdown: ctx.onNext }, `挑戰第 ${g.stage + 1} 關`)

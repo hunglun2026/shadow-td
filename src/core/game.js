@@ -1,39 +1,39 @@
 // 遊戲核心：只有資料與規則，不碰畫面（Node 機器人與瀏覽器共用）
-import { markBits, markCount, STYLE_AT } from './marks.js?v=323097a5';
-import { shieldCap } from './damage.js?v=323097a5';
-import { CFG } from './config.js?v=323097a5';
-import { makeRng } from './rng.js?v=323097a5';
-import { ELEMENTS } from '../data/spells.js?v=323097a5';
-import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=323097a5';
-import { newProfile, derive } from '../meta/profile.js?v=323097a5';
-import { drawCard } from './hand.js?v=323097a5';
-import { updateZones, updateSummons } from './cast.js?v=323097a5';
-import { lookOf } from '../data/daily.js?v=323097a5';
-import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=323097a5';
-import { updateHero } from './hero.js?v=323097a5';
-import { newBeasts, updateBeasts } from './beasts.js?v=323097a5';
-import { heroIdOf } from '../data/heroes.js?v=323097a5';
-import { modifiersOf } from '../data/modifiers.js?v=323097a5';
-import { newQuiz, supply } from './quiz.js?v=323097a5';
-import { updateSkills } from './skills.js?v=323097a5';
-import { openPickIfAny } from './picks.js?v=323097a5';
-import { newLog } from '../meta/learn.js?v=323097a5';
-import { newChain, openingEls } from './chain.js?v=323097a5';
-import { updateBoss, hardOf } from './boss.js?v=323097a5';
-import { newArts, artsWave, updateArts } from './arts.js?v=323097a5';
-import { autoCastStep } from './autocast.js?v=323097a5';
-import { newCharms, updateCharms } from './charms.js?v=323097a5';
-import { addXp } from './picks.js?v=323097a5';
-import { XP_QUIZ } from '../data/progression.js?v=323097a5';
-import { newField, updateField, assignLanes } from './field.js?v=323097a5';
-import { GEAR } from '../data/gear.js?v=323097a5';
-import { ENEMIES } from '../data/enemies.js?v=323097a5';
+import { markBits, markCount, STYLE_AT } from './marks.js?v=86d4fad8';
+import { shieldCap } from './damage.js?v=86d4fad8';
+import { CFG } from './config.js?v=86d4fad8';
+import { makeRng } from './rng.js?v=86d4fad8';
+import { ELEMENTS } from '../data/spells.js?v=86d4fad8';
+import { waveSpec, hpMulOf, atkRef } from '../data/waves.js?v=86d4fad8';
+import { newProfile, derive } from '../meta/profile.js?v=86d4fad8';
+import { drawCard } from './hand.js?v=86d4fad8';
+import { updateZones, updateSummons } from './cast.js?v=86d4fad8';
+import { lookOf } from '../data/daily.js?v=86d4fad8';
+import { spawnEnemy, updateEnemies, sweepDead } from './enemies.js?v=86d4fad8';
+import { updateHero } from './hero.js?v=86d4fad8';
+import { newBeasts, updateBeasts } from './beasts.js?v=86d4fad8';
+import { heroIdOf } from '../data/heroes.js?v=86d4fad8';
+import { modifiersOf } from '../data/modifiers.js?v=86d4fad8';
+import { newQuiz, supply, updateStars } from './quiz.js?v=86d4fad8';
+import { updateSkills } from './skills.js?v=86d4fad8';
+import { openPickIfAny } from './picks.js?v=86d4fad8';
+import { newLog } from '../meta/learn.js?v=86d4fad8';
+import { newChain, openingEls } from './chain.js?v=86d4fad8';
+import { updateBoss, hardOf } from './boss.js?v=86d4fad8';
+import { newArts, artsWave, updateArts } from './arts.js?v=86d4fad8';
+import { autoCastStep } from './autocast.js?v=86d4fad8';
+import { newCharms, updateCharms } from './charms.js?v=86d4fad8';
+import { addXp } from './picks.js?v=86d4fad8';
+import { XP_QUIZ } from '../data/progression.js?v=86d4fad8';
+import { newField, updateField, assignLanes } from './field.js?v=86d4fad8';
+import { GEAR } from '../data/gear.js?v=86d4fad8';
+import { ENEMIES } from '../data/enemies.js?v=86d4fad8';
 
-export { castFromHand, castAuto, useUlt } from './cast.js?v=323097a5';
-export { useCharm } from './charms.js?v=323097a5';
-export { moveTo } from './field.js?v=323097a5';
-export { answerQuiz, nextQuiz } from './quiz.js?v=323097a5';
-export { choosePick, rerollPick } from './picks.js?v=323097a5';
+export { castFromHand, castAuto, useUlt } from './cast.js?v=86d4fad8';
+export { useCharm } from './charms.js?v=86d4fad8';
+export { moveTo } from './field.js?v=86d4fad8';
+export { answerQuiz, nextQuiz } from './quiz.js?v=86d4fad8';
+export { choosePick, rerollPick } from './picks.js?v=86d4fad8';
 
 // profile：玩家存檔（局外成長）。沒給就用全新角色
 export function newGame(seed = Date.now(), cfgOverride = {}, profile = null) {
@@ -207,7 +207,7 @@ export function step(g, dt) {
   }
 
   const fr = g.t < (g.frenzyUntil || 0) ? 2.6 : 1;      // 狂熱時間：補牌計時走得更快
-  if (g.charms) { updateCharms(g, dt); if ((g.autoT -= dt) <= 0) { g.autoT = g.cfg.SIMPLE_MODE.xpEvery; addXp(g, XP_QUIZ + g.meta.quizXp); } return tail(g, dt); }
+  if (g.charms) { updateCharms(g, dt); if (g.starAt) updateStars(g); if ((g.autoT -= dt) <= 0) { g.autoT = g.cfg.SIMPLE_MODE.xpEvery; addXp(g, XP_QUIZ + g.meta.quizXp); } return tail(g, dt); }
   g.drawT -= dt * fr;                              // 時間補牌（保底）
   if (g.drawT <= 0) g.drawT = drawCard(g) ? g.drawEvery : 0;
 

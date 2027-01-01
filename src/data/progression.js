@@ -2,7 +2,7 @@
 // 人物 8 項屬性：base 起始值、per 每級加多少、max 等級上限、cost 每級金幣、fmt 顯示方式（num 整數／pct 百分比）
 export const HERO_UP = {
   atk: { name: '箭術', unit: '攻擊', base: 100, per: 5, soft: 30, max: 99, cost: 250, fmt: 'num', desc: '主角攻擊力，所有符咒傷害都是它的倍數' },
-  spd: { name: '攻速', unit: '射箭速度', base: 0, per: 0.03, soft: 20, max: 99, cost: 220, fmt: 'pct', desc: '主角射箭更快' },
+  spd: { name: '攻速', unit: '出手速度', base: 0, per: 0.03, soft: 20, max: 99, cost: 220, fmt: 'pct', desc: '射箭、法術、靈獸都更快' },
   crit: { name: '暴擊', unit: '暴擊率', base: 0.05, per: 0.0125, soft: 20, max: 99, cost: 220, fmt: 'pct', desc: '打出暴擊的機率（箭和符咒都會暴擊，最高 100%）' },
   cdmg: { name: '暴傷', unit: '暴擊傷害', base: 1.5, per: 0.05, soft: 20, max: 99, cost: 220, fmt: 'pct', desc: '暴擊時的傷害倍數' },
   hp: { name: '體魄', unit: '血量', base: 120, per: 14, soft: 20, max: 99, cost: 200, fmt: 'num', desc: '主角最大血量' },
@@ -26,9 +26,9 @@ export const HERO_KEYS = Object.keys(HERO_UP);
 // 玩家看到的升級分組（2026-12-17 Steve：角色與技能升級太複雜，要簡化成直覺好懂）：8 項屬性收成 5 個大鈕，按一下組內每一項各升 1 級、金幣合算。
 // 底下的存檔與公式不變（p.hero 還是 8 個等級），所以平衡數字、舊存檔、模擬工具都照舊。
 export const HERO_GROUPS = [
-  { id: 'atk', name: '攻擊', keys: ['atk'], tip: '射箭和符咒都變痛' },
+  { id: 'atk', name: '攻擊', keys: ['atk'], tip: '射箭、符咒、靈獸都更痛' },
   { id: 'hp', name: '血量', keys: ['hp'], tip: '比較耐打' },
-  { id: 'spd', name: '速度', keys: ['spd'], tip: '射箭更快' },
+  { id: 'spd', name: '速度', keys: ['spd'], tip: '射箭、法術、靈獸都更快' },
   { id: 'crit', name: '暴擊', keys: ['crit', 'cdmg'], tip: '更常暴擊，暴擊更痛' },
   { id: 'guard', name: '守護', keys: ['def', 'regen', 'shield'], tip: '減傷、每波回血、定時護盾' },
 ];

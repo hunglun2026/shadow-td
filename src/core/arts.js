@@ -1,9 +1,9 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=323097a5';
-import { styleUlt, styleUltNeed } from './styles.js?v=323097a5';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=323097a5';
-import { hitWith } from './reactions.js?v=323097a5';
-import { drawCard, upgradeCard } from './hand.js?v=323097a5';
+import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=86d4fad8';
+import { styleUlt, styleUltNeed } from './styles.js?v=86d4fad8';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=86d4fad8';
+import { hitWith } from './reactions.js?v=86d4fad8';
+import { drawCard, upgradeCard } from './hand.js?v=86d4fad8';
 
 export const newArts = (cfg) => (cfg.FUN && cfg.ARTS !== false ? { have: {}, order: [], got: 0, next: PACE.first, due: cfg.START_PICKS || 0, q: [], cd: {}, kills: 0, casts: 0, pairs: {} } : null);
 export const artLv = (g, id) => (g.arts ? g.arts.have[id] || 0 : 0);
@@ -14,8 +14,10 @@ export const artPow = (g) => 1 + g.meta.skillDmg;
 export const artCd = (g) => (1 - g.meta.cdr) * castCd(g);
 // 簡單模式的基本功（各主角各兩種，data/arts.js）：更痛的選了幾次、弓箭手射多快、靈獸出手多快、法師的符咒與法術等多久
 export const powLv = (g) => artLv(g, 'atk') + artLv(g, 'mpow') + artLv(g, 'bpow');
-export const beastSpd = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'bfast');
-export const castCd = (g) => 1 - g.cfg.SIMPLE_MODE.cdUp * artLv(g, 'mcd');
+// 變強頁的「速度」三位都要有用（2027-01-02）：弓箭手是射箭，魔法師是法術與符咒，召喚師是靈獸；打四折，因為法術與靈獸一次的份量比一箭重
+const growSpd = (g, who) => (g.who === who ? 0.4 * g.meta.spd : 0);
+export const beastSpd = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'bfast') + growSpd(g, 'summoner');
+export const castCd = (g) => (1 - g.cfg.SIMPLE_MODE.cdUp * artLv(g, 'mcd')) / (1 + growSpd(g, 'mage'));
 export const atkUpOf = (g) => 1 + g.cfg.SIMPLE_MODE.atkUp * powLv(g);
 export const spdOf = (g) => 1 + g.cfg.SIMPLE_MODE.spdUp * artLv(g, 'spd');
 export const multiOf = (g) => val(g, 'multi');

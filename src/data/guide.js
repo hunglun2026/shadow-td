@@ -15,5 +15,5 @@ export const GUIDE = {
   g_go: '你學會了！守住城牆，打倒大魔王！',
 };
 export const PRAISE = { ok_1: '答對了！', ok_2: '好棒！', ok_3: '真厲害！', ok_4: '太棒了！' };
-export const CHEER = { star_all: '五顆星！大招來了！', bad_1: '沒關係，綠色的才對！', win_1: '過關了！你真棒！', lose_1: '好可惜！再玩一次，一定會贏！' };
+export const CHEER = { star_all: '五顆星！大招來了！', bad_1: '沒關係，綠色的才對！', again_1: '剛剛不會，這次答對了！好厲害！', win_1: '過關了！你真棒！', lose_1: '好可惜！再玩一次，一定會贏！' };
 export const guideVoiceList = () => Object.entries({ ...GUIDE, ...PRAISE, ...CHEER });

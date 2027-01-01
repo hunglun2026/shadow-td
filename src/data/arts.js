@@ -8,10 +8,10 @@ export const ARTS = [
   // 2027-01-02 Steve：法師出「攻擊速度」毫無意義，三位要徹底分開。每位各兩種，只寫自己真的用得到的；三位沒有任何一張共用的卡
   { id: 'atk', who: A, base: 'pow', max: 6, name: '攻擊力', school: 'baseA', icon: 'ic_power', v: [], t: ['每一箭更痛 +35%'] },
   { id: 'spd', who: A, base: 'fast', max: 6, name: '攻擊速度', school: 'baseA', icon: 'art_swift', v: [], t: ['射箭更快 +25%'] },
-  { id: 'mpow', who: M, base: 'pow', max: 6, name: '法力', school: 'baseM', icon: 'art_ult', v: [], t: ['符咒和法術更痛'] },
-  { id: 'mcd', who: M, base: 'fast', max: 6, name: '快念咒', school: 'baseM', icon: 'art_refill', v: [], t: ['符咒和法術更快好'] },
-  { id: 'bpow', who: S, base: 'pow', max: 6, name: '獸力', school: 'baseS', icon: 'beast_attack', v: [], t: ['靈獸打得更痛 +35%'] },
-  { id: 'bfast', who: S, base: 'fast', max: 6, name: '獸速', school: 'baseS', icon: 'beast_run0', v: [], t: ['靈獸出手更快 +25%'] },
+  { id: 'mpow', who: M, base: 'pow', max: 6, name: '法力', school: 'baseM', icon: 'art_mpow', v: [], t: ['符咒和法術更痛'] },
+  { id: 'mcd', who: M, base: 'fast', max: 6, name: '快念咒', school: 'baseM', icon: 'art_mcd', v: [], t: ['符咒和法術更快好'] },
+  { id: 'bpow', who: S, base: 'pow', max: 6, name: '獸力', school: 'baseS', icon: 'art_bpow', v: [], t: ['靈獸打得更痛 +35%'] },
+  { id: 'bfast', who: S, base: 'fast', max: 6, name: '獸速', school: 'baseS', icon: 'art_bfast', v: [], t: ['靈獸出手更快 +25%'] },
   // 弓箭手：物理攻擊
   { id: 'multi', who: A, name: '連珠箭', school: 'arrow', icon: 'grp_arrow', v: [1, 2, 4], t: ['每次多射 1 發', '每次多射 2 發', '變成一發射穿整排的大箭'] },
   { id: 'storm', who: A, name: '萬箭齊發', school: 'arrow', icon: 'art_storm', v: [8, 14, 24], t: ['每射 5 次，落下 8 支箭', '每射 5 次，落下 14 支箭', '每射 4 次，落下 24 支箭'] },

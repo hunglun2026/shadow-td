@@ -1,12 +1,12 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=323097a5';
-import { voiceBtn } from './voice-btn.js?v=323097a5';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=323097a5';
-import { HERO_OF } from '../data/heroes.js?v=323097a5';
-import { STYLE_BY_ID } from '../core/styles.js?v=323097a5';
-import { sfx, say, stopSay } from '../render/audio.js?v=323097a5';
-import { choosePick, rerollPick } from '../core/game.js?v=323097a5';
-import { hasArt, artUrl } from '../data/icons.js?v=323097a5';
+import { h, mount } from './dom.js?v=86d4fad8';
+import { voiceBtn } from './voice-btn.js?v=86d4fad8';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=86d4fad8';
+import { HERO_OF } from '../data/heroes.js?v=86d4fad8';
+import { STYLE_BY_ID } from '../core/styles.js?v=86d4fad8';
+import { sfx, say, stopSay } from '../render/audio.js?v=86d4fad8';
+import { choosePick, rerollPick } from '../core/game.js?v=86d4fad8';
+import { hasArt, artUrl } from '../data/icons.js?v=86d4fad8';
 
 const GUARD_MS = 350;                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選
 const pips = (n) => h('div', { class: 'apips' }, [1, 2, 3].map((i) => h('i', { class: i <= n ? 'on' : '' })));

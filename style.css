@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=a43d81da") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=d3a48ee4") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -873,3 +873,6 @@ b.tico.zyico { display: grid; place-items: center; font-size: 27px; font-weight:
 @media (prefers-reduced-motion: reduce) { .zyask.hear b { animation: none; } }
 @media (max-height: 660px) { .card.wide.zypage { gap: 7px; } .zybig > i { font-size: 40px; } .zydone { padding: 4px; } .zystars { font-size: 44px; } .zygrid { gap: 5px; } .zygrid button { min-height: 44px; } .zybig > b { font-size: 54px; } .zyask { min-height: 116px; } .zyopts button { min-height: 78px; } }
 .overtime b { color: #b5452c; }
+/* 結算頁：重點在前，數字收起來（0.72.1） */
+.overmore { margin: 10px 0 4px; } .overmore summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; font-weight: 700; color: #2f5d8c; text-decoration: underline; text-underline-offset: 3px; } .overmore summary::-webkit-details-marker { display: none; } .overmore[open] summary { color: #6e6050; }
+.srcs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; } .srcs b { flex-basis: 100%; }

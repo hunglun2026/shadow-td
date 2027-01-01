@@ -1,12 +1,12 @@
 // 答題與自動補給。答題模式（cfg.STUDY）：題目一直擺在符咒上面，遊戲不停；答對符咒快一點好、主角補一記強攻，答錯只是看正解，沒有處罰。
 // 出題：學生勾選的題型與錯題本（meta/learn.js）。答題結果記進 g.learnLog（娛樂模式不記）。
-import { ELEMENTS } from '../data/spells.js?v=323097a5';
-import { addCard, drawCard, upgradeCard } from './hand.js?v=323097a5';
-import { addXp } from './picks.js?v=323097a5';
-import { bonusShot } from './hero.js?v=323097a5';
-import { dealDamage } from './damage.js?v=323097a5';
-import { XP_QUIZ } from '../data/progression.js?v=323097a5';
-import { chooseQuestion, logAnswer } from '../meta/learn.js?v=323097a5';
+import { ELEMENTS } from '../data/spells.js?v=86d4fad8';
+import { addCard, drawCard, upgradeCard } from './hand.js?v=86d4fad8';
+import { addXp } from './picks.js?v=86d4fad8';
+import { bonusShot } from './hero.js?v=86d4fad8';
+import { dealDamage } from './damage.js?v=86d4fad8';
+import { XP_QUIZ } from '../data/progression.js?v=86d4fad8';
+import { chooseQuestion, logAnswer } from '../meta/learn.js?v=86d4fad8';
 
 // 出題交給 meta/learn.js：學生勾選的題型＋錯題本（規格：筆記/學習系統規格-v1.md）
 export function newQuiz(rng, learn = null) {
@@ -15,7 +15,12 @@ export function newQuiz(rng, learn = null) {
   return q;
 }
 
+// 答錯的題目隔幾題再考一次（看過正解、還沒忘記的時候最學得起來），同一題一局最多回來兩次
+const RETRY_GAP = 3;
 function nextQuestion(q, rng) {
+  q.asked = (q.asked | 0) + 1;
+  const i = (q.back || []).findIndex((b) => q.asked >= b.at);
+  if (i >= 0) { const b = q.back.splice(i, 1)[0], opts = rng.shuffle([...b.q.options]); return { ...b.q, options: opts, ans: opts.indexOf(b.q.right), review: true, again: (b.q.again | 0) + 1 }; }
   const cur = chooseQuestion(q.learn, rng, q.recent);
   q.recent.push(cur.key);
   if (q.recent.length > 14) q.recent.shift();
@@ -38,11 +43,16 @@ function overdrive(g) {
 
 // 答對一題一顆星，答錯不扣；集滿就放大招：全場的怪都受傷、三張符咒馬上好。每個小朋友一場都放得到幾次（2027-01-01 Steve：答題要有成就感）
 function starBurst(g) {
-  const q = g.quiz, B = g.cfg.QUIZ.burst, src = g.src;
-  q.stars = 0; q.bursts++; for (const id of Object.keys(g.charms.cd)) g.charms.cd[id] = 0;
-  const on = g.enemies.filter((e) => !e.dead && e.x < g.cfg.ENTER_X);
-  g.events.push({ type: 'star_burst', at: on.map((e) => [e.x, e.id]) });
-  g.src = 'star'; for (const e of on) dealDamage(g, e, e.maxHp * (e.def.boss ? B.boss : e.def.mini ? B.mini : B.mob)); g.src = src;
+  const q = g.quiz, B = g.cfg.QUIZ.burst;
+  q.stars = 0; q.bursts++; q.burst = true; for (const id of Object.keys(g.charms.cd)) g.charms.cd[id] = 0;
+  g.starAt = g.t + B.fall * (g.speed || 1);                       // 星星先落下，砸中那一刻怪才倒（畫面在 render/charm-ui.js）
+  g.events.push({ type: 'star_burst', secs: B.fall });
+}
+export function updateStars(g) {
+  if (!g.starAt || g.t < g.starAt) return;
+  const B = g.cfg.QUIZ.burst, src = g.src, on = g.enemies.filter((e) => !e.dead); g.starAt = 0;
+  g.events.push({ type: 'star_land', at: on.map((e) => [e.x, e.id]) });
+  g.src = 'star'; for (const e of on) { if (!e.def.boss && e.x > g.cfg.ENTER_X) e.x = g.cfg.ENTER_X; dealDamage(g, e, e.maxHp * (e.def.boss ? B.boss : e.def.mini ? B.mini : B.mob)); } g.src = src;      // 正在走進來的也算：畫面上看得到卻沒倒，會以為大招沒用
 }
 
 // 兩種模式共用；補給不算答題，不動題目也不動答對數
@@ -55,7 +65,7 @@ export function answerQuiz(g, i) {
   const q = g.quiz, C = g.cfg.QUIZ;
   if (!g.cfg.STUDY || g.over || q.done) return null;
   const ok = i === q.cur.ans;
-  logAnswer(g.learnLog, q.cur, ok); q.done = true; q.doneAt = g.t; q.ok = ok;
+  logAnswer(g.learnLog, q.cur, ok); q.done = true; q.doneAt = g.t; q.ok = ok; q.burst = false;
   if (ok) {
     q.correct++; q.streak++; q.maxStreak = Math.max(q.maxStreak, q.streak);
     if (g.charms) g.events.push({ type: 'quiz_ok', cut: C.charmCut, ids: Object.keys(g.charms.cd).filter((id) => g.charms.cd[id] > 0) });
@@ -63,7 +73,7 @@ export function answerQuiz(g, i) {
     q.got.push({ topic: q.cur.topic, stem: q.cur.stem, pic: q.cur.pic, right: q.cur.right, t: q.cur.t });
     bonusShot(g);
     if (g.charms) { if (++q.stars >= C.starNeed) starBurst(g); } else if (q.streak % C.overEvery === 0) overdrive(g);
-  } else { q.wrong++; q.streak = 0; }
+  } else { q.wrong++; q.streak = 0; if ((q.cur.again | 0) < 2) (q.back ||= []).push({ q: q.cur, at: q.asked + RETRY_GAP }); }
   return ok;
 }
 // 換下一題（畫面給看完正解才叫）

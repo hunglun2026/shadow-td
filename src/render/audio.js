@@ -1,5 +1,5 @@
 // 音效與背景音樂（2026-12-12 改版，Steve：「音效超難聽、一點都不成熟」）
-import { EN } from '../i18n/index.js?v=323097a5';
+import { EN } from '../i18n/index.js?v=86d4fad8';
 // 原本即時用方波、鋸齒波嗶一聲；改成播放 tools/build_sfx.py 離線合成的音檔（assets/sfx，每種 3 個變化版），
 // 背景音樂是 Gemini Lyria 生的樂曲（assets/music）。做法照 audio-design 技能：
 //   - 兩條音量線路：音效 → sfxBus、音樂 → musicBus → duck（Boss 出現時把音樂壓低一下），最後過壓縮器防爆音
@@ -7,8 +7,8 @@ import { EN } from '../i18n/index.js?v=323097a5';
 //   - 同時最多 14 個聲音；同一種音效有最短間隔，怪多時不會吵成一團（也省效能）
 // 瀏覽器要等使用者第一次點擊才能發聲（main.js 的 pointerdown 呼叫 initAudio）。
 // 我聽不到聲音：音量比例只用量測（響度、頻譜）決定，請 Steve 實際聽過再調。
-import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=323097a5';
-import { VOICE_V } from '../../assets/voice/list.js?v=323097a5';
+import { SFX, SFX_N, MUSIC, AUDIO_V } from '../../assets/sfx/list.js?v=86d4fad8';
+import { VOICE_V } from '../../assets/voice/list.js?v=86d4fad8';
 
 const KEY = 'shadow-td-mute';
 let ctx = null, master = null, sfxBus = null, musicBus = null, duck = null;

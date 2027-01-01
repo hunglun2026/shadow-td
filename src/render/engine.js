@@ -1,8 +1,9 @@
 // 遊戲引擎（2027-01-02 Steve：整個遊戲要更順暢）：整個網頁只開一次，圖在首頁就先載好、分批送進顯示卡。
 // 以前每打一場都把 Phaser 整個拆掉重建，一百多張圖重新解碼上傳，慢的手機每場要等三四秒。現在每場只換一個新的戰場場景，貼圖留著。
-import { BattleScene, battleArt } from './scene.js?v=323097a5';
-import { warmSteps } from './textures.js?v=323097a5';
-import { ART_V } from '../../assets/art/list.js?v=323097a5';
+import { BattleScene } from './scene.js?v=86d4fad8';
+import { battleArt, needOf, restArt } from './needs.js?v=86d4fad8';
+import { warmSteps } from './textures.js?v=86d4fad8';
+import { ART_V } from '../../assets/art/list.js?v=86d4fad8';
 
 let game = null, warm = null, hurry = false, want = null, frac = 0, token = 0;
 export const engine = () => game;
@@ -22,10 +23,10 @@ const tell = (v) => { frac = v; if (want && want.onProgress) want.onProgress(v);
 // 預備場景：載圖，再把程式畫的貼圖一幀畫一點（不然首頁會頓一下）
 class Warm extends Phaser.Scene {
   constructor() { super('warm'); }
-  init(d) { this.who = d.who; this.done = d.done; }
+  init(d) { this.need = d.need; this.done = d.done; }
   preload() {
     this.load.on('progress', (v) => tell(v * 0.9));
-    for (const k of battleArt(this.who)) if (!this.textures.exists(k)) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+    for (const k of battleArt(this.need)) if (!this.textures.exists(k)) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
   }
   create() { this.steps = warmSteps(this); this.total = this.steps.length; }
   update() {
@@ -36,7 +37,15 @@ class Warm extends Phaser.Scene {
   }
 }
 
-function open(who) {
+// 其他關卡、其他主角的圖：一次一張抓進瀏覽器暫存（不解碼、不進顯示卡），換關卡時就不用等網路。開打中也繼續，但只用最低的優先順序
+let resting = false;
+async function fetchRest() {
+  if (resting || (navigator.connection && navigator.connection.saveData)) return;      // 開了省流量就不偷抓
+  resting = true;
+  for (const k of restArt()) { if (game && game.textures.exists(k)) continue; try { await (await fetch(`assets/art/${k}.webp?v=${ART_V}`, { priority: 'low' })).blob(); } catch (e) { return; } }
+}
+
+function open(need) {
   game = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', width: 720, height: gameHeight(), backgroundColor: '#8fd8ff',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -47,21 +56,21 @@ function open(who) {
     scene: [],
   });
   if (/[?&]debug/.test(location.search)) window.__phaser = game;      // 測試量幀數與特效數用
-  warm = new Promise((ok) => game.scene.add('warm', Warm, true, { who, done: () => { ok(); } })).then(() => { game.scene.remove('warm'); rest(); });
+  warm = new Promise((ok) => game.scene.add('warm', Warm, true, { need, done: () => { ok(); } })).then(() => { game.scene.remove('warm'); rest(); setTimeout(fetchRest, 1500); });
   return warm;
 }
 // 沒有在打的時候讓引擎睡著，首頁不耗電
 const rest = () => { if (game && !want) setTimeout(() => { if (game && !want) game.loop.sleep(); }, 60); };
 const show = (on) => { if (game && game.canvas) game.canvas.style.visibility = on ? '' : 'hidden'; };
 
-export function warmUp(who) { if (!game) { open(who); show(false); } }
+export function warmUp(need) { if (!game) { open(need); show(false); } }
 
 // 開一場。data 交給 BattleScene；引擎還沒備好就等它（data.onProgress 會收到進度）
 export async function startBattle(data) {
   const my = ++token; want = data; hurry = true;
   const gl = game && game.renderer && game.renderer.gl;
   if (gl && gl.isContextLost()) { game.destroy(true); game = null; }      // 手機把顯示卡收回去過（放背景太久）：整個重開最保險
-  if (!game) open(data.game.who);
+  if (!game) open(needOf(data.game));
   tell(frac); game.loop.wake(); await warm;
   while (my === token && game.scene.getScene('battle')) await new Promise((r) => requestAnimationFrame(r));
   if (my !== token) return;                                               // 等的時候已經離開或又開了一場

@@ -2,14 +2,14 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=323097a5';
-import { EL_COLOR } from '../data/spells.js?v=323097a5';
-import { FOE_SHEET } from '../../assets/art/list.js?v=323097a5';
-import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=323097a5';
-import { WarpSprite } from './warp.js?v=323097a5';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=323097a5';
-import { bossEnter, bossFall } from './bossfx.js?v=323097a5';
-import { BossMoves } from './bossmoves.js?v=323097a5';
+import { CFG } from '../core/config.js?v=86d4fad8';
+import { EL_COLOR } from '../data/spells.js?v=86d4fad8';
+import { FOE_SHEET } from '../../assets/art/list.js?v=86d4fad8';
+import { P as P0, BIG_HALF, BIG_TOP, TOP } from './layout.js?v=86d4fad8';
+import { WarpSprite } from './warp.js?v=86d4fad8';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=86d4fad8';
+import { bossEnter, bossFall } from './bossfx.js?v=86d4fad8';
+import { BossMoves } from './bossmoves.js?v=86d4fad8';
 
 const PX = 1 / 1.7, SQUASH_MS = 120, WIND_S = 0.36, HIT_S = 0.3;
 export const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
@@ -33,7 +33,7 @@ export class FoeView {
   _sprite(e) {
     let s = this.map.get(e.id);
     if (s) return s;
-    const key = 'fm_' + e.type, m = FOE_SHEET[key], big = isBig(e);
+    const k0 = 'fm_' + e.type, key = this.sc.textures.exists(k0) ? k0 : 'fm_beetle', m = FOE_SHEET[key], big = isBig(e);      // 名單漏掉的怪先用甲蟲頂著，不要空白（名單在 needs.js）
     if (big) { BIG_HALF.set(e.id, m.w * PX * 0.5); BIG_TOP.set(e.id, 96 + TOP + m.bh + (m.air ? 20 : 0)); }
     s = (big ? this.bigPool : this.pool).pop() || (big ? new WarpSprite(this.sc, key) : this.sc.add.image(0, 0, key));
     s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.born = this.sc.time.now; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0; s.step = e.id * 0.37 % 1; s.ox = undefined;

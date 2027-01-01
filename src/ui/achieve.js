@@ -1,8 +1,8 @@
 // 成就頁：學習、遊戲兩區，每項顯示進度條；達成後按「領取」拿金幣（存檔交給 ctx.onChange）
-import { h, mount, remount } from './dom.js?v=323097a5';
-import { achList, claimAch } from '../meta/achieve.js?v=323097a5';
-import { hasArt, artUrl } from '../data/icons.js?v=323097a5';
-import { EN } from '../i18n/index.js?v=323097a5';
+import { h, mount, remount } from './dom.js?v=86d4fad8';
+import { achList, claimAch } from '../meta/achieve.js?v=86d4fad8';
+import { hasArt, artUrl } from '../data/icons.js?v=86d4fad8';
+import { EN } from '../i18n/index.js?v=86d4fad8';
 
 const CAT_ICON = { learn: 'ic_codex', play: 'ic_power' };   // 學習用書、守護用弓箭圖示；未達成灰色、可領取發光、已領取加勾
 
@@ -24,7 +24,7 @@ export function renderAchieve(root, ctx) {
       h('div', { class: 'uptop' }, h('button', { class: 'go alt sm', onpointerdown: ctx.onBack }, '返回'),
         h('div', { class: 'upstat' }, h('span', {}, `成就 ${got} / ${list.length}`), h('span', {}, `金幣 ${p.ling}`))),
       msg ? h('div', { class: 'eqwin' }, msg) : null,
-      ...(EN ? [] : sec('learn', '學習成就')), ...sec('play', '守護成就')));
+      ...(ctx.fun ? [sec('play', '守護成就'), EN ? [] : sec('learn', '學習成就')] : [EN ? [] : sec('learn', '學習成就'), sec('play', '守護成就')]).flat()));
   };
   draw();
 }

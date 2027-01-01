@@ -1,7 +1,7 @@
 // 資訊欄下面的神通列：這一關學到的神通，最多 4 格，一開始就把 4 個空格畫出來，看得到還能帶幾種。圖示下方的點是階級（滿三點＝圓滿，金框）。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。只讀 g.arts，不改規則。
-import { TOP } from './layout.js?v=323097a5';
-import { baseOf, maxOf, artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=323097a5';
+import { TOP } from './layout.js?v=86d4fad8';
+import { baseOf, maxOf, artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=86d4fad8';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 14, S = 54, GAP = 8, N = PACE.maxKinds + 2, FLASH_MS = 900, TIP_MS = 4000;
@@ -51,6 +51,7 @@ export class SkillHud {
       s.hit.setPosition(s.x, y).setVisible(!!id); s.num.setVisible(!!(id && a.base));
       if (!g.charms && i >= PACE.maxKinds) { s.img.setVisible(false); return; }
       s.img.setVisible(!!id && this.scene.textures.exists(icon));
+      if (!id && g.charms) return;                            // 還沒學的不畫空格：看起來像壞掉的圖示（2027-01-02 Muse）
       if (!id) { gfx.fillStyle(0x34241a, 0.28).fillRoundedRect(s.x, y, S, S, 12).lineStyle(2, 0xfff3dc, 0.55).strokeRoundedRect(s.x, y, S, S, 12); return; }
       const lv = g.arts.have[id], full = lv >= maxOf(a);
       if (this.prev[id] !== lv) this.flash[id] = now + FLASH_MS;

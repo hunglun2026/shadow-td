@@ -333,8 +333,8 @@ Boss 剋星|Boss Slayer
 攻擊|Attack
 主角攻擊力，所有符咒傷害都是它的倍數|Hero attack. All card damage scales with it.
 攻速|Speed
-射箭速度|Attack speed
-主角射箭更快|The hero shoots faster
+出手速度|Attack speed
+射箭、法術、靈獸都更快|Arrows, spells and beasts all get faster
 暴擊|Crit
 暴擊率|Crit chance
 打出暴擊的機率（箭和符咒都會暴擊，最高 100%）|Chance to crit (arrows and cards, max 100%)
@@ -353,7 +353,7 @@ Boss 剋星|Boss Slayer
 護心鏡|Heart Mirror
 每 3 波護盾|Shield every 3 waves
 每 3 波自動獲得護盾|Gain a shield every 3 waves
-射箭和符咒都變痛|Arrows and cards hit harder
+射箭、符咒、靈獸都更痛|Arrows, charms and beasts hit harder
 比較耐打|Survive longer
 速度|Speed
 射箭更快|Shoot faster
@@ -843,14 +843,14 @@ Boss 蓄力：{}|Boss charging: {}
 本局金幣 +|Gold this run +
 難度與裝備加成 +{}|Difficulty and gear bonus +{}
 守城|Defense
-金幣來源：守住 {} 波 {}　Boss {}　守城 {}　通關 {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Defense {} · Clear {} · Treasure and early clears {}
-金幣來源：守住 {} 波 {}　Boss {}　通關 {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Clear {} · Treasure and early clears {}
-金幣來源：守住 {} 波 {}　Boss {}　守城 {}　通關 {}|Gold: {} waves {} · Boss {} · Defense {} · Clear {}
-金幣來源：守住 {} 波 {}　Boss {}　通關 {}|Gold: {} waves {} · Boss {} · Clear {}
-金幣來源：守住 {} 波 {}　Boss {}　守城 {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Defense {} · Treasure and early clears {}
-金幣來源：守住 {} 波 {}　Boss {}　寶藏與提早清場 {}|Gold: {} waves {} · Boss {} · Treasure and early clears {}
-金幣來源：守住 {} 波 {}　Boss {}　守城 {}|Gold: {} waves {} · Boss {} · Defense {}
-金幣來源：守住 {} 波 {}　Boss {}|Gold: {} waves {} · Boss {}
+金幣來源|Where the gold came from
+守住 {} 波 +{}|{} waves +{}
+打倒 Boss +{}|Boss +{}
+答對 {} 題 +{}|{} correct +{}
+守城 +{}|Defense +{}
+通關 +{}|Clear +{}
+寶藏與提早清場 +{}|Treasure and early clears +{}
+看這局的詳細數字|Show the numbers
 每日挑戰：今天的獎勵已經領過了|Daily: reward already claimed today
 每日挑戰獎勵　金幣 +{}（本週 {}/{} 天）|Daily reward: gold +{} ({}/{} days this week)
 每日挑戰：這次沒通關，再試一次就能領獎勵|Daily: not cleared yet. Try again for the reward

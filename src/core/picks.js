@@ -1,8 +1,8 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=323097a5';
-import { CFG } from './config.js?v=323097a5';
-import { rollStyles, STYLE_BY_ID } from './styles.js?v=323097a5';
-import { rollArts, takeArt } from './arts.js?v=323097a5';
+import { XP_NEED } from '../data/progression.js?v=86d4fad8';
+import { CFG } from './config.js?v=86d4fad8';
+import { rollStyles, STYLE_BY_ID } from './styles.js?v=86d4fad8';
+import { rollArts, takeArt } from './arts.js?v=86d4fad8';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 
@@ -21,7 +21,7 @@ export function openPickIfAny(g) {
   if (g.pick || !g.arts || (g.arts.due <= 0 && !g.arts.styleDue) || g.charge || g.t < (g.quiet || 0) || g.enemies.some((e) => !e.dead && e.def.boss && e.x > g.cfg.ENTER_X - 40)) return;      // Boss 蓄力中不跳三選一：正在限時找牌打斷，不能被面板蓋住（2027-01-01 Muse 試玩抓到）
   if (g.cfg.STUDY && g.charms) {                                       // 答題模式：題目正在唸、正在想，不拿三選一蓋掉。等這題答完、看完對錯再跳；題目條會寫「答完就升級」，都不答最多等 16 秒（9 秒太短，聽力題還在聽就被蓋掉）
     const q = g.quiz; g.pickWait ??= g.t;
-    if (q.done ? g.t - q.doneAt < (q.ok ? 0.7 : 3) : g.t - g.pickWait < 16) return;
+    if (q.done ? g.t - q.doneAt < (q.burst ? 2.2 : q.ok ? 0.9 : 3) * (g.speed || 1) : g.t - g.pickWait < 16) return;
     g.pickWait = undefined;
   }
   const style = g.arts.styleDue; if (style) g.arts.styleDue = false; else g.arts.due--; if (g.f) { g.f.pickAt = g.t + 8; g.f.dangerCd = Math.max(g.f.dangerCd, 2.5); for (const e of g.enemies) if (e.def.boss) e.throwT = Math.max(e.throwT ?? 0, 2); }      // 選完先讓人看清楚場面，再出紅圈

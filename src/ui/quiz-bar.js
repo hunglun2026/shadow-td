@@ -1,13 +1,13 @@
 // 答題模式的題目條（2027-01-01 Steve：答題時整個停住，遊戲不順）：題目一直擺在符咒上面，遊戲照跑，想答再答。
 // 規則在 core/quiz.js 的 answerQuiz；這裡只管畫面、唸題目、看完正解換下一題。位置由 render/layout.js 的 QUIZ 決定，跟著畫布縮放。
-import { h } from './dom.js?v=323097a5';
-import { answerQuiz, nextQuiz } from '../core/game.js?v=323097a5';
-import { TOPIC_BY_ID } from '../data/topics.js?v=323097a5';
-import { QUIZ } from '../render/layout.js?v=323097a5';
-import { PRAISE } from '../data/guide.js?v=323097a5';
-import { sfx, say, preSay, stopSay } from '../render/audio.js?v=323097a5';
+import { h } from './dom.js?v=86d4fad8';
+import { answerQuiz, nextQuiz } from '../core/game.js?v=86d4fad8';
+import { TOPIC_BY_ID } from '../data/topics.js?v=86d4fad8';
+import { QUIZ } from '../render/layout.js?v=86d4fad8';
+import { PRAISE } from '../data/guide.js?v=86d4fad8';
+import { sfx, say, preSay, stopSay } from '../render/audio.js?v=86d4fad8';
 
-const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2000, AGAIN_S = 14;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
+const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
 
 // 題目那一格：圖或大字加一句短的。圖多就縮小換行，一隻都不能被切掉（小朋友會數錯）
 export function askFace(q) {
@@ -42,7 +42,7 @@ export function startQuizBar(g, getPhaser) {
     if (spoke && g.askAgain && !g.quiz.done) { g.askAgain = false; ask1(); }
     if (spoke && !again && !g.quiz.done && !g.coachTalk && performance.now() - asked > AGAIN_S * 1000) { again = true; ask1(); bar.classList.add('hey'); setTimeout(() => bar.classList.remove('hey'), 1600); }      // 太久沒答：再唸一次、題目條跳一下，只提醒一次
   };
-  preSay([...cheer, 'bad_1', 'star_all']);
+  preSay([...cheer, 'bad_1', 'star_all', 'again_1']);
   const draw = () => {
     const q = shown = g.quiz.cur; preSay([q.say]);
     const btns = q.options.map((o, i) => h('button', { class: 'qopt' + (String(o).length > 2 ? ' sm' : ''), onpointerdown: () => pick(i) }, String(o)));
@@ -53,11 +53,13 @@ export function startQuizBar(g, getPhaser) {
       btns[q.ans].classList.add('right'); if (!ok) btns[i].classList.add('wrong');
       (ok ? sfx.right : sfx.wrong)();
       const tip = TOPIC_BY_ID[q.topic] && TOPIC_BY_ID[q.topic].hint;
-      res.textContent = ok ? (g.quiz.streak > 1 ? `答對！連對 ${g.quiz.streak} 題` : '答對！加一顆星') : `綠色才對。${tip || ''}`;
+      res.textContent = ok && q.again ? '剛剛不會，這次答對了！' : ok ? (g.quiz.streak > 1 ? `答對！連對 ${g.quiz.streak} 題` : '答對！加一顆星') : `綠色才對。${tip || ''}`;
       bar.classList.add(ok ? 'ok' : 'bad');
-      if (ok) { fly(btns[i], full ? need : g.quiz.stars); if (!g.coachTalk) say(full ? 'star_all' : cheer[g.quiz.correct % cheer.length]); } else say('bad_1').then((d) => { if (q.topic === 'zyhear') setTimeout(() => { if (shown === q) say(q.say); }, (d || 0) * 1000 + 200); });
+      if (ok) { fly(btns[i], full ? need : g.quiz.stars); if (!g.coachTalk) say(full ? 'star_all' : q.again ? 'again_1' : cheer[g.quiz.correct % cheer.length]); } else say('bad_1').then((d) => { if (q.topic === 'zyhear') setTimeout(() => { if (shown === q) say(q.say); }, (d || 0) * 1000 + 200); });
       clearTimeout(timer);
-      timer = setTimeout(() => { nextQuiz(g); bar.classList.remove('ok', 'bad'); if (full) paint(0); draw(); again = false; if (spoke) ask1(); }, full ? STAR_MS : ok ? OK_MS : BAD_MS);
+      let hold = 0;
+      const go = () => { if (g.pickWait !== undefined && !g.pick && !g.over && hold++ < 30) { timer = setTimeout(go, 120); return; }      // 升級卡等著要跳：先讓它跳，不要又換一題上來
+        nextQuiz(g); bar.classList.remove('ok', 'bad'); if (full) paint(0); draw(); again = false; if (spoke) ask1(); }; timer = setTimeout(go, full ? STAR_MS : ok ? OK_MS : BAD_MS);
     };
     const ask = askFace(q);
     bar.replaceChildren(ask, h('div', { class: 'qbtns' }, btns), res, h('div', { class: 'qdue' }, '答完這題就升級！'), stars);

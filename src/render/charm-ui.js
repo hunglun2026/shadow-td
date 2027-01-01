@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=323097a5';
-import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=323097a5';
-import { useCharm } from '../core/game.js?v=323097a5';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=323097a5';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=323097a5';
-import { FONT, fit } from './skin.js?v=323097a5';
-import { sfx } from './audio.js?v=323097a5';
-import { iceIcon } from './ice-icon.js?v=323097a5';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=86d4fad8';
+import { CHARMS, charmReady, charmTier } from '../core/charms.js?v=86d4fad8';
+import { useCharm } from '../core/game.js?v=86d4fad8';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=86d4fad8';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=86d4fad8';
+import { FONT, fit } from './skin.js?v=86d4fad8';
+import { sfx } from './audio.js?v=86d4fad8';
+import { iceIcon } from './ice-icon.js?v=86d4fad8';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -74,16 +74,29 @@ export class CharmUI {
 const tint = (s, color, a, ms, hold = 0) => { const r = s.add.rectangle(360, 640, 720, 4000, color, a).setDepth(88); s.tweens.add({ targets: r, alpha: 0, delay: hold, duration: ms, onComplete: () => r.destroy() }); };
 const title = (s, text, color, el) => { const t = s.add.text(360, 400, text, { fontFamily: FONT, fontSize: '70px', fontStyle: '900', color, stroke: el, strokeThickness: 12 }).setOrigin(0.5).setDepth(87).setScale(0.4); s.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' }); s.tweens.add({ targets: t, alpha: 0, y: 360, delay: 480, duration: 240, onComplete: () => t.destroy() }); };
 
+// 星星砸到地上碎成幾顆小星星彈開（跟火符分得出來，不用火焰）
+function starPop(s, x, y, k) {
+  s.fx.glow(x, y, 300 * k, 0xffd23f, 0.7, 0.35, 25);
+  for (let j = 0; j < 5; j++) { const a = -0.4 - j * 0.58, d = 90 * k + (j % 2) * 40, p = s.add.text(x, y, '★', { fontFamily: FONT, fontSize: '40px', color: '#ffe36b', stroke: '#8a4a00', strokeThickness: 6 }).setOrigin(0.5).setDepth(61).setScale(k);
+    s.tweens.add({ targets: p, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.8, rotation: a * 2, scale: 0.2, duration: 460, ease: 'Quad.easeOut', onComplete: () => p.destroy() }); }
+}
 // 回傳 true＝這個事件由這裡處理
 export function charmEvent(s, ev, P, now) {
   const fx = s.fx, g = s.g;
   if (ev.type === 'charm_ready') { s.hand.ready(ev.id); return true; }
   if (ev.type === 'charm_all') { fx.text(360, 360, '連對 5 題！三張符咒馬上可以用', '#ffe36b', 32); sfx.level(); return true; }
   if (ev.type === 'star_burst') {                                         // 集滿五顆星：星星從天上砸到每隻怪身上
-    tint(s, 0xfff1a8, 0.6, 420); title(s, '答題大招！', '#ffe36b', '#8a3a00'); s.hero.cast(now, true); sfx.level(); s._shake(420, 0.011);
-    fx.text(360, 470, '三張符咒都好了！', '#ffffff', 36);
-    ev.at.slice(0, 14).forEach(([x, id], i) => { const q = P(x, id), st = s.add.text(q.x + 160, q.y - 620, '★', { fontFamily: FONT, fontSize: '84px', color: '#ffd23f', stroke: '#8a4a00', strokeThickness: 8 }).setOrigin(0.5).setDepth(60);
-      s.tweens.add({ targets: st, x: q.x, y: q.y - 20, rotation: 5, delay: i * 45, duration: 330, ease: 'Quad.easeIn', onComplete: () => { st.destroy(); inkBoom(fx, 'fire', q.x, q.y, 110, { lite: i > 3 }); rays(fx, q.x, q.y - 20, 240, 0.4, 24.5); if (i < 4) sfx.crit(); } }); });
+    tint(s, 0xfff1a8, 0.6, 420); title(s, '五顆星大招！', '#ffe36b', '#8a3a00'); s.hero.cast(now, true); sfx.level(); s._shake(420, 0.011);
+    fx.text(360, 492, '三張符咒都好了！', '#ffffff', 36);
+    for (let i = 0; i < 18; i++) {                                         // 星星雨：散在整片場地，跟規則同一刻落地
+      const x = 60 + (i * 233) % 600, y = GROUND_Y + 60 + (i * 149) % (WALL_Y - GROUND_Y - 140), wait = (i % 6) * 45, k = 0.6 + (i % 4) * 0.2, st = s.add.text(x + 190, y - 900, '★', { fontFamily: FONT, fontSize: '92px', color: '#ffd23f', stroke: '#8a4a00', strokeThickness: 9 }).setOrigin(0.5).setDepth(60).setScale(k);
+      s.tweens.add({ targets: st, x, y, rotation: 6, delay: wait, duration: Math.max(120, ev.secs * 1000 - wait), ease: 'Quad.easeIn', onComplete: () => { st.destroy(); if (i % 2 === 0) starPop(s, x, y, k); } });
+    }
+    return true;
+  }
+  if (ev.type === 'star_land') {
+    tint(s, 0xffffff, 0.5, 260); s.hitstop = Math.max(s.hitstop, 0.12); s._shake(520, 0.016); sfx.crit();
+    ev.at.slice(0, 14).forEach(([x, id], i) => { const q = P(x, id); rays(fx, q.x, q.y - 20, 260, 0.5, 24.5); if (i < 6) starPop(s, q.x, q.y - 20, 1); });
     return true;
   }
   if (ev.type === 'quiz_ok') { s.hand.cheer(ev); return true; }

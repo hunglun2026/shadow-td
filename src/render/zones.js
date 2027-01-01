@@ -1,13 +1,13 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=323097a5';
-import { EL_COLOR } from '../data/spells.js?v=323097a5';
-import { fitArt } from './textures.js?v=323097a5';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=323097a5';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=323097a5';
-import { PAIR_BY_ID } from '../data/arts.js?v=323097a5';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=323097a5';
-import { FH, GY, NF } from './toon.js?v=323097a5';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=86d4fad8';
+import { EL_COLOR } from '../data/spells.js?v=86d4fad8';
+import { fitArt } from './textures.js?v=86d4fad8';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=86d4fad8';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=86d4fad8';
+import { PAIR_BY_ID } from '../data/arts.js?v=86d4fad8';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=86d4fad8';
+import { FH, GY, NF } from './toon.js?v=86d4fad8';
 
 const PET = { earth: 'bm_bear_1', wood: 'bm_deer_1' };
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來
@@ -149,7 +149,7 @@ export class ZoneView {
     if (!this.sc.textures.exists(key)) return this.sc.add.image(W / 2, y, 'disc').setDepth(5).setTint(EL_COLOR[z.el]).setAlpha(0.28).setScale(340 / 126, Math.max(0.1, z.r * PX_PER / 126));
     const c = this.sc.add.container(0, 0).setDepth(z.el === 'wind' ? 12 : 5);
     c.art = true; c.tornado = seqOn || z.el === 'wind' || key === 'fx_vine_big'; c.seqSk = seqOn ? sk : null;      // 站著的（龍捲風、進化巨藤）
-    const tall = sk === 'tornado' ? [330, 400, 400][tier - 1] : [150, 185, 240][tier - 1] * (seqOn ? 1.7 : 1), flatK = [1, 1.2, 1.2][tier - 1];
+    const tall = sk === 'tornado' ? [290, 320, 345][tier - 1] : [150, 185, 240][tier - 1] * (seqOn ? 1.7 : 1), flatK = [1, 1.2, 1.2][tier - 1];
     const roam = sk === 'tornado';                                   // 龍捲風：只畫一隻大的，隨核心裡的位置在整片場地遊走（不再是固定三隻）
     c.roam = roam; c.phase = Math.random() * 6.28;
     if (roam) c.setPosition(W / 2, y);
