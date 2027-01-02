@@ -1,16 +1,16 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { knowsBreak } from './charm-ui.js?v=2e177ea8';
-import { iceIcon } from './ice-icon.js?v=2e177ea8';
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=2e177ea8';
-import { FONT, bar, fit } from './skin.js?v=2e177ea8';
-import { rays, poof } from './inkfx.js?v=2e177ea8';
-import { P, TOP } from './layout.js?v=2e177ea8';
-import { SUCKED } from './zones.js?v=2e177ea8';
-import { landDust } from './beastfx.js?v=2e177ea8';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=2e177ea8';
-import { markOn, marksOf } from '../core/marks.js?v=2e177ea8';
-import { sfx } from './audio.js?v=2e177ea8';
-import { WIND, HIT, HURT } from './foeframes.js?v=2e177ea8';
+import { knowsBreak } from './charm-ui.js?v=f7a5bbcb';
+import { iceIcon } from './ice-icon.js?v=f7a5bbcb';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=f7a5bbcb';
+import { FONT, bar, fit } from './skin.js?v=f7a5bbcb';
+import { rays, poof } from './inkfx.js?v=f7a5bbcb';
+import { P, TOP } from './layout.js?v=f7a5bbcb';
+import { SUCKED } from './zones.js?v=f7a5bbcb';
+import { landDust } from './beastfx.js?v=f7a5bbcb';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=f7a5bbcb';
+import { markOn, marksOf } from '../core/marks.js?v=f7a5bbcb';
+import { sfx } from './audio.js?v=f7a5bbcb';
+import { WIND, HIT, HURT } from './foeframes.js?v=f7a5bbcb';
 
 const Y = () => TOP + 262;
 export class BossFx {

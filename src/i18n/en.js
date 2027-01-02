@@ -495,6 +495,8 @@ Boss 蓄力：{}|Boss charging: {}
 已經拿到的獎勵和經驗都會保留|You keep all rewards and XP earned so far
 繼續|Resume
 離開本局|Leave battle
+選一個主角，再按確定！|Pick a hero, then tap OK!
+真的要離開？再按一次|Leave? Tap again
 快轉 x{}|Speed x{}
 自動 {}|Auto {}
 自動 開|Auto on
@@ -1137,6 +1139,7 @@ Boss 出現|Boss
 綠色才對。{}|The green one is right. {}
 正解是綠色那個，看懂了再按|The green one is right. Tap when ready
 去選神通|Choose a power
+選主角|Pick your hero
 這一局誰上場？|Pick your hero
 鴻綸科技製作。施放符咒、答題變強，守住村子的大門。|Made by Hunglun Technology. Cast cards, grow stronger and hold the village gate.
 改版：每一關的神通都從零開始，等級和裝備照舊累積。你以前的永久強化和技能書，已經換成 {} 金幣。{}|New rules: powers now start fresh every stage, while levels and gear still carry over. Your old boosts and skill books were turned into {} gold. {}

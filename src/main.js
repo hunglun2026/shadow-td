@@ -1,41 +1,41 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=2e177ea8';
-import { EN, initLang } from './i18n/index.js?v=2e177ea8';
-import { heroIdOf } from './data/heroes.js?v=2e177ea8';
-import { renderHeroes } from './ui/hero-select.js?v=2e177ea8';
-import { newGame, runResult, snapshot } from './core/game.js?v=2e177ea8';
-import { CFG } from './core/config.js?v=2e177ea8';
-import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=2e177ea8';
-import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=2e177ea8';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=2e177ea8';
-import { renderAccount } from './ui/account.js?v=2e177ea8';
-import { renderLearn } from './ui/learn.js?v=2e177ea8';
-import { renderZhuyin } from './ui/zhuyin.js?v=2e177ea8';
-import { renderAchieve } from './ui/achieve.js?v=2e177ea8';
-import { claimable } from './meta/achieve.js?v=2e177ea8';
-import { TOPIC_BY_ID } from './data/topics.js?v=2e177ea8';
-import { renderHome } from './ui/home.js?v=2e177ea8';
-import { h } from './ui/dom.js?v=2e177ea8';
-import { renderGrow } from './ui/grow.js?v=2e177ea8';
-import { renderQuest } from './ui/quest.js?v=2e177ea8';
-import { renderBag } from './ui/bag.js?v=2e177ea8';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=2e177ea8';
-import { renderRank } from './ui/rank.js?v=2e177ea8';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=2e177ea8';
-import { renderBackup } from './ui/backup.js?v=2e177ea8';
-import { renderCodex } from './ui/codex.js?v=2e177ea8';
-import { renderAbout } from './ui/about.js?v=2e177ea8';
-import { renderSound } from './ui/sound.js?v=2e177ea8';
-import { startQuizBar } from './ui/quiz-bar.js?v=2e177ea8';
-import { startCoach } from './ui/coach.js?v=2e177ea8';
-import { renderStages } from './ui/stages.js?v=2e177ea8';
-import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=2e177ea8';
-import { renderOver } from './ui/over.js?v=2e177ea8';
-import { showArtPick } from './ui/art-pick.js?v=2e177ea8';
-import { artUrl, hasArt } from './data/icons.js?v=2e177ea8';
-import { THEMES } from './data/stages.js?v=2e177ea8';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=2e177ea8';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=2e177ea8';
+import { HARD } from './core/boss.js?v=f7a5bbcb';
+import { EN, initLang } from './i18n/index.js?v=f7a5bbcb';
+import { heroIdOf } from './data/heroes.js?v=f7a5bbcb';
+import { renderHeroes } from './ui/hero-select.js?v=f7a5bbcb';
+import { newGame, runResult, snapshot } from './core/game.js?v=f7a5bbcb';
+import { CFG } from './core/config.js?v=f7a5bbcb';
+import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=f7a5bbcb';
+import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=f7a5bbcb';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=f7a5bbcb';
+import { renderAccount } from './ui/account.js?v=f7a5bbcb';
+import { renderLearn } from './ui/learn.js?v=f7a5bbcb';
+import { renderZhuyin } from './ui/zhuyin.js?v=f7a5bbcb';
+import { renderAchieve } from './ui/achieve.js?v=f7a5bbcb';
+import { claimable } from './meta/achieve.js?v=f7a5bbcb';
+import { TOPIC_BY_ID } from './data/topics.js?v=f7a5bbcb';
+import { renderHome } from './ui/home.js?v=f7a5bbcb';
+import { h, tapHook } from './ui/dom.js?v=f7a5bbcb';
+import { renderGrow } from './ui/grow.js?v=f7a5bbcb';
+import { renderQuest } from './ui/quest.js?v=f7a5bbcb';
+import { renderBag } from './ui/bag.js?v=f7a5bbcb';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=f7a5bbcb';
+import { renderRank } from './ui/rank.js?v=f7a5bbcb';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=f7a5bbcb';
+import { renderBackup } from './ui/backup.js?v=f7a5bbcb';
+import { renderCodex } from './ui/codex.js?v=f7a5bbcb';
+import { renderAbout } from './ui/about.js?v=f7a5bbcb';
+import { renderSound } from './ui/sound.js?v=f7a5bbcb';
+import { startQuizBar } from './ui/quiz-bar.js?v=f7a5bbcb';
+import { startCoach } from './ui/coach.js?v=f7a5bbcb';
+import { renderStages } from './ui/stages.js?v=f7a5bbcb';
+import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=f7a5bbcb';
+import { renderOver } from './ui/over.js?v=f7a5bbcb';
+import { showArtPick } from './ui/art-pick.js?v=f7a5bbcb';
+import { artUrl, hasArt } from './data/icons.js?v=f7a5bbcb';
+import { THEMES } from './data/stages.js?v=f7a5bbcb';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=f7a5bbcb';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=f7a5bbcb';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -84,7 +84,7 @@ const ctx = () => ({
   profile, stage, fun, notice, hard,
   onHard: (v) => { hard = v; storage.setItem(HARD_KEY, String(v)); showHome(); },
   onStages: showStages,
-  onMode: (v) => { fun = v; storage.setItem(MODE_KEY, v ? '1' : '0'); stage = nextStage(); if (!v && !profile.learn.done) showLearn('set', true); else showHome(); },   // 切到答題模式，還沒選過題目就先帶去選
+  onMode: (v) => { fun = v; storage.setItem(MODE_KEY, v ? '1' : '0'); stage = nextStage(); if (!v) showLearn('set', true); else showHome(); },   // 切到答題模式就直接選題目（2027-01-02 Steve），每次都是，不是只有第一次
   onName: (n) => { if (n !== profile.name) { profile.name = n; profile.renames = (profile.renames | 0) + 1; } save(); showHome(); },
   onStart: () => chooseHero(),
   onDaily: () => chooseHero('daily'),
@@ -155,7 +155,7 @@ function showAchieve() {
 }
 function showLearn(tab, guide = false, kind = '') {
   stopGame(); ui.classList.add('show'); if (guide) guideSay('g_learn');
-  renderLearn(ui, { profile, tab, guide, onBack: showHome, onChange: save, onStart: () => startRun(kind), onZhuyin: () => showZhuyin(() => showLearn(tab, guide, kind)) });   // 選完題目直接開打，主角用上次那位
+  renderLearn(ui, { profile, tab, guide, onBack: showHome, onChange: save, onStart: () => startRun(kind), onSwap: () => chooseHero(kind, true), onZhuyin: () => showZhuyin(() => showLearn(tab, guide, kind)) });   // 選完題目直接開打，主角用上次那位
 }
 function showZhuyin(back = showHome) {
   stopGame(); ui.classList.add('show');
@@ -199,8 +199,9 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 // kind：''＝一般關卡、'daily'＝每日挑戰、'tower'＝試煉塔（完全娛樂玩法，一層一波往上爬，倒下為止）
 const TOWER_CFG = { TOWER: { floorsPerStage: 2 }, WAVE_LEN: 16, FUN: true, SIMPLE: true };
 // 開局前選主角
-function chooseHero(kind = '') {
-  if (!fun && kind !== 'tower' && !profile.learn.done) { showLearn('set', true, kind); return; }
+function chooseHero(kind = '', direct = false) {
+  if (!fun && kind !== 'tower' && !direct) {      // 答題模式：先選題目，選完就開打；主角用上次那位，要換按「換主角」
+    showLearn('set', true, kind); return; }
   stopGame(); ui.classList.add('show'); guideSay('g_hero');
   renderHeroes(ui, { profile, onBack: showHome, onPick: (id) => { profile.who = id; save(); startRun(kind); } });
 }
@@ -269,7 +270,7 @@ function startRun(kind = '') {
         if (!el || r.skipped) { if (el && r.skipped) el.textContent = profile.name ? '' : '取個綽號、通關後就能上排行榜'; return; }
         el.textContent = r.ok ? (r.rank ? (board === 'tower' ? `試煉塔榜第 ${r.rank} 名（最高第 ${r.cleared} 層）` : `${board === 'fun' ? '娛樂榜' : '排行榜'}第 ${r.rank} 名（已通關第 ${r.cleared} 關）`) : '已送出成績') : (ERR_TEXT[r.error] || '');
       });
-      renderOver(ui, { ...ctx(), g: game, sum, onAgain: () => startRun(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : ''), onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); }, onSwap: () => { if (game.won && !game.cfg.DAILY && !game.cfg.TOWER) stage = Math.min(CFG.MAX_STAGE, game.stage + 1); chooseHero(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : ''); } });
+      renderOver(ui, { ...ctx(), g: game, sum, onAgain: () => startRun(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : ''), onNext: () => { stage = Math.min(CFG.MAX_STAGE, game.stage + 1); startRun(); }, onSwap: () => { if (game.won && !game.cfg.DAILY && !game.cfg.TOWER) stage = Math.min(CFG.MAX_STAGE, game.stage + 1); chooseHero(game.cfg.DAILY ? 'daily' : game.cfg.TOWER ? 'tower' : '', true); } });
     },
   });
 }
@@ -283,7 +284,18 @@ setInterval(() => {
   sndNote.textContent = msg; sndNote.style.display = msg ? 'block' : 'none';
 }, 1500);
 document.addEventListener('pointerdown', initAudio);          // 瀏覽器要等第一次點擊才能發聲
-document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('#ui button, #pickui button')) sfx.click(); });   // 介面按鈕：木頭輕敲聲
+document.addEventListener('pointerup', initAudio);            // iPhone 要放開手指才算數
+tapHook.fn = (el) => { if (el.closest('#ui, #pickui')) sfx.click(); };   // 介面按鈕：木頭輕敲聲，真的按到才響
+// 手機誤觸：長按不跳選單、不選字；兩指不縮放；按到「上一頁」不會直接關掉遊戲（打到一半先暫停，別的頁面回首頁，首頁才真的離開）
+document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, textarea, .codeshow')) e.preventDefault(); });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+const holdBack = () => { if (!history.state?.stay) history.pushState({ stay: 1 }, ''); };
+document.addEventListener('pointerup', holdBack);
+addEventListener('popstate', () => {
+  if (liveGame && !liveGame.over) { holdBack(); const ph = engine(), s = ph && ph.scene.getScene('battle'); if (s && s.pauseBox && !s.paused && !liveGame.pick) s.askPause(); }
+  else if (!ui.querySelector('.home')) { holdBack(); showHome(); }
+  else history.back();
+});
 
 // 上次打到一半就離開：把已經過關的波數獎勵補發
 function claimPending() {

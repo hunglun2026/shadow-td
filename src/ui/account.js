@@ -1,7 +1,7 @@
 // 帳號畫面（一步一頁）：建立帳號 → 抄救援碼；登入；忘記密碼用救援碼重設；已登入可同步、登出、刪除帳號。
 // 網路與存檔同步在 net/account.js；登入成功後由 main.js 的 onLoggedIn 挑進度多的那份。
-import { h, mount } from './dom.js?v=2e177ea8';
-import * as acct from '../net/account.js?v=2e177ea8';
+import { h, mount, onTap } from './dom.js?v=f7a5bbcb';
+import * as acct from '../net/account.js?v=f7a5bbcb';
 
 const field = (ph, type = 'text') => h('input', { class: 'nick', placeholder: ph, type, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
 const errText = (r) => acct.ERR_TEXT[r.error] || '出了點問題，等一下再試';
@@ -24,12 +24,12 @@ export function renderAccount(root, ctx) {
   function form(title, tip, inputs, label, run) {
     const msg = h('div', { class: 'msg' }, '');
     const btn = h('button', { class: 'go' }, label);
-    btn.onpointerdown = async () => {
+    onTap(btn, async () => {
       busy(btn, true); msg.textContent = '處理中…';
       const r = await run(...inputs.map((x) => x.value.trim()));
       busy(btn, false);
       msg.textContent = r && !r.ok ? errText(r) : '';
-    };
+    });
     page(h('h1', {}, title), tip ? h('p', {}, tip) : null, ...inputs, btn, msg, back(menu));
     inputs[0].focus();
   }
@@ -85,13 +85,13 @@ export function renderAccount(root, ctx) {
   function removeAsk() {
     const p = field('輸入密碼確認', 'password'), msg = h('div', { class: 'msg' }, '');
     const btn = h('button', { class: 'go danger' }, '確定刪除帳號');
-    btn.onpointerdown = async () => {
+    onTap(btn, async () => {
       busy(btn, true);
       const r = await acct.deleteAccount(p.value);
       busy(btn, false);
       if (r.ok) ctx.onLoggedOut('帳號已刪除，這台電腦的進度還在');
       else msg.textContent = errText(r);
-    };
+    });
     page(h('h1', {}, '刪除帳號'),
       h('p', {}, '刪除後，雲端存檔會一起刪掉，不能復原。', h('br'), '這台電腦上的進度不會被刪。'),
       p, btn, msg, back(mine));

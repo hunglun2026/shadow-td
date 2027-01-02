@@ -1,13 +1,13 @@
 // 答題模式的題目條（2027-01-01 Steve：答題時整個停住，遊戲不順）：題目一直擺在符咒上面，遊戲照跑，想答再答。
 // 規則在 core/quiz.js 的 answerQuiz；這裡只管畫面、唸題目、看完正解換下一題。位置由 render/layout.js 的 QUIZ 決定，跟著畫布縮放。
-import { h } from './dom.js?v=2e177ea8';
-import { answerQuiz, nextQuiz } from '../core/game.js?v=2e177ea8';
-import { TOPIC_BY_ID } from '../data/topics.js?v=2e177ea8';
-import { QUIZ } from '../render/layout.js?v=2e177ea8';
-import { PRAISE } from '../data/guide.js?v=2e177ea8';
-import { sfx, say, preSay, stopSay } from '../render/audio.js?v=2e177ea8';
+import { h } from './dom.js?v=f7a5bbcb';
+import { answerQuiz, nextQuiz } from '../core/game.js?v=f7a5bbcb';
+import { TOPIC_BY_ID } from '../data/topics.js?v=f7a5bbcb';
+import { QUIZ } from '../render/layout.js?v=f7a5bbcb';
+import { PRAISE } from '../data/guide.js?v=f7a5bbcb';
+import { sfx, say, preSay, stopSay } from '../render/audio.js?v=f7a5bbcb';
 
-const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
+const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14, SWAP_MS = 260;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
 
 // 題目那一格：圖或大字加一句短的。圖多就縮小換行，一隻都不能被切掉（小朋友會數錯）
 export function askFace(q) {
@@ -19,6 +19,7 @@ export function askFace(q) {
 }
 
 export function startQuizBar(g, getPhaser) {
+  let drawn = 0;                                      // 題目剛換上來：手指本來要點上一題的，先不算
   const bar = h('div', { class: 'quizbar', role: 'group', 'aria-label': '題目' });
   document.body.append(bar);
   const stars = h('div', { class: 'qstars', 'aria-label': '集滿五顆星放大招' }), need = g.cfg.QUIZ.starNeed, cheer = Object.keys(PRAISE);
@@ -48,6 +49,7 @@ export function startQuizBar(g, getPhaser) {
     const btns = q.options.map((o, i) => h('button', { class: 'qopt' + (String(o).length > 2 ? ' sm' : ''), onpointerdown: () => pick(i) }, String(o)));
     const res = h('div', { class: 'qnote', role: 'status' });
     const pick = (i) => {
+      if (performance.now() - drawn < SWAP_MS) return;
       const ok = answerQuiz(g, i), full = ok && g.quiz.stars === 0;
       if (ok === null) return;
       btns[q.ans].classList.add('right'); if (!ok) btns[i].classList.add('wrong');
@@ -62,6 +64,7 @@ export function startQuizBar(g, getPhaser) {
         nextQuiz(g); bar.classList.remove('ok', 'bad'); if (full) paint(0); draw(); again = false; if (spoke) ask1(); }; timer = setTimeout(go, full ? STAR_MS : ok ? OK_MS : BAD_MS);
     };
     const ask = askFace(q);
+    drawn = performance.now();
     bar.replaceChildren(ask, h('div', { class: 'qbtns' }, btns), res, h('div', { class: 'qdue' }, '答完這題就升級！'), stars);
   };
   draw(); sit(); place = setInterval(sit, 120);

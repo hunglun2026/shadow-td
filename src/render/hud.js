@@ -1,13 +1,13 @@
 // 戰場介面：上方羊皮紙資訊欄（暫停、聲音、波次、下一種神通還差多少、本波倒數）、神通列、主角血條、牌桌上緣的補牌條。外觀都在 skin.js。
-import { SHIFT, TOP } from './layout.js?v=2e177ea8';
-import { CFG } from '../core/config.js?v=2e177ea8';
-import { artProgress } from '../core/arts.js?v=2e177ea8';
-import { isMuted, setMuted, initAudio, voiceOn, setVoice } from './audio.js?v=2e177ea8';
-import { EN } from '../i18n/index.js?v=2e177ea8';
-import { SkillHud } from './skill-hud.js?v=2e177ea8';
-import { drawChain } from './chainfx.js?v=2e177ea8';
-import { themeOf } from '../data/stages.js?v=2e177ea8';
-import { FONT, bar, makeBtn, fit } from './skin.js?v=2e177ea8';
+import { SHIFT, TOP } from './layout.js?v=f7a5bbcb';
+import { CFG } from '../core/config.js?v=f7a5bbcb';
+import { artProgress } from '../core/arts.js?v=f7a5bbcb';
+import { isMuted, setMuted, initAudio, voiceOn, setVoice } from './audio.js?v=f7a5bbcb';
+import { EN } from '../i18n/index.js?v=f7a5bbcb';
+import { SkillHud } from './skill-hud.js?v=f7a5bbcb';
+import { drawChain } from './chainfx.js?v=f7a5bbcb';
+import { themeOf } from '../data/stages.js?v=f7a5bbcb';
+import { FONT, bar, makeBtn, fit } from './skin.js?v=f7a5bbcb';
 
 const DARK = '#3a2a1c', CREAM = '#fff3dc';
 // 羊皮紙上的字用深褐、不描邊；戰場與木桌上的字用米白加深色描邊

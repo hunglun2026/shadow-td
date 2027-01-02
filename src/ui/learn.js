@@ -1,9 +1,9 @@
 // 學習設定與紀錄（規格：筆記/學習系統規格-v1.md）。設定頁：選參考年級或自己勾題型；紀錄頁：正確率、每天練習量、錯題本。
 // 只改 profile.learn，存檔交給 ctx.onChange（main.js 的 save，有登入會同步到雲端）。
-import { h, remount } from './dom.js?v=2e177ea8';
-import { voiceBtn } from './voice-btn.js?v=2e177ea8';
-import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=2e177ea8';
-import { makeRng } from '../core/rng.js?v=2e177ea8';
+import { h, remount } from './dom.js?v=f7a5bbcb';
+import { voiceBtn } from './voice-btn.js?v=f7a5bbcb';
+import { TOPICS, TOPIC_BY_ID, GRADES, topicName } from '../data/topics.js?v=f7a5bbcb';
+import { makeRng } from '../core/rng.js?v=f7a5bbcb';
 
 const pct = (r, w) => (r + w ? Math.round((100 * r) / (r + w)) : 0);
 const sample = (id) => { const q = TOPIC_BY_ID[id].gen(makeRng(id.length * 97 + 13)); return q.t && q.pic && [...q.pic].length < 3 ? `${q.pic} ${q.t}` : q.s; };      // 固定種子：範例題每次一樣，不會一直跳
@@ -17,7 +17,7 @@ export function renderLearn(root, ctx) {
   let tab = ctx.tab || 'set';
   // 離開這頁就算選過題目了（2026-12-18：答題模式要先選題目，沒選過會被帶到這裡，guide＝這種引導進來的）
   const leave = () => { L.done = true; ctx.onChange(); ctx.onBack(); };
-  let own = false, draft = [...L.pick];                                  // 自己勾的先放這裡，按開始才存
+  let sel = GRADES.some(([n]) => n === L.grade) && L.done ? L.grade : '', own = false, draft = [...L.pick];                                  // 自己勾的先放這裡，按開始才存
 
   function setTab(t) { tab = t; draw(); }
   function tabs() {
@@ -26,19 +26,20 @@ export function renderLearn(root, ctx) {
       h('button', { class: 'go' + (tab === 'rec' ? ' on' : ''), onclick: () => setTab('rec') }, '學習紀錄'));
   }
 
-  // 選題（2027-01-01 Steve：選完題目就開始）：點一張卡就直接開打，不再繞回首頁。自己勾題型是另外展開的，勾好按最下面那顆鈕開始
-  const begin = (name, ids) => { L.grade = name; L.pick = [...ids]; L.done = true; ctx.onChange(); ctx.onStart(); };
+  // 選題：點卡片只是選（亮起來），按最下面的「確定」才開打（2027-01-02 Steve：手機摸到螢幕就直接進遊戲）。上次選的先幫他選好，不繞回首頁
+  const keep = (name, ids) => { L.grade = name; L.pick = [...ids]; L.done = true; ctx.onChange(); }, begin = (name, ids) => { keep(name, ids); ctx.onStart(); };
   function settings() {
-    const now = L.grade || '';
-    let armed = '';                                                    // 進這頁的同一下手指，放開時會點到剛出現的卡，所以要在卡上重新按下才算（鍵盤的 detail 是 0）
-    const cards = h('div', { class: 'qcards' }, GRADES.map(([name, ids]) =>
-      h('button', { class: 'qcard' + (now === name ? ' on' : ''), 'data-grade': name, onpointerdown: () => { armed = name; }, onclick: (e) => { if (armed === name || e.detail === 0) begin(name, ids); } },
-        h('i', {}, FACE[name]), h('b', {}, name), h('small', {}, now === name ? '上次選的' : SAY[name]))));
-    const flip = h('button', { class: 'link qown', onclick: () => { own = !own; draw(); } }, own ? '回到快選' : '想自己勾題型');
-    return own ? [flip, ...ownList()] : [h('p', { class: 'qlead' }, '點一個就開始。題目會唸出來。'), cards, h('div', { class: 'qlinks' }, h('button', { class: 'link zygo', 'data-go': 'zhuyin', onclick: ctx.onZhuyin }, 'ㄅㄆㄇ 練注音'), flip)];
+    const go = h('button', { class: 'go startgo', onclick: () => { const c = GRADES.find(([n]) => n === sel); if (c) begin(...c); } });
+    const mark = () => { cards.querySelectorAll('.qcard').forEach((c) => { const on = c.dataset.grade === sel; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); }); go.disabled = !sel; go.textContent = sel ? '確定' : '先選一張卡'; };
+    const cards = h('div', { class: 'qcards' }, GRADES.map(([name]) =>
+      h('button', { class: 'qcard', 'data-grade': name, onclick: () => { sel = name; mark(); } },
+        h('i', {}, FACE[name]), h('b', {}, name), h('small', {}, SAY[name]))));
+    mark();
+    const flip = h('button', { class: 'link qown', onclick: () => { own = !own; draw(); } }, own ? '回到快選' : '自己勾題型');
+    return own ? [flip, ...ownList()] : [h('p', { class: 'qlead' }, '選一張卡，再按確定。題目會唸出來。'), cards, h('div', { class: 'qlinks' }, h('button', { class: 'link zygo', 'data-go': 'zhuyin', onclick: ctx.onZhuyin }, '練注音'), flip, ctx.onSwap ? h('button', { class: 'link', 'data-go': 'swap', onclick: () => { const c = GRADES.find(([n]) => n === sel); if (c) keep(...c); ctx.onSwap(); } }, '換主角') : null), h('div', { class: 'qgo' }, go)];
   }
   function ownList() {
-    const go = h('button', { class: 'go', onclick: () => { if (draft.length) begin('', draft); } });
+    const go = h('button', { class: 'go startgo', onclick: () => { if (draft.length) begin('', draft); } });
     const label = () => { go.textContent = draft.length ? `用這 ${draft.length} 種題目開始` : '先勾一種題型'; go.disabled = !draft.length; };
     label();
     return [h('div', { class: 'topiclist' }, ['數學', '注音', '國語'].flatMap((sub) => [h('h2', {}, sub), ...TOPICS.filter((t) => t.sub === sub).map((t) => {

@@ -1,5 +1,5 @@
 // 戰場上的緞帶與視窗（2026-12-30 從 scene.js 拆出來重畫）：波次開場的紅緞帶、暫停視窗。
-import { FONT, makeBtn } from './skin.js?v=2e177ea8';
+import { FONT, makeBtn } from './skin.js?v=f7a5bbcb';
 
 const T = (s, y, size, color, stroke = 0) => s.add.text(0, y, '', { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#4a120a', strokeThickness: stroke, align: 'center' }).setOrigin(0.5).setResolution(1.5);
 
@@ -29,13 +29,13 @@ export class PauseBox {
     const title = T(scene, -138, 42, '#3a2a1c').setText('遊戲暫停'), sub = T(scene, -78, 22, '#6b5038').setText('已經拿到的獎勵和經驗都會保留');
     this.card = scene.add.container(360, 600, [paper, title, sub]).setDepth(201);
     this.go = makeBtn(scene, { x: 360, y: 612, w: 340, h: 76, color: 'green', text: '繼續', size: 32, depth: 202, onDown: () => this.show(false) });
-    this.quit = makeBtn(scene, { x: 360, y: 712, w: 340, h: 66, color: 'red', text: '離開本局', size: 26, depth: 202, onDown: () => { this.show(false); onQuit(); } });
+    this.quit = makeBtn(scene, { x: 360, y: 712, w: 340, h: 66, color: 'red', text: '離開本局', size: 26, depth: 202, onDown: () => { if (!this.sure) { this.sure = true; this.quit.label('真的要離開？再按一次'); return; } this.show(false); onQuit(); } });      // 按兩次才離開，免得誤觸
     this.mask = mask;
     this._vis(false);
   }
   _vis(on) { this.mask.setVisible(on); this.card.setVisible(on); this.go.show(on); this.quit.show(on); }
   show(on) {
-    this.onPause(on); this._vis(on);
+    this.onPause(on); this._vis(on); this.sure = false; this.quit.label('離開本局');
     if (on) { this.card.setScale(0.9); this.scene.tweens.add({ targets: this.card, scale: 1, duration: 180, ease: 'Back.easeOut' }); }
   }
 }

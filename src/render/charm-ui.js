@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=2e177ea8';
-import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=2e177ea8';
-import { useCharm } from '../core/game.js?v=2e177ea8';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=2e177ea8';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=2e177ea8';
-import { FONT, fit } from './skin.js?v=2e177ea8';
-import { sfx } from './audio.js?v=2e177ea8';
-import { iceIcon } from './ice-icon.js?v=2e177ea8';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=f7a5bbcb';
+import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=f7a5bbcb';
+import { useCharm } from '../core/game.js?v=f7a5bbcb';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=f7a5bbcb';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=f7a5bbcb';
+import { FONT, fit } from './skin.js?v=f7a5bbcb';
+import { sfx } from './audio.js?v=f7a5bbcb';
+import { iceIcon } from './ice-icon.js?v=f7a5bbcb';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -28,7 +28,7 @@ export class CharmUI {
       const glow = scene.add.image(0, 0, 'card_glow').setDepth(39).setTint(EL_COLOR[c.el]), bg = scene.add.image(0, 0, `card_${c.el}_0`).setDepth(40).setInteractive({ useHandCursor: true });
       const icon = scene.add.image(0, 0, c.id === 'ice' ? iceIcon(scene) : `el_${c.el}`).setDepth(41), name = T(33, '#34241a', 0).setDepth(41).setText(c.name), sub = T(20, '#5a4634', 0).setDepth(41).setText(c.t);
       const num = T(74, '#ffffff', 10).setDepth(45), key = T(20, '#ffe9b8', 5).setDepth(45).setText(this.touch ? '' : String(i + 1)), tag = T(28, '#fff3a0', 7).setDepth(46);
-      bg.on('pointerdown', () => this.press(i));
+      bg.on('pointerdown', (p) => { if (game.cfg.STUDY && p.worldY < charmTop(true) + 18) return; this.press(i); });      // 答題模式：符咒最上緣緊貼答案鈕，點答案偏下一點不要變成放符咒
       return { c, glow, bg, icon, name, sub, num, key, tag, at: -1e9, readyAt: -1e9, was: true, tier: 0 };
     });
     this.onKey = (e) => { const i = ['1', '2', '3'].indexOf((e.code || '').replace(/^(Digit|Numpad)/, '')); if (i >= 0 && !e.repeat && !scene.picking && !scene.paused && scene.time.now - (scene.pickEnd || -1e9) > 300) this.press(i); };

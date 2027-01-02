@@ -1,5 +1,5 @@
 /* FONT-FACE-BEGIN（tools/build_font.py 產生，不要手改） */
-@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=00540316") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Sans TC";src:url("assets/fonts/noto-sans-tc.woff2?v=fe827fe3") format("woff2");font-weight:500 900;font-style:normal;font-display:swap}
 /* FONT-FACE-END */
 :root { --ink: #3a2a52; --sky: #8fd8ff; --gold: #ffd23f; --violet: #8a6bd8; --paper: #fff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -780,7 +780,7 @@ html[lang=en] .sfxgrid button { font-size: 11.5px; padding-left: 0; padding-righ
 .quizbar .qpic.cnt { display: grid; gap: 0 calc(3 * var(--u)); text-align: center; line-height: 1.14; } .quizbar .qpic i { font-style: normal; }
 .quizbar .qtext { font-size: calc(27 * var(--u)); line-height: 1.2; white-space: nowrap; } .quizbar .qtext.big { font-size: calc(42 * var(--u)); } .quizbar .qtext.mid { font-size: calc(29 * var(--u)); }
 .quizbar .qspk { position: absolute; right: calc(5 * var(--u)); top: calc(5 * var(--u)); font-size: calc(36 * var(--u)); font-style: normal; line-height: 1; }
-.quizbar .qbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(9 * var(--u)); }
+.quizbar .qbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(16 * var(--u)); }
 .quizbar .qopt { padding: 0; font-size: calc(64 * var(--u)); line-height: 1; background: #ffdf94; border: max(2px, calc(4 * var(--u))) solid #b9772a; border-bottom-width: calc(10 * var(--u)); border-radius: calc(18 * var(--u)); }
 .quizbar .qopt.sm { font-size: calc(40 * var(--u)); }
 .quizbar .qopt:active { transform: translateY(calc(4 * var(--u))); }
@@ -881,3 +881,19 @@ b.tico.zyico { display: grid; place-items: center; font-size: 27px; font-weight:
 .overmore { margin: 10px 0 4px; } .overmore summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; font-weight: 700; color: #2f5d8c; text-decoration: underline; text-underline-offset: 3px; } .overmore summary::-webkit-details-marker { display: none; } .overmore[open] summary { color: #6e6050; }
 .srcs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; } .srcs b { flex-basis: 100%; }
 #ui.settle button { pointer-events: none; }
+
+/* 手機防誤觸（2027-01-02） */
+html, body { overscroll-behavior: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+input, textarea, .codeshow { -webkit-user-select: text; user-select: text; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .quizbar button, .artcard { touch-action: none; }
+.qcard, .herocard2 { position: relative; }
+.qcard.on, .herocard2.last { background: #e4f6d3; border-color: #2f8a5a; outline: 4px solid #2f8a5a; outline-offset: -1px; }
+.herocard2:not(.last) { opacity: .82; }
+.qcard.on::after, .herocard2.last::after { content: "✓"; position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #2f8a5a; color: #fff; font-size: 18px; font-weight: 900; }
+.startgo { width: 100%; }
+.heropick .qgo { position: static; margin: 0; padding: 0; border: 0; } 
+.learn .uptop h1 { padding-inline: 10px; flex: 0 1 auto; }
+@media (max-width: 420px) { .card.learn { padding-inline: 18px; } .learn .qgo { margin-inline: -18px; padding-inline: 18px; } .learn .voicebtn { padding: 0 8px; font-size: 14px; } }
+@media (max-height: 790px) { .learn .qlead { display: none; } .learn .qcards { margin-top: 10px; gap: 8px; } .learn .qcard { min-height: 78px; padding: 2px 4px; gap: 0; } .learn .qcard i { font-size: 27px; } .learn .qlinks { margin-top: 6px; } .learn .uptop { margin-bottom: 8px; } }
+.herocard2.last::after { right: auto; left: 4px; }
+.learn .qlinks { gap: 8px 14px; } .learn .qlinks .link.link { font-size: 15px; min-height: 44px; padding-inline: 6px; }
