@@ -1,14 +1,14 @@
 // 召喚師的靈獸在戰場上的動作（規則在 core/beasts.js，這裡只讀 g.beasts 與事件；特效在 beastfx.js）。
 // 2027-01-02 Steve：召喚的怪物超不流暢。以前每隻只有六張靜止圖，靠變形硬撐；現在每隻每階 30 格，從影片抽（tools/beast_frames.py）：
 // 跑 12 格、呼吸 6 格、出手 9 格、吼 3 格。出手分五段：真的跑過去 → 壓低蓄力 → 撲 → 打中停一下 → 轉身小跑回來。平常會自己走動、看著最近的怪。
-import { distY, WALL_Y, GROUND_Y } from './layout.js?v=e5074199';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=e5074199';
-import { ART_BY_ID } from '../data/arts.js?v=e5074199';
-import { WarpSprite } from './warp.js?v=e5074199';
-import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=e5074199';
-import { sfx } from './audio.js?v=e5074199';
-import { pull } from './pull.js?v=e5074199';
-import { RUN_N, IDLE, IDLE_N, COIL, LEAP, HIT, BACK, ROAR, cut, pingpong } from './beastframes.js?v=e5074199';
+import { distY, WALL_Y, GROUND_Y } from './layout.js?v=45f1218d';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=45f1218d';
+import { ART_BY_ID } from '../data/arts.js?v=45f1218d';
+import { WarpSprite } from './warp.js?v=45f1218d';
+import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=45f1218d';
+import { sfx } from './audio.js?v=45f1218d';
+import { pull } from './pull.js?v=45f1218d';
+import { RUN_N, IDLE, IDLE_N, COIL, LEAP, HIT, BACK, ROAR, cut, pingpong } from './beastframes.js?v=45f1218d';
 
 const SIZE = [1, 1, 1, 0.9];                               // 神獸略小於 Boss：Boss 才是全場第一眼（2027-01-01）
 // 左右站位與前後錯開：先來的站前排，神獸體型大，錯開才不會疊成一團
@@ -16,7 +16,8 @@ const SLOT = [[140, 0], [580, -14], [262, -172], [478, -190], [110, -300]];
 // 出手方式：reach 撲到目標的幾成距離、hop 跳多高、hold 命中後定住幾秒、back 收招幾秒
 const MOVE = { spirit: [0.9, 26, 0.08, 0.22], fox: [0.3, 14, 0.24, 0.3], turtle: [0.3, 0, 0.2, 0.4], deer: [0.72, 12, 0.14, 0.38], tiger: [0.92, 62, 0.15, 0.32], eagle: [0.94, 0, 0.12, 0.42], bear: [0.55, 34, 0.24, 0.42] };
 const SNAP = 0.12, COIL_S = 0.2, DROP = 0.3;                              // 蓄力最後 0.1 秒撲出去；登場落下 0.3 秒
-const GAP = { fox: 105, turtle: 50 };                          // 打的時候嘴巴離目標多遠：噴火要留距離，其他都貼上去
+const FRONT = { spirit: 0.9, fox: 0.85, turtle: 0.75, deer: 0.63, tiger: 0.93, eagle: 0.55, bear: 0.66 };      // 打中那一格，身體中心到爪子或嘴巴是身高的幾成（量圖得來）：停在怪身前，不穿進去
+const GAP = { fox: 70, turtle: 30 };                          // 打的時候嘴巴離目標多遠：噴火要留距離，其他都貼上去
 const out = (k) => 1 - (1 - k) ** 3, mix = (a, b, k) => a + (b - a) * k;
 
 export class BeastView {
@@ -48,9 +49,9 @@ export class BeastView {
   clear() { for (const v of this.map.values()) [v.sh, v.au, v.img, ...v.ghost].forEach((o) => o.destroy()); this.map.clear(); }
   // 出手時身體該在哪：頭或爪子剛好碰到目標；那一側沒空間就繞到另一邊
   _aim(v, id, H) {
-    const off = H * (id === 'eagle' ? 0.3 : 0.6) + (GAP[id] || 0), room = (d) => (d > 0 ? v.tx - off >= 40 : v.tx + off <= 680);
+    const off = H * FRONT[id] + 12 + (GAP[id] || 0), room = (d) => (d > 0 ? v.tx - off >= 40 : v.tx + off <= 680);
     let d = v.tx >= v.x ? 1 : -1; if (!room(d) && room(-d)) d = -d;
-    v.dir = d; const edge = Math.max(70, Math.min(150, H * 0.55)); v.ax = Math.max(edge, Math.min(720 - edge, v.tx - d * off));
+    if (d !== v.dir) v.turn = 1; v.dir = d; const edge = Math.max(70, Math.min(150, H * 0.55)); v.ax = Math.max(edge, Math.min(720 - edge, v.tx - d * off));
   }
   _go(v, st) { v.st = st; v.t = 0; v.fx = v.px; v.fy = v.py; }
 
@@ -88,7 +89,7 @@ export class BeastView {
         if (v.t >= T) { v.z0 = z; this._go(v, 'snap'); v.fx = x; v.fy = y; }
       } else if (v.st === 'snap' || v.st === 'hold') {
         const k = v.st === 'hold' ? 1 : Math.min(1, v.t / SNAP), e = k * k, gy2 = mix(v.y, Math.min(near, v.ty + 6), reach);
-        f = v.st === 'hold' || k > 0.85 ? HIT : LEAP + (k > 0.45 ? 1 : 0); x = mix(v.fx, v.ax, e); y = mix(v.fy, gy2, e); z = v.st === 'hold' ? 0 : hop * Math.sin(Math.PI * k) + (v.z0 || 0) * (1 - e); big = 1 + 0.07 * e; long = v.st === 'hold' ? 0.05 * Math.max(0, 1 - v.t / 0.1) : 0.07 * k; lunge = 1;
+        f = v.st === 'hold' || k > 0.85 ? HIT : LEAP + (k > 0.45 ? 1 : 0); x = mix(v.fx, v.ax, e); y = mix(v.fy, gy2, e); z = v.st === 'hold' ? 0 : hop * Math.sin(Math.PI * k) + (v.z0 || 0) * (1 - e); big = 1 + 0.07 * e; long = v.st === 'hold' ? 0.02 * Math.max(0, 1 - v.t / 0.1) : 0.03 * k; lunge = 1;
         if (v.st === 'hold' && v.t > hold) this._go(v, 'back'); else if (v.st === 'snap' && v.t > 0.3) this._go(v, 'back');
       } else if (v.st === 'back') {                           // 收招三格，再轉身小跑回自己的位子
         const k = Math.min(1, v.t / 0.24); f = BACK + Math.min(2, Math.floor(k * 3)); x = v.fx - v.dir * 14 * k; y = v.fy; big = 1 + 0.07 * (1 - k); lunge = 1 - k;
@@ -105,7 +106,7 @@ export class BeastView {
       else if (moving) { v.ph += d * Math.max(1.1, Math.min(2.5, sp / (H * 1.5))); f = Math.floor((v.ph % 1) * RUN_N); if ((v.stepT -= d) < 0 && lv > 1 && !fly) { v.stepT = 0.28; if (!sc.fx.busy(0.4)) landDust(sc.fx, x - face * 30, y, 0); } }
       else if (v.st === 'idle') { v.bt = (v.bt || v.seed * 2) + d * (b.rage ? 13 : 7.5); f = IDLE + pingpong(v.bt, IDLE_N); }
       // 轉身：先壓扁再翻過去，不會一格跳成反方向
-      if (face !== v.dir && v.st === 'idle') { v.dir = face; v.turn = 1; } v.turn = Math.max(0, (v.turn || 0) - d / 0.14); const thin = 1 - 0.55 * v.turn;
+      if (face !== v.dir && v.st === 'idle') { v.dir = face; v.turn = 1; } v.turn = Math.max(0, (v.turn || 0) - d / 0.2); const bow = Math.sin(Math.PI * v.turn), thin = 1 - 0.24 * bow; if (!fly) z += 16 * bow;      // 轉身：縮身小跳一下就轉過去，不再壓成一條
       const vx = d > 0 ? (x - v.px) / Math.max(d, 0.004) * v.dir : 0, want = Math.max(-0.1, Math.min(0.1, -vx / 9000)); v.lv2 = (v.lv2 || 0) + ((want - v.lean) * 170 - (v.lv2 || 0) * 15) * Math.min(d, 0.03); v.lean += v.lv2 * Math.min(d, 0.03);
       v.px = x; v.py = y;
       const beat = Math.sin(now / 320 + v.seed), hov = fly ? 34 + lv * 8 + beat * 6 : 0, s = big * (b.rage ? 1.1 : 1) * SIZE[lv] / m.sc, top = y - z - hov - (fly ? H * 0.42 : 0);

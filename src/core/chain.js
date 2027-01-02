@@ -3,10 +3,10 @@
 // 規則：每張手動打出的牌，下一張只要接得上（NEXT，每個元素接 2 種）就 +1 連，傷害越來越高；接滿 CHAIN.need 張放「五行大招」打全場，然後重新算。
 // 接錯不會被罰，只是從 1 重新開始；超過 CHAIN.window 秒沒出牌就斷。自動出牌（autocast.js）不算連招，也不會打斷連招。
 // 大招用「最大血量的百分比」，所以後面的關卡也一樣有感，不會像固定倍率那樣被自動技能稀釋。
-import { dealDamage } from './damage.js?v=e5074199';
-import { ultMul, ultNeed, pairOn } from './arts.js?v=e5074199';
-import { drawCard } from './hand.js?v=e5074199';
-import { rageBeasts } from './beasts.js?v=e5074199';
+import { dealDamage } from './damage.js?v=45f1218d';
+import { ultMul, ultNeed, pairOn } from './arts.js?v=45f1218d';
+import { drawCard } from './hand.js?v=45f1218d';
+import { rageBeasts } from './beasts.js?v=45f1218d';
 
 export const NEXT = {
   water: { thunder: '感電', wood: '滋養' },

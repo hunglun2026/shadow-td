@@ -3,15 +3,15 @@
 // 出手：整個砸到城牆上。被冰符打斷：東西掉下來砸在牠自己頭上。所以打不打斷都看得到完整的戲。
 // 規則在 core/boss.js：蓄力時間到的那一刻主角受傷，出手從「蓄力剩 LEAP 秒」開始演，打到城牆剛好對上。時間一律看 g.t（暫停、停格時跟著停）。
 // state() 回傳 { f 哪一格, x, y 離原位多少, z 離地多高, rot, sx, sy, k 放大幾倍 }，由 foeview.js 套到圖上；道具圖 bp_*（tools/boss_props.py）。
-import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=e5074199';
-import { HERO_POS, WALL_Y } from './layout.js?v=e5074199';
-import { SUCKED } from './zones.js?v=e5074199';
-import { chargeLeft } from '../core/boss.js?v=e5074199';
-import { rockImpact } from './rockfx.js?v=e5074199';
-import { poof, rays } from './inkfx.js?v=e5074199';
-import { landDust } from './beastfx.js?v=e5074199';
-import { sfx } from './audio.js?v=e5074199';
-import { big } from './bossfx.js?v=e5074199';
+import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=45f1218d';
+import { HERO_POS, WALL_Y } from './layout.js?v=45f1218d';
+import { SUCKED } from './zones.js?v=45f1218d';
+import { chargeLeft } from '../core/boss.js?v=45f1218d';
+import { rockImpact } from './rockfx.js?v=45f1218d';
+import { poof, rays } from './inkfx.js?v=45f1218d';
+import { landDust } from './beastfx.js?v=45f1218d';
+import { sfx } from './audio.js?v=45f1218d';
+import { big } from './bossfx.js?v=45f1218d';
 
 const R = (a, b) => a + Math.random() * (b - a), cl = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const LEAP = 1.25, BACK = 1.3, HANG = 0.28, DROP = 0.58, DAZE = 1.7;       // 出手幾秒、砸完站多久加跳回去幾秒、打斷後東西先停在半空多久、幾秒砸到頭、暈多久
@@ -144,9 +144,9 @@ export class BossMoves {
   // 打斷：東西在牠頭上碎掉
   crash(x, y) {
     const fx = this.sc.fx, k = this.kd; this.sc._shake(220, 0.009); sfx.hit('boss');
-    if (k === 'general') for (let i = 0; i < 14; i++) fx.part(`rock_chunk_${i % 5}`, x + R(-40, 40), y, { w: R(46, 92), vx: R(-380, 380), vy: -R(120, 460), gy: 1300, floor: y + 300, dur: 1, spin: R(-12, 12), depth: 27 });
-    else if (k === 'warlord') for (let i = 0; i < 16; i++) fx.part(i % 2 ? 'ink_flame_0' : 'ink_flame_1', x, y, { w: R(80, 130), w2: 26, vx: R(-360, 360), vy: -R(80, 420), gy: 620, dur: 1.1, depth: 27 });
-    else if (k === 'summoner') for (let i = 0; i < 14; i++) { const a = i * 0.449; fx.part(i % 2 ? 'ink_curl' : 'boss_bug', x, y, { w: 120, w2: 64, vx: Math.cos(a) * 380, vy: Math.sin(a) * 290 - 80, drag: 1.4, dur: 1.2, tint: i % 2 ? 0xb46bff : null, spin: 6, depth: 27 }); }
+    if (k === 'general') for (let i = 0; i < 14; i++) fx.part(`rock_chunk_${i % 5}`, x + (i % 2 ? 1 : -1) * R(50, 120), y - R(0, 50), { w: R(36, 62), vx: R(-380, 380), vy: -R(120, 460), gy: 1300, floor: y + 300, dur: 1, spin: R(-12, 12), depth: 27 });
+    else if (k === 'warlord') for (let i = 0; i < 16; i++) fx.part(i % 2 ? 'ink_flame_0' : 'ink_flame_1', x + (i % 4 < 2 ? 1 : -1) * R(50, 120), y - R(0, 50), { w: R(48, 78), w2: 20, vx: R(-360, 360), vy: -R(80, 420), gy: 620, dur: 1.1, depth: 27 });
+    else if (k === 'summoner') for (let i = 0; i < 14; i++) { const a = i * 0.449; fx.part(i % 2 ? 'ink_curl' : 'boss_bug', x + Math.cos(a) * 100, y - 30 + Math.sin(a) * 40, { w: 74, w2: 46, vx: Math.cos(a) * 380, vy: Math.sin(a) * 290 - 80, drag: 1.4, dur: 1.2, tint: i % 2 ? 0xb46bff : null, spin: 6, depth: 27 }); }
     big(this.sc, '咚！', '#ffe36b', y - 90, 96);      /* 砸到頭的那一下 */ for (let i = 0; i < 6; i++) { const a = i * 1.047; fx.spr('toon_star', x, y, { x2: x + Math.cos(a) * 170, y2: y + Math.sin(a) * 120, w: 46, w2: 30, dur: 0.55, a0: 1, a1: 0, spin: 9, depth: 27 }); }
     poof(fx, x, y, k === 'cat' ? 190 : 130); fx.burst(x, y, 0xffd23f, 12);
   }

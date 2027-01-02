@@ -1,11 +1,11 @@
 // 主角在戰場上的樣子（2027-01-01：三位共用一套，取代 scene.js 的 _syncHero、teammate.js、data/hero_anim.js）。只讀 g 與事件，不放規則。
 // 每位一張 30 格動作表 hm_<誰>（2027-01-02 起從影片抽，tools/hero_frames.py，格序 heroframes.js），都朝右畫，往左打就翻面；慣性靠 warp.js 變形。
-import { HERO_SHEET } from '../../assets/art/list.js?v=e5074199';
-import { HERO_POS } from './layout.js?v=e5074199';
-import { WarpSprite } from './warp.js?v=e5074199';
-import { squash } from './foeview.js?v=e5074199';
-import { pingpong } from './beastframes.js?v=e5074199';
-import { COLS, CELLS, RUN_N, READY, READY_N, WIND, HIT, CHEER } from './heroframes.js?v=e5074199';
+import { HERO_SHEET } from '../../assets/art/list.js?v=45f1218d';
+import { HERO_POS } from './layout.js?v=45f1218d';
+import { WarpSprite } from './warp.js?v=45f1218d';
+import { squash } from './foeview.js?v=45f1218d';
+import { pingpong } from './beastframes.js?v=45f1218d';
+import { COLS, CELLS, RUN_N, READY, READY_N, WIND, HIT, CHEER } from './heroframes.js?v=45f1218d';
 
 const PX = 1 / 1.7, step = (t, ms) => Math.max(0, Math.min(3, Math.floor(t / ms * 4)));      // 四格的動作：過了 t 毫秒、整段 ms 毫秒，播到第幾格
 const PATROL = [120, 600], SPEED = 300;                    // 沿城牆跑位的範圍與最高速度；起步與到站都平滑加減速
@@ -45,8 +45,9 @@ export class HeroView {
   sync(now, dt, paused) {
     if (this.g.f) { this.goal = this.g.f.x; this.tx = undefined; }
     const g = this.g, s = (t) => now - t, win = g.over && g.won, goal = s(this.goalAt) < 2500 ? this.goal : HERO_POS.x, stop = paused || g.over;
-    const want = stop ? 0 : Math.max(-SPEED, Math.min(SPEED, (goal - this.x) * 3.4));
-    this.vx += (want - this.vx) * Math.min(1, dt * 7); if (Math.abs(this.vx) < 4 && Math.abs(goal - this.x) < 3) this.vx = 0;
+    const aimed = !g.f && s(this.shotAt) < 2600 && (s(this.shotAt) < 300 || g.hero.cd < 0.42);      // 要出手時先站定：看得到拉弓、揮杖、放出去
+    const want = stop || aimed ? 0 : Math.max(-SPEED, Math.min(SPEED, (goal - this.x) * 3.4));
+    this.vx += (want - this.vx) * Math.min(1, dt * (aimed ? 16 : 7)); if (Math.abs(this.vx) < 4 && Math.abs(goal - this.x) < 3) this.vx = 0;
     if (g.f) { this.vx = paused ? 0 : g.f.v; this.x += (g.f.x - this.x) * Math.min(1, dt * 40); } else if (!paused) this.x += this.vx * dt;      // 親手守牆：位置由玩家決定
     const moving = Math.abs(this.vx) > 70; this.leg = (this.leg || 0) + dt * Math.max(1, Math.min(1.9, Math.abs(this.vx) / 170)); const f = this._frame(now, moving, win), fight = f >= WIND && f < CHEER;
     const face = fight && this.tx !== undefined ? Math.sign(this.tx - this.x) : moving ? Math.sign(this.vx) : 0;

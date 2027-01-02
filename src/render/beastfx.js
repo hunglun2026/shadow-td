@@ -1,9 +1,9 @@
 // 靈獸出手的特效與登場演出（動作在 beastview.js，規則在 core/beasts.js）。每一隻的攻擊都不一樣：狐噴火柱、虎爪撕裂加落雷、龜震地推浪、鹿角頂出藤蔓、鷹俯衝颳風、熊砸地噴岩。
 // v＝那隻靈獸的畫面狀態（x、y 腳底、mx、my 嘴巴或爪子、dir 朝哪），q＝打中的位置。
-import { WALL_Y } from './layout.js?v=e5074199';
-import { poof, rays } from './inkfx.js?v=e5074199';
-import { rockImpact } from './rockfx.js?v=e5074199';
-import { sfx } from './audio.js?v=e5074199';
+import { WALL_Y } from './layout.js?v=45f1218d';
+import { poof, rays } from './inkfx.js?v=45f1218d';
+import { rockImpact } from './rockfx.js?v=45f1218d';
+import { sfx } from './audio.js?v=45f1218d';
 const R = (a, b) => a + Math.random() * (b - a), INK = '#34241a';
 export const EL = { spirit: 'wood', fox: 'fire', turtle: 'water', deer: 'wood', tiger: 'thunder', eagle: 'wind', bear: 'earth' };
 export const TINT = { spirit: 0x9fe8dc, fox: 0xff7a2a, turtle: 0x4aa8ff, deer: 0x9bd84a, tiger: 0x62c8ff, eagle: 0x7fe0d8, bear: 0xffb23a };

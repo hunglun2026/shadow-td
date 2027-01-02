@@ -1,14 +1,14 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=e5074199';
-import { EL_COLOR } from '../data/spells.js?v=e5074199';
-import { fitArt } from './textures.js?v=e5074199';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=e5074199';
-import { cut, IDLE, COIL, HIT, BACK } from './beastframes.js?v=e5074199';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=e5074199';
-import { PAIR_BY_ID } from '../data/arts.js?v=e5074199';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=e5074199';
-import { FH, GY, NF } from './toon.js?v=e5074199';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=45f1218d';
+import { EL_COLOR } from '../data/spells.js?v=45f1218d';
+import { fitArt } from './textures.js?v=45f1218d';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=45f1218d';
+import { cut, IDLE, COIL, HIT, BACK } from './beastframes.js?v=45f1218d';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=45f1218d';
+import { PAIR_BY_ID } from '../data/arts.js?v=45f1218d';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=45f1218d';
+import { FH, GY, NF } from './toon.js?v=45f1218d';
 
 const PET = { earth: 'bm_bear_1', wood: 'bm_deer_1' };
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來

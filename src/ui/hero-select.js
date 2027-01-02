@@ -1,9 +1,9 @@
 // 開局前選主角（一局一位）。三張卡直排，點一張是選，框框變色打勾，按「確定」才開打（2027-01-02 Steve：手機摸到就進遊戲）；上次選的先選好。
-import { h, mount } from './dom.js?v=e5074199';
-import { voiceBtn } from './voice-btn.js?v=e5074199';
-import { HEROES, heroIdOf } from '../data/heroes.js?v=e5074199';
-import { marksOf, MARK_GOLD, STYLE_AT, markCount } from '../core/marks.js?v=e5074199';
-import { artUrl } from '../data/icons.js?v=e5074199';
+import { h, mount } from './dom.js?v=45f1218d';
+import { voiceBtn } from './voice-btn.js?v=45f1218d';
+import { HEROES, heroIdOf } from '../data/heroes.js?v=45f1218d';
+import { marksOf, MARK_GOLD, STYLE_AT, markCount } from '../core/marks.js?v=45f1218d';
+import { artUrl } from '../data/icons.js?v=45f1218d';
 
 export function renderHeroes(root, { profile, stage, onPick, onBack }) {
   const got = stage ? (profile.marks || {})[stage] | 0 : 0, sum = markCount(profile);
