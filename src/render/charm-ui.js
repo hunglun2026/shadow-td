@@ -1,13 +1,14 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=f7a5bbcb';
-import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=f7a5bbcb';
-import { useCharm } from '../core/game.js?v=f7a5bbcb';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=f7a5bbcb';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=f7a5bbcb';
-import { FONT, fit } from './skin.js?v=f7a5bbcb';
-import { sfx } from './audio.js?v=f7a5bbcb';
-import { iceIcon } from './ice-icon.js?v=f7a5bbcb';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=87a4204d';
+import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=87a4204d';
+import { useCharm } from '../core/game.js?v=87a4204d';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=87a4204d';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=87a4204d';
+import { FONT, fit } from './skin.js?v=87a4204d';
+import { sfx } from './audio.js?v=87a4204d';
+import { iceIcon } from './ice-icon.js?v=87a4204d';
+import { T } from '../i18n/index.js?v=87a4204d';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -28,13 +29,18 @@ export class CharmUI {
       const glow = scene.add.image(0, 0, 'card_glow').setDepth(39).setTint(EL_COLOR[c.el]), bg = scene.add.image(0, 0, `card_${c.el}_0`).setDepth(40).setInteractive({ useHandCursor: true });
       const icon = scene.add.image(0, 0, c.id === 'ice' ? iceIcon(scene) : `el_${c.el}`).setDepth(41), name = T(33, '#34241a', 0).setDepth(41).setText(c.name), sub = T(20, '#5a4634', 0).setDepth(41).setText(c.t);
       const num = T(74, '#ffffff', 10).setDepth(45), key = T(20, '#ffe9b8', 5).setDepth(45).setText(this.touch ? '' : String(i + 1)), tag = T(28, '#fff3a0', 7).setDepth(46);
-      bg.on('pointerdown', (p) => { if (game.cfg.STUDY && p.worldY < charmTop(true) + 18) return; this.press(i); });      // 答題模式：符咒最上緣緊貼答案鈕，點答案偏下一點不要變成放符咒
       return { c, glow, bg, icon, name, sub, num, key, tag, at: -1e9, readyAt: -1e9, was: true, tier: 0 };
     });
     this.onKey = (e) => { const i = ['1', '2', '3'].indexOf((e.code || '').replace(/^(Digit|Numpad)/, '')); if (i >= 0 && !e.repeat && !scene.picking && !scene.paused && scene.time.now - (scene.pickEnd || -1e9) > 300) this.press(i); };
     window.addEventListener('keydown', this.onKey);
-    scene.events.once('shutdown', () => window.removeEventListener('keydown', this.onKey));
-    scene.events.once('destroy', () => window.removeEventListener('keydown', this.onKey));
+    // 點符咒直接聽瀏覽器的觸控（2027-01-02 Steve：手機點不到符咒），不靠引擎判斷：整格都點得到，別的手指碰著螢幕、網址列縮放也不影響
+    this.onTouch = (e) => {
+      if (e.button || game.over || game.pick || scene.paused || scene.picking || !scene.game || (e.target.closest && e.target.closest('button, a, input, #ui.show, #pickui.show, #loading.show'))) return;
+      const id = this.slotAt(e.clientX, e.clientY, game.cfg.STUDY ? 18 : 0); if (id) this.press(CHARMS.findIndex((c) => c.id === id));      // 答題模式：最上緣一小條緊貼答案鈕，不算
+    };
+    window.addEventListener('pointerdown', this.onTouch, true);
+    const off = () => { window.removeEventListener('keydown', this.onKey); window.removeEventListener('pointerdown', this.onTouch, true); };
+    scene.events.once('shutdown', off); scene.events.once('destroy', off);
   }
 
   press(i) {
@@ -42,14 +48,15 @@ export class CharmUI {
     if (g.over || g.pick || this.scene.paused) return;
     s.at = now;
     if (useCharm(g, s.c.id)) return;
-    if (charmReady(g, s.c.id) && g.enemies.some((e) => !e.dead)) { (this.pend ||= new Map()).set(s.c.id, now + 6000); this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), '怪走近就放！', '#ffffff', 34); return; }      // 怪還在最上面、打不到：記著，一進場就放，不叫玩家再點一次
-    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), charmReady(g, s.c.id) ? '場上還沒有怪' : `還要 ${Math.ceil(g.charms.cd[s.c.id])} 秒`, '#ffffff', 34);
+    sfx.click(); const wait = charmReady(g, s.c.id) ? 0 : g.charms.cd[s.c.id];
+    if (wait <= 3) { (this.pend ||= new Map()).set(s.c.id, now + 8000); this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), wait ? '好了就放！' : '怪一來就放！', '#ffffff', 34); return; }      // 場上沒怪、或再 3 秒內就好：記著，時間到就放，點了一定有用，不叫玩家再點一次
+    this.fx.text(W / 2 + (i - 1) * CW, charmTop(g.cfg.STUDY) + (g.cfg.STUDY ? 46 : -34), `還要 ${Math.ceil(wait)} 秒`, '#ffffff', 34);
   }
 
   // 螢幕上這一點是哪張符咒（三選一剛跳出來時，把玩家本來要點的那一下留著）
-  slotAt(cx, cy) {
+  slotAt(cx, cy, skip = 0) {
     const r = this.scene.game.canvas.getBoundingClientRect(), k = r.width / 720, x = (cx - r.left) / k, y = (cy - r.top) / k + this.scene.cameras.main.scrollY, Y0 = charmTop(this.g.cfg.STUDY);
-    return y < Y0 || y > 1280 + BOT ? null : (this.slots.find((s, i) => Math.abs(x - (W / 2 + (i - 1) * CW)) < CW / 2) || {}).c?.id ?? null;
+    return y < Y0 + skip || y > 1300 + BOT || x < 0 || x > W ? null : (this.slots.find((s, i) => Math.abs(x - (W / 2 + (i - 1) * CW)) < CW / 2) || {}).c?.id ?? null;
   }
 
   // 答對一題：三張符咒一起跳一下，還在等的寫「快 4 秒」，看得懂答題幫到什麼
@@ -86,6 +93,12 @@ export class CharmUI {
 const tint = (s, color, a, ms, hold = 0) => { const r = s.add.rectangle(360, 640, 720, 4000, color, a).setDepth(88); s.tweens.add({ targets: r, alpha: 0, delay: hold, duration: ms, onComplete: () => r.destroy() }); };
 const title = (s, text, color, el) => { const t = s.add.text(360, 400, text, { fontFamily: FONT, fontSize: '70px', fontStyle: '900', color, stroke: el, strokeThickness: 12 }).setOrigin(0.5).setDepth(87).setScale(0.4); s.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' }); s.tweens.add({ targets: t, alpha: 0, y: 360, delay: 480, duration: 240, onComplete: () => t.destroy() }); };
 
+// 技能名稱一個字一個字從天上掉下來、彈一下（2027-01-02 Steve：集滿星星不要喊大招，要掉技能名稱）
+function fallName(s, name, ms) {
+  const cs = [...T(name)], w = Math.min(128, 640 / cs.length);
+  cs.forEach((c, i) => { const t = s.add.text(360 + (i - (cs.length - 1) / 2) * w, -160, c, { fontFamily: FONT, fontSize: Math.min(126, w * 1.05) + 'px', fontStyle: '900', color: '#ffe36b', stroke: '#8a3a00', strokeThickness: 16 }).setOrigin(0.5).setDepth(89).setRotation(i % 2 ? 0.3 : -0.3);
+    s.tweens.add({ targets: t, y: 410, rotation: 0, delay: i * 90, duration: Math.max(260, ms - 200), ease: 'Bounce.easeOut' }); s.tweens.add({ targets: t, alpha: 0, scale: 1.25, delay: ms + 850 + i * 40, duration: 260, onComplete: () => t.destroy() }); });
+}
 // 星星砸到地上碎成幾顆小星星彈開（跟火符分得出來，不用火焰）
 function starPop(s, x, y, k) {
   s.fx.glow(x, y, 300 * k, 0xffd23f, 0.7, 0.35, 25);
@@ -98,8 +111,7 @@ export function charmEvent(s, ev, P, now) {
   if (ev.type === 'charm_ready') { s.hand.ready(ev.id); return true; }
   if (ev.type === 'charm_all') { fx.text(360, 360, '連對 5 題！三張符咒馬上可以用', '#ffe36b', 32); sfx.level(); return true; }
   if (ev.type === 'star_burst') {                                         // 集滿五顆星：星星從天上砸到每隻怪身上
-    tint(s, 0xfff1a8, 0.6, 420); title(s, '五顆星大招！', '#ffe36b', '#8a3a00'); s.hero.cast(now, true); sfx.level(); s._shake(420, 0.011);
-    fx.text(360, 492, '三張符咒都好了！', '#ffffff', 36);
+    tint(s, 0xfff1a8, 0.6, 420); fallName(s, '流星雨！', ev.secs * 1000); s.hero.cast(now, true); sfx.level(); s._shake(420, 0.011);
     for (let i = 0; i < 18; i++) {                                         // 星星雨：散在整片場地，跟規則同一刻落地
       const x = 60 + (i * 233) % 600, y = GROUND_Y + 60 + (i * 149) % (WALL_Y - GROUND_Y - 140), wait = (i % 6) * 45, k = 0.6 + (i % 4) * 0.2, st = s.add.text(x + 190, y - 900, '★', { fontFamily: FONT, fontSize: '92px', color: '#ffd23f', stroke: '#8a4a00', strokeThickness: 9 }).setOrigin(0.5).setDepth(60).setScale(k);
       s.tweens.add({ targets: st, x, y, rotation: 6, delay: wait, duration: Math.max(120, ev.secs * 1000 - wait), ease: 'Quad.easeIn', onComplete: () => { st.destroy(); if (i % 2 === 0) starPop(s, x, y, k); } });

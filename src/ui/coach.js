@@ -1,10 +1,10 @@
 // 新手帶路（2027-01-01 重做：Steve 擔心小朋友不知道怎麼玩）：一次一步，唸給他聽，小手指著該點的地方，等他真的做到才換下一步。
 // 等他動手的時候戰場放慢（不是停住）。兩種模式各帶一次；首頁最下面「怎麼玩」可以再看一次。
-import { h } from './dom.js?v=f7a5bbcb';
-import { GUIDE } from '../data/guide.js?v=f7a5bbcb';
-import { charmReady } from '../core/charms.js?v=f7a5bbcb';
-import { charmPos } from '../render/layout.js?v=f7a5bbcb';
-import { say, stopSay } from '../render/audio.js?v=f7a5bbcb';
+import { h } from './dom.js?v=87a4204d';
+import { GUIDE } from '../data/guide.js?v=87a4204d';
+import { charmReady } from '../core/charms.js?v=87a4204d';
+import { charmPos } from '../render/layout.js?v=87a4204d';
+import { say, stopSay } from '../render/audio.js?v=87a4204d';
 
 export function startCoach(g, getPhaser, onDone, force = false) {
   if (!force && /[?&]debug/.test(location.search) && !/[?&]coach/.test(location.search)) return () => {};   // 自動測試不顯示
@@ -44,12 +44,12 @@ export function startCoach(g, getPhaser, onDone, force = false) {
     if (g.coachTalk && performance.now() > talkTill) { g.coachTalk = false; g.askAgain = true; }
     const idle = () => { g.slowmo = 1; point(null); };
     if (g.pick || !sc || sc.paused || !g.wave) { idle(); g.coachTalk = false; bubble.classList.remove('show'); now = ''; at = performance.now(); return; }      // 三選一自己會唸（art-pick.js）
-    if (g.charge && (ready('ice') || now === 'g_boss')) { if (!ready('ice')) { idle(); return; } line('g_boss'); point(charmXY(1)); g.slowmo = 0.5; return; }                          // 魔王蓄力：臨時插進來，放慢讓他來得及點
+    if (g.charge && (ready('ice') || now === 'g_boss')) { if (!ready('ice')) { idle(); return; } line('g_boss'); point(charmXY(1)); g.slowmo = 0.7; return; }                          // 魔王蓄力：臨時插進來，放慢讓他來得及點
     const s = STEPS[step];
     if (!s) { idle(); return line(''); }                                                                  // 都教完了，留著只等第一次蓄力
     if (now !== s[0]) { if (s[1]()) { if (s[4]) next(); return; } if (!s[3]()) { idle(); line(''); at = performance.now(); return; } at = performance.now(); line(s[0]); }
     if (s[1]() || age() > s[2]) { next(); return; }
-    point(s[4] ? s[4]() : null); g.slowmo = s[4] ? 0.3 : 1;
+    point(s[4] ? s[4]() : null); g.slowmo = s[4] && age() < 4 ? 0.7 : 1;      // 只放慢一點點、最多 4 秒（以前三成速度等到他點對，整場像卡住）
   };
   const next = () => { step++; at = performance.now(); g.slowmo = 1; point(null); if (step >= STEPS.length) learned(); };
   const timer = setInterval(tick, 150);

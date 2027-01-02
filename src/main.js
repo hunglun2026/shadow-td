@@ -1,41 +1,41 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=f7a5bbcb';
-import { EN, initLang } from './i18n/index.js?v=f7a5bbcb';
-import { heroIdOf } from './data/heroes.js?v=f7a5bbcb';
-import { renderHeroes } from './ui/hero-select.js?v=f7a5bbcb';
-import { newGame, runResult, snapshot } from './core/game.js?v=f7a5bbcb';
-import { CFG } from './core/config.js?v=f7a5bbcb';
-import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=f7a5bbcb';
-import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=f7a5bbcb';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=f7a5bbcb';
-import { renderAccount } from './ui/account.js?v=f7a5bbcb';
-import { renderLearn } from './ui/learn.js?v=f7a5bbcb';
-import { renderZhuyin } from './ui/zhuyin.js?v=f7a5bbcb';
-import { renderAchieve } from './ui/achieve.js?v=f7a5bbcb';
-import { claimable } from './meta/achieve.js?v=f7a5bbcb';
-import { TOPIC_BY_ID } from './data/topics.js?v=f7a5bbcb';
-import { renderHome } from './ui/home.js?v=f7a5bbcb';
-import { h, tapHook } from './ui/dom.js?v=f7a5bbcb';
-import { renderGrow } from './ui/grow.js?v=f7a5bbcb';
-import { renderQuest } from './ui/quest.js?v=f7a5bbcb';
-import { renderBag } from './ui/bag.js?v=f7a5bbcb';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=f7a5bbcb';
-import { renderRank } from './ui/rank.js?v=f7a5bbcb';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=f7a5bbcb';
-import { renderBackup } from './ui/backup.js?v=f7a5bbcb';
-import { renderCodex } from './ui/codex.js?v=f7a5bbcb';
-import { renderAbout } from './ui/about.js?v=f7a5bbcb';
-import { renderSound } from './ui/sound.js?v=f7a5bbcb';
-import { startQuizBar } from './ui/quiz-bar.js?v=f7a5bbcb';
-import { startCoach } from './ui/coach.js?v=f7a5bbcb';
-import { renderStages } from './ui/stages.js?v=f7a5bbcb';
-import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=f7a5bbcb';
-import { renderOver } from './ui/over.js?v=f7a5bbcb';
-import { showArtPick } from './ui/art-pick.js?v=f7a5bbcb';
-import { artUrl, hasArt } from './data/icons.js?v=f7a5bbcb';
-import { THEMES } from './data/stages.js?v=f7a5bbcb';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=f7a5bbcb';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=f7a5bbcb';
+import { HARD } from './core/boss.js?v=87a4204d';
+import { EN, initLang } from './i18n/index.js?v=87a4204d';
+import { heroIdOf } from './data/heroes.js?v=87a4204d';
+import { renderHeroes } from './ui/hero-select.js?v=87a4204d';
+import { newGame, runResult, snapshot } from './core/game.js?v=87a4204d';
+import { CFG } from './core/config.js?v=87a4204d';
+import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=87a4204d';
+import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=87a4204d';
+import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=87a4204d';
+import { renderAccount } from './ui/account.js?v=87a4204d';
+import { renderLearn } from './ui/learn.js?v=87a4204d';
+import { renderZhuyin } from './ui/zhuyin.js?v=87a4204d';
+import { renderAchieve } from './ui/achieve.js?v=87a4204d';
+import { claimable } from './meta/achieve.js?v=87a4204d';
+import { TOPIC_BY_ID } from './data/topics.js?v=87a4204d';
+import { renderHome } from './ui/home.js?v=87a4204d';
+import { h, tapHook } from './ui/dom.js?v=87a4204d';
+import { renderGrow } from './ui/grow.js?v=87a4204d';
+import { renderQuest } from './ui/quest.js?v=87a4204d';
+import { renderBag } from './ui/bag.js?v=87a4204d';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=87a4204d';
+import { renderRank } from './ui/rank.js?v=87a4204d';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=87a4204d';
+import { renderBackup } from './ui/backup.js?v=87a4204d';
+import { renderCodex } from './ui/codex.js?v=87a4204d';
+import { renderAbout } from './ui/about.js?v=87a4204d';
+import { renderSound } from './ui/sound.js?v=87a4204d';
+import { startQuizBar } from './ui/quiz-bar.js?v=87a4204d';
+import { startCoach } from './ui/coach.js?v=87a4204d';
+import { renderStages } from './ui/stages.js?v=87a4204d';
+import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=87a4204d';
+import { renderOver } from './ui/over.js?v=87a4204d';
+import { showArtPick } from './ui/art-pick.js?v=87a4204d';
+import { artUrl, hasArt } from './data/icons.js?v=87a4204d';
+import { THEMES } from './data/stages.js?v=87a4204d';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=87a4204d';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=87a4204d';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -328,7 +328,9 @@ async function boot() {
   const sync = loggedIn() ? cloudSync().then((s) => { if (s.from === 'cloud') notice = notice || s.note; }).catch(() => {}) : null;
   try { await Promise.race([Promise.all([document.fonts.load('900 24px "Noto Sans TC"', '火水土風'), sync]), wait.then(() => new Promise((r) => setTimeout(r, 500)))]); } catch (e) { /* 字型載不到就用系統字 */ }
   showHome();
-  setTimeout(() => { if (!liveGame) warmUp({ who: heroIdOf(profile), stage }); }, 400);      // 首頁畫好後，背景把戰場的圖備好，按開始就不用等
+  let poke = 0; document.addEventListener('pointerdown', () => { poke = performance.now(); }, true);
+  const prep = () => { if (liveGame) return; if (performance.now() - poke < 600) return setTimeout(prep, 200); warmUp({ who: heroIdOf(profile), stage }); };      // 手指剛碰過就再等一下，不搶
+  setTimeout(prep, 500);      // 首頁畫好後，背景把戰場的圖備好，按開始就不用等
 }
 
 boot();

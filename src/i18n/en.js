@@ -1538,6 +1538,11 @@ Boss 快來了就把冰符留著，牠蓄力時點下去，大招就放不出來
 點我破殼！|Break it!
 破殼 x{}！|Shell break x{}!
 好了！|Ready!
+怪一來就放！|Fires when foes arrive!
+好了就放！|Queued!
+流星雨！|METEORS!
+下了 {} 次流星雨|Meteor showers: {}
+流星雨|Meteor shower
 怪走近就放！|Fires when they get close!
 頭上有圖案的怪有硬殼，點{}破殼！|Marked monsters have hard shells. Tap {} to break them!
 大決定！只能選一條路|Big choice! Pick only one path

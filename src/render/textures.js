@@ -1,12 +1,12 @@
 // 用程式畫的佔位美術。正式美術在 assets/art（tools/build_art.py 產生），同名的會先載入，這裡就跳過不畫。
-import { SHIFT } from './layout.js?v=f7a5bbcb';
-import { THEMES } from '../data/stages.js?v=f7a5bbcb';
-import { buildVfxTextures } from './vfxtex.js?v=f7a5bbcb';
-import { buildInkTextures } from './inkfx.js?v=f7a5bbcb';
-import { buildToon, TOON } from './toon.js?v=f7a5bbcb';
-import { buildAmbienceTextures } from './ambience.js?v=f7a5bbcb';
-import { buildSkin } from './skin.js?v=f7a5bbcb';
-import { ART_H } from '../../assets/art/list.js?v=f7a5bbcb';
+import { SHIFT } from './layout.js?v=87a4204d';
+import { THEMES } from '../data/stages.js?v=87a4204d';
+import { buildVfxTextures } from './vfxtex.js?v=87a4204d';
+import { buildInkTextures } from './inkfx.js?v=87a4204d';
+import { buildToon, TOON } from './toon.js?v=87a4204d';
+import { buildAmbienceTextures } from './ambience.js?v=87a4204d';
+import { buildSkin, skinSteps } from './skin.js?v=87a4204d';
+import { ART_H } from '../../assets/art/list.js?v=87a4204d';
 
 // 正式美術是 2 倍解析度：依 ART_H 縮到遊戲裡的顯示高度，佔位圖照原尺寸（base 記下縮放倍率，動畫在這個基準上再放大縮小）
 export const fitArt = (img, key) => { const k = ART_H[key] ? ART_H[key] / img.frame.height : 1; img.base = k; return img.setScale(k); };
@@ -38,7 +38,7 @@ function blob(g, w, h, body, belly) {
 }
 
 // 首頁分批畫（engine.js 一幀畫一點）：最重的逐格動畫一種一步，最後一步補齊其他
-export const warmSteps = (scene) => [...TOON.map((n) => () => buildToon(scene, [n])), () => buildSkin(scene), () => buildInkTextures(scene), () => buildAmbienceTextures(scene), () => buildVfxTextures(scene), () => buildTextures(scene)];
+export const warmSteps = (scene) => [...TOON.map((n) => () => buildToon(scene, [n])), ...skinSteps(scene), () => buildSkin(scene), () => buildInkTextures(scene), () => buildAmbienceTextures(scene), () => buildVfxTextures(scene), () => buildTextures(scene)];
 
 export function buildTextures(scene) {
   const S = SHIFT;

@@ -2,16 +2,16 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=f7a5bbcb';
-import { EL_COLOR } from '../data/spells.js?v=f7a5bbcb';
-import { FOE_SHEET } from '../../assets/art/list.js?v=f7a5bbcb';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=f7a5bbcb';
-import { WarpSprite } from './warp.js?v=f7a5bbcb';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=f7a5bbcb';
-import { poof } from './inkfx.js?v=f7a5bbcb';
-import { bossEnter, bossFall } from './bossfx.js?v=f7a5bbcb';
-import { WeakView } from './weakview.js?v=f7a5bbcb';
-import { BossMoves } from './bossmoves.js?v=f7a5bbcb';
+import { CFG } from '../core/config.js?v=87a4204d';
+import { EL_COLOR } from '../data/spells.js?v=87a4204d';
+import { FOE_SHEET } from '../../assets/art/list.js?v=87a4204d';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=87a4204d';
+import { WarpSprite } from './warp.js?v=87a4204d';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=87a4204d';
+import { poof } from './inkfx.js?v=87a4204d';
+import { bossEnter, bossFall } from './bossfx.js?v=87a4204d';
+import { WeakView } from './weakview.js?v=87a4204d';
+import { BossMoves } from './bossmoves.js?v=87a4204d';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));

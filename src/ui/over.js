@@ -1,21 +1,21 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=f7a5bbcb';
-import { SCROLL, STAR } from '../data/progression.js?v=f7a5bbcb';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=f7a5bbcb';
-import { GEAR, gearName } from '../data/gear.js?v=f7a5bbcb';
-import { CFG } from '../core/config.js?v=f7a5bbcb';
-import { stageInfo } from '../data/stages.js?v=f7a5bbcb';
-import { HARD } from '../core/boss.js?v=f7a5bbcb';
-import { PATH_BY_ID } from '../data/paths.js?v=f7a5bbcb';
-import { STYLE_BY_ID } from '../core/styles.js?v=f7a5bbcb';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=f7a5bbcb';
-import { CHARMS } from '../core/charms.js?v=f7a5bbcb';
-import { topicName } from '../data/topics.js?v=f7a5bbcb';
-import { lossTip } from '../core/field.js?v=f7a5bbcb';
-import { shareResult } from './share.js?v=f7a5bbcb';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=f7a5bbcb';
-import { hasArt, artUrl } from '../data/icons.js?v=f7a5bbcb';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=f7a5bbcb';
+import { h, mount } from './dom.js?v=87a4204d';
+import { SCROLL, STAR } from '../data/progression.js?v=87a4204d';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=87a4204d';
+import { GEAR, gearName } from '../data/gear.js?v=87a4204d';
+import { CFG } from '../core/config.js?v=87a4204d';
+import { stageInfo } from '../data/stages.js?v=87a4204d';
+import { HARD } from '../core/boss.js?v=87a4204d';
+import { PATH_BY_ID } from '../data/paths.js?v=87a4204d';
+import { STYLE_BY_ID } from '../core/styles.js?v=87a4204d';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=87a4204d';
+import { CHARMS } from '../core/charms.js?v=87a4204d';
+import { topicName } from '../data/topics.js?v=87a4204d';
+import { lossTip } from '../core/field.js?v=87a4204d';
+import { shareResult } from './share.js?v=87a4204d';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=87a4204d';
+import { hasArt, artUrl } from '../data/icons.js?v=87a4204d';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=87a4204d';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {
@@ -59,7 +59,7 @@ const gotText = (q) => ({ count: () => `${[...q.pic][0]}×${q.right}`, big: () =
 export function gotCards(g) {
   const list = g.cfg.STUDY ? [...new Set(g.quiz.got.map(gotText))] : [];
   return list.length ? h('div', { class: 'gotbox' }, h('b', {}, `答對 ${g.quiz.correct} 題！這些你都會了`), h('div', { class: 'gotrow' }, list.slice(0, 15).map((t, i) => h('span', { style: `animation-delay:${0.5 + i * 0.09}s` }, t))),
-    g.quiz.bursts ? h('div', { class: 'small' }, `放了 ${g.quiz.bursts} 次答題大招`) : null) : null;
+    g.quiz.bursts ? h('div', { class: 'small' }, `下了 ${g.quiz.bursts} 次流星雨`) : null) : null;
 }
 // 這局的學習成果（娛樂模式沒有答題，不顯示）
 function studyLine(g, st) {

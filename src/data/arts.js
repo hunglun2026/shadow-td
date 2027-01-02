@@ -3,7 +3,7 @@
 // 一局最多 PACE.maxKinds 種，帶滿之後只會升階。這裡只放文字與數字，規則在 core/arts.js（法術在 core/skills.js、靈獸在 core/beasts.js）。
 // who＝誰抽得到（不寫＝三位都有）；t＝三階各自的一句話；v＝三階的數字；school＝流派
 const A = 'archer', M = 'mage', S = 'summoner';
-import { PATHS, PATH_BY_ID } from './paths.js?v=f7a5bbcb';
+import { PATHS, PATH_BY_ID } from './paths.js?v=87a4204d';
 export const ARTS = [
   // 基本功（只在簡單模式）：每次三選一一定有，不佔神通的格子，可以一直選到 max 級。pow＝更痛、fast＝更快
   // 2027-01-02 Steve：法師出「攻擊速度」毫無意義，三位要徹底分開。每位各兩種，只寫自己真的用得到的；三位沒有任何一張共用的卡
@@ -109,7 +109,7 @@ export const PILL_BY_ID = Object.fromEntries(PILLS.map((p) => [p.id, p]));
 export const PACE = { first: 0.35, every: 0.75, maxKinds: 4, slow: 24 };       // slow：打得慢的人最多隔幾秒也會給一次，不然越弱越拿不到
 // 傷害來源（結算頁的傷害統計用）：標籤 → 名稱與顏色
 export const SRC_INFO = {
-  star: ['答題大招', '#ffd23f'], arrow: ['主角攻擊', '#f4a742'], art: ['其他神通', '#e8823c'], mage: ['魔法師', '#a06bff'], spell: ['符咒', '#e0556b'], chain: ['五行大招', '#ffd23f'], brk: ['打斷 Boss', '#ff8a5a'], summon: ['召喚獸', '#d9a52a'], beast: ['靈獸', '#4f9a4a'],
+  star: ['流星雨', '#ffd23f'], arrow: ['主角攻擊', '#f4a742'], art: ['其他神通', '#e8823c'], mage: ['魔法師', '#a06bff'], spell: ['符咒', '#e0556b'], chain: ['五行大招', '#ffd23f'], brk: ['打斷 Boss', '#ff8a5a'], summon: ['召喚獸', '#d9a52a'], beast: ['靈獸', '#4f9a4a'],
   tornado: ['龍捲風', '#2fb6c8'], bolt: ['落雷', '#b24be8'], ice: ['冰柱', '#4aa8ff'], thorn: ['荊棘叢', '#4fb534'], rock: ['巨岩', '#c9952a'],
 };
 // 法術特效分三階（事件的 lv 由 core/skills.js 給）：1 一般、2 變大、3 進化換圖

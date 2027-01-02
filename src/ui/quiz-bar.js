@@ -1,11 +1,11 @@
 // 答題模式的題目條（2027-01-01 Steve：答題時整個停住，遊戲不順）：題目一直擺在符咒上面，遊戲照跑，想答再答。
 // 規則在 core/quiz.js 的 answerQuiz；這裡只管畫面、唸題目、看完正解換下一題。位置由 render/layout.js 的 QUIZ 決定，跟著畫布縮放。
-import { h } from './dom.js?v=f7a5bbcb';
-import { answerQuiz, nextQuiz } from '../core/game.js?v=f7a5bbcb';
-import { TOPIC_BY_ID } from '../data/topics.js?v=f7a5bbcb';
-import { QUIZ } from '../render/layout.js?v=f7a5bbcb';
-import { PRAISE } from '../data/guide.js?v=f7a5bbcb';
-import { sfx, say, preSay, stopSay } from '../render/audio.js?v=f7a5bbcb';
+import { h } from './dom.js?v=87a4204d';
+import { answerQuiz, nextQuiz } from '../core/game.js?v=87a4204d';
+import { TOPIC_BY_ID } from '../data/topics.js?v=87a4204d';
+import { QUIZ } from '../render/layout.js?v=87a4204d';
+import { PRAISE } from '../data/guide.js?v=87a4204d';
+import { sfx, say, preSay, stopSay } from '../render/audio.js?v=87a4204d';
 
 const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14, SWAP_MS = 260;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
 
@@ -22,7 +22,7 @@ export function startQuizBar(g, getPhaser) {
   let drawn = 0;                                      // 題目剛換上來：手指本來要點上一題的，先不算
   const bar = h('div', { class: 'quizbar', role: 'group', 'aria-label': '題目' });
   document.body.append(bar);
-  const stars = h('div', { class: 'qstars', 'aria-label': '集滿五顆星放大招' }), need = g.cfg.QUIZ.starNeed, cheer = Object.keys(PRAISE);
+  const stars = h('div', { class: 'qstars', 'aria-label': '集滿五顆星下流星雨' }), need = g.cfg.QUIZ.starNeed, cheer = Object.keys(PRAISE);
   const paint = (n) => stars.replaceChildren(...Array.from({ length: need }, (_, i) => h('i', { class: i < n ? 'on' + (i === n - 1 ? ' new' : '') : '' }, '★')));
   paint(0);
   // 答對：一顆星從答案飛到星星列

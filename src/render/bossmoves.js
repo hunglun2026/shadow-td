@@ -3,15 +3,15 @@
 // 出手：整個砸到城牆上。被冰符打斷：東西掉下來砸在牠自己頭上。所以打不打斷都看得到完整的戲。
 // 規則在 core/boss.js：蓄力時間到的那一刻主角受傷，出手從「蓄力剩 LEAP 秒」開始演，打到城牆剛好對上。時間一律看 g.t（暫停、停格時跟著停）。
 // state() 回傳 { f 哪一格, x, y 離原位多少, z 離地多高, rot, sx, sy, k 放大幾倍 }，由 foeview.js 套到圖上；道具圖 bp_*（tools/boss_props.py）。
-import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=f7a5bbcb';
-import { HERO_POS, WALL_Y } from './layout.js?v=f7a5bbcb';
-import { SUCKED } from './zones.js?v=f7a5bbcb';
-import { chargeLeft } from '../core/boss.js?v=f7a5bbcb';
-import { rockImpact } from './rockfx.js?v=f7a5bbcb';
-import { poof, rays } from './inkfx.js?v=f7a5bbcb';
-import { landDust } from './beastfx.js?v=f7a5bbcb';
-import { sfx } from './audio.js?v=f7a5bbcb';
-import { big } from './bossfx.js?v=f7a5bbcb';
+import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=87a4204d';
+import { HERO_POS, WALL_Y } from './layout.js?v=87a4204d';
+import { SUCKED } from './zones.js?v=87a4204d';
+import { chargeLeft } from '../core/boss.js?v=87a4204d';
+import { rockImpact } from './rockfx.js?v=87a4204d';
+import { poof, rays } from './inkfx.js?v=87a4204d';
+import { landDust } from './beastfx.js?v=87a4204d';
+import { sfx } from './audio.js?v=87a4204d';
+import { big } from './bossfx.js?v=87a4204d';
 
 const R = (a, b) => a + Math.random() * (b - a), cl = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const LEAP = 1.25, BACK = 1.3, HANG = 0.28, DROP = 0.58, DAZE = 1.7;       // 出手幾秒、砸完站多久加跳回去幾秒、打斷後東西先停在半空多久、幾秒砸到頭、暈多久

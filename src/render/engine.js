@@ -1,9 +1,9 @@
 // 遊戲引擎（2027-01-02 Steve：整個遊戲要更順暢）：整個網頁只開一次，圖在首頁就先載好、分批送進顯示卡。
 // 以前每打一場都把 Phaser 整個拆掉重建，一百多張圖重新解碼上傳，慢的手機每場要等三四秒。現在每場只換一個新的戰場場景，貼圖留著。
-import { BattleScene } from './scene.js?v=f7a5bbcb';
-import { battleArt, needOf, restArt } from './needs.js?v=f7a5bbcb';
-import { warmSteps } from './textures.js?v=f7a5bbcb';
-import { ART_V } from '../../assets/art/list.js?v=f7a5bbcb';
+import { BattleScene } from './scene.js?v=87a4204d';
+import { battleArt, needOf, restArt } from './needs.js?v=87a4204d';
+import { warmSteps } from './textures.js?v=87a4204d';
+import { ART_V } from '../../assets/art/list.js?v=87a4204d';
 
 let game = null, warm = null, hurry = false, want = null, frac = 0, token = 0;
 export const engine = () => game;
@@ -20,17 +20,31 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', () =
 
 const tell = (v) => { frac = v; if (want && want.onProgress) want.onProgress(v); };
 
+let touched = -1e9;
+document.addEventListener('pointerdown', () => { touched = performance.now(); }, true);
+async function pull(k) {
+  const r = await fetch(`assets/art/${k}.webp?v=${ART_V}`); if (!r.ok) throw new Error(k);
+  const b = await r.blob();
+  if (window.createImageBitmap) try { return await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); } catch (e) { /* 舊手機不支援選項：用一般圖片 */ }
+  const im = new Image(), u = URL.createObjectURL(b); im.src = u; await im.decode(); URL.revokeObjectURL(u); return im;
+}
+
 // 預備場景：載圖，再把程式畫的貼圖一幀畫一點（不然首頁會頓一下）
 class Warm extends Phaser.Scene {
   constructor() { super('warm'); }
   init(d) { this.need = d.need; this.done = d.done; }
-  preload() {
-    this.load.on('progress', (v) => tell(v * 0.9));
-    for (const k of battleArt(this.need)) if (!this.textures.exists(k)) this.load.image(k, `assets/art/${k}.webp?v=${ART_V}`);
+  // 圖在背景解碼（createImageBitmap），畫面這邊一次只送一兩張進顯示卡：以前一張圖要卡住首頁 0.1～0.25 秒，手機剛開時點什麼都鈍
+  create() {
+    this.steps = warmSteps(this); this.total = this.steps.length; this.ready = []; this.left = 0;
+    const list = battleArt(this.need).filter((k) => !this.textures.exists(k)), all = this.left = list.length; let n = 0;
+    const one = async () => { for (let k; (k = list.shift());) { let im = null; for (let a = 0; a < 3 && !im; a++) im = await pull(k).catch(() => null); this.ready.push([k, im]); tell(0.9 * ++n / all); } };
+    for (let i = 0; i < 6; i++) one();
   }
-  create() { this.steps = warmSteps(this); this.total = this.steps.length; }
   update() {
     const t = performance.now();
+    if (!hurry && t - touched < 350) return;                            // 手指正在點：先讓開
+    while (this.ready.length && performance.now() - t < (hurry ? 40 : 4)) { const [k, im] = this.ready.shift(); this.left--; if (im && !this.textures.exists(k)) this.textures.addImage(k, im); }      // 抓三次都失敗的留給戰場場景再載一次
+    if (this.left) return;
     while (this.steps.length && performance.now() - t < (hurry ? 60 : 6)) this.steps.shift()();
     tell(0.9 + 0.1 * (1 - this.steps.length / this.total));
     if (!this.steps.length && this.done) { const f = this.done; this.done = null; f(); }
@@ -51,7 +65,7 @@ function open(need) {
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, powerPreference: 'high-performance' },
     fps: { target: 60, smoothStep: true },
-    input: { activePointers: 2 },
+    input: { activePointers: 5 },
     loader: { maxParallelDownloads: 12 },
     scene: [],
   });
