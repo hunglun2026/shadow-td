@@ -1,16 +1,16 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { knowsBreak } from './charm-ui.js?v=0c297563';
-import { iceIcon } from './ice-icon.js?v=0c297563';
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=0c297563';
-import { FONT, bar, fit } from './skin.js?v=0c297563';
-import { rays, poof } from './inkfx.js?v=0c297563';
-import { P, TOP } from './layout.js?v=0c297563';
-import { SUCKED } from './zones.js?v=0c297563';
-import { landDust } from './beastfx.js?v=0c297563';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=0c297563';
-import { markOn, marksOf } from '../core/marks.js?v=0c297563';
-import { sfx } from './audio.js?v=0c297563';
-import { WIND, HIT, HURT } from './foeframes.js?v=0c297563';
+import { knowsBreak } from './charm-ui.js?v=a0b07eb4';
+import { iceIcon } from './ice-icon.js?v=a0b07eb4';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=a0b07eb4';
+import { FONT, bar, fit } from './skin.js?v=a0b07eb4';
+import { rays, poof } from './inkfx.js?v=a0b07eb4';
+import { P, TOP } from './layout.js?v=a0b07eb4';
+import { SUCKED } from './zones.js?v=a0b07eb4';
+import { landDust } from './beastfx.js?v=a0b07eb4';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=a0b07eb4';
+import { markOn, marksOf } from '../core/marks.js?v=a0b07eb4';
+import { sfx } from './audio.js?v=a0b07eb4';
+import { WIND, HIT, HURT } from './foeframes.js?v=a0b07eb4';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -27,7 +27,7 @@ export class BossFx {
   _tiny(c, k, urgent, now) {
     const g = this.g, b = this.b, w = 400, h = 92, x = 222, y = TOP + 142, cd = g.charms.cd.ice, left = x - w / 2 + 54, mid = x + 40;
     b.fillStyle(0x34140c, 0.9).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14).lineStyle(4, urgent && now % 240 < 120 ? 0xffe36b : 0xe8573f, 1).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
-    const line = cd > g.charge.until - g.t ? '冰符還沒好，撐住！' : cd > 0 ? `冰符再 ${Math.ceil(cd)} 秒就好！` : knowsBreak(g) || (g.stage > 2 && !g.cfg.STUDY) ? '' : '快點冰符打斷牠！', title = line ? `${c.name}：${line}` : `Boss 蓄力：${c.name}`;
+    const line = cd > g.charge.until - g.t ? '冰符還沒好，撐住！' : cd > 0 ? `冰符再 ${Math.ceil(cd)} 秒就好！` : '快點冰符打斷牠！', title = `${c.name}：${line}`;
     if (this.ti !== title) { this.ti = title; fit(this.title.setText(title), w - 112); }
     this.title.setPosition(mid, y - 12); this.hint.setVisible(false);
     this.ic.forEach((q, i) => { q.im.setVisible(i === 0); q.glow.setVisible(false); });
@@ -73,12 +73,12 @@ export class BossFx {
 }
 
 const flash = (s, color, a, ms) => { const r = s.add.rectangle(360, 640, 720, 4000, color, 0).setDepth(88); s.tweens.add({ targets: r, alpha: { from: a, to: 0 }, duration: ms, onComplete: () => r.destroy() }); };
-export function big(s, text, color, y, size = 72) {
+export function big(s, text, color, y, size = 72, stay = 750) {
   s.bigTill = s.time.now + 1100;
   const t = s.add.text(360, y, text, { fontFamily: FONT, fontSize: size + 'px', fontStyle: '900', color, stroke: '#3a0f08', strokeThickness: 12 }).setOrigin(0.5).setDepth(89).setScale(1.8);
   if (t.width > 660) t.setFontSize(size * 660 / t.width);
   s.tweens.add({ targets: t, scale: 1, duration: 170, ease: 'Back.easeOut' });
-  s.tweens.add({ targets: t, alpha: 0, y: y - 50, delay: 750, duration: 300, onComplete: () => t.destroy() });
+  s.tweens.add({ targets: t, alpha: 0, y: y - 50, delay: stay, duration: 300, onComplete: () => t.destroy() });
 }
 
 function dim(s, a, hold) {                                 // 背景壓暗，只留怪物與特效；畫在怪的後面
@@ -125,9 +125,9 @@ export function bossEvent(s, ev) {
       flash(s, 0xffffff, 0.45, 300); rays(fx, q.x, q.y - 120, 620, 0.9, 10.96); fx.burst(q.x, q.y - 60, 0xffd23f, 26); fx.coins(q.x, q.y - 40, 8);
       big(s, '打斷！', '#ffd23f', 668); fx.text(360, 738, `金幣 +${ev.v}`, '#ffe9a8', 30); if (ev.clutch) { const m = markOn(s.g) && marksOf(s.g.stage).find((x) => x.id === 'clutch'); big(s, m && m.v(s.g) <= m.n ? `壓秒打斷 ${m.v(s.g)}/${m.n}！補兩張牌` : '壓秒打斷！補兩張牌', '#9ff0ff', Y() + 160, 50); }
       s._shake(260, 0.007); s.hitstop = Math.max(s.hitstop, 0.16); s.slowTill = s.time.now + 900; sfx.crit(); sfx.level(); return true;
-    case 'charge_hit':
+    case 'charge_hit': s.bigHit = { at: s.time.now };      // 扣多少血由 hero_hit 那邊寫成全場最大的字
       s.foes.moves.hit(ev); flash(s, 0xd81f0c, 0.4, 420);
-      big(s, `${ev.name}！`, '#ff8a6a', 330); fx.text(360, 410, s.g.charms ? '下次蓄力時，點冰符打斷' : '沒打斷！看紅框的牌', '#ffd9c2', 30); s._shake(520, 0.013); s.hitstop = Math.max(s.hitstop, 0.12); sfx.boss(); sfx.hurt(); return true;
+      big(s, `${ev.name}！`, '#ff8a6a', 300, 60); fx.text(360, 365, s.g.charms ? '下次蓄力時，點冰符打斷' : '沒打斷！看紅框的牌', '#ffd9c2', 30); s._shake(520, 0.013); s.hitstop = Math.max(s.hitstop, 0.12); sfx.boss(); sfx.hurt(); return true;
     case 'summon_call': s.foes.pose(ev.id, HIT, 420); for (let i = 0; i < 5; i++) fx.part('ink_curl', q.x + (i - 2) * 40, q.y - 20, { w: 34, w2: 10, vy: -160, vx: (i - 2) * 50, dur: 0.6, tint: 0xb46bff, spin: 5, depth: 13 }); return true;      // 平常叫小蟲：舉杖、冒紫煙（以前完全沒畫面）
     default: return false;
   }

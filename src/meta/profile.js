@@ -1,17 +1,17 @@
 // 玩家存檔（局外成長）。純函式，不碰 DOM；存取靠傳進來的 storage（localStorage 或測試用假物件）。
 // 內容：人物等級與配點、5 件裝備、金幣、關卡進度與紀錄。神通與符咒只在一關裡有效，不進存檔（2026-12-31 簡化）。
-import { HARD } from '../core/boss.js?v=0c297563';
-import { normDaily } from './daily.js?v=0c297563';
-import { normQuest, newQuest } from './quest.js?v=0c297563';
-import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, starsLow, heroVal, heroLvCost } from '../data/progression.js?v=0c297563';
-import { heroIdOf } from '../data/heroes.js?v=0c297563';
-import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=0c297563';
-import { ELEMENTS } from '../data/spells.js?v=0c297563';
-import { newLearn, normLearn, mergeLearn } from './learn.js?v=0c297563';
-import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=0c297563';
-import { CFG } from '../core/config.js?v=0c297563';
+import { HARD } from '../core/boss.js?v=a0b07eb4';
+import { normDaily } from './daily.js?v=a0b07eb4';
+import { normQuest, newQuest } from './quest.js?v=a0b07eb4';
+import { HERO_UP, HERO_KEYS, HERO_GROUPS, AUTO_ORDER, PTS_PER_LV, bookFromLv, REWARD, BOOK, BADGE, SCROLL, SHARD_EXCHANGE, STAR, UNLOCK, starsFor, starsLow, heroVal, heroLvCost } from '../data/progression.js?v=a0b07eb4';
+import { heroIdOf } from '../data/heroes.js?v=a0b07eb4';
+import { GEAR, GEAR_SLOTS, GEAR_MAX, GEAR_SAFE, GEAR_UP_COST, GEAR_DUP_REFUND, gearEff, plusOf, successRate } from '../data/gear.js?v=a0b07eb4';
+import { ELEMENTS } from '../data/spells.js?v=a0b07eb4';
+import { newLearn, normLearn, mergeLearn } from './learn.js?v=a0b07eb4';
+import { LEGACY_BUFFS, REFUND, retireSkills } from '../data/legacy.js?v=a0b07eb4';
+import { CFG } from '../core/config.js?v=a0b07eb4';
 
-import { takeMarks, normMarks } from '../core/marks.js?v=0c297563';
+import { takeMarks, normMarks } from '../core/marks.js?v=a0b07eb4';
 export const SAVE_KEY = 'shadow-td-profile-v1';     // 鍵名不變，內容有 v 欄位，舊存檔會自動升級
 export const VERSION = 8;
 export const NONE = 255;                            // 該部位沒穿裝備

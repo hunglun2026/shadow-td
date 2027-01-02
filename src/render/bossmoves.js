@@ -3,23 +3,24 @@
 // 出手：整個砸到城牆上。被冰符打斷：東西掉下來砸在牠自己頭上。所以打不打斷都看得到完整的戲。
 // 規則在 core/boss.js：蓄力時間到的那一刻主角受傷，出手從「蓄力剩 LEAP 秒」開始演，打到城牆剛好對上。時間一律看 g.t（暫停、停格時跟著停）。
 // state() 回傳 { f 哪一格, x, y 離原位多少, z 離地多高, rot, sx, sy, k 放大幾倍 }，由 foeview.js 套到圖上；道具圖 bp_*（tools/boss_props.py）。
-import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=0c297563';
-import { HERO_POS, WALL_Y } from './layout.js?v=0c297563';
-import { SUCKED } from './zones.js?v=0c297563';
-import { chargeLeft } from '../core/boss.js?v=0c297563';
-import { rockImpact } from './rockfx.js?v=0c297563';
-import { poof, rays } from './inkfx.js?v=0c297563';
-import { landDust } from './beastfx.js?v=0c297563';
-import { sfx } from './audio.js?v=0c297563';
+import { CROUCH, WIND, HIT, BITE, HURT } from './foeframes.js?v=a0b07eb4';
+import { HERO_POS, WALL_Y } from './layout.js?v=a0b07eb4';
+import { SUCKED } from './zones.js?v=a0b07eb4';
+import { chargeLeft } from '../core/boss.js?v=a0b07eb4';
+import { rockImpact } from './rockfx.js?v=a0b07eb4';
+import { poof, rays } from './inkfx.js?v=a0b07eb4';
+import { landDust } from './beastfx.js?v=a0b07eb4';
+import { sfx } from './audio.js?v=a0b07eb4';
+import { big } from './bossfx.js?v=a0b07eb4';
 
 const R = (a, b) => a + Math.random() * (b - a), cl = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
-const LEAP = 1.25, BACK = 1.3, DROP = 0.3, DAZE = 1.05;       // 出手幾秒、砸完站多久加跳回去幾秒、打斷後東西幾秒砸到頭、暈多久
+const LEAP = 1.25, BACK = 1.3, HANG = 0.28, DROP = 0.58, DAZE = 1.7;       // 出手幾秒、砸完站多久加跳回去幾秒、打斷後東西先停在半空多久、幾秒砸到頭、暈多久
 // k 蓄滿時身體放大幾倍；prop 道具、多高（蓄滿）、飛到城牆時多高
 const SET = {
-  general: { k: 1.3, prop: 'bp_rock', h: 215, h2: 300 },
-  warlord: { k: 1.3, prop: 'bp_club', h: 330, h2: 430 },
-  summoner: { k: 1.3, prop: 'bp_bug', h: 230, h2: 400 },
-  cat: { k: 1.6, prop: 'bp_paw', h: 230, h2: 420 },
+  general: { k: 1.3, prop: 'bp_rock', h: 265, h2: 330 },
+  warlord: { k: 1.3, prop: 'bp_club', h: 370, h2: 450 },
+  summoner: { k: 1.3, prop: 'bp_bug', h: 290, h2: 430 },
+  cat: { k: 1.6, prop: 'bp_paw', h: 270, h2: 430 },
 };
 const kind = (t) => (SET[t] ? t : 'general');
 
@@ -27,8 +28,11 @@ export class BossMoves {
   constructor(scene, g) {
     this.sc = scene; this.g = g; this.cur = null; this.back = null; this.last = null; this.ghosts = []; this.tick = 0;
     this.prop = scene.add.image(0, 0, '__DEFAULT').setDepth(12.95).setVisible(false);
-    this.dark = scene.add.rectangle(360, 640, 900, 2600, 0x1a0b12).setDepth(10.9).setAlpha(0).setVisible(false);
+    this.dark = scene.add.rectangle(360, 640, 900, 2600, 0x1a0b12).setDepth(12.85).setAlpha(0).setVisible(false);
   }
+  // 正在放招或剛打完：這時不跳一般傷害數字，也先不罩冰塊（冰塊會把東西砸頭整段蓋掉，2027-01-02 Muse 第 25 輪）
+  busy() { return !!(this.cur || this.back); }
+  dazed(id) { const b = this.back; return !!b && !b.hit && b.id === id; }
   // 道具擺在哪：h 幾像素高，oy 圖的哪裡對準 (x,y)
   put(x, y, h, rot = 0, oy = 0.5, a = 1) {
     const o = this.prop, key = SET[this.kd].prop; if (!this.sc.textures.exists(key)) return;
@@ -44,7 +48,7 @@ export class BossMoves {
       const S = SET[this.kd], t = g.t - this.cur.t0, go = out(cl(t / 0.7)), home = { x: mix(q.x, 360, 0.75), y: Math.max(q.y, WALL_Y - 165) };
       const u = cl(1 - (left - LEAP) / (this.cur.total - LEAP)), p = left > LEAP ? -1 : 1 - left / LEAP, k = mix(1, S.k, Math.min(1, go * 0.45 + u * 0.55));
       const c0 = { x: mix(q.x, home.x, go), y: mix(q.y, home.y, go), k, H: s.m.bh, dir: s.face || 1, hx: this.sc.heroX ?? 360, hy: WALL_Y + 8, t, u };
-      this.dark.setVisible(true).setAlpha(0.12 + 0.3 * u);
+      this.prop.setDepth(12.95); this.dark.setVisible(true).setAlpha(go * (0.3 + 0.2 * u));
       const r = p < 0 ? this.wind(c0, s) : this[this.kd](p, c0, s);
       this.last = { f: r.f, x: c0.x + (r.x || 0) - q.x, y: c0.y + (r.y || 0) - q.y, z: r.z || 0, rot: r.rot || 0, sx: r.sx || 1, sy: r.sy || 1, k: r.k || k };
       SUCKED.set(e.id, { x: q.x + this.last.x, y: q.y + this.last.y });
@@ -54,11 +58,11 @@ export class BossMoves {
     const b = this.back; if (!b || b.id !== e.id) return null;
     const t = g.t - b.t0, o = b.from, hold = b.hit ? 0.5 : DAZE, D = b.hit ? BACK : DAZE + 0.45, p = cl((t - hold) / (D - hold));
     if (t >= D || !o) { this.stop(); SUCKED.delete(e.id); return null; }
-    this.dark.setAlpha(0.42 * (1 - cl(t / 0.5)));
+    this.dark.setAlpha(0.45 * (1 - cl((t - (b.hit ? 0 : DROP)) / 0.4)));
     let sx = 1, sy = 1;
     if (!b.hit) {                                                                    // 打斷：手上的東西掉下來砸到自己頭上，壓扁再彈回來
-      const hx = q.x + o.x, hy = q.y + o.y - s.m.bh * o.k * 0.92, d = cl(t / DROP), a = b.at;
-      if (a && d < 1) this.put(mix(a.x, hx, d), mix(a.y, hy, d * d) - 30 * Math.sin(d * 3.14), a.h * (1 - 0.3 * d), a.rot + d * 2.5 * (s.face || 1), mix(a.oy, 0.5, d));
+      const hx = q.x + o.x, hy = q.y + o.y - s.m.bh * o.k * 0.92, d = cl((t - HANG) / (DROP - HANG)), a = b.at;
+      if (a && d < 1) { this.prop.setDepth(27); this.put(mix(a.x, hx, d), mix(a.y, hy, d * d) + (d ? 0 : Math.sin(t * 70) * 5), Math.max(a.h, 190) * (1 - 0.12 * d), a.rot + d * 1.6 * (s.face || 1), mix(a.oy, 0.5, d)); }
       else { this.prop.setVisible(false); if (!b.once.hit) { b.once.hit = 1; this.crash(hx, hy); } const w = cl((t - DROP) / 0.4), v = Math.cos(w * 9) * (1 - w); sx = 1 + 0.26 * v; sy = 1 - 0.3 * v; }
     } else { const w = cl(t / 0.3), v = Math.cos(w * 8) * (1 - w); sx = 1 + 0.12 * v; sy = 1 - 0.12 * v; }
     const e2 = out(p), r = { f: !b.hit ? HURT : p === 0 ? BITE : p < 0.5 ? CROUCH : null, x: o.x * (1 - e2), y: o.y * (1 - e2), z: o.z * (1 - cl(t / 0.2)) + Math.sin(p * Math.PI) * 70, rot: o.rot * (1 - cl(t / 0.2)), sx, sy, k: mix(o.k, 1, p) };
@@ -129,6 +133,7 @@ export class BossMoves {
   // 砸到城牆的那一刻（規則的 charge_hit）：東西碎開，四隻不一樣
   hit() {
     const sc = this.sc, fx = sc.fx, k = this.kd, x = sc.heroX ?? 360, y = WALL_Y - 6; this.landed = true; this.prop.setVisible(false);
+    for (let i = -1; i < 2; i++) fx.part('rock_crack', x + i * 105, WALL_Y + 34 + (i ? 8 : 0), { w: i ? 130 : 190, dur: 7, fadeIn: 0.02, fadeAt: 0.8, a: 1, depth: 5, rot: R(-0.5, 0.5) });      // 城牆留下裂痕，好幾秒才補好
     for (let i = 0; i < 12; i++) fx.part(`rock_chunk_${i % 5}`, x + R(-120, 120), y, { w: R(20, 44), vx: R(-420, 420), vy: -R(320, 720), gy: 1500, floor: HERO_POS.y + 20, dur: R(0.8, 1.2), spin: R(-12, 12), depth: 27 });      // 城牆的石塊一定會飛
     if (k === 'cat') { for (let i = -1.5; i < 2; i++) fx.spr('boss_claw', x + i * 62, y - 30, { w: 64, w2: 84, dur: 0.75, a0: 1, a1: 0, rot: 0.3, depth: 27 }); poof(fx, x, y - 40, 200); }
     else if (k === 'warlord') { fx.boom('fire', x, y - 20, 330); rays(fx, x, y - 30, 560, 0.5, 24.6); for (let i = 0; i < 14; i++) fx.part(`ink_flame_${i % 2}`, x, y - 20, { w: R(34, 62), w2: 8, vx: R(-460, 460), vy: -R(120, 520), gy: 700, dur: 0.7, depth: 27 }); }
@@ -141,6 +146,7 @@ export class BossMoves {
     if (k === 'general') for (let i = 0; i < 14; i++) fx.part(`rock_chunk_${i % 5}`, x + R(-40, 40), y, { w: R(24, 56), vx: R(-380, 380), vy: -R(120, 460), gy: 1300, floor: y + 300, dur: 1, spin: R(-12, 12), depth: 27 });
     else if (k === 'warlord') for (let i = 0; i < 12; i++) fx.part(i % 2 ? 'ink_flame_0' : 'ink_flame_1', x, y, { w: R(28, 52), w2: 6, vx: R(-320, 320), vy: -R(60, 340), gy: 500, dur: 0.7, depth: 27 });
     else if (k === 'summoner') for (let i = 0; i < 10; i++) { const a = i * 0.628; fx.part(i % 2 ? 'ink_curl' : 'boss_bug', x, y, { w: 46, w2: 18, vx: Math.cos(a) * 340, vy: Math.sin(a) * 260 - 80, drag: 1.4, dur: 0.9, tint: i % 2 ? 0xb46bff : null, spin: 6, depth: 27 }); }
+    big(this.sc, '咚！', '#ffe36b', y - 90, 96);      /* 砸到頭的那一下 */ for (let i = 0; i < 6; i++) { const a = i * 1.047; fx.spr('toon_star', x, y, { x2: x + Math.cos(a) * 170, y2: y + Math.sin(a) * 120, w: 46, w2: 30, dur: 0.55, a0: 1, a1: 0, spin: 9, depth: 27 }); }
     poof(fx, x, y, k === 'cat' ? 190 : 130); fx.burst(x, y, 0xffd23f, 12);
   }
 

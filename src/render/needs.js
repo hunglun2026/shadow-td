@@ -1,12 +1,12 @@
 // 這一局用得到哪些圖（2027-01-02）：只先載這一關的背景、會出來的怪、這位主角的東西，第一次開啟少載一半；
 // 其他的等首頁閒著再慢慢抓到瀏覽器暫存（engine.js 的 fetchRest），之後換關卡就不用等。
-import { ART } from '../../assets/art/list.js?v=0c297563';
-import { waveSpec } from '../data/waves.js?v=0c297563';
-import { ENEMIES } from '../data/enemies.js?v=0c297563';
-import { ARTS, artIcon } from '../data/arts.js?v=0c297563';
-import { THEMES } from '../data/stages.js?v=0c297563';
-import { CFG } from '../core/config.js?v=0c297563';
-import { makeRng } from '../core/rng.js?v=0c297563';
+import { ART } from '../../assets/art/list.js?v=a0b07eb4';
+import { waveSpec } from '../data/waves.js?v=a0b07eb4';
+import { ENEMIES } from '../data/enemies.js?v=a0b07eb4';
+import { ARTS, artIcon } from '../data/arts.js?v=a0b07eb4';
+import { THEMES } from '../data/stages.js?v=a0b07eb4';
+import { CFG } from '../core/config.js?v=a0b07eb4';
+import { makeRng } from '../core/rng.js?v=a0b07eb4';
 
 const ALL = ART.filter((k) => k !== 'title' && !/^(e_|hero|mage_|summoner_)/.test(k) && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel'));
 

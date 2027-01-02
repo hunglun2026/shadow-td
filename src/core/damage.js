@@ -1,7 +1,7 @@
 // 傷害與狀態的共用函式（施放、主角射箭、神通、召喚都走這裡）
 // g.src 是「這次傷害來自哪」的標籤（arrow／spell／tornado／bolt／ice／summon／quiz），結算頁用來顯示各來源傷害
-import { WEAK } from './weak.js?v=0c297563';
-import { artsDamage, artsCull, eyeCrit, eyeDmg, atkUpOf } from './arts.js?v=0c297563';
+import { WEAK } from './weak.js?v=a0b07eb4';
+import { artsDamage, artsCull, eyeCrit, eyeDmg, atkUpOf } from './arts.js?v=a0b07eb4';
 // 主角實際攻擊力＝存檔算出的攻擊 x 局內赤炎珠加成
 export const atkOf = (g) => g.hero.atk * g.atkMul * (g.charms ? atkUpOf(g) : 1);
 
@@ -31,6 +31,7 @@ export function dealDamage(g, e, amount) {
   const dealt = Math.max(0, Math.min(d, e.hp));                          // 傷害統計不算超出血量的部分
   g.stats[g.src] = (g.stats[g.src] || 0) + dealt;
   e.hp -= d;
+  if (g.charms && g.charge && g.charge.id === e.id && e.hp <= 0) e.hp = 1;      // 魔王舉著東西蓄力時不會剛好被打死，一定看得到砸下來或被打斷（2027-01-02 Muse 第 25 輪）
   g.events.push({ type: 'dmg', x: e.x, v: Math.round(g.src === 'star' ? dealt : d), id: e.id, crit, r: dealt / e.maxHp, shell: !!e.weak });
   if (e.def.treasure) treasureCoins(g, e);
   artsCull(g, e);                                                        // 神通：斬妖令

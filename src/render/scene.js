@@ -1,39 +1,39 @@
 // 戰場畫面：每幀推進核心、把核心的資料畫出來。這裡不放任何遊戲規則。
 // 打擊感（研究整理）：怪被打閃白、暴擊與反應時短暫停頓（hit stop）、震動、傷害數字、音效。
-import { EN } from '../i18n/index.js?v=0c297563';
-import { FORMS } from '../core/field.js?v=0c297563';
-import { CFG } from '../core/config.js?v=0c297563';
-import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=0c297563';
-import { step } from '../core/game.js?v=0c297563';
-import { EL_COLOR, EL_NAME } from '../data/spells.js?v=0c297563';
-import { buildTextures } from './textures.js?v=0c297563';
-import { THEMES } from '../data/stages.js?v=0c297563';
-import { battleArt, needOf } from './needs.js?v=0c297563';
-import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=0c297563';
-import { HandUI } from './hand-ui.js?v=0c297563';
-import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=0c297563';
-import { CHARMS } from '../core/charms.js?v=0c297563';
-import { Hud } from './hud.js?v=0c297563';
-import { sfx, music } from './audio.js?v=0c297563';
-import { shakeOn } from './prefs.js?v=0c297563';
-import { ART_V } from '../../assets/art/list.js?v=0c297563';
-import { tierOf } from '../data/arts.js?v=0c297563';
-import { HERO_OF } from '../data/heroes.js?v=0c297563';
-import { PTS_PER_LV } from '../data/progression.js?v=0c297563';
-import { HeroView } from './heroview.js?v=0c297563';
-import { ZoneView, SUCKED } from './zones.js?v=0c297563';
-import { BeastView } from './beastview.js?v=0c297563';
-import { artEvent, rainMs } from './artfx.js?v=0c297563';
-import { chainEvent } from './chainfx.js?v=0c297563';
-import { BossFx, bossEvent } from './bossfx.js?v=0c297563';
-import { FoeView } from './foeview.js?v=0c297563';
-import { rockImpact } from './rockfx.js?v=0c297563';
-import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=0c297563';
-import { Ambience } from './ambience.js?v=0c297563';
-import { ActView } from './actview.js?v=0c297563';
-import { Drive } from './drive.js?v=0c297563';
-import { makeBtn } from './skin.js?v=0c297563';
-import { ribbon, PauseBox } from './panels.js?v=0c297563';
+import { EN } from '../i18n/index.js?v=a0b07eb4';
+import { FORMS } from '../core/field.js?v=a0b07eb4';
+import { CFG } from '../core/config.js?v=a0b07eb4';
+import { W, HERO_POS, PX_PER, distY, P as P0, setLayout, setScreen, TOP, GROUND_Y, WALL_Y, setWall, BG_DY, LX } from './layout.js?v=a0b07eb4';
+import { step } from '../core/game.js?v=a0b07eb4';
+import { EL_COLOR, EL_NAME } from '../data/spells.js?v=a0b07eb4';
+import { buildTextures } from './textures.js?v=a0b07eb4';
+import { THEMES } from '../data/stages.js?v=a0b07eb4';
+import { battleArt, needOf } from './needs.js?v=a0b07eb4';
+import { Fx, arrowSec, orbSec, BIG_ARROW_SEC, FALL_SEC, CAST_FLY_SEC } from './fx.js?v=a0b07eb4';
+import { HandUI } from './hand-ui.js?v=a0b07eb4';
+import { CharmUI, charmEvent, CHARM_LAG } from './charm-ui.js?v=a0b07eb4';
+import { CHARMS } from '../core/charms.js?v=a0b07eb4';
+import { Hud } from './hud.js?v=a0b07eb4';
+import { sfx, music } from './audio.js?v=a0b07eb4';
+import { shakeOn } from './prefs.js?v=a0b07eb4';
+import { ART_V } from '../../assets/art/list.js?v=a0b07eb4';
+import { tierOf } from '../data/arts.js?v=a0b07eb4';
+import { HERO_OF } from '../data/heroes.js?v=a0b07eb4';
+import { PTS_PER_LV } from '../data/progression.js?v=a0b07eb4';
+import { HeroView } from './heroview.js?v=a0b07eb4';
+import { ZoneView, SUCKED } from './zones.js?v=a0b07eb4';
+import { BeastView } from './beastview.js?v=a0b07eb4';
+import { artEvent, rainMs } from './artfx.js?v=a0b07eb4';
+import { chainEvent } from './chainfx.js?v=a0b07eb4';
+import { BossFx, big, bossEvent } from './bossfx.js?v=a0b07eb4';
+import { FoeView } from './foeview.js?v=a0b07eb4';
+import { rockImpact } from './rockfx.js?v=a0b07eb4';
+import { poof, rays, inkBoom, castSpread, throwCharm, healLeaves } from './inkfx.js?v=a0b07eb4';
+import { Ambience } from './ambience.js?v=a0b07eb4';
+import { ActView } from './actview.js?v=a0b07eb4';
+import { Drive } from './drive.js?v=a0b07eb4';
+import { makeBtn } from './skin.js?v=a0b07eb4';
+import { ribbon, PauseBox } from './panels.js?v=a0b07eb4';
 
 const REACT_COLOR = { 融化: '#ff9a6b', 蒸發: '#cfeaff', 碎冰: '#9fd8ff', 感電: '#e08bff', 毒爆: '#9be86b', 擴散: '#ffd27a' };
 // 被龍捲風捲起的怪，畫面位置會離開原本站位（zones.js 算）；箭、命中、擊殺特效都用 P 取位置，所以這裡優先回傳捲起後的位置
@@ -219,7 +219,7 @@ export class BattleScene extends Phaser.Scene {
   }
   _flushDmg(t) {
     const b = this.bites; if (b && t - b.at >= 350) { this.bites = null; this.fx.text(b.x / b.n, WALL_Y - 6, `-${Math.max(1, Math.round(b.v))}`, '#ff6a52', 32); }      // 好幾隻一起咬牆：合成一個數字，不要疊成一整條 -1
-    for (const [k, r] of this.sums || []) if (t - r.at >= 250) { this.sums.delete(k); if (t >= (this.bigTill || 0)) this.fx.text(r.x / r.n, r.y - 60, short(r.v), '#ffffff', r.v >= 300 ? 30 : 26, true); }
+    for (const [k, r] of this.sums || []) if (t - r.at >= 250) { this.sums.delete(k); if (t >= (this.bigTill || 0) && !this.foes.moves.busy()) this.fx.text(r.x / r.n, r.y - 60, short(r.v), '#ffffff', r.v >= 300 ? 30 : 26, true); }
   }
 
   _events() {
@@ -294,7 +294,7 @@ export class BattleScene extends Phaser.Scene {
             if (ev.crit || ev.r >= 0.07 || t - (this.foes.hitAt.get(ev.id) ?? -1e9) > 500) this.foes.hitAt.set(ev.id, t); this.foes.flinch(ev.id, ev.r, t);                     // 壓扁回彈從這時開始
             if (ev.crit && !ev.shell) {
               this.foes.flash.set(ev.id, t + 60);                                   // 只有暴擊閃一下白（以前每次扣血整隻變紅，持續傷害時一整排都是暗紅色）
-              if (t >= (this.bigTill || 0)) fx.text(q.x, q.y - 70, `${short(ev.v)}!`, '#ffd23f', 29);
+              if (t >= (this.bigTill || 0) && !this.foes.moves.busy()) fx.text(q.x, q.y - 70, `${short(ev.v)}!`, '#ffd23f', 29);
               fx.hit(q.x, q.y - 30);
               this.hitstop = Math.max(this.hitstop, 0.04);
               sfx.crit();
@@ -349,7 +349,7 @@ export class BattleScene extends Phaser.Scene {
           break;
         }
         case 'hero_hit':
-          this.hero.hurt(now);
+          this.hero.hurt(now); if (this.bigHit && ev.from === '') { this.bigHit = null; big(this, `-${Math.max(1, Math.round(ev.v))}`, '#ff3b25', HERO_POS.y - 130, 120, 1000); }      // 魔王大招：扣血是全場最大的字，停一秒
           if (typeof ev.from === 'number') { const b = this.bites ||= { v: 0, x: 0, n: 0, at: this.time.now }; b.v += ev.v; b.x += ev.from; b.n++; } else if (ev.from === 'red') this.fx.text(this.heroX, HERO_POS.y - 60, `-${Math.max(1, Math.round(ev.v))}`, '#ff6a52', 40);      // 血從哪裡掉：牆上哪一段、還是落石
           this._shake(90, 0.002);
           sfx.hurt();
@@ -426,6 +426,7 @@ export class BattleScene extends Phaser.Scene {
       this._shake(110, 0.003);
       sfx.react();
     }
+    if (this.bigHit) { this.bigHit = null; big(this, '護盾擋住了！', '#9fe4ff', HERO_POS.y - 130, 64, 1000); }      // 大招砸下來但護盾全吃掉：也要講，不然像沒打到
     g.events.length = 0;
   }
 

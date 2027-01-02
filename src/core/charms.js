@@ -1,13 +1,13 @@
 // 簡單模式（2027-01-01 Steve：越簡單越好）：主角自己瞄準射擊，玩家只做兩件事：點三張固定的符咒、升級時三選一。
 // 符咒沒有手牌、不用抽，按了就等冷卻。火＝炸一大片，冰＝凍住全場（凍住的怪受傷多五成，也能打斷 Boss 蓄力），雷＝狠劈最硬的幾隻。
 // cfg.SIMPLE 開了才有 g.charms；畫面在 render/charm-ui.js
-import { dealDamage, enemiesNear, atkOf } from './damage.js?v=0c297563';
-import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=0c297563';
-import { chargeBreak } from './boss.js?v=0c297563';
-import { crack, weakOf, WEAK } from './weak.js?v=0c297563';
-import { pathMul } from '../data/paths.js?v=0c297563';
-import { commandBeasts } from './beasts.js?v=0c297563';
-import { HERO_OF } from '../data/heroes.js?v=0c297563';
+import { dealDamage, enemiesNear, atkOf } from './damage.js?v=a0b07eb4';
+import { artLv, alive, pairOn, powLv, castCd } from './arts.js?v=a0b07eb4';
+import { chargeBreak } from './boss.js?v=a0b07eb4';
+import { crack, weakOf, WEAK } from './weak.js?v=a0b07eb4';
+import { pathMul } from '../data/paths.js?v=a0b07eb4';
+import { commandBeasts } from './beasts.js?v=a0b07eb4';
+import { HERO_OF } from '../data/heroes.js?v=a0b07eb4';
 
 export const CHARMS = [
   { id: 'fire', el: 'fire', name: '火符', t: '炸傷一大片', cd: 12 },

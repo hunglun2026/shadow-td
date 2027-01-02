@@ -1,9 +1,9 @@
 // 經驗升級與神通三選一的開關。升級只給配點（永久），神通只在這一關有效；兩件事分開，玩家才看得懂。
-import { XP_NEED } from '../data/progression.js?v=0c297563';
-import { CFG } from './config.js?v=0c297563';
-import { rollStyles, STYLE_BY_ID } from './styles.js?v=0c297563';
-import { rollArts, takeArt } from './arts.js?v=0c297563';
-import { pathDue, rollPaths, PATH_BY_ID } from '../data/paths.js?v=0c297563';
+import { XP_NEED } from '../data/progression.js?v=a0b07eb4';
+import { CFG } from './config.js?v=a0b07eb4';
+import { rollStyles, STYLE_BY_ID } from './styles.js?v=a0b07eb4';
+import { rollArts, takeArt } from './arts.js?v=a0b07eb4';
+import { pathDue, rollPaths, PATH_BY_ID } from '../data/paths.js?v=a0b07eb4';
 
 export function xpNeed(lv, q = CFG.XP_Q) { return XP_NEED(lv, q); }
 

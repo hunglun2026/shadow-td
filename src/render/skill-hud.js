@@ -1,7 +1,7 @@
 // 資訊欄下面的神通列：這一關學到的神通，最多 4 格，一開始就把 4 個空格畫出來，看得到還能帶幾種。圖示下方的點是階級（滿三點＝圓滿，金框）。
 // 電腦：滑鼠移過去出說明；手機平板：手指點一下出說明（再點或點別處關掉，4 秒自動收）。只讀 g.arts，不改規則。
-import { TOP } from './layout.js?v=0c297563';
-import { baseOf, maxOf, artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=0c297563';
+import { TOP } from './layout.js?v=a0b07eb4';
+import { baseOf, maxOf, artName, artIcon, ART_BY_ID, SCHOOL, PACE, PAIRS } from '../data/arts.js?v=a0b07eb4';
 
 const FONT = '"Noto Sans TC", sans-serif';
 const X0 = 14, S = 54, GAP = 8, N = PACE.maxKinds + 2, FLASH_MS = 900, TIP_MS = 4000;
