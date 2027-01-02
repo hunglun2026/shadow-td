@@ -1,5 +1,5 @@
 // 排行榜網路層：送成績、讀榜、檢舉。連不上就安靜失敗，不影響遊戲。後端規則見 functions/_lib/lb.js。
-import { nameProblem } from '../core/names.js?v=45f1218d';
+import { nameProblem } from '../core/names.js?v=9e013b1a';
 
 const CID_KEY = 'shadow-td-cid', PID_KEY = 'shadow-td-pid';
 const mem = {};
@@ -22,6 +22,10 @@ export function getCid() {
 export const myId = () => store.get(PID_KEY) || '';
 // 登入雲端帳號時沿用帳號原本的識別碼，換電腦排行榜還是同一個人
 export function setCid(c) { if (/^[A-Za-z0-9_-]{8,40}$/.test(c || '') && c !== store.get(CID_KEY)) { store.set(CID_KEY, c); store.set(PID_KEY, ''); } }
+
+export function newCid() { store.set(CID_KEY, ''); store.set(PID_KEY, ''); return getCid(); }
+// 這台電腦的識別碼（限制一台最多建 2 個帳號用）：不跟著帳號換
+export function devId() { let d = store.get('shadow-td-dev'); if (!d) { d = getCid(); store.set('shadow-td-dev', d); } return d; }
 
 // 逾時訊號：舊瀏覽器沒有 AbortSignal.timeout 就不設逾時
 const timeoutSignal = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);

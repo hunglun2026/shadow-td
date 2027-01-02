@@ -1,9 +1,9 @@
 // 戰績圖（2026-12-31）：結算頁按「分享戰績」就在瀏覽器裡畫一張 1080x1350 的圖，手機跳出系統分享，電腦直接下載。
 // 圖只在玩家自己的裝置上產生，不上傳；玩家自己決定要不要傳給別人。
-import { artUrl, hasArt } from '../data/icons.js?v=45f1218d';
-import { HARD } from '../core/boss.js?v=45f1218d';
-import { stageInfo } from '../data/stages.js?v=45f1218d';
-import { T } from '../i18n/index.js?v=45f1218d';
+import { artUrl, hasArt } from '../data/icons.js?v=9e013b1a';
+import { HARD } from '../core/boss.js?v=9e013b1a';
+import { stageInfo } from '../data/stages.js?v=9e013b1a';
+import { T } from '../i18n/index.js?v=9e013b1a';
 
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const W = 1080, H = 1350, F = (px) => `900 ${px}px "Noto Sans TC", sans-serif`;

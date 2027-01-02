@@ -1,6 +1,6 @@
-// 帳號網路層：登入狀態、雲端存檔上傳下載、登入時挑進度多的那份。連不上就安靜失敗，不影響遊戲。
+// 帳號網路層：登入狀態、雲端存檔上傳下載、同一個帳號的兩份進度挑多的那份（換人在 net/switch.js）。連不上就安靜失敗，不影響遊戲。
 // 後端規則見 functions/_lib/acct.js。沒登入就跟以前一樣只存在這台電腦。
-import { getCid, setCid } from './rank.js?v=45f1218d';
+import { getCid, setCid, devId } from './rank.js?v=9e013b1a';
 
 const TOKEN_KEY = 'shadow-td-token', USER_KEY = 'shadow-td-user', BAK_KEY = 'shadow-td-local-backup';
 const mem = {};
@@ -21,7 +21,7 @@ export const loggedIn = () => !!store.get(TOKEN_KEY);
 // 逾時訊號：舊瀏覽器沒有 AbortSignal.timeout 就不設逾時（行為跟以前一樣）
 const timeoutSignal = (ms) => (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
 
-async function call(method, action, body) {
+export async function call(method, action, body) {
   try {
     const headers = { 'Content-Type': 'application/json' };
     const t = store.get(TOKEN_KEY);
@@ -38,9 +38,10 @@ function remember(r) {
   return r;
 }
 
-export const register = async (username, password) => remember(await call('POST', 'register', { username, password, cid: getCid() }));
+export const register = async (username, password) => remember(await call('POST', 'register', { username, password, cid: devId() }));
 export const login = async (username, password) => remember(await call('POST', 'login', { username, password }));
 export const resetWithRescue = async (username, rescue, password) => remember(await call('POST', 'reset', { username, rescue, password }));
+export const dropSession = () => { store.set(TOKEN_KEY, null); store.set(USER_KEY, null); };
 export async function logout() {
   await call('POST', 'logout');
   store.set(TOKEN_KEY, null); store.set(USER_KEY, null);
@@ -59,7 +60,7 @@ export function moreProgress(a, b) {
   return a;
 }
 
-// 登入後同步：雲端與這台電腦挑進度多的那份；沒選到的那份留在本機備份（shadow-td-local-backup），不刪
+// 同一個帳號的同步（這台的進度一定要是這個帳號的，由 main.js 把關）：雲端與這台電腦挑進度多的那份；沒選到的那份留在本機備份（shadow-td-local-backup），不刪
 // 回傳 { profile, from: 'cloud'|'local', note }。cloudLoad(p) 負責把雲端的存檔驗證並轉成新格式（profile.js 的 migrate）
 export async function syncOnLogin(local, cloudLoad) {
   const r = await call('GET', 'save');

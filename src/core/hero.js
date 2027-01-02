@@ -1,8 +1,8 @@
 // 主角自動射箭：多射幾發、彈射、箭雨都由神通決定（core/arts.js）。
-import { dealDamage, atkOf } from './damage.js?v=45f1218d';
-import { pctDmg, artsShot, artsVolley, multiOf, spdOf, atkUpOf } from './arts.js?v=45f1218d';
-import { orbEl, orbHit } from './heroes.js?v=45f1218d';
-import { HERO_OF } from '../data/heroes.js?v=45f1218d';
+import { dealDamage, atkOf } from './damage.js?v=9e013b1a';
+import { pctDmg, artsShot, artsVolley, multiOf, spdOf, atkUpOf } from './arts.js?v=9e013b1a';
+import { orbEl, orbHit } from './heroes.js?v=9e013b1a';
+import { HERO_OF } from '../data/heroes.js?v=9e013b1a';
 
 // 簡單模式：一開始射很慢，三選一選「攻擊速度」才越射越快
 export const shotGap = (g) => { const H = HERO_OF[g.who], S = g.cfg.SIMPLE_MODE; return (g.charms ? S.every * H.slow / spdOf(g) : g.cfg.HERO.shotEvery * H.every) / (1 + g.meta.spd); };

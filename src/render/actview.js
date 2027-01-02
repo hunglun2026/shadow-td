@@ -1,15 +1,15 @@
 // 親手守牆的畫面（規則在 core/field.js）：主角正前方的攻擊帶、飛行中的箭與法球、落在城牆後面的珠子、紅色危險區、
 // 怪在啃牆的警示、五行大招按鈕。全部用物件池與一張畫布，遊戲中途不建新物件。
-import { distY, HERO_POS, WALL_Y } from './layout.js?v=45f1218d';
-import { ACT } from '../core/field.js?v=45f1218d';
-import { useUlt } from '../core/game.js?v=45f1218d';
-import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=45f1218d';
-import { CFG } from '../core/config.js?v=45f1218d';
-import { makeBtn } from './skin.js?v=45f1218d';
-import { inkBoom, rays } from './inkfx.js?v=45f1218d';
-import { markOn, markDone, marksOf } from '../core/marks.js?v=45f1218d';
-import { big } from './bossfx.js?v=45f1218d';
-import { sfx } from './audio.js?v=45f1218d';
+import { distY, HERO_POS, WALL_Y } from './layout.js?v=9e013b1a';
+import { ACT } from '../core/field.js?v=9e013b1a';
+import { useUlt } from '../core/game.js?v=9e013b1a';
+import { EL_COLOR, ELEMENTS } from '../data/spells.js?v=9e013b1a';
+import { CFG } from '../core/config.js?v=9e013b1a';
+import { makeBtn } from './skin.js?v=9e013b1a';
+import { inkBoom, rays } from './inkfx.js?v=9e013b1a';
+import { markOn, markDone, marksOf } from '../core/marks.js?v=9e013b1a';
+import { big } from './bossfx.js?v=9e013b1a';
+import { sfx } from './audio.js?v=9e013b1a';
 
 const INK = '#34241a', FLOOR = 40, BALL = 12;                          // 珠子落地的高度：主角腳邊往上一點
 const mk = (sc, key, w, h, k, draw) => { if (sc.textures.exists(key)) return; const c = sc.textures.createCanvas(key, w * k, h * k), x = c.getContext(); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; draw(x, w, h); c.refresh(); };

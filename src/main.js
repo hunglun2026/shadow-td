@@ -1,41 +1,43 @@
 // 啟動與畫面切換：首頁 → 遊戲 → 結算 → 修煉。存檔寫在 localStorage；登入帳號後另外同步到雲端（net/account.js）。
-import { HARD } from './core/boss.js?v=45f1218d';
-import { EN, initLang } from './i18n/index.js?v=45f1218d';
-import { heroIdOf } from './data/heroes.js?v=45f1218d';
-import { renderHeroes } from './ui/hero-select.js?v=45f1218d';
-import { newGame, runResult, snapshot } from './core/game.js?v=45f1218d';
-import { CFG } from './core/config.js?v=45f1218d';
-import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=45f1218d';
-import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=45f1218d';
-import { loggedIn, user, pushSave, syncOnLogin } from './net/account.js?v=45f1218d';
-import { renderAccount } from './ui/account.js?v=45f1218d';
-import { renderLearn } from './ui/learn.js?v=45f1218d';
-import { renderZhuyin } from './ui/zhuyin.js?v=45f1218d';
-import { renderAchieve } from './ui/achieve.js?v=45f1218d';
-import { claimable } from './meta/achieve.js?v=45f1218d';
-import { TOPIC_BY_ID } from './data/topics.js?v=45f1218d';
-import { renderHome } from './ui/home.js?v=45f1218d';
-import { h, tapHook } from './ui/dom.js?v=45f1218d';
-import { renderGrow } from './ui/grow.js?v=45f1218d';
-import { renderQuest } from './ui/quest.js?v=45f1218d';
-import { renderBag } from './ui/bag.js?v=45f1218d';
-import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=45f1218d';
-import { renderRank } from './ui/rank.js?v=45f1218d';
-import { submitScore, ERR_TEXT } from './net/rank.js?v=45f1218d';
-import { renderBackup } from './ui/backup.js?v=45f1218d';
-import { renderCodex } from './ui/codex.js?v=45f1218d';
-import { renderAbout } from './ui/about.js?v=45f1218d';
-import { renderSound } from './ui/sound.js?v=45f1218d';
-import { startQuizBar } from './ui/quiz-bar.js?v=45f1218d';
-import { startCoach } from './ui/coach.js?v=45f1218d';
-import { renderStages } from './ui/stages.js?v=45f1218d';
-import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=45f1218d';
-import { renderOver } from './ui/over.js?v=45f1218d';
-import { showArtPick } from './ui/art-pick.js?v=45f1218d';
-import { artUrl, hasArt } from './data/icons.js?v=45f1218d';
-import { THEMES } from './data/stages.js?v=45f1218d';
-import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=45f1218d';
-import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=45f1218d';
+import { HARD } from './core/boss.js?v=9e013b1a';
+import { EN, initLang } from './i18n/index.js?v=9e013b1a';
+import { heroIdOf } from './data/heroes.js?v=9e013b1a';
+import { renderHeroes } from './ui/hero-select.js?v=9e013b1a';
+import { newGame, runResult, snapshot } from './core/game.js?v=9e013b1a';
+import { CFG } from './core/config.js?v=9e013b1a';
+import { engine, warmUp, startBattle, stopBattle } from './render/engine.js?v=9e013b1a';
+import { loadProfile, saveProfile, settleRun, parseProfile, autoGrow } from './meta/profile.js?v=9e013b1a';
+import { loggedIn, user, pushSave, syncOnLogin, dropSession, ERR_TEXT as ACCT_ERR } from './net/account.js?v=9e013b1a';
+import { enterAccount, leaveAccount } from './net/switch.js?v=9e013b1a';
+import { OWNER_KEY, ownerOf, low } from './meta/slots.js?v=9e013b1a';
+import { renderAccount } from './ui/account.js?v=9e013b1a';
+import { renderLearn } from './ui/learn.js?v=9e013b1a';
+import { renderZhuyin } from './ui/zhuyin.js?v=9e013b1a';
+import { renderAchieve } from './ui/achieve.js?v=9e013b1a';
+import { claimable } from './meta/achieve.js?v=9e013b1a';
+import { TOPIC_BY_ID } from './data/topics.js?v=9e013b1a';
+import { renderHome } from './ui/home.js?v=9e013b1a';
+import { h, tapHook } from './ui/dom.js?v=9e013b1a';
+import { renderGrow } from './ui/grow.js?v=9e013b1a';
+import { renderQuest } from './ui/quest.js?v=9e013b1a';
+import { renderBag } from './ui/bag.js?v=9e013b1a';
+import { trackQuests, questClaimable, loginState } from './meta/quest.js?v=9e013b1a';
+import { renderRank } from './ui/rank.js?v=9e013b1a';
+import { submitScore, ERR_TEXT } from './net/rank.js?v=9e013b1a';
+import { renderBackup } from './ui/backup.js?v=9e013b1a';
+import { renderCodex } from './ui/codex.js?v=9e013b1a';
+import { renderAbout } from './ui/about.js?v=9e013b1a';
+import { renderSound } from './ui/sound.js?v=9e013b1a';
+import { startQuizBar } from './ui/quiz-bar.js?v=9e013b1a';
+import { startCoach } from './ui/coach.js?v=9e013b1a';
+import { renderStages } from './ui/stages.js?v=9e013b1a';
+import { initAudio, music, sfx, audioStatus, say } from './render/audio.js?v=9e013b1a';
+import { renderOver } from './ui/over.js?v=9e013b1a';
+import { showArtPick } from './ui/art-pick.js?v=9e013b1a';
+import { artUrl, hasArt } from './data/icons.js?v=9e013b1a';
+import { THEMES } from './data/stages.js?v=9e013b1a';
+import { ruleOf, seedOf, stageOf, DAILY_WAVES } from './data/daily.js?v=9e013b1a';
+import { claimDaily, doneToday, daysThisWeek } from './meta/daily.js?v=9e013b1a';
 
 const $ = (id) => document.getElementById(id);
 const ui = $('ui'), pickUi = $('pickui'), loadingEl = $('loading');
@@ -50,6 +52,10 @@ const storage = (() => {
   }
 })();
 let profile = loadProfile(storage);
+let owner = ownerOf(storage, user());                         // 這份進度是誰的（''＝沒登入）。登入的人跟主人不同就不上傳，免得蓋到別人的
+const mine = () => loggedIn() && owner === low(user());
+const sameSeat = () => (storage.getItem(OWNER_KEY) ?? owner) === owner;  // 別的分頁換人了：這一頁不再寫存檔，重新載入
+addEventListener('storage', (e) => { if (e.key === OWNER_KEY && !sameSeat()) location.reload(); });
 const MODE_KEY = 'shadow-td-fun', PENDING_KEY = 'shadow-td-pending';
 // 完全娛樂模式（不用答題）。2026-12-17 Steve：先以完全娛樂為主，所以全新玩家（還沒選過模式、也沒打過任何一局）預設娛樂；已經選過或打過的人維持原樣
 const savedMode = storage.getItem(MODE_KEY);
@@ -65,16 +71,27 @@ let notice = '';
 let cloudTimer = 0, cloudDirty = false;
 const cloudPush = async () => {
   clearTimeout(cloudTimer); cloudTimer = 0;
-  if (!cloudDirty || !loggedIn()) return;
+  if (!cloudDirty || !mine()) return;
   cloudDirty = false;
   const r = await pushSave(profile);
   if (r.error === 'stale') await cloudSync();                // 別台電腦玩得比較多：重新挑進度多的那份
 };
 const save = () => {
+  if (!sameSeat()) return;
   saveProfile(storage, profile);
-  if (loggedIn()) { cloudDirty = true; if (!cloudTimer) cloudTimer = setTimeout(cloudPush, 4000); }
+  if (mine()) { cloudDirty = true; if (!cloudTimer) cloudTimer = setTimeout(cloudPush, 4000); }
 };
+// 換成剛登入的那個帳號的進度；讀不到就當作沒登入，不動原本的進度
+async function enter(move = false) {
+  const s = await enterAccount(storage, user(), { owner, profile }, move);
+  if (!s.ok) { dropSession(); return s; }
+  ({ profile, owner } = s); cloudDirty = false; stage = nextStage();
+  return s;
+}
+// 登出與刪帳號：回到沒登入時的進度
+function leave(keep) { ({ profile, owner } = leaveAccount(storage, { profile, owner }, keep)); cloudDirty = false; stage = nextStage(); }
 async function cloudSync() {
+  if (!mine()) return { profile, from: 'local', note: '' };
   const s = await syncOnLogin(profile, parseProfile);
   if (s.profile !== profile && !liveGame) { profile = s.profile; saveProfile(storage, profile); stage = nextStage(); }
   return s;
@@ -108,7 +125,7 @@ const ctx = () => ({
   onAchieve: () => showAchieve(),
   achReady: claimable(profile),
   topics: profile.learn.grade || profile.learn.pick.map((id) => TOPIC_BY_ID[id].name).slice(0, 2).join('、') + (profile.learn.pick.length > 2 ? ` 等 ${profile.learn.pick.length} 種` : ''),
-  account: loggedIn() ? user() : '',
+  account: mine() ? user() : '',
 });
 
 function showHome() {
@@ -162,12 +179,17 @@ function showZhuyin(back = showHome) {
   renderZhuyin(ui, { profile, today: todayStr(), onBack: back, onChange: save });
 }
 function showAccount(note = '') {
-  stopGame(); ui.classList.add('show');
+  stopGame(); claimPending();                                   // 打到一半的獎勵先算給現在這個人，再換人
+  if (loggedIn() && !mine()) dropSession();
+  ui.classList.add('show');
   renderAccount(ui, {
-    note, onBack: showHome, sync: cloudSync,
-    onLoggedIn: (s) => { notice = `已登入 ${user()}。${s.note || ''}`; showHome(); },
+    note, onBack: showHome, sync: cloudSync, enter,
+    guestLv: () => (owner === '' && profile.runs > 0 ? profile.lv : 0),       // 沒登入時有玩過才問要不要搬
+    onLoggedIn: (s) => { notice = s.ok ? `已登入 ${user()}。${s.note}` : `帳號建好了，但是${ACCT_ERR[s.error] || '出了點問題，等一下再試'}`; showHome(); },
     onSynced: () => {},
-    onLoggedOut: (msg) => { notice = msg || '已登出，進度留在這台電腦'; showHome(); },
+    flush: async () => (await pushSave(profile)).ok,
+    onLoggedOut: (keep) => { leave(keep); notice = '已登出。現在是沒登入時的進度'; showHome(); },
+    onDeleted: () => { leave(false); notice = '帳號已刪除。現在是沒登入時的進度'; showHome(); },
   });
 }
 function showBackup() {
@@ -178,7 +200,7 @@ function showBackup() {
 // 局內拿到的東西隨時暫存（Steve 2026-12-09：重新整理、關分頁都不能讓東西不見）：
 // 撿到東西當下、每 3 秒、切走或關掉分頁時各存一次，下次開遊戲由 claimPending 補發
 let liveGame = null, liveTimer = 0;
-const savePending = () => { if (liveGame && !liveGame.over) storage.setItem(PENDING_KEY, JSON.stringify(snapshot(liveGame))); };
+const savePending = () => { if (liveGame && !liveGame.over && sameSeat()) storage.setItem(PENDING_KEY, JSON.stringify(snapshot(liveGame))); };
 addEventListener('pagehide', () => { savePending(); cloudPush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { savePending(); cloudPush(); } });
 
@@ -325,7 +347,8 @@ async function boot() {
   stage = nextStage();
   const wait = new Promise((r) => setTimeout(r, 2500));
   // 有登入：跟字型一起等雲端同步（最多 3 秒；比較慢就在背景同步完，下一個畫面就會用新進度）
-  const sync = loggedIn() ? cloudSync().then((s) => { if (s.from === 'cloud') notice = notice || s.note; }).catch(() => {}) : null;
+  if (loggedIn() && !mine()) { const s = await enter(); if (s.ok) notice = `已登入 ${user()}。${s.note}`; }      // 剛建好帳號、還沒按完就重新整理
+  const sync = mine() ? cloudSync().then((s) => { if (s.from === 'cloud') notice = notice || s.note; }).catch(() => {}) : null;
   try { await Promise.race([Promise.all([document.fonts.load('900 24px "Noto Sans TC"', '火水土風'), sync]), wait.then(() => new Promise((r) => setTimeout(r, 500)))]); } catch (e) { /* 字型載不到就用系統字 */ }
   showHome();
   let poke = 0; document.addEventListener('pointerdown', () => { poke = performance.now(); }, true);

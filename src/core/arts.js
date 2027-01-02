@@ -1,10 +1,10 @@
 // 神通的規則：何時給選擇、抽哪三個、選了之後各自做什麼。資料與數字在 data/arts.js。g.arts 是 null 代表沒開神通（只有單元測試會這樣）。
-import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=45f1218d';
-import { pathMul } from '../data/paths.js?v=45f1218d';
-import { styleUlt, styleUltNeed } from './styles.js?v=45f1218d';
-import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=45f1218d';
-import { hitWith } from './reactions.js?v=45f1218d';
-import { drawCard, upgradeCard } from './hand.js?v=45f1218d';
+import { maxOf, artsOf, baseOf, artName, ART_BY_ID, PAIRS, PILLS, PILL_BY_ID, PACE } from '../data/arts.js?v=9e013b1a';
+import { pathMul } from '../data/paths.js?v=9e013b1a';
+import { styleUlt, styleUltNeed } from './styles.js?v=9e013b1a';
+import { dealDamage, enemiesNear, atkOf, inBand, shieldCap, healMul } from './damage.js?v=9e013b1a';
+import { hitWith } from './reactions.js?v=9e013b1a';
+import { drawCard, upgradeCard } from './hand.js?v=9e013b1a';
 
 // 三選一的節奏：一般關卡（短版波次）用簡單模式的 pace，一場約 5 次；試煉塔、每日挑戰與舊玩法照 PACE。回傳 [第一次, 之後每隔幾波, 太久沒跳幾秒補一次]
 export const paceOf = (cfg) => { const p = cfg.SIMPLE && !cfg.TOWER && !cfg.DAILY && cfg.SIMPLE_MODE.pace; return p ? [p[0], p[cfg.STUDY ? 2 : 1], p[3]] : [PACE.first, PACE.every, PACE.slow]; };

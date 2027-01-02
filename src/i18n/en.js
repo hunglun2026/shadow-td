@@ -3,7 +3,7 @@
 export default `
 等 {} 種|and {} more
 已登入 {}。{}|Signed in as {}. {}
-已登出，進度留在這台電腦|Signed out. Your progress stays on this device.
+已登出。現在是沒登入時的進度|Signed out. This is your progress without an account.
 準備中…|Loading…
 網路比較慢，還在載入，請稍等…|Slow connection, still loading…
 載入失敗，按這裡重新載入|Loading failed. Tap to reload.
@@ -597,7 +597,7 @@ Boss 蓄力：{}|Boss charging: {}
 不登入也能玩：進度只存在你這台裝置的瀏覽器裡，我們收不到。|You can play without an account. Progress stays in your browser and never reaches us.
 排行榜：只公開「綽號」和「通關關數」（試煉塔榜是「最高層數」）。綽號請不要放真名、電話、網址或帳號。綽號建好之後不能修改。|Ranking: only your nickname and stages cleared (or best tower floor) are public. Do not use your real name, phone, links or account in your nickname.
 建立帳號：會存帳號名稱、加密後的密碼、加密後的救援碼，和你的遊戲進度。密碼與救援碼我們自己也看不到原文。|Account: we store the account name, a hashed password, a hashed rescue code and your game progress. We cannot read your password or rescue code.
-裝置識別碼：一組隨機字串，存在瀏覽器裡，讓排行榜認得同一台裝置，也用來限制每台電腦最多建 2 個帳號。裡面沒有任何個人資料。|Device ID: a random string kept in your browser. It lets the ranking recognise your device and limits each device to 2 accounts. It holds no personal data.
+識別碼：隨機字串，存在瀏覽器裡。一組讓排行榜認得你（每個帳號各一組），一組用來限制每台電腦最多建 2 個帳號。裡面沒有任何個人資料。|IDs: random strings kept in your browser. One lets the ranking recognise you (one per account), one limits each device to 2 accounts. They hold no personal data.
 防止亂來：為了擋亂猜密碼和亂建帳號，伺服器會短時間記下連線位址的次數，最久一小時就自動消失。排行榜的檢舉只留下連線位址「單向轉換」後的代碼，看不出原本的位址，用來避免同一個網路重複檢舉。|Abuse protection: to block password guessing and mass sign-ups, the server briefly counts requests per IP address, for at most one hour. Ranking reports keep only a one-way hash of the address to prevent duplicate reports.
 我們不收集什麼|What we do not collect
 不收真名、電子郵件、電話、學校、班級、位置。|No real name, email, phone, school, class or location.
@@ -626,13 +626,22 @@ Boss 蓄力：{}|Boss charging: {}
 帳號（英文字母或數字，3～16 個字）|Account (3 to 16 letters or digits)
 密碼（至少 4 個字）|Password (4+ characters)
 再打一次密碼|Repeat password
-不用填真名或 email。帳號建好後不能改名，而且每台電腦最多建 2 個帳號。|No real name or email needed. Account names cannot be changed. Max 2 accounts per device.
+新帳號從第 1 關開始。不用填真名或 email，建好後不能改名，每台電腦最多建 2 個帳號。|A new account starts from stage 1. No real name or email needed. Names cannot be changed. Max 2 accounts per device.
 建立帳號|Create account
 帳號建立好了！|Account created!
 請把下面這組「救援碼」抄在聯絡簿或拍照存起來。|Write down this rescue code or take a photo of it.
 忘記密碼時，要用它才能重設。|You need it to reset a forgotten password.
 這組碼只會出現這一次。|It is shown only once.
 我抄好了|I saved it
+從哪裡開始？|Where to start?
+從頭開始|Start fresh
+從 Lv1、第 1 關開始。沒登入時的進度會留著，登出就會回來。|Level 1, stage 1. Your progress without an account is kept and comes back when you sign out.
+搬進原本的進度|Move in my progress
+沒登入時玩到 Lv{}，等級和裝備整份搬進這個帳號。|Your Lv{} progress and gear from playing without an account move into this account.
+登入後會換成這個帳號的進度。|You will switch to this account's progress.
+進度已經搬進這個帳號|Your progress was moved into this account
+從第 1 關開始|Starting from stage 1
+帳號建好了，但是{}|Account created, but: {}
 密碼|Password
 登入|Sign in
 救援碼（例：K7QM-3PXA-9TRE）|Rescue code (e.g. K7QM-3PXA-9TRE)
@@ -651,9 +660,9 @@ Boss 蓄力：{}|Boss charging: {}
 刪除帳號|Delete account
 輸入密碼確認|Enter password to confirm
 確定刪除帳號|Yes, delete it
-帳號已刪除，這台電腦的進度還在|Account deleted. Progress on this device is kept.
-刪除後，雲端存檔會一起刪掉，不能復原。|Your cloud save is deleted too. This cannot be undone.
-這台電腦上的進度不會被刪。|Progress on this device is not deleted.
+帳號已刪除。現在是沒登入時的進度|Account deleted. This is your progress without an account.
+這個帳號的等級、裝備和雲端存檔會一起刪掉，不能復原。|This account's level, gear and cloud save are all deleted. This cannot be undone.
+沒登入時玩的進度不受影響。|Progress made without an account is not affected.
 已領取|Claimed
 領到金幣 {}！|Got {} gold!
 領取 {}|Claim {}

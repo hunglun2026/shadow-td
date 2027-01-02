@@ -1,5 +1,5 @@
 // 抓一張圖，在背景解碼好再交出來（畫面不會頓）。首頁備圖 engine.js 與戰鬥中補載 beastview.js 共用
-import { ART_V } from '../../assets/art/list.js?v=45f1218d';
+import { ART_V } from '../../assets/art/list.js?v=9e013b1a';
 export async function pull(k) {
   const r = await fetch(`assets/art/${k}.webp?v=${ART_V}`); if (!r.ok) throw new Error(k);
   const b = await r.blob();

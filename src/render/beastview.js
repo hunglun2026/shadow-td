@@ -1,14 +1,14 @@
 // 召喚師的靈獸在戰場上的動作（規則在 core/beasts.js，這裡只讀 g.beasts 與事件；特效在 beastfx.js）。
 // 2027-01-02 Steve：召喚的怪物超不流暢。以前每隻只有六張靜止圖，靠變形硬撐；現在每隻每階 30 格，從影片抽（tools/beast_frames.py）：
 // 跑 12 格、呼吸 6 格、出手 9 格、吼 3 格。出手分五段：真的跑過去 → 壓低蓄力 → 撲 → 打中停一下 → 轉身小跑回來。平常會自己走動、看著最近的怪。
-import { distY, WALL_Y, GROUND_Y } from './layout.js?v=45f1218d';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=45f1218d';
-import { ART_BY_ID } from '../data/arts.js?v=45f1218d';
-import { WarpSprite } from './warp.js?v=45f1218d';
-import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=45f1218d';
-import { sfx } from './audio.js?v=45f1218d';
-import { pull } from './pull.js?v=45f1218d';
-import { RUN_N, IDLE, IDLE_N, COIL, LEAP, HIT, BACK, ROAR, cut, pingpong } from './beastframes.js?v=45f1218d';
+import { distY, WALL_Y, GROUND_Y } from './layout.js?v=9e013b1a';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=9e013b1a';
+import { ART_BY_ID } from '../data/arts.js?v=9e013b1a';
+import { WarpSprite } from './warp.js?v=9e013b1a';
+import { EL, TINT, buildBeastTextures, windFx, strikeFx, arriveFx, landFx, landDust, auraFx } from './beastfx.js?v=9e013b1a';
+import { sfx } from './audio.js?v=9e013b1a';
+import { pull } from './pull.js?v=9e013b1a';
+import { RUN_N, IDLE, IDLE_N, COIL, LEAP, HIT, BACK, ROAR, cut, pingpong } from './beastframes.js?v=9e013b1a';
 
 const SIZE = [1, 1, 1, 0.9];                               // 神獸略小於 Boss：Boss 才是全場第一眼（2027-01-01）
 // 左右站位與前後錯開：先來的站前排，神獸體型大，錯開才不會疊成一團

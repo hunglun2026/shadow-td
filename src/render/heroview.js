@@ -1,11 +1,11 @@
 // 主角在戰場上的樣子（2027-01-01：三位共用一套，取代 scene.js 的 _syncHero、teammate.js、data/hero_anim.js）。只讀 g 與事件，不放規則。
 // 每位一張 30 格動作表 hm_<誰>（2027-01-02 起從影片抽，tools/hero_frames.py，格序 heroframes.js），都朝右畫，往左打就翻面；慣性靠 warp.js 變形。
-import { HERO_SHEET } from '../../assets/art/list.js?v=45f1218d';
-import { HERO_POS } from './layout.js?v=45f1218d';
-import { WarpSprite } from './warp.js?v=45f1218d';
-import { squash } from './foeview.js?v=45f1218d';
-import { pingpong } from './beastframes.js?v=45f1218d';
-import { COLS, CELLS, RUN_N, READY, READY_N, WIND, HIT, CHEER } from './heroframes.js?v=45f1218d';
+import { HERO_SHEET } from '../../assets/art/list.js?v=9e013b1a';
+import { HERO_POS } from './layout.js?v=9e013b1a';
+import { WarpSprite } from './warp.js?v=9e013b1a';
+import { squash } from './foeview.js?v=9e013b1a';
+import { pingpong } from './beastframes.js?v=9e013b1a';
+import { COLS, CELLS, RUN_N, READY, READY_N, WIND, HIT, CHEER } from './heroframes.js?v=9e013b1a';
 
 const PX = 1 / 1.7, step = (t, ms) => Math.max(0, Math.min(3, Math.floor(t / ms * 4)));      // 四格的動作：過了 t 毫秒、整段 ms 毫秒，播到第幾格
 const PATROL = [120, 600], SPEED = 300;                    // 沿城牆跑位的範圍與最高速度；起步與到站都平滑加減速
