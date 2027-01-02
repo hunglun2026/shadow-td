@@ -1,9 +1,9 @@
 // 怪的出生、移動、攻擊主角
-import { ENEMIES } from '../data/enemies.js?v=87a4204d';
-import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=87a4204d';
-import { onKill } from './drops.js?v=87a4204d';
-import { hardOf } from './boss.js?v=87a4204d';
-import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=87a4204d';
+import { ENEMIES } from '../data/enemies.js?v=e5074199';
+import { isDisabled, enemiesNear, dealDamage, atkOf } from './damage.js?v=e5074199';
+import { onKill } from './drops.js?v=e5074199';
+import { hardOf } from './boss.js?v=e5074199';
+import { laneMove, dropPearl, wallWait, biteOf } from './field.js?v=e5074199';
 
 export function spawnEnemy(g, type, hpMul, atX, swarm = false) {
   const def = ENEMIES[type];

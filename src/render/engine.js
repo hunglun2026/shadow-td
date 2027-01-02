@@ -1,9 +1,10 @@
 // 遊戲引擎（2027-01-02 Steve：整個遊戲要更順暢）：整個網頁只開一次，圖在首頁就先載好、分批送進顯示卡。
 // 以前每打一場都把 Phaser 整個拆掉重建，一百多張圖重新解碼上傳，慢的手機每場要等三四秒。現在每場只換一個新的戰場場景，貼圖留著。
-import { BattleScene } from './scene.js?v=87a4204d';
-import { battleArt, needOf, restArt } from './needs.js?v=87a4204d';
-import { warmSteps } from './textures.js?v=87a4204d';
-import { ART_V } from '../../assets/art/list.js?v=87a4204d';
+import { BattleScene } from './scene.js?v=e5074199';
+import { battleArt, needOf, restArt } from './needs.js?v=e5074199';
+import { warmSteps } from './textures.js?v=e5074199';
+import { pull } from './pull.js?v=e5074199';
+import { ART_V } from '../../assets/art/list.js?v=e5074199';
 
 let game = null, warm = null, hurry = false, want = null, frac = 0, token = 0;
 export const engine = () => game;
@@ -22,12 +23,6 @@ const tell = (v) => { frac = v; if (want && want.onProgress) want.onProgress(v);
 
 let touched = -1e9;
 document.addEventListener('pointerdown', () => { touched = performance.now(); }, true);
-async function pull(k) {
-  const r = await fetch(`assets/art/${k}.webp?v=${ART_V}`); if (!r.ok) throw new Error(k);
-  const b = await r.blob();
-  if (window.createImageBitmap) try { return await createImageBitmap(b, { premultiplyAlpha: 'premultiply' }); } catch (e) { /* 舊手機不支援選項：用一般圖片 */ }
-  const im = new Image(), u = URL.createObjectURL(b); im.src = u; await im.decode(); URL.revokeObjectURL(u); return im;
-}
 
 // 預備場景：載圖，再把程式畫的貼圖一幀畫一點（不然首頁會頓一下）
 class Warm extends Phaser.Scene {

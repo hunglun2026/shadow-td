@@ -2,22 +2,23 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=87a4204d';
-import { EL_COLOR } from '../data/spells.js?v=87a4204d';
-import { FOE_SHEET } from '../../assets/art/list.js?v=87a4204d';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=87a4204d';
-import { WarpSprite } from './warp.js?v=87a4204d';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=87a4204d';
-import { poof } from './inkfx.js?v=87a4204d';
-import { bossEnter, bossFall } from './bossfx.js?v=87a4204d';
-import { WeakView } from './weakview.js?v=87a4204d';
-import { BossMoves } from './bossmoves.js?v=87a4204d';
+import { CFG } from '../core/config.js?v=e5074199';
+import { EL_COLOR } from '../data/spells.js?v=e5074199';
+import { FOE_SHEET } from '../../assets/art/list.js?v=e5074199';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=e5074199';
+import { WarpSprite } from './warp.js?v=e5074199';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=e5074199';
+import { poof } from './inkfx.js?v=e5074199';
+import { bossEnter, bossFall } from './bossfx.js?v=e5074199';
+import { WeakView } from './weakview.js?v=e5074199';
+import { BossMoves } from './bossmoves.js?v=e5074199';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));
 const PX = 1 / 1.7, SQUASH_MS = 150, WIND_S = 0.36, HIT_S = 0.3;
 export const squash = (t) => (t >= 1 ? 0 : Math.sin(t * Math.PI) * (1 - t * 0.3));         // 0→峰值→0，尾巴略回彈
 const STATUS_DOT = { wet: 0x4aa8ff, burn: 0xff7a45, poison: 0x6fcf4a };
+const SIDE_IN = 0.8, SIDE_OUT = 0.45, TURN_S = 0.13;            // 橫向比縱向快多少就轉側面、慢到多少轉回正面、轉身幾秒
 const isBig = (e) => !!(e.def.boss || e.def.mini);
 
 export class FoeView {
@@ -41,13 +42,27 @@ export class FoeView {
     const k0 = 'fm_' + e.type, key = this.sc.textures.exists(k0) ? k0 : 'fm_beetle', m = FOE_SHEET[key], big = isBig(e);      // 名單漏掉的怪先用甲蟲頂著，不要空白（名單在 needs.js）
     if (big) { BIG_HALF.set(e.id, m.w * PX * 0.5); BIG_TOP.set(e.id, 96 + TOP + m.bh + (m.air ? 20 : 0)); }
     s = (big ? this.bigPool : this.pool).pop() || (big ? new WarpSprite(this.sc, key) : this.sc.add.image(0, 0, key));
-    s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.born = this.sc.time.now; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0; s.step = e.id * 0.37 % 1; s.ox = undefined;
+    s.setTexture(key, 0).setVisible(true).setAlpha(1).clearTint(); s.m = m; s.f = 0; s.big = big; s.boss = !!e.def.boss; s.seen = false; s.born = this.sc.time.now; s.face = 0; s.lx = undefined; s.lean = s.lv2 = 0; s.step = e.id * 0.37 % 1; s.ox = s.hx = undefined; s.vx = s.vy = s.turn = s.dwell = s.way = 0; s.front = false; this._use(s, e.type, true);
     this.map.set(e.id, s);
     return s;
   }
-  // 圖都是朝右下畫的：站左半邊的看右邊、站右半邊的看左邊（都朝主角），靠中間的不來回翻
+  // 換成正面（ff_）或側面（fm_）那張動作表；格序一樣，所以動作接得起來
+  _use(s, type, front) {
+    const k = (front ? 'ff_' : 'fm_') + type, m = FOE_SHEET[k]; if (!m || !this.sc.textures.exists(k) || s.m === m) return false;
+    s.m = m; s.front = front; s.setTexture(k, s.f); s.face = 0; return true;
+  }
+  // 往哪走就看哪：往下走正面朝玩家，走斜的、繞彎時轉側面；轉身先壓扁再打開，不會一格就翻過去
+  _head(e, s, q, dt) {
+    const go = e.x > e.stop; if (s.hx !== undefined && dt > 0) { const k = Math.min(1, dt * 7); s.vx = (s.vx || 0) + ((q.x - s.hx) / dt - (s.vx || 0)) * k; s.vy = (s.vy || 0) + (Math.abs(q.y - s.hy) / dt - (s.vy || 0)) * k; } s.hx = q.x; s.hy = q.y;
+    s.turn = Math.max(0, (s.turn || 0) - dt / TURN_S); s.dwell = (s.dwell ?? 0) - dt;
+    if (s.big || s.dwell > 0) return;
+    const r = Math.abs(s.vx || 0) / Math.max(12, s.vy || 0), side = go && r > (s.front ? SIDE_IN : SIDE_OUT), way = s.vx > 0 ? 1 : -1;
+    if (side === !s.front && (!side || way === s.way)) return;
+    if (this._use(s, e.type, !side) || side) { s.way = way; s.turn = 1; s.dwell = 0.4; }
+  }
+  // 側面圖朝右下畫：照走的方向翻面；正面圖每隻固定左右其中一種，同一種怪排在一起也不會一模一樣
   _face(s, x, id) {
-    const want = Math.abs(x - 360) < 40 ? s.face || (id % 2 ? 1 : -1) : x < 360 ? 1 : -1;
+    const want = s.front ? (id % 2 ? 1 : -1) : !s.big && s.way ? s.way : Math.abs(x - 360) < 40 ? s.face || (id % 2 ? 1 : -1) : x < 360 ? 1 : -1;
     if (want === s.face) return;
     s.face = want;
     if (s.big) { s.dir = want; s.setOrigin(s.m.ax, s.m.ay); } else s.setFlipX(want < 0).setOrigin(want < 0 ? 1 - s.m.ax : s.m.ax, s.m.ay);
@@ -79,7 +94,7 @@ export class FoeView {
     const torn = sc.zv.tornadoes(), dt = Math.min(0.05, sc.game.loop.delta / 1000);
     for (const e of g.enemies) {
       seen.add(e.id);
-      const s = this._sprite(e), m = s.m, ex = e.px === undefined ? e.x : e.px + (e.x - e.px) * a;   // 新生的怪還沒有上一步位置
+      const s = this._sprite(e), ex = e.px === undefined ? e.x : e.px + (e.x - e.px) * a;   // 新生的怪還沒有上一步位置
       let q = P0(ex, e.id);
       const gt = g.t - (1 - a) * CFG.STEP, sk = sc.zv.suckPos(e, q, gt, torn, dt);
       if (sk) q = sk;
@@ -88,8 +103,9 @@ export class FoeView {
       const held = e.freeze > g.t || e.stun > g.t; let [f, atk] = (held || this._step(e, s, ex, dt), this._frame(e, s, now, held)); const walking = !held && e.x > e.stop, ph = gt * 7 + e.id, rage = e.def.rage && e.hp < e.maxHp / 2;
       const mv = s.big && !sk ? this.moves.state(e, s, q) : null; if (mv) { q = { x: q.x + mv.x, y: q.y + mv.y }; if (mv.f != null && !this.act.has(e.id)) f = mv.f; }      // 魔王放大招：姿勢、位移、跳起來
       if (s.f !== f) { s.f = f; s.setFrame(f, false, false); }
-      this._face(s, q.x, e.id);
-      const lift = (e.def.flying ? 64 - Math.cos(s.step * Math.PI * 4) * 11 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
+      if (!sk) this._head(e, s, q, dt); if (e.type === 'warlord') this._use(s, e.type, !mv);      /* 狂戰將放大招用側面圖：正面圖手上還有一支棒子 */ this._face(s, q.x, e.id);
+      const m = s.m, skip = walking && !s.big && !e.def.flying ? ((gt * 0.21 + e.id * 0.618) % 1) / 0.1 : 2, leap = skip < 1 ? 30 * Math.sin(Math.PI * skip) : 0;      // 走著走著自己蹦一下，每隻時間不同
+      const lift = leap + (e.def.flying ? 64 - Math.cos(s.step * Math.PI * 4) * 11 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
       const low = m.bh <= 62 && !m.air;      // 又矮又圓的小蟲：腳很短，靠身體一顛一顛、左右搖才看得出在走
       const sz = s.sz = s.big ? (mv ? mv.k : 1) : sizeAt(q.y), hop = walking && !s.big && !e.def.flying ? Math.abs(Math.sin(s.step * Math.PI * 2)) : 0, foot = q.y - lift - (low ? 13 : 7) * hop - (mv ? mv.z : 0) - 20 * hk + (s.big ? 16 : 11) * atk, top = foot - m.bh * sz - 10;
       const fade = s.big ? Math.min(1, (now - s.born) / 450) : Math.max(0, Math.min(1, (q.y - 135 - 0.45 * m.bh) / 55));             // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上
@@ -99,7 +115,7 @@ export class FoeView {
       sc.air.shade(q.x, (sk ? P0(ex, e.id).y : q.y) - 1, m.bw * sz * (e.def.flying ? 0.6 : 0.9), (e.cloaked ? 0.3 : 1) * fade * (e.def.flying ? 0.6 : sk ? 0.5 : 1));   // 飛行與被捲起的怪：影子留在地上、淡一點小一點
       const st = s.big ? 0 : walking ? (low ? 0.15 : 0.07) * (hop - 0.5) : Math.sin(gt * 2.4 + e.id) * 0.018, pop = f === WIND ? -0.05 : 0.07 * atk;   // 走路壓縮再伸展；蓄力縮、出手放大
       const k = PX * (s.big ? (1 + 0.06 * atk) * sz : sz);
-      s.setScale(k * (1 + 0.3 * hk - st * 0.6 - pop * 0.4), k * (1 - 0.26 * hk + st + pop));
+      s.setScale(k * (1 - 0.6 * s.turn) * (1 + 0.3 * hk - st * 0.6 - pop * 0.4), k * (1 - 0.26 * hk + st + pop));
       if (mv) s.setScale(s.scaleX * mv.sx, s.scaleY * mv.sy);
       s.setRotation((walking && !s.big ? (low ? Math.sin(s.step * Math.PI * 2) * 0.1 : Math.sin(ph) * 0.035) : 0) + (!s.big && !walking && !held && atk > 0 ? s.face * 0.14 * atk : 0) + (sk ? sk.spin : 0) + (mv ? mv.rot || 0 : 0));
       if (s.big) this._bend(s, e, q.x, f, atk, gt, dt, rage);

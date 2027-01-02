@@ -51,7 +51,9 @@ export const fieldX = (id, d) => {
   if (LX.has(id)) return LX.get(id);
   const n = id || 0, t = Math.max(0, Math.min(1, (d - HERO_D) / (SPAWN_D - HERO_D)));
   const wide = BIG_HALF.get(n), x0 = wide ? 360 + (frac(n * 0.6180339887) - 0.5) * 2 * Math.max(40, 300 - wide) : 56 + frac(n * 0.6180339887) * 608;
-  const x = 360 + (x0 - 360) * (0.8 + 0.2 * t) + Math.sin(d * 0.011 + n * 1.7) * 14;
+  // 每隻走自己的彎路（2027-01-02 Steve：怪物都同一個方向）：有的大彎、有的小碎彎。只跟距離與編號有關，所以箭與特效永遠對得到牠
+  const A = wide ? 14 : 20 + 34 * frac(n * 0.7548776662), w = wide ? 0.011 : 0.009 + 0.009 * frac(n * 0.5698402909);
+  const x = 360 + (x0 - 360) * (0.8 + 0.2 * t) + Math.sin(d * w + n * 1.7) * A + (wide ? 0 : Math.sin(d * w * 2.3 + n) * A * 0.22);
   return Math.max(44, Math.min(676, x));
 };
 export const BIG_TOP = new Map();                   // 大怪的編號 → 腳最高可以站到哪（頭才不會被上方資訊列遮住），從那裡一路走到牆前

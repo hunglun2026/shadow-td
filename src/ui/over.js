@@ -1,21 +1,21 @@
 // 結算頁：輸了也有獎勵。第一局結束後引導去修煉。
-import { h, mount } from './dom.js?v=87a4204d';
-import { SCROLL, STAR } from '../data/progression.js?v=87a4204d';
-import { ELEMENTS, EL_NAME } from '../data/spells.js?v=87a4204d';
-import { GEAR, gearName } from '../data/gear.js?v=87a4204d';
-import { CFG } from '../core/config.js?v=87a4204d';
-import { stageInfo } from '../data/stages.js?v=87a4204d';
-import { HARD } from '../core/boss.js?v=87a4204d';
-import { PATH_BY_ID } from '../data/paths.js?v=87a4204d';
-import { STYLE_BY_ID } from '../core/styles.js?v=87a4204d';
-import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=87a4204d';
-import { CHARMS } from '../core/charms.js?v=87a4204d';
-import { topicName } from '../data/topics.js?v=87a4204d';
-import { lossTip } from '../core/field.js?v=87a4204d';
-import { shareResult } from './share.js?v=87a4204d';
-import { baseOf, SRC_INFO } from '../data/arts.js?v=87a4204d';
-import { hasArt, artUrl } from '../data/icons.js?v=87a4204d';
-import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=87a4204d';
+import { h, mount } from './dom.js?v=e5074199';
+import { SCROLL, STAR } from '../data/progression.js?v=e5074199';
+import { ELEMENTS, EL_NAME } from '../data/spells.js?v=e5074199';
+import { GEAR, gearName } from '../data/gear.js?v=e5074199';
+import { CFG } from '../core/config.js?v=e5074199';
+import { stageInfo } from '../data/stages.js?v=e5074199';
+import { HARD } from '../core/boss.js?v=e5074199';
+import { PATH_BY_ID } from '../data/paths.js?v=e5074199';
+import { STYLE_BY_ID } from '../core/styles.js?v=e5074199';
+import { markOn, markDone, marksOf, STYLE_AT, markCount } from '../core/marks.js?v=e5074199';
+import { CHARMS } from '../core/charms.js?v=e5074199';
+import { topicName } from '../data/topics.js?v=e5074199';
+import { lossTip } from '../core/field.js?v=e5074199';
+import { shareResult } from './share.js?v=e5074199';
+import { baseOf, SRC_INFO } from '../data/arts.js?v=e5074199';
+import { hasArt, artUrl } from '../data/icons.js?v=e5074199';
+import { ART_BY_ID, artName, artIcon } from '../data/arts.js?v=e5074199';
 
 // 結算演出：金幣數字從 0 滾到實際數字；過關撒一把彩紙（純 CSS，1.8 秒後移除）。畫面被換掉就停
 function countUp(el, to, ms = 900) {

@@ -1,11 +1,11 @@
 // 答題模式的題目條（2027-01-01 Steve：答題時整個停住，遊戲不順）：題目一直擺在符咒上面，遊戲照跑，想答再答。
 // 規則在 core/quiz.js 的 answerQuiz；這裡只管畫面、唸題目、看完正解換下一題。位置由 render/layout.js 的 QUIZ 決定，跟著畫布縮放。
-import { h } from './dom.js?v=87a4204d';
-import { answerQuiz, nextQuiz } from '../core/game.js?v=87a4204d';
-import { TOPIC_BY_ID } from '../data/topics.js?v=87a4204d';
-import { QUIZ } from '../render/layout.js?v=87a4204d';
-import { PRAISE } from '../data/guide.js?v=87a4204d';
-import { sfx, say, preSay, stopSay } from '../render/audio.js?v=87a4204d';
+import { h } from './dom.js?v=e5074199';
+import { answerQuiz, nextQuiz } from '../core/game.js?v=e5074199';
+import { TOPIC_BY_ID } from '../data/topics.js?v=e5074199';
+import { QUIZ } from '../render/layout.js?v=e5074199';
+import { PRAISE } from '../data/guide.js?v=e5074199';
+import { sfx, say, preSay, stopSay } from '../render/audio.js?v=e5074199';
 
 const OK_MS = 1200, BAD_MS = 3400, STAR_MS = 2600, AGAIN_S = 14, SWAP_MS = 260;                 // 答對、答錯各停多久才換下一題（答錯要看得清楚正解）
 

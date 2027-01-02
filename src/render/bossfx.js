@@ -1,16 +1,16 @@
 // Boss 蓄力大招的畫面（規則在 core/boss.js）：上方警告牌（招式名、要出的元素、剩多少時間）、Boss 身上聚氣、打斷與吃招的演出
-import { knowsBreak } from './charm-ui.js?v=87a4204d';
-import { iceIcon } from './ice-icon.js?v=87a4204d';
-import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=87a4204d';
-import { FONT, bar, fit } from './skin.js?v=87a4204d';
-import { rays, poof } from './inkfx.js?v=87a4204d';
-import { P, TOP } from './layout.js?v=87a4204d';
-import { SUCKED } from './zones.js?v=87a4204d';
-import { landDust } from './beastfx.js?v=87a4204d';
-import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=87a4204d';
-import { markOn, marksOf } from '../core/marks.js?v=87a4204d';
-import { sfx } from './audio.js?v=87a4204d';
-import { WIND, HIT, HURT } from './foeframes.js?v=87a4204d';
+import { knowsBreak } from './charm-ui.js?v=e5074199';
+import { iceIcon } from './ice-icon.js?v=e5074199';
+import { EL_CSS, EL_COLOR, EL_NAME } from '../data/spells.js?v=e5074199';
+import { FONT, bar, fit } from './skin.js?v=e5074199';
+import { rays, poof } from './inkfx.js?v=e5074199';
+import { P, TOP } from './layout.js?v=e5074199';
+import { SUCKED } from './zones.js?v=e5074199';
+import { landDust } from './beastfx.js?v=e5074199';
+import { CLUTCH, chargeLeft, inGold as isGold } from '../core/boss.js?v=e5074199';
+import { markOn, marksOf } from '../core/marks.js?v=e5074199';
+import { sfx } from './audio.js?v=e5074199';
+import { WIND, HIT, HURT } from './foeframes.js?v=e5074199';
 
 const Y = () => TOP + 262;
 export class BossFx {
@@ -23,9 +23,9 @@ export class BossFx {
     this.ic = [0, 1, 2].map(() => ({ glow: scene.add.image(0, 0, 'glow').setDepth(62.5).setBlendMode(Phaser.BlendModes.ADD).setVisible(false), im: scene.add.image(0, 0, '__DEFAULT').setDepth(63).setVisible(false) }));
   }
 
-  // 簡單模式的警告牌：左上角一小條（冰符圖示、招式名、剩多少時間），不蓋住 Boss 的動作（2027-01-02 Muse 第 23 輪）
+  // 簡單模式的警告牌：Boss 正上方一小條。Boss 走到中間放招，冰符也在中間那格，三樣排成一直線，眼睛不用左右跳（2027-01-02 Muse 第 27 輪）
   _tiny(c, k, urgent, now) {
-    const g = this.g, b = this.b, w = 400, h = 92, x = 222, y = TOP + 142, cd = g.charms.cd.ice, left = x - w / 2 + 54, mid = x + 40;
+    const g = this.g, b = this.b, w = 400, h = 84, x = 360, y = TOP + 184, cd = g.charms.cd.ice, left = x - w / 2 + 54, mid = x + 40;
     b.fillStyle(0x34140c, 0.9).fillRoundedRect(x - w / 2, y - h / 2, w, h, 14).lineStyle(4, urgent && now % 240 < 120 ? 0xffe36b : 0xe8573f, 1).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 14);
     const line = cd > g.charge.until - g.t ? '冰符還沒好，撐住！' : cd > 0 ? `冰符再 ${Math.ceil(cd)} 秒就好！` : '快點冰符打斷牠！', title = `${c.name}：${line}`;
     if (this.ti !== title) { this.ti = title; fit(this.title.setText(title), w - 112); }

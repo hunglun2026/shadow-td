@@ -1,6 +1,6 @@
 // 圖案怪（規則在 core/weak.js）：怪坐在一顆有顏色的蛋殼裡、頭上舉著要點的那張小符咒。點對了蛋殼碎開飛走。
 // 2027-01-02 Muse 第 25 輪：以前是把整隻怪圈起來的橘圈、藍圈，滿場都是圈圈，看不懂那是殼
-import { iceIcon } from './ice-icon.js?v=87a4204d';
+import { iceIcon } from './ice-icon.js?v=e5074199';
 const RING = { fire: 0xff6a2a, ice: 0x3a9be8, bolt: 0xa24be8 }, FILL = { fire: ['#ffb27a', '#ff8a4a'], ice: ['#a8dcff', '#5fb4f2'], bolt: ['#dcb4ff', '#b06cf0'] }, INK = '#34241a';
 const ZIG = [[4, 46], [24, 26], [44, 48], [68, 22], [92, 48], [116, 24], [136, 46], [156, 28]];      // 裂開的邊
 function build(sc) {

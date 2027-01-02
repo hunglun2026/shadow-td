@@ -1,13 +1,14 @@
 // 戰場的區域效果畫面（2026-12-18 從 scene.js 拆出來）：地面效果、龍捲風（著色器或光點版）、召喚獸，以及龍捲風吸怪的畫面位置。只畫，不改規則。
 // scene.js 每幀呼叫 sync()；畫怪時呼叫 suckPos() 取被捲起後的位置；怪消失時呼叫 forget()。
-import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=87a4204d';
-import { EL_COLOR } from '../data/spells.js?v=87a4204d';
-import { fitArt } from './textures.js?v=87a4204d';
-import { BEAST_SHEET } from '../../assets/art/list.js?v=87a4204d';
-import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=87a4204d';
-import { PAIR_BY_ID } from '../data/arts.js?v=87a4204d';
-import { CLUMPS, SPREAD_V } from './inkfx.js?v=87a4204d';
-import { FH, GY, NF } from './toon.js?v=87a4204d';
+import { W, PX_PER, distY, laneX, LANES, GROUND_Y, WALL_Y } from './layout.js?v=e5074199';
+import { EL_COLOR } from '../data/spells.js?v=e5074199';
+import { fitArt } from './textures.js?v=e5074199';
+import { BEAST_SHEET } from '../../assets/art/list.js?v=e5074199';
+import { cut, IDLE, COIL, HIT, BACK } from './beastframes.js?v=e5074199';
+import { canShader, makeTornado, updateTornado, releaseTornado } from './tornado.js?v=e5074199';
+import { PAIR_BY_ID } from '../data/arts.js?v=e5074199';
+import { CLUMPS, SPREAD_V } from './inkfx.js?v=e5074199';
+import { FH, GY, NF } from './toon.js?v=e5074199';
 
 const PET = { earth: 'bm_bear_1', wood: 'bm_deer_1' };
 const PATCH = { fire: 'toon_zfire', water: 'toon_zwater', wood: 'toon_wood' }, CARD_WAIT = 0.5;      // 逐格動畫的地面效果；符咒的要等黃符飛到（0.45 秒）才長出來
@@ -121,16 +122,16 @@ export class ZoneView {
 
   // 符咒叫出來的靈獸（石獸＝石熊、樹靈＝靈鹿）：跟召喚師的靈獸同一套姿勢圖，站在放下的位置，有怪靠近就撲過去、打完走回來
   _pet(u) {
-    const key = PET[u.el] || 'bm_bear_1', m = BEAST_SHEET[key], t = this.sc.textures.get(key);
-    if (t && !t.has(1)) for (let i = 0; i < 6; i++) t.add(i, 0, (i % 3) * m.w, Math.floor(i / 3) * m.h, m.w, m.h);
+    const key = PET[u.el] || 'bm_bear_1', m = BEAST_SHEET[key];
+    cut(this.sc, key, m);
     const s = this.sc.add.image(0, 0, key, 0).setOrigin(m.ax, m.ay); s.born = this.sc.time.now; s.hx = u.lx ?? laneX(this.g.summons.indexOf(u)); return s;
   }
   _petStep(u, s) {
     const g = this.g, a = g.t - (u.hitAt ?? -9), left = u.until - g.t, born = Math.min(1, (this.sc.time.now - s.born) / 260), x0 = s.hx, y0 = Math.min(WALL_Y - 14, distY(Math.min(u.x, 380)) + 30);
     const near = 0.12, back = 0.34, out = a < near ? a / near : a < near + 0.1 ? 1 : Math.max(0, 1 - (a - near - 0.1) / back), wind = u.atkT < 0.16 && a > 0.5;
     const dir = (u.hx ?? 360) >= x0 ? 1 : -1, tx = u.hx === undefined ? x0 : u.hx - dir * 70, ty = u.hy === undefined ? y0 : Math.min(WALL_Y - 14, distY(u.hy) + 50), k = u.hitAt === undefined ? 0 : out * 0.8;
-    const x = x0 + (tx - x0) * k, y = y0 + (ty - y0) * k - Math.sin(Math.PI * Math.min(1, out)) * (a < near ? 26 : 6), f = a < near + 0.1 ? 4 : a < near + 0.1 + back ? 5 : wind ? 3 : 0;
-    const b = 0.8 * (0.4 + 0.6 * born), br = 1 + 0.025 * Math.sin(this.sc.time.now / 260 + x0);
+    const x = x0 + (tx - x0) * k, y = y0 + (ty - y0) * k - Math.sin(Math.PI * Math.min(1, out)) * (a < near ? 26 : 6), f = a < near + 0.1 ? HIT : a < near + 0.1 + back ? BACK + 1 : wind ? COIL + 2 : IDLE;
+    const b = 0.8 * (1.7 / BEAST_SHEET[s.texture.key].sc) * (0.4 + 0.6 * born), br = 1 + 0.025 * Math.sin(this.sc.time.now / 260 + x0);
     s.setFrame(f, false, false).setFlipX(dir < 0).setPosition(x, y).setScale(b, b * br).setDepth(12.3 + y / 1e4).setAlpha(left < 0.4 ? left / 0.4 : 1);
     this.sc.air.shade(x, y, 90, 0.9);
   }

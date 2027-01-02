@@ -1,13 +1,13 @@
 // 神通三選一：三張直立大卡，圖大、只有一句話，三秒內看得懂。局內唯一的選擇（2026-12-31 起沒有永久強化）。
-import { h, mount } from './dom.js?v=87a4204d';
-import { voiceBtn } from './voice-btn.js?v=87a4204d';
-import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=87a4204d';
-import { HERO_OF } from '../data/heroes.js?v=87a4204d';
-import { PATH_BY_ID } from '../data/paths.js?v=87a4204d';
-import { STYLE_BY_ID } from '../core/styles.js?v=87a4204d';
-import { sfx, say, stopSay } from '../render/audio.js?v=87a4204d';
-import { choosePick, rerollPick } from '../core/game.js?v=87a4204d';
-import { hasArt, artUrl } from '../data/icons.js?v=87a4204d';
+import { h, mount } from './dom.js?v=e5074199';
+import { voiceBtn } from './voice-btn.js?v=e5074199';
+import { maxOf, artName, artIcon, ART_BY_ID, PILL_BY_ID, SCHOOL, PAIRS, TIER_NAME, PACE, artVoice } from '../data/arts.js?v=e5074199';
+import { HERO_OF } from '../data/heroes.js?v=e5074199';
+import { PATH_BY_ID } from '../data/paths.js?v=e5074199';
+import { STYLE_BY_ID } from '../core/styles.js?v=e5074199';
+import { sfx, say, stopSay } from '../render/audio.js?v=e5074199';
+import { choosePick, rerollPick } from '../core/game.js?v=e5074199';
+import { hasArt, artUrl } from '../data/icons.js?v=e5074199';
 
 const GUARD_MS = 350;      // 選卡時點在符咒的位置：記下來選完就放，不吃掉（2027-01-02 Muse 第 20 輪：只留 0.7 秒不夠）
 //                       // 戰鬥中一直在點牌，剛跳出來的這段時間點了不算，免得誤選

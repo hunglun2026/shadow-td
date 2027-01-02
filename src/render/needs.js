@@ -1,12 +1,12 @@
 // 這一局用得到哪些圖（2027-01-02）：只先載這一關的背景、會出來的怪、這位主角的東西，第一次開啟少載一半；
 // 其他的等首頁閒著再慢慢抓到瀏覽器暫存（engine.js 的 fetchRest），之後換關卡就不用等。
-import { ART } from '../../assets/art/list.js?v=87a4204d';
-import { waveSpec } from '../data/waves.js?v=87a4204d';
-import { ENEMIES } from '../data/enemies.js?v=87a4204d';
-import { ARTS, artIcon } from '../data/arts.js?v=87a4204d';
-import { THEMES } from '../data/stages.js?v=87a4204d';
-import { CFG } from '../core/config.js?v=87a4204d';
-import { makeRng } from '../core/rng.js?v=87a4204d';
+import { ART } from '../../assets/art/list.js?v=e5074199';
+import { waveSpec } from '../data/waves.js?v=e5074199';
+import { ENEMIES } from '../data/enemies.js?v=e5074199';
+import { ARTS, artIcon } from '../data/arts.js?v=e5074199';
+import { THEMES } from '../data/stages.js?v=e5074199';
+import { CFG } from '../core/config.js?v=e5074199';
+import { makeRng } from '../core/rng.js?v=e5074199';
 
 const ALL = ART.filter((k) => k !== 'title' && !/^(e_|hero|mage_|summoner_)/.test(k) && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel'));
 
@@ -22,8 +22,8 @@ export function foesOf(stage) {
 export function battleArt(o) {
   const foes = o.all ? null : foesOf(o.stage || 1), bg = `bg_${o.look ? o.look.theme : ((o.stage || 1) - 1) % THEMES.length}`;
   const arts = new Set(ARTS.filter((a) => !a.who || a.who === o.who).flatMap((a) => [1, 2, 3].map((n) => artIcon(a, n)))), other = new Set(ARTS.flatMap((a) => [1, 2, 3].map((n) => artIcon(a, n))).filter((k) => !arts.has(k)));
-  return ALL.filter((k) => k.startsWith('bp_') ? !foes || foes.has(PROP[k]) : k.startsWith('fm_') ? !foes || foes.has(k.slice(3)) : k.startsWith('bg_') ? k === bg : k.startsWith('hm_') ? k === 'hm_' + o.who
-    : k.startsWith('bm_') ? o.who === 'summoner' || (o.old && (k === 'bm_bear_1' || k === 'bm_deer_1')) : !/^(art|beast|sk)_/.test(k) || !other.has(k));
+  return ALL.filter((k) => k.startsWith('bp_') ? !foes || foes.has(PROP[k]) : /^f[mf]_/.test(k) ? !foes || foes.has(k.slice(3)) : k.startsWith('bg_') ? k === bg : k.startsWith('hm_') ? k === 'hm_' + o.who
+    : k.startsWith('bm_') ? (o.who === 'summoner' && k.endsWith('_1')) ||      /* 二、三階的動作圖很大，帶著那隻時才補載（beastview.js） */ (o.old && (k === 'bm_bear_1' || k === 'bm_deer_1')) : !/^(art|beast|sk)_/.test(k) || !other.has(k));
 }
 export const needOf = (g) => ({ who: g.who, stage: g.stage, look: g.look, all: !!g.cfg.TOWER, old: !g.cfg.SIMPLE });
 export const restArt = () => ALL;
