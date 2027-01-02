@@ -2,16 +2,16 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=a0b07eb4';
-import { EL_COLOR } from '../data/spells.js?v=a0b07eb4';
-import { FOE_SHEET } from '../../assets/art/list.js?v=a0b07eb4';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=a0b07eb4';
-import { WarpSprite } from './warp.js?v=a0b07eb4';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=a0b07eb4';
-import { poof } from './inkfx.js?v=a0b07eb4';
-import { bossEnter, bossFall } from './bossfx.js?v=a0b07eb4';
-import { WeakView } from './weakview.js?v=a0b07eb4';
-import { BossMoves } from './bossmoves.js?v=a0b07eb4';
+import { CFG } from '../core/config.js?v=2e177ea8';
+import { EL_COLOR } from '../data/spells.js?v=2e177ea8';
+import { FOE_SHEET } from '../../assets/art/list.js?v=2e177ea8';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=2e177ea8';
+import { WarpSprite } from './warp.js?v=2e177ea8';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=2e177ea8';
+import { poof } from './inkfx.js?v=2e177ea8';
+import { bossEnter, bossFall } from './bossfx.js?v=2e177ea8';
+import { WeakView } from './weakview.js?v=2e177ea8';
+import { BossMoves } from './bossmoves.js?v=2e177ea8';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));
@@ -136,7 +136,7 @@ export class FoeView {
 
   // 被凍住罩一塊冰、被暈眩頭上繞星星（以前是整隻染色，褐色的怪會變成一團黑）
   _hold(e, s, q, foot, fade) {
-    const t = this.g.t, dz = this.moves.dazed(e.id), ice = !dz && e.freeze > t, st = dz || (!ice && e.stun > t), sc = this.sc; let h = this.held.get(e.id);
+    const t = this.g.t, dz = this.moves.dazed(e), ice = !dz && e.freeze > t, st = dz || (!ice && e.stun > t), sc = this.sc; let h = this.held.get(e.id);
     if (!ice && !st) { if (h) this._unhold(e.id); return; }
     if (!h && sc.time.now < (sc.lagUntil || 0)) return;
     if (!h) { h = this.heldPool.pop() || { ice: sc.add.image(0, 0, 'ice_block').setOrigin(0.5, 1), st: [0, 1, 2].map(() => sc.add.image(0, 0, 'toon_star')) }; h.at = t; this.held.set(e.id, h); }

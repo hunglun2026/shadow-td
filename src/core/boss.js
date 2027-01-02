@@ -2,10 +2,10 @@
 // 規則：Boss 與中型 Boss 每隔一段時間蓄力，亮出 1~3 個元素；時間內照順序打出這些元素的牌就打斷（Boss 暈眩、掉一段血、給金幣）。
 // 放出五行大招也直接打斷。沒打斷就吃招：守衛將軍、貓妖、狂戰將重擊主角，召喚領主叫一群小怪並回血。
 // 公平：要的牌手上沒有就當場補，所以永遠打得斷；順序照五行相接（chain.js 的 NEXT），照著出等於順便接連招。
-import { NEXT } from './chain.js?v=a0b07eb4';
-import { dealDamage } from './damage.js?v=a0b07eb4';
-import { ensureCard, drawCard } from './hand.js?v=a0b07eb4';
-import { hurtHero, spawnEnemy } from './enemies.js?v=a0b07eb4';
+import { NEXT } from './chain.js?v=2e177ea8';
+import { dealDamage } from './damage.js?v=2e177ea8';
+import { ensureCard, drawCard } from './hand.js?v=2e177ea8';
+import { hurtHero, spawnEnemy } from './enemies.js?v=2e177ea8';
 
 export const HARD = [                                      // 自選難度：怪血量、怪傷害、金幣倍率、蓄力時間倍率
   { name: '普通', hp: 1, dmg: 1, gold: 1, time: 1 },
@@ -38,7 +38,7 @@ function begin(g, e) {
 }
 
 // 三選一先等一下：蓄力的結果（打斷或吃招）要讓玩家看完，才准跳面板（2027-01-01 Muse 兩次都被蓋住，以為沒打斷是面板害的）
-const later = (g, e) => { if (g.charms) for (const o of g.enemies) if (o !== e && (o.def.boss || o.def.mini)) o.chT = Math.max(o.chT ?? 0, 4); };      // 兩隻輪流放招，中間隔開，不要接在一起看不懂誰在放
+const later = (g, e) => { if (g.charms) for (const o of g.enemies) if (o !== e && (o.def.boss || o.def.mini)) o.chT = Math.max(o.chT ?? 0, 9); };      // 兩隻輪流放招，中間隔開，不要接在一起看不懂誰在放
 const hush = (g, s = g.charms ? 2.6 : 1.3) => {  g.quiet = Math.max(g.quiet || 0, g.t + s * (g.speed || 1)); };
 
 const ensureCards = (g, n) => { while (n-- > 0 && drawCard(g)); };
@@ -58,13 +58,13 @@ function broken(g, e) {
 function land(g, e) {
   const B = g.cfg.BOSS;
   g.late = { el: g.charge.need[g.charge.i], until: g.t + 1.5 * (g.speed || 1), id: e.id }; hush(g); later(g, e); g.charge = null; g.hits = (g.hits | 0) + 1;
-  g.events.push({ type: 'charge_hit', id: e.id, x: e.x, name: SKILL[e.type] || '大招' });
+  const ev = { type: 'charge_hit', id: e.id, x: e.x, name: SKILL[e.type] || '大招' }, hp0 = g.hero.hp; g.events.push(ev);
   if (e.def.summon) {
     for (let i = 0; i < B.horde; i++) spawnEnemy(g, 'beetle', g.hpMul, Math.min(g.cfg.SPAWN_X, e.x + 20 + (i % 5) * 26), true);
     e.hp = Math.min(e.maxHp, e.hp + e.maxHp * B.heal);
   }
   const k = (e.def.mini ? 0.5 : 1) * (e.def.summon ? 0.5 : 1);
-  hurtHero(g, g.hero.max * Math.min(B.dmgMax, B.dmg + B.dmgPer * (g.stage - 1)) * k * Math.sqrt(hardOf(g).dmg));
+  hurtHero(g, g.hero.max * Math.min(B.dmgMax, B.dmg + B.dmgPer * (g.stage - 1)) * k * Math.sqrt(hardOf(g).dmg)); ev.blocked = g.hero.hp >= hp0;      // 護盾全擋：畫面不裂牆
 }
 
 // 每出一張牌叫一次；ult＝這張剛好放出五行大招
