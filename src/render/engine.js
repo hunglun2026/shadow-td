@@ -1,9 +1,9 @@
 // 遊戲引擎（2027-01-02 Steve：整個遊戲要更順暢）：整個網頁只開一次，圖在首頁就先載好、分批送進顯示卡。
 // 以前每打一場都把 Phaser 整個拆掉重建，一百多張圖重新解碼上傳，慢的手機每場要等三四秒。現在每場只換一個新的戰場場景，貼圖留著。
-import { BattleScene } from './scene.js?v=1f962997';
-import { battleArt, needOf, restArt } from './needs.js?v=1f962997';
-import { warmSteps } from './textures.js?v=1f962997';
-import { ART_V } from '../../assets/art/list.js?v=1f962997';
+import { BattleScene } from './scene.js?v=0c297563';
+import { battleArt, needOf, restArt } from './needs.js?v=0c297563';
+import { warmSteps } from './textures.js?v=0c297563';
+import { ART_V } from '../../assets/art/list.js?v=0c297563';
 
 let game = null, warm = null, hurry = false, want = null, frac = 0, token = 0;
 export const engine = () => game;

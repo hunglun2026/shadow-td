@@ -1,15 +1,16 @@
 // 這一局用得到哪些圖（2027-01-02）：只先載這一關的背景、會出來的怪、這位主角的東西，第一次開啟少載一半；
 // 其他的等首頁閒著再慢慢抓到瀏覽器暫存（engine.js 的 fetchRest），之後換關卡就不用等。
-import { ART } from '../../assets/art/list.js?v=1f962997';
-import { waveSpec } from '../data/waves.js?v=1f962997';
-import { ENEMIES } from '../data/enemies.js?v=1f962997';
-import { ARTS, artIcon } from '../data/arts.js?v=1f962997';
-import { THEMES } from '../data/stages.js?v=1f962997';
-import { CFG } from '../core/config.js?v=1f962997';
-import { makeRng } from '../core/rng.js?v=1f962997';
+import { ART } from '../../assets/art/list.js?v=0c297563';
+import { waveSpec } from '../data/waves.js?v=0c297563';
+import { ENEMIES } from '../data/enemies.js?v=0c297563';
+import { ARTS, artIcon } from '../data/arts.js?v=0c297563';
+import { THEMES } from '../data/stages.js?v=0c297563';
+import { CFG } from '../core/config.js?v=0c297563';
+import { makeRng } from '../core/rng.js?v=0c297563';
 
 const ALL = ART.filter((k) => k !== 'title' && !/^(e_|hero|mage_|summoner_)/.test(k) && (!k.startsWith('ui_') || k === 'ui_btn2' || k === 'ui_ribbon' || k === 'ui_panel'));
 
+const PROP = { bp_rock: 'general', bp_club: 'warlord', bp_bug: 'summoner', bp_paw: 'cat' };      // 哪隻魔王的大招道具
 // 這一關會出現的怪：把每一波的名單真的排一次，再加上牠們會叫出來的、寶藏鼠、Boss 輪替。多列沒關係，少列會看到空白的怪
 export function foesOf(stage) {
   const s = new Set(['beetle', 'treasure', 'runner', 'big', 'cat']), rng = makeRng(7);
@@ -21,7 +22,7 @@ export function foesOf(stage) {
 export function battleArt(o) {
   const foes = o.all ? null : foesOf(o.stage || 1), bg = `bg_${o.look ? o.look.theme : ((o.stage || 1) - 1) % THEMES.length}`;
   const arts = new Set(ARTS.filter((a) => !a.who || a.who === o.who).flatMap((a) => [1, 2, 3].map((n) => artIcon(a, n)))), other = new Set(ARTS.flatMap((a) => [1, 2, 3].map((n) => artIcon(a, n))).filter((k) => !arts.has(k)));
-  return ALL.filter((k) => k.startsWith('fm_') ? !foes || foes.has(k.slice(3)) : k.startsWith('bg_') ? k === bg : k.startsWith('hm_') ? k === 'hm_' + o.who
+  return ALL.filter((k) => k.startsWith('bp_') ? !foes || foes.has(PROP[k]) : k.startsWith('fm_') ? !foes || foes.has(k.slice(3)) : k.startsWith('bg_') ? k === bg : k.startsWith('hm_') ? k === 'hm_' + o.who
     : k.startsWith('bm_') ? o.who === 'summoner' || (o.old && (k === 'bm_bear_1' || k === 'bm_deer_1')) : !/^(art|beast|sk)_/.test(k) || !other.has(k));
 }
 export const needOf = (g) => ({ who: g.who, stage: g.stage, look: g.look, all: !!g.cfg.TOWER, old: !g.cfg.SIMPLE });
