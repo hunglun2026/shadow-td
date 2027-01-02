@@ -1,13 +1,13 @@
 // 簡單模式的三張大符咒（規則在 core/charms.js）：點一下就放，不用拖、不用瞄準；還沒好的蓋一層暗色往下退，中間寫還剩幾秒。
 // 也負責放符咒時的大演出：火＝整排火牆，冰＝全場結冰，雷＝畫面一暗、粗雷劈下。電腦可以按 1、2、3
-import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=c60eae1c';
-import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=c60eae1c';
-import { useCharm } from '../core/game.js?v=c60eae1c';
-import { EL_COLOR, EL_CSS } from '../data/spells.js?v=c60eae1c';
-import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=c60eae1c';
-import { FONT, fit } from './skin.js?v=c60eae1c';
-import { sfx } from './audio.js?v=c60eae1c';
-import { iceIcon } from './ice-icon.js?v=c60eae1c';
+import { W, HERO_POS, WALL_Y, BOT, GROUND_Y, distY, PX_PER, charmTop } from './layout.js?v=1f962997';
+import { CHARMS, charmReady, charmWanted, charmTier } from '../core/charms.js?v=1f962997';
+import { useCharm } from '../core/game.js?v=1f962997';
+import { EL_COLOR, EL_CSS } from '../data/spells.js?v=1f962997';
+import { inkBoom, castSpread, throwCharm, rays } from './inkfx.js?v=1f962997';
+import { FONT, fit } from './skin.js?v=1f962997';
+import { sfx } from './audio.js?v=1f962997';
+import { iceIcon } from './ice-icon.js?v=1f962997';
 
 const FLY = 0.38;
 export const CHARM_LAG = { fire: FLY + 0.12, ice: 0.3, bolt: 0.28 };      // 傷害數字要等特效到才跳（scene.js 用）
@@ -112,7 +112,7 @@ export function charmEvent(s, ev, P, now) {
     return true;
   }
   if (ev.type === 'quiz_ok') { s.hand.cheer(ev); return true; }
-  if (ev.type === 'shell_hold') { s.foes.weak.hold(ev.at.map((a) => a[1]), now); s.bigTill = now + 1000; fx.text(360, 390, `殼還在！要點${CHARMS.find((c) => c.id === ev.need).name}！`, '#cfe6ff', 46); sfx.hit('shell'); return true; }
+  if (ev.type === 'shell_hold') { s.foes.weak.hold(ev.at.map((a) => a[1]), now); s.bigTill = now + 1500; const t = s.add.text(360, 300, `殼還在！要點${CHARMS.find((c) => c.id === ev.need).name}！`, { fontFamily: FONT, fontSize: '48px', fontStyle: '900', color: '#cfe6ff', stroke: '#16283a', strokeThickness: 10 }).setOrigin(0.5).setDepth(88).setScale(0.6); s.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); s.tweens.add({ targets: t, alpha: 0, delay: 1250, duration: 250, onComplete: () => t.destroy() }); /* 放在爆炸上面、停 1.25 秒，點錯了一定看得到 */ sfx.hit('shell'); return true; }
   if (ev.type === 'combo_ready') { s.hand.cheer({ ids: [ev.id], now: ev.id, cut: 0 }); return true; }
   if (ev.type === 'crack') { s.slowTill = Math.max(s.slowTill || 0, now + 450); ev.at.slice(0, 12).forEach(([x, id]) => s.time.delayedCall(ev.id === 'fire' ? 320 : 200, () => { const q = P(x, id); fx.burst(q.x, q.y - 40, 0xffffff, 9); fx.hit(q.x, q.y - 30); })); s.bigTill = s.time.now + 900; fx.text(360, 390, `破殼 x${ev.at.length}！`, '#ffd23f', 44); sfx.react(); return true; }
   if (ev.type !== 'charm') return false;

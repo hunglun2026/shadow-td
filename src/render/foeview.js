@@ -2,16 +2,16 @@
 // 每種怪一張 18 格動作表（tools/cute_frames.py 從影片抽：走路循環 12 格、縮身、蓄力、咬出去、咬住、被打暈兩格）。
 // 走路照實際走多快播：被拖慢的怪腳步也慢，停下來啃牆時原地踏步。
 // Boss 與中型 Boss 用 warp.js 變形（呼吸、披風、慣性）；小怪數量多，只換姿勢加壓扁回彈，省下效能。
-import { CFG } from '../core/config.js?v=c60eae1c';
-import { EL_COLOR } from '../data/spells.js?v=c60eae1c';
-import { FOE_SHEET } from '../../assets/art/list.js?v=c60eae1c';
-import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=c60eae1c';
-import { WarpSprite } from './warp.js?v=c60eae1c';
-import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=c60eae1c';
-import { poof } from './inkfx.js?v=c60eae1c';
-import { bossEnter, bossFall } from './bossfx.js?v=c60eae1c';
-import { WeakView } from './weakview.js?v=c60eae1c';
-import { BossMoves } from './bossmoves.js?v=c60eae1c';
+import { CFG } from '../core/config.js?v=1f962997';
+import { EL_COLOR } from '../data/spells.js?v=1f962997';
+import { FOE_SHEET } from '../../assets/art/list.js?v=1f962997';
+import { P as P0, BIG_HALF, BIG_TOP, TOP, GROUND_Y, WALL_Y } from './layout.js?v=1f962997';
+import { WarpSprite } from './warp.js?v=1f962997';
+import { COLS, CELLS, WALK_N, CROUCH, WIND, HIT, BITE, HURT, DIZZY } from './foeframes.js?v=1f962997';
+import { poof } from './inkfx.js?v=1f962997';
+import { bossEnter, bossFall } from './bossfx.js?v=1f962997';
+import { WeakView } from './weakview.js?v=1f962997';
+import { BossMoves } from './bossmoves.js?v=1f962997';
 
 // 遠的小、近的大：從上面走下來會越來越大隻，整片場地才有深度（2027-01-02 對照熱門塔防：怪一直一樣大，下半部又空）
 const sizeAt = (y) => 1 + 0.34 * Math.max(0, Math.min(1, (y - GROUND_Y) / (WALL_Y - GROUND_Y)));
@@ -89,7 +89,7 @@ export class FoeView {
       const mv = s.big && !sk ? this.moves.state(e, s, q) : null; if (mv) { q = { x: q.x + mv.x, y: q.y + mv.y }; if (mv.f != null && !this.act.has(e.id)) f = mv.f; }      // 魔王放大招：姿勢、位移、跳起來
       if (s.f !== f) { s.f = f; s.setFrame(f, false, false); }
       this._face(s, q.x, e.id);
-      const lift = (e.def.flying ? 46 - Math.cos(s.step * Math.PI * 4) * 11 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
+      const lift = (e.def.flying ? 64 - Math.cos(s.step * Math.PI * 4) * 11 : m.air ? 12 + Math.sin(gt * 2.6 + e.id) * 5 : 0), hk = squash((now - (this.hitAt.get(e.id) ?? -1e9)) / SQUASH_MS) * (s.big ? 0.35 : 1);
       const low = m.bh <= 62 && !m.air;      // 又矮又圓的小蟲：腳很短，靠身體一顛一顛、左右搖才看得出在走
       const sz = s.sz = s.big ? 1 : sizeAt(q.y), hop = walking && !s.big && !e.def.flying ? Math.abs(Math.sin(s.step * Math.PI * 2)) : 0, foot = q.y - lift - (low ? 13 : 7) * hop - (mv ? mv.z : 0) - 20 * hk + (s.big ? 16 : 11) * atk, top = foot - m.bh * sz - 10;
       const fade = s.big ? Math.min(1, (now - s.born) / 450) : Math.max(0, Math.min(1, (q.y - 135 - 0.45 * m.bh) / 55));             // 從畫面上緣慢慢浮現，不要疊在資源列與技能列上

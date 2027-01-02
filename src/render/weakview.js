@@ -1,5 +1,5 @@
 // 圖案怪頭上的圖：白色圓泡泡裡放要點的那張符咒，符咒好了就跳得更大。規則在 core/weak.js
-import { iceIcon } from './ice-icon.js?v=c60eae1c';
+import { iceIcon } from './ice-icon.js?v=1f962997';
 const RING = { fire: 0xff6a2a, ice: 0x3a9be8, bolt: 0xa24be8 };
 export class WeakView {
   constructor(scene, g) { this.sc = scene; this.g = g; this.map = new Map(); this.pool = []; this.seen = new Set(); }

@@ -1,6 +1,6 @@
 // 圖示對照（美術 v2）：裝備用哪張 assets/art 圖（神通的圖示寫在 data/arts.js）。戰場（Phaser）與 DOM 畫面共用。
 // 圖還沒生出來時 hasArt 回 false，畫面各自退回原本的字或色塊。
-import { ART, ART_V } from '../../assets/art/list.js?v=c60eae1c';
+import { ART, ART_V } from '../../assets/art/list.js?v=1f962997';
 
 const HAS = new Set(ART);
 export const hasArt = (k) => HAS.has(k);
